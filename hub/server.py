@@ -203,7 +203,9 @@ def act(action, arg):
     if action == "say":
         if arg not in CLIPS:
             return {"ok": False, "error": "unknown clip"}
-        subprocess.Popen(["paplay", str(SOUNDS / CLIPS[arg])], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # The clips are mono, so without a channel map both speakers say them.
+        pin = {"left": ["--channel-map=front-left"], "right": ["--channel-map=front-right"]}.get(arg, [])
+        subprocess.Popen(["paplay", *pin, str(SOUNDS / CLIPS[arg])], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return {"ok": True}
     if action in ("bt-connect", "bt-disconnect"):
         dev = edifier()
