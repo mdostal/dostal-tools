@@ -59,6 +59,21 @@ li { display: flex; justify-content: space-between; gap: 12px; align-items: cent
 code { font: 12px var(--mono); background: var(--bg); padding: 1px 5px; border-radius: 4px; }
 #offline { background: var(--bad); color: #fff; padding: 10px 14px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .meter > i { transition: none; } }
+.findings li { justify-content: flex-start; align-items: baseline; }
+.findings .pill { flex: none; min-width: 52px; text-align: center; }
+svg.resp { width: 100%; height: auto; display: block; }
+svg.resp .grid { stroke: var(--line); stroke-width: 1; }
+svg.resp .zero { stroke: var(--dim); stroke-width: 1; }
+svg.resp .curve { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+svg.resp .pt { fill: var(--accent); }
+svg.resp .pt.off { fill: var(--line); }
+svg.resp text { fill: var(--dim); font: 11px var(--mono); }
+table { border-collapse: collapse; font-size: 13px; }
+td, th { padding: 4px 14px 4px 0; text-align: left; font-variant-numeric: tabular-nums; }
+th { color: var(--dim); font-weight: 500; }
+textarea { width: 100%; min-height: 160px; font: 12px var(--mono); background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+.answer { border-left: 3px solid var(--accent); padding-left: 12px; display: grid; gap: 10px; }
+.answer ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 </style>
 </head>
 <body>
@@ -138,6 +153,39 @@ code { font: 12px var(--mono); background: var(--bg); padding: 1px 5px; border-r
       <p id="echo-verdict"></p>
     </section>
   </div>
+
+  <section aria-labelledby="h-setup">
+    <h2 id="h-setup">Setup assistant <span class="pill" id="eq-pill">…</span></h2>
+    <p class="dim">Measures the speakers through the microphone (about 35 seconds of test sound), judges the result, and can hand the report to Claude for advice and a speaker EQ. The webcam microphone makes this a rough guide, not a calibration. Pause other sound and stay quiet while it runs.</p>
+    <div class="row">
+      <label for="goal">Tune for</label>
+      <select id="goal" style="flex:0 1 220px"><option value="calls">Calls on speakers</option><option value="music">Music</option><option value="games">Games and films</option></select>
+      <button class="primary" id="check-run">Run full check</button>
+      <button id="ask" disabled>Ask Claude</button>
+      <button id="copy-report" disabled>Copy report</button>
+    </div>
+    <ul class="findings" id="findings"></ul>
+    <div id="resp-wrap" hidden>
+      <svg class="resp" id="resp" viewBox="0 0 640 230" role="img" aria-label="Speaker response by frequency"></svg>
+      <p class="dim">Response in dB against the midrange, 20 Hz to 20 kHz. Grey points were too close to the room noise to trust.</p>
+    </div>
+    <textarea id="report-box" readonly hidden aria-label="Report text"></textarea>
+    <div class="answer" id="answer" hidden>
+      <p id="ans-summary"></p>
+      <ol id="ans-advice"></ol>
+      <div id="ans-eq" hidden>
+        <p><strong id="ans-eq-name"></strong> <span class="dim" id="ans-eq-pre"></span></p>
+        <table><thead><tr><th>Filter</th><th>Frequency</th><th>Gain</th><th>Q</th></tr></thead><tbody id="ans-eq-rows"></tbody></table>
+        <div class="row" style="margin-top:8px"><button class="primary" id="eq-save">Save and apply this EQ</button><span class="dim">Run the check again afterwards to see the difference.</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <label for="eq-sel">Saved EQ profiles</label>
+      <select id="eq-sel" style="flex:0 1 260px"></select>
+      <button id="eq-apply">Apply</button>
+      <button id="eq-off">Turn EQ off</button>
+    </div>
+  </section>
 
   <section aria-labelledby="h-edi">
     <h2 id="h-edi">Edifier speakers <span class="pill" id="bt-pill">…</span></h2>
@@ -222,6 +270,10 @@ async function refresh() {
   $("bt-toggle").hidden = !bt;
   if (bt) $("bt-toggle").textContent = bt.connected ? "Disconnect Bluetooth" : "Connect Bluetooth";
   $("edi-eq").disabled = !s.tools.some(t => t.id === "easyeffects" && t.installed);
+
+  pill($("eq-pill"), s.eq.active ? "EQ: " + s.eq.active : "No EQ", s.eq.active ? "good" : "");
+  fillSelect($("eq-sel"), s.eq.profiles.length ? s.eq.profiles.map(p => ({ value: p.name, label: p.name })) : [{ value: "", label: "None saved yet" }], s.eq.active || null);
+  $("eq-apply").disabled = !s.eq.profiles.length; $("eq-off").disabled = !s.eq.active;
 
   const sig = JSON.stringify(s.tools);
   if ($("tools").dataset.sig !== sig) {
@@ -387,6 +439,63 @@ $("echo-run").onclick = async () => {
   } catch (e) { $("echo-verdict").textContent = "The test did not finish."; }
   btn.disabled = false; btn.textContent = "Run echo test"; refresh();
 };
+
+/* ---------- setup assistant: measure, judge, ask Claude, EQ profiles ---------- */
+let lastCheck = null, lastEq = null;
+const SVG = "http://www.w3.org/2000/svg";
+function svgEl(name, attrs, text) { const e = document.createElementNS(SVG, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+function drawResponse(bands) {
+  const svg = $("resp"), X0 = 44, X1 = 630, Y0 = 12, Y1 = 196, LO = -30, HI = 15;
+  const x = hz => X0 + (Math.log10(hz / 20) / 3) * (X1 - X0), y = d => Y0 + (HI - Math.max(LO, Math.min(HI, d))) / (HI - LO) * (Y1 - Y0);
+  const kids = [];
+  for (const d of [10, 0, -10, -20, -30]) { kids.push(svgEl("line", { x1: X0, x2: X1, y1: y(d), y2: y(d), class: d === 0 ? "zero" : "grid" })); kids.push(svgEl("text", { x: X0 - 6, y: y(d) + 4, "text-anchor": "end" }, (d > 0 ? "+" : "") + d)); }
+  for (const hz of [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]) { kids.push(svgEl("line", { x1: x(hz), x2: x(hz), y1: Y0, y2: Y1, class: "grid" })); kids.push(svgEl("text", { x: x(hz), y: Y1 + 16, "text-anchor": "middle" }, hz >= 1000 ? hz / 1000 + "k" : hz)); }
+  const good = bands.filter(b => b.reliable);
+  if (good.length > 1) kids.push(svgEl("polyline", { class: "curve", points: good.map(b => x(b.hz).toFixed(1) + "," + y(b.rel).toFixed(1)).join(" ") }));
+  for (const b of bands) kids.push(svgEl("circle", { cx: x(b.hz), cy: y(b.rel), r: 3, class: b.reliable ? "pt" : "pt off" }));
+  svg.replaceChildren(...kids);
+}
+function showFindings(list) {
+  const kind = { good: "good", warn: "warn", bad: "bad", info: "" }, word = { good: "OK", warn: "Check", bad: "Fix", info: "Note" };
+  $("findings").replaceChildren(...list.map(f => { const li = document.createElement("li"), p = document.createElement("span"), t = document.createElement("span");
+    p.className = "pill " + (kind[f.level] || ""); p.textContent = word[f.level] || "Note"; t.textContent = f.text; li.append(p, t); return li; }));
+}
+$("check-run").onclick = async () => {
+  const btn = $("check-run"); btn.disabled = true; btn.textContent = "Measuring… about 35 s, stay quiet";
+  $("answer").hidden = true; $("report-box").hidden = true;
+  try {
+    const r = await api("/api/act", { action: "check", arg: $("goal").value });
+    lastCheck = r; showFindings(r.findings || []);
+    const m = r.measure || {};
+    if (m.error) showFindings([{ level: "bad", text: m.error }].concat(r.findings || []));
+    $("resp-wrap").hidden = !m.bands; if (m.bands) drawResponse(m.bands);
+    $("ask").disabled = $("copy-report").disabled = !r.report;
+  } catch (e) { showFindings([{ level: "bad", text: "The check did not finish." }]); }
+  btn.disabled = false; btn.textContent = "Run full check"; refresh();
+};
+$("copy-report").onclick = async () => {
+  try { await navigator.clipboard.writeText(lastCheck.report); $("copy-report").textContent = "Copied"; setTimeout(() => $("copy-report").textContent = "Copy report", 1500); }
+  catch (e) { const b = $("report-box"); b.value = lastCheck.report; b.hidden = false; b.select(); }
+};
+$("ask").onclick = async () => {
+  const btn = $("ask"); btn.disabled = true; btn.textContent = "Asking Claude… up to a minute";
+  let r; try { r = await api("/api/act", { action: "ask" }); } catch (e) { r = { error: "No answer came back." }; }
+  btn.disabled = false; btn.textContent = "Ask Claude";
+  $("answer").hidden = false; $("ans-eq").hidden = true; lastEq = null;
+  if (r.error) { $("ans-summary").textContent = r.error + (r.raw ? " " + r.raw : ""); $("ans-advice").replaceChildren(); return; }
+  $("ans-summary").textContent = r.summary;
+  $("ans-advice").replaceChildren(...(r.advice || []).map(a => { const li = document.createElement("li"); li.textContent = a; li.style.display = "list-item"; return li; }));
+  if (r.eq && r.eq.filters.length) {
+    lastEq = r.eq; $("ans-eq").hidden = false;
+    $("ans-eq-name").textContent = "Proposed EQ: " + r.eq.name; $("ans-eq-pre").textContent = "preamp " + r.eq.preamp + " dB";
+    const names = { peaking: "Peak", lowshelf: "Low shelf", highshelf: "High shelf" };
+    $("ans-eq-rows").replaceChildren(...r.eq.filters.map(f => { const tr = document.createElement("tr");
+      [names[f.type] || f.type, f.freq + " Hz", (f.gain > 0 ? "+" : "") + f.gain + " dB", f.q].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.append(td); }); return tr; }));
+  }
+};
+$("eq-save").onclick = async () => { if (lastEq) { const r = await act("eq-save-apply", lastEq); $("ans-eq-pre").textContent = r.ok ? "saved and applied" : (r.error || "could not apply"); } };
+$("eq-apply").onclick = () => { if ($("eq-sel").value) act("eq-apply", $("eq-sel").value); };
+$("eq-off").onclick = () => act("eq-off");
 
 refresh(); listDevices(); setInterval(refresh, 3000);
 </script>

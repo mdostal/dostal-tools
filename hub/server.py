@@ -22,6 +22,8 @@ import tempfile
 import time
 from pathlib import Path
 
+import setup
+
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("DOSTAL_TOOLS_PORT", "47800"))
 ROOT = Path(__file__).resolve().parent
@@ -34,6 +36,7 @@ EC_UNIT = "echo-cancel.service"
 EC_SOURCE = "echo-cancel-source"
 EC_CONF = REPO / "echo-cancel" / "echo-cancel.conf"
 SOUNDS = Path("/usr/share/sounds/alsa")
+LAST = {}      # result of the most recent full check
 CLIPS = {"left": "Front_Left.wav", "right": "Front_Right.wav", "center": "Front_Center.wav", "noise": "Noise.wav"}
 
 # Open-source tools the page can launch. `pkg` is the Arch package to install when it is missing.
@@ -115,7 +118,7 @@ def status():
         "camera": cam,
         "echo": {"active": run(["systemctl", "--user", "is-active", EC_UNIT])[1] == "active",
                  "source": EC_SOURCE, "isDefault": dsrc == EC_SOURCE},
-        "sinks": sinks, "sources": sources, "jacks": jacks, "bluetooth": edifier(),
+        "sinks": sinks, "sources": sources, "jacks": jacks, "bluetooth": edifier(), "eq": setup.eq_state(),
         "tools": [{"id": t["id"], "name": t["name"], "what": t["what"], "pkg": t["pkg"],
                    "installed": tool_installed(t)} for t in TOOLS],
     }
@@ -220,6 +223,30 @@ def act(action, arg):
         return {"ok": True}
     if action == "echo-test":
         return echo_test()
+    if action == "check":            # measure, judge and build the report an LLM can read
+        goal = arg if arg in setup.GOALS else "calls"
+        mic = raw_mic()
+        m = setup.measure(mic, TMP) if mic else {"error": "No microphone found to record from."}
+        echo = echo_test()
+        st = status()
+        findings = setup.judge(st, m, echo)
+        others = sorted({i.get("properties", {}).get("application.name") or "an app" for i in pactl_json("sink-inputs")
+                         if not i.get("corked") and i.get("properties", {}).get("application.name") != "paplay"})
+        if others:
+            findings.insert(0, {"level": "warn", "text": "Other sound was playing during the test (" + ", ".join(others) + "). Pause it for a cleaner measurement."})
+        LAST.update(measure=m, echo=echo, findings=findings, report=setup.report(st, m, echo, findings, goal))
+        return dict(LAST)
+    if action == "ask":
+        if not LAST.get("report"):
+            return {"error": "Run the check first."}
+        return setup.ask(LAST["report"], TMP)
+    if action == "eq-save-apply":
+        profile = setup.eq_save(arg)
+        return setup.eq_apply(profile["name"])
+    if action == "eq-apply":
+        return setup.eq_apply(str(arg))
+    if action == "eq-off":
+        return setup.eq_off()
     return {"ok": False, "error": "unknown action"}
 
 

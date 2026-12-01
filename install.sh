@@ -8,6 +8,7 @@ ln -sfn "$R/camera-flip/camera-flipd"    /pantheon/bin/camera-flipd
 mkdir -p ~/.config/systemd/user/pipewire.service.wants ~/.local/share/applications ~/.local/share/plasma/plasmoids
 ln -sfn "$R/hub/dostal-tools.service"        ~/.config/systemd/user/dostal-tools.service
 ln -sfn "$R/hub/dostal-tools.desktop"        ~/.local/share/applications/dostal-tools.desktop
+ln -sfn "$R/hub/speaker-eq.service"           ~/.config/systemd/user/speaker-eq.service
 ln -sfn "$R/echo-cancel/echo-cancel.service" ~/.config/systemd/user/echo-cancel.service
 ln -sfn "$R/echo-cancel/echo-cancel.service" ~/.config/systemd/user/pipewire.service.wants/echo-cancel.service
 ln -sfn "$R/camera-flip/plasmoid/com.dragon.camera" ~/.local/share/plasma/plasmoids/com.dragon.camera

@@ -1,0 +1,9 @@
+[Unit]
+Description=Speaker EQ profile (dostal-tools): a PipeWire sink that equalizes into the real output
+After=pipewire.service wireplumber.service
+PartOf=pipewire.service
+
+[Service]
+ExecStart=/usr/bin/pipewire -c /pantheon/etc/dostal-tools/eq/active.conf
+Restart=on-failure
+RestartSec=3
