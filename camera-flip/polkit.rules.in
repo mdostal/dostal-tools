@@ -1,8 +1,9 @@
-// Lets mdostal start and stop camera-flip.service (the panel toggle) without a password.
+// Template: installed as /etc/polkit-1/rules.d/49-camera-flip.rules.
+// Lets @USER@ start and stop camera-flip.service (the panel toggle) without a password.
 polkit.addRule(function (action, subject) {
     if (action.id == "org.freedesktop.systemd1.manage-units" &&
         action.lookup("unit") == "camera-flip.service" &&
-        subject.user == "mdostal") {
+        subject.user == "@USER@") {
         var verb = action.lookup("verb");
         if (verb == "start" || verb == "stop" || verb == "restart") return polkit.Result.YES;
     }

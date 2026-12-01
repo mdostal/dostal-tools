@@ -1,4 +1,0 @@
-# The BRIO is mounted upside down. Apps must use "BRIO (flipped)" (/dev/video10, fed by camera-flip.service).
-# Dropping the uaccess tag leaves the raw BRIO nodes root:video 0660, so desktop apps cannot open or list them.
-# Undo: delete this file, then `udevadm control --reload && udevadm trigger -s video4linux`.
-SUBSYSTEM=="video4linux", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="085e", TAG-="uaccess"

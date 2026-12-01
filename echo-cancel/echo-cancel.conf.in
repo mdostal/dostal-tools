@@ -1,6 +1,7 @@
-# Echo-cancelled microphone for calls on speakers (run by echo-cancel.service as its own PipeWire client,
-# so the main PipeWire never needs a restart). Takes the BRIO mic, removes whatever the default speakers
-# are playing (monitor.mode), and offers the result as "BRIO mic (echo cancelled)".
+# Template: install.sh writes this to ~/.config/dostal-tools/echo-cancel.conf with the microphone to clean up.
+# Echo-cancelled microphone for calls on speakers, run by echo-cancel.service as its own PipeWire client
+# (so the main PipeWire never needs a restart). It takes the microphone, removes whatever the default
+# output is playing (monitor.mode), and offers the result as a new microphone.
 context.properties = { log.level = 2 }
 context.spa-libs = {
     audio.convert.* = audioconvert/libspa-audioconvert
@@ -17,11 +18,11 @@ context.modules = [
             monitor.mode = true
             capture.props = {
                 node.name = "echo-cancel-capture"
-                target.object = "alsa_input.usb-046d_Logitech_BRIO_6210A453-03.analog-stereo"
+                target.object = "@MIC@"
             }
             source.props = {
                 node.name = "echo-cancel-source"
-                node.description = "BRIO mic (echo cancelled)"
+                node.description = "@MIC_LABEL@"
             }
             sink.props = { node.name = "echo-cancel-reference" }
         }

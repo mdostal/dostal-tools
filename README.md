@@ -1,57 +1,77 @@
 # dostal-tools
 
-Desktop audio and video tools for a Linux PC running PipeWire and KDE Plasma 6. They were written for one
-machine, so some paths and device names are specific to it (see "Adapting it" below).
+Free, open-source desktop audio and video tools for Linux with PipeWire. Check a setup before a call, fix
+an upside-down webcam, cancel speaker echo, and measure and equalize desk speakers. MIT licensed.
 
 ## What is in here
 
-**hub/** is a local web page for checking a setup before a call and for tuning it.
+**hub/** is a local web page for checking and tuning a setup.
 
 - Camera: live preview as callers see it, with resolution and frame rate.
 - Speakers: output picker, volume, spoken left/right, tones, a 20 Hz to 20 kHz sweep, bass steps, pink
-  noise and a phase check.
+  noise and a phase check. Shows which jacks are plugged in.
 - Microphone: default-mic picker, level meter, record and play back.
 - Echo: plays test sound and measures how much of it the plain and the echo-cancelled mic pick up.
 - Setup assistant: measures room noise, each speaker and a third-octave response through the
-  microphone, lists findings in plain language, and can send the report to the `claude` CLI for advice
-  and a proposed speaker EQ. EQ profiles run as a PipeWire filter-chain sink and can be exported as
-  EasyEffects presets.
-- Tools: buttons that open pavucontrol, EasyEffects, qpwgraph, pw-top, alsamixer and the Plasma sound
-  and Bluetooth settings.
+  microphone, lists findings in plain language, and can send the report to the `claude` CLI (or copy it
+  for any assistant) for advice and a proposed speaker EQ. EQ profiles run as a PipeWire filter-chain
+  sink and can be exported as EasyEffects presets.
+- Bluetooth speakers: connect or disconnect paired ones.
+- Tools: buttons that open pavucontrol, EasyEffects, qpwgraph, pw-top, alsamixer and the KDE sound and
+  Bluetooth settings, when they are installed.
 
 The page is served on `127.0.0.1:47800` only. Every API call needs a token the server hands to the page,
 and the server runs a fixed list of actions, never arbitrary commands.
 
-**camera-flip/** gives a webcam that is mounted upside down a right-way-up virtual camera
-(v4l2loopback). A small daemon stays attached to the loopback device so every app always sees the
-flipped camera, and it only opens the real camera while an app is reading. It includes the systemd unit,
-a udev rule that hides the raw camera from desktop apps, a polkit rule for a passwordless toggle, and a
-Plasma panel widget.
+**camera-flip/** gives a webcam that is mounted upside down a corrected virtual camera (v4l2loopback). A
+small daemon stays attached to the loopback device so every app always sees the corrected camera, and it
+only opens the real camera while an app is reading. It comes with a system unit, a udev rule that hides
+the raw camera from desktop apps (so nothing can grab it and block the corrected one), a polkit rule for
+a passwordless on/off, and a KDE Plasma 6 panel widget.
 
 **echo-cancel/** is a PipeWire echo-cancelled microphone (WebRTC) run as a user service, for calls on
-speakers.
+speakers without a headset.
 
 ## Requirements
 
-Python 3 with numpy, PipeWire with pipewire-pulse (`pactl`, `paplay`, `pw-record`), ffmpeg, and
-v4l2loopback for the camera part. Optional: EasyEffects, qpwgraph, pavucontrol, the `claude` CLI.
+- Python 3 with numpy
+- PipeWire with pipewire-pulse (`pactl`, `paplay`, `pw-record`) and alsa-utils (for the spoken test clips)
+- ffmpeg and v4l2loopback (camera-flip only)
+- Optional: EasyEffects, qpwgraph, pavucontrol, bluez, the `claude` CLI, KDE Plasma 6 for the widget
 
 ## Install
 
+Clone it anywhere and run the installer from the checkout. It links things into place, so keep the
+checkout where it is.
+
 ```sh
-./install.sh            # user-level links and services
-./install.sh --system   # also the camera service, udev and polkit rules (uses sudo)
+./install.sh            # hub page, echo-cancelled mic, speaker EQ service, Plasma widget
+./install.sh --system   # also camera-flip (uses sudo)
 dostal-tools            # open the page
+./install.sh --uninstall
 ```
 
-## Adapting it
+Settings are environment variables read by the installer:
 
-- Paths assume the checkout lives at `/pantheon/code/dostal-tools` and that `/pantheon/bin` is on `PATH`.
-  They appear in `install.sh`, the `.service` files and the Plasma widget.
-- `camera-flip/camera-flipd` and the udev rule name one Logitech BRIO (USB id `046d:085e`). Change
-  `CAMERA_FLIP_SRC` and the rule for another camera.
-- `echo-cancel/echo-cancel.conf` names the microphone to clean up in `target.object`.
-- The polkit rule and the camera unit name the user account.
+| Variable | Meaning | Default |
+|---|---|---|
+| `BIN_DIR` | where the `dostal-tools` and `camera-flip` commands are linked | `~/.local/bin` |
+| `DOSTAL_MIC` | PipeWire name of the microphone to echo-cancel | the current default mic |
+| `DOSTAL_MIC_LABEL` | name apps show for the cleaned mic | `Microphone (echo cancelled)` |
+| `CAMERA_FLIP_SRC` | the real camera, a `/dev/v4l/by-id/...` path | the first camera found |
+| `CAMERA_FLIP_HIDE` | `0` keeps the real camera visible to apps | `1` |
+| `SUDO` | command used for the root steps | `sudo` |
+
+Your settings live in `~/.config/dostal-tools/`: the echo canceller's config, saved EQ profiles, and an
+optional `env` file for the hub (`TMPDIR`, `DOSTAL_TOOLS_PORT`). Camera settings are in
+`/etc/camera-flip.conf`: source, loopback device, size, frame rate and the ffmpeg filter. The default
+filter is `hflip,vflip` (rotate 180 degrees); use `transpose=1` or `transpose=2` for a sideways camera.
+
+## Using the flipped camera
+
+In each call app, pick the camera named "Flipped camera" (the label comes from
+`/etc/modprobe.d/v4l2loopback.conf`). Apps cache their camera list, so one that was already running may
+need a restart the first time. The real camera's light only comes on while an app is reading.
 
 ## Measurement caveat
 
@@ -60,4 +80,4 @@ channel, missing bass or a large peak. It is not a calibrated measurement.
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).

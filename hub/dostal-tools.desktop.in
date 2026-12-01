@@ -2,7 +2,7 @@
 Type=Application
 Name=Dostal Tools
 Comment=Test and set up camera, speakers and microphone
-Exec=/pantheon/bin/dostal-tools
+Exec=@BIN@/dostal-tools
 Icon=audio-card
 Categories=AudioVideo;Settings;
 Terminal=false

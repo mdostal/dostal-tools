@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
-"""camera-flipd: keeps "BRIO (flipped)" (/dev/video10, v4l2loopback) alive as a normal camera.
+"""camera-flipd: keeps a rotated copy of a webcam alive as a normal camera (v4l2loopback).
 
-The BRIO is mounted upside down. This daemon stays attached to the loopback device as its writer,
-so every app always sees "BRIO (flipped)" as a camera. The real BRIO is only opened (LED on) while
-an app is actually reading the flipped camera; ffmpeg rotates the picture 180 degrees.
+For a webcam that is mounted upside down or sideways. The daemon stays attached to the loopback device as
+its writer, so every app always sees the corrected camera. The real camera is only opened (LED on) while
+an app is actually reading the corrected one; ffmpeg applies the transform.
 
-State for the panel widget is written to $CAMERA_FLIP_STATE (idle | live | busy).
+Settings come from the environment (the system unit reads /etc/camera-flip.conf):
+  CAMERA_FLIP_SRC     real camera, e.g. /dev/v4l/by-id/usb-...-video-index0 (default: the first one found)
+  CAMERA_FLIP_DEV     loopback device (default /dev/video10)
+  CAMERA_FLIP_SIZE    WIDTHxHEIGHT (default 1920x1080)        CAMERA_FLIP_FPS  (default 30)
+  CAMERA_FLIP_FILTER  ffmpeg video filter (default hflip,vflip = rotate 180 degrees)
+  CAMERA_FLIP_INPUT   capture format asked of the camera (default mjpeg)
+  CAMERA_FLIP_STATE   file the daemon writes its state to (idle | live | busy)
 """
 import fcntl
+import glob
 import os
 import select
 import signal
@@ -17,14 +24,29 @@ import sys
 import threading
 import time
 
-DEV = os.environ.get("CAMERA_FLIP_DEV", "/dev/video10")
-SRC = os.environ.get("CAMERA_FLIP_SRC", "/dev/v4l/by-id/usb-046d_Logitech_BRIO_6210A453-video-index0")
+DEV = os.environ.get("CAMERA_FLIP_DEV") or "/dev/video10"
 STATE = os.environ.get("CAMERA_FLIP_STATE") or os.path.join(
     os.environ.get("XDG_RUNTIME_DIR", "/run"), "camera-flip.state")
-W, H, FPS = 1920, 1080, 30
+W, H = (int(v) for v in (os.environ.get("CAMERA_FLIP_SIZE") or "1920x1080").lower().split("x"))
+FPS = int(os.environ.get("CAMERA_FLIP_FPS") or 30)
+FILTER = os.environ.get("CAMERA_FLIP_FILTER") or "hflip,vflip"
+INPUT = os.environ.get("CAMERA_FLIP_INPUT") or "mjpeg"
 FRAME = W * H * 3 // 2          # yuv420p
-LINGER = 3.0                    # seconds to keep the BRIO on after the last reader leaves
-RETRY = 3.0                     # seconds between attempts when the BRIO cannot be opened
+LINGER = 3.0                    # seconds to keep the camera on after the last reader leaves
+RETRY = 3.0                     # seconds between attempts when the camera cannot be opened
+
+
+def find_source():
+    """The configured camera, or the first real capture device that is not the loopback itself."""
+    src = os.environ.get("CAMERA_FLIP_SRC")
+    if src and src != "auto":
+        return src
+    loop = os.path.realpath(DEV)
+    for path in sorted(glob.glob("/dev/v4l/by-id/*-video-index0")):
+        if os.path.realpath(path) != loop:
+            return path
+    return None
+
 
 VIDIOC_S_FMT = 0xC0D05605
 VIDIOC_SUBSCRIBE_EVENT = 0x4020565A
@@ -64,9 +86,13 @@ class Flipper:
 
     # ---- the real camera -------------------------------------------------------------------
     def start_camera(self):
-        cmd = ["/usr/bin/ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin",
-               "-f", "v4l2", "-input_format", "mjpeg", "-video_size", f"{W}x{H}", "-framerate", str(FPS),
-               "-i", SRC, "-vf", "hflip,vflip", "-pix_fmt", "yuv420p", "-f", "rawvideo", "pipe:1"]
+        src = find_source()
+        if not src:
+            self.proc = subprocess.Popen(["false"], stdout=subprocess.PIPE)     # nothing plugged in: retry later
+            return
+        cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin",
+               "-f", "v4l2", "-input_format", INPUT, "-video_size", f"{W}x{H}", "-framerate", str(FPS),
+               "-i", src, "-vf", FILTER, "-pix_fmt", "yuv420p", "-f", "rawvideo", "pipe:1"]
         self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=0)
         try:
             fcntl.fcntl(self.proc.stdout.fileno(), 1031, 1 << 20)   # F_SETPIPE_SZ
@@ -147,7 +173,7 @@ class Flipper:
         poller = select.poll()
         poller.register(self.fd, select.POLLPRI)
         set_state("idle")
-        log(f"camera-flipd: {DEV} ready, source {SRC}")
+        log(f"camera-flipd: {DEV} ready, source {find_source() or 'none found yet'}, {W}x{H}@{FPS}, filter {FILTER}")
         while not self.stop:
             if poller.poll(100):
                 self.read_events()
@@ -160,7 +186,7 @@ class Flipper:
                 wanted = True
             if wanted:
                 if self.proc is not None and self.proc.poll() is not None:
-                    log(f"camera-flipd: ffmpeg exited ({self.proc.returncode}); is another app using the BRIO directly?")
+                    log(f"camera-flipd: ffmpeg exited ({self.proc.returncode}); is the camera unplugged or open in another app?")
                     self.stop_camera()
                     self.next_try = now + RETRY
                     set_state("busy")
@@ -168,7 +194,7 @@ class Flipper:
                     self.start_camera()
                     self.last_frame = 0.0
                 if now - self.last_frame > 0.3:
-                    self.black()            # keep readers fed while the BRIO starts or is unavailable
+                    self.black()            # keep readers fed while the camera starts or is unavailable
                 elif self.proc is not None:
                     set_state("live")
             elif self.proc is not None:

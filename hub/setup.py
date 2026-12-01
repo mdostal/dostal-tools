@@ -1,7 +1,7 @@
 """Setup assistant for the hub: measure the speakers through the microphone, judge the result, hand a
 report to an LLM for a proposed fix, and keep speaker EQ profiles (a PipeWire filter-chain sink).
 
-The microphone is whatever the echo canceller listens to (a webcam mic here), so the response curve is a
+The microphone is whatever the echo canceller listens to (usually a webcam or desk mic), so the curve is a
 rough guide: good for spotting a dead channel, missing bass or a harsh peak, not for precision tuning.
 """
 import glob
@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 
 SR = 48000
-STATE = Path(os.environ.get("DOSTAL_TOOLS_STATE", "/pantheon/etc/dostal-tools"))
+STATE = Path(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")) / "dostal-tools"
 EQ_DIR = STATE / "eq"
 EQ_UNIT = "speaker-eq.service"
 EQ_SINK = "speaker-eq"
@@ -193,7 +193,7 @@ def judge(st, m, echo):
         add("bad", "The default output is muted.")
     jack = next((j for j in st["jacks"] if j["desc"] == "Line Out"), None)
     if sink and "analog" in sink["name"] and jack and not jack["plugged"]:
-        add("bad", "The output is the motherboard line out, but nothing is plugged into that jack.")
+        add("bad", "The output is the line out, but nothing is plugged into that jack.")
     if not st["echo"]["active"]:
         add("warn", "The echo canceller is off. On speakers, callers will hear themselves.")
     elif not st["echo"]["isDefault"]:
@@ -212,9 +212,9 @@ def judge(st, m, echo):
         if m["left"] < quiet and m["right"] < quiet:
             add("bad", "The microphone heard neither speaker. Check the output device and the cable.")
         elif m["left"] < quiet:
-            add("bad", "The left speaker is silent. Check the white plug and the link cable between the speakers.")
+            add("bad", "The left speaker is silent. Check its cable and the link between the two speakers.")
         elif m["right"] < quiet:
-            add("bad", "The right speaker is silent. Check the red plug and the link cable between the speakers.")
+            add("bad", "The right speaker is silent. Check its cable and the link between the two speakers.")
         elif abs(m["balance"]) > 4:
             side = "left" if m["balance"] > 0 else "right"
             add("info", f"The {side} speaker measures {abs(m['balance']):.0f} dB louder at the microphone. That is normal if the mic sits closer to it; otherwise check placement.")
@@ -255,12 +255,12 @@ def report(st, m, echo, findings, goal):
     for s in st["sources"]:
         lines.append(f"- Input{' (default)' if s['default'] else ''}: {s['desc']} [{s['name']}] volume {s['volume']}%")
     lines.append("- Jacks: " + ", ".join(f"{j['desc']} {'plugged' if j['plugged'] else 'empty'}" for j in st["jacks"]))
-    bt = st.get("bluetooth")
-    lines.append(f"- Bluetooth speaker: {bt['name'] + (' connected' if bt['connected'] else ' paired, not connected') if bt else 'none'}")
+    bt = st.get("bluetooth") or []
+    lines.append("- Bluetooth audio devices: " + (", ".join(f"{d['name']} ({'connected' if d['connected'] else 'paired, not connected'})" for d in bt) or "none"))
     lines.append(f"- Echo canceller (PipeWire webrtc, monitor mode): {'on' if st['echo']['active'] else 'off'}, default mic: {'yes' if st['echo']['isDefault'] else 'no'}")
     lines.append(f"- Speaker EQ profile active: {st['eq']['active'] or 'none'}")
     if m and not m.get("error"):
-        lines += ["", "## Measurement", f"Microphone used: {m['mic']} (a webcam microphone about arm's length from the speakers, not a calibrated measurement mic).",
+        lines += ["", "## Measurement", f"Microphone used: {m['mic']} (an ordinary desk or webcam microphone, not a calibrated measurement mic).",
                   f"- Room noise: {m['floor']} dBFS", f"- Pink noise, left only: {m['left']} dBFS; right only: {m['right']} dBFS",
                   f"- Sweep midrange level: {m['level']} dBFS; clipped: {'yes' if m['clipped'] else 'no'}", "",
                   "Third-octave response from a 20 Hz to 20 kHz sweep, dB relative to the 250 Hz to 4 kHz median (speaker + room + mic combined):"]
@@ -277,7 +277,7 @@ PROMPT = """You are helping set up desktop audio on a Linux PC (PipeWire). Below
 test tool. Advise the owner and propose a speaker EQ.
 
 Rules for the EQ:
-- The curve comes from a webcam microphone, so treat it as a rough guide. Correct broad trends only.
+- The curve comes from an uncalibrated microphone, so treat it as a rough guide. Correct broad trends only.
 - Prefer cuts to boosts. No boost above +4 dB, no cut below -10 dB, at most 8 filters, Q between 0.4 and 4.
 - Do not boost below the frequency where usable bass starts, and ignore bands marked as at the noise floor.
 - Set preamp to minus the largest boost (0 if there are no boosts).

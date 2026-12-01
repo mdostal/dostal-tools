@@ -1,4 +1,4 @@
-// Camera Flip: a panel toggle for /pantheon/bin/camera-flip.
+// Camera Flip: a panel toggle for the camera-flip command. install.sh fills in @CAMERA_FLIP@.
 // Label, icon and tooltip all come from `camera-flip status --json`, so wording changes need no QML edit
 // (plasmashell caches QML until it restarts).
 import QtQuick
@@ -11,7 +11,7 @@ import org.kde.kirigami as Kirigami
 
 PlasmoidItem {
     id: root
-    readonly property string ctl: "/pantheon/bin/camera-flip"
+    readonly property string ctl: "@CAMERA_FLIP@"
     property string camState: "unknown"
     property string label: "Cam ?"
     property string iconName: "camera-off"

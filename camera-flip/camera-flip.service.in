@@ -1,0 +1,23 @@
+# Template: install.sh --system fills in @USER@ and @REPO@ and installs it as /etc/systemd/system/camera-flip.service.
+[Unit]
+Description=Corrected virtual camera (camera-flipd): powers the real camera only while an app reads it
+After=systemd-modules-load.service systemd-udevd.service
+RequiresMountsFor=@REPO@
+
+[Service]
+User=@USER@
+# video: the only way to open the raw camera once the hide rule has removed desktop access to it.
+SupplementaryGroups=video
+RuntimeDirectory=camera-flip
+Environment=CAMERA_FLIP_STATE=/run/camera-flip/state
+EnvironmentFile=-/etc/camera-flip.conf
+ExecStart=/usr/bin/env python3 @REPO@/camera-flip/camera-flipd
+# Apps cache their camera list. A udev change event makes Chromium-based apps re-scan; a file created in
+# /dev/v4l/by-path makes Firefox re-scan. Runs as root ("+") after the camera appears and after it goes away.
+ExecStartPost=+/bin/sh -c 'sleep 1; d=$${CAMERA_FLIP_DEV:-/dev/video10}; udevadm trigger --action=change $$d; mkdir -p /dev/v4l/by-path; : > /dev/v4l/by-path/.camera-flip-poke; rm -f /dev/v4l/by-path/.camera-flip-poke'
+ExecStopPost=+/bin/sh -c 'd=$${CAMERA_FLIP_DEV:-/dev/video10}; udevadm trigger --action=change $$d; mkdir -p /dev/v4l/by-path; : > /dev/v4l/by-path/.camera-flip-poke; rm -f /dev/v4l/by-path/.camera-flip-poke'
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

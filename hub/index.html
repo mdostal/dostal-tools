@@ -156,7 +156,7 @@ textarea { width: 100%; min-height: 160px; font: 12px var(--mono); background: v
 
   <section aria-labelledby="h-setup">
     <h2 id="h-setup">Setup assistant <span class="pill" id="eq-pill">…</span></h2>
-    <p class="dim">Measures the speakers through the microphone (about 35 seconds of test sound), judges the result, and can hand the report to Claude for advice and a speaker EQ. The webcam microphone makes this a rough guide, not a calibration. Pause other sound and stay quiet while it runs.</p>
+    <p class="dim">Measures the speakers through the microphone (about 35 seconds of test sound), judges the result, and can hand the report to Claude for advice and a speaker EQ. An ordinary desk or webcam microphone makes this a rough guide, not a calibration. Pause other sound and stay quiet while it runs.</p>
     <div class="row">
       <label for="goal">Tune for</label>
       <select id="goal" style="flex:0 1 220px"><option value="calls">Calls on speakers</option><option value="music">Music</option><option value="games">Games and films</option></select>
@@ -189,18 +189,12 @@ textarea { width: 100%; min-height: 160px; font: 12px var(--mono); background: v
     </div>
   </section>
 
-  <section aria-labelledby="h-edi">
-    <h2 id="h-edi">Edifier speakers <span class="pill" id="bt-pill">…</span></h2>
-    <ul>
-      <li><span><i class="dot" style="background:#d33"></i>Red: Monitor, flat sound. Best for calls.</span></li>
-      <li><span><i class="dot" style="background:#2a9d4a"></i>Green: Music, boosted.</span></li>
-      <li><span><i class="dot" style="background:#e8e8e8;border:1px solid var(--line)"></i>White: Customized, your own EQ stored in the speaker.</span></li>
-      <li><span class="dim">Blinking in any colour: the speaker is waiting for a Bluetooth connection. The wired input still plays.</span></li>
-    </ul>
-    <p class="dim">Press the knob to change mode. The white mode's EQ can only be edited with the EDIFIER ConneX phone app; there is no Linux version. To shape the sound from this PC, use EasyEffects.</p>
-    <div class="row">
-      <button id="edi-eq">Open EasyEffects</button>
-      <button id="bt-toggle" hidden>…</button>
+  <section aria-labelledby="h-bt" id="bt-section" hidden>
+    <h2 id="h-bt">Bluetooth speakers <span class="pill" id="bt-pill">…</span></h2>
+    <p class="dim">Bluetooth adds a delay that keeps shifting, which defeats echo cancelling. For calls on speakers, use a cable and disconnect Bluetooth here.</p>
+    <ul id="bt-list"></ul>
+    <div id="edifier" hidden>
+      <p class="dim">Edifier MR-series light: red is Monitor (flat, best for calls), green is Music (boosted), white is Customized (your own EQ, set with the EDIFIER ConneX phone app and stored in the speaker). Blinking means it is waiting for a Bluetooth connection; a wired input still plays. Press the knob to change mode.</p>
     </div>
   </section>
 
@@ -244,8 +238,9 @@ async function refresh() {
   const s = state;
 
   const cam = s.camera;
-  pill($("cam-pill"), cam.label || "?", cam.warning ? "bad" : cam.label === "Cam live" ? "good" : cam.state === "on" ? "" : "warn");
-  $("cam-tip").textContent = cam.warning || cam.tip || "";
+  pill($("cam-pill"), cam.installed ? cam.label || "?" : "No flip service", !cam.installed ? "" : cam.warning ? "bad" : cam.label === "Cam live" ? "good" : cam.state === "on" ? "" : "warn");
+  $("cam-tip").textContent = cam.installed ? cam.warning || cam.tip || "" : "";
+  $("cam-toggle").hidden = !cam.installed;
   $("cam-toggle").textContent = cam.state === "on" ? "Turn flipped camera off" : "Turn flipped camera on";
 
   const out = s.sinks.find(x => x.default);
@@ -267,11 +262,17 @@ async function refresh() {
   $("echo-toggle").textContent = e.active ? "Turn echo canceller off" : "Turn echo canceller on";
   $("echo-default").hidden = !(e.active && !e.isDefault);
 
-  const bt = s.bluetooth;
-  pill($("bt-pill"), !bt ? "Not paired" : bt.connected ? "Bluetooth connected" : "Bluetooth off, wired", bt && bt.connected ? "warn" : "");
-  $("bt-toggle").hidden = !bt;
-  if (bt) $("bt-toggle").textContent = bt.connected ? "Disconnect Bluetooth" : "Connect Bluetooth";
-  $("edi-eq").disabled = !s.tools.some(t => t.id === "easyeffects" && t.installed);
+  const bt = s.bluetooth || [], on = bt.filter(d => d.connected).length;
+  $("bt-section").hidden = !bt.length;
+  pill($("bt-pill"), on ? on + " connected" : "None connected", on ? "warn" : "");
+  $("edifier").hidden = !bt.some(d => /edifier/i.test(d.name));
+  const btSig = JSON.stringify(bt);
+  if ($("bt-list").dataset.sig !== btSig) {
+    $("bt-list").dataset.sig = btSig;
+    $("bt-list").replaceChildren(...bt.map(d => { const li = document.createElement("li"), n = document.createElement("span"), b = document.createElement("button");
+      n.textContent = d.name + (d.connected ? " (connected)" : ""); b.textContent = d.connected ? "Disconnect" : "Connect";
+      b.onclick = () => act(d.connected ? "bt-disconnect" : "bt-connect", d.mac); li.append(n, b); return li; }));
+  }
 
   pill($("eq-pill"), s.eq.active ? "EQ: " + s.eq.active : "No EQ", s.eq.active ? "good" : "");
   fillSelect($("eq-sel"), s.eq.profiles.length ? s.eq.profiles.map(p => ({ value: p.name, label: p.name })) : [{ value: "", label: "None saved yet" }], s.eq.active || null);
@@ -285,7 +286,7 @@ async function refresh() {
       d.className = "tool"; n.textContent = t.name; w.className = "dim"; w.textContent = t.what;
       b.textContent = t.installed ? "Open" : "Not installed"; b.disabled = !t.installed; b.onclick = () => act("launch", t.id);
       d.append(n, w, b);
-      if (!t.installed) { const c = document.createElement("code"); c.textContent = "sudo pacman -S " + t.pkg; d.append(c); }
+      if (!t.installed) { const c = document.createElement("span"); c.className = "dim"; c.textContent = "Usually in the package \"" + t.pkg + "\"."; d.append(c); }
       return d;
     }));
   }
@@ -297,8 +298,6 @@ let volTimer;
 $("vol").oninput = e => { $("vol-read").textContent = e.target.value + "%"; clearTimeout(volTimer); volTimer = setTimeout(() => act("volume", e.target.value), 120); };
 $("echo-toggle").onclick = () => act(state && state.echo.active ? "echo-off" : "echo-on");
 $("echo-default").onclick = () => act("default-source", state.echo.source);
-$("bt-toggle").onclick = () => act(state.bluetooth.connected ? "bt-disconnect" : "bt-connect");
-$("edi-eq").onclick = () => act("launch", "easyeffects");
 document.querySelectorAll("[data-say]").forEach(b => b.onclick = () => act("say", b.dataset.say));
 
 /* ---------- devices as the browser (and so call apps) sees them ---------- */
@@ -435,7 +434,7 @@ $("echo-run").onclick = async () => {
       $("echo-verdict").textContent = r.reduction == null
         ? "The echo canceller is off, so callers hear the speakers at the plain-mic level."
         : r.reduction >= 25 ? "Good: the canceller removes " + r.reduction + " dB of speaker sound. Callers should not hear themselves."
-        : r.reduction >= 10 ? "Partial: only " + r.reduction + " dB removed. Lower the speaker volume or check the speakers are wired, not on Bluetooth."
+        : r.reduction >= 10 ? "Partial: only " + r.reduction + " dB removed. Lower the speaker volume or check the speakers are on a cable, not Bluetooth."
         : "Not working: " + r.reduction + " dB removed. Check the output above is the one actually playing.";
     }
   } catch (e) { $("echo-verdict").textContent = "The test did not finish."; }

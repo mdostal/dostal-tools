@@ -1,0 +1,5 @@
+# Template: installed as /etc/udev/rules.d/72-camera-flip-hide-raw.rules with the real camera's USB ids.
+# Apps should only use the corrected camera that camera-flip.service feeds. Dropping the uaccess tag leaves
+# the raw camera's nodes root:video 0660, so desktop apps cannot open or list them.
+# Undo: delete the installed file, then `udevadm control --reload && udevadm trigger -s video4linux`.
+SUBSYSTEM=="video4linux", ATTRS{idVendor}=="@VENDOR@", ATTRS{idProduct}=="@PRODUCT@", TAG-="uaccess"

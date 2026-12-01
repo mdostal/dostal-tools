@@ -1,0 +1,10 @@
+# Template: install.sh fills in @REPO@.
+[Unit]
+Description=dostal-tools hub: local camera, speaker and microphone test page (127.0.0.1:47800)
+
+[Service]
+# Optional overrides, one VAR=value per line (for example TMPDIR or DOSTAL_TOOLS_PORT).
+EnvironmentFile=-%E/dostal-tools/env
+ExecStart=/usr/bin/env python3 @REPO@/hub/server.py
+Restart=on-failure
+RestartSec=3
