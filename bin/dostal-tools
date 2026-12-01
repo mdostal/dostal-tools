@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# dostal-tools: open the local AV test and setup page (hub/). Verbs: open (default) | stop | status
+unit=dostal-tools.service; url=http://127.0.0.1:${DOSTAL_TOOLS_PORT:-47800}/
+case "${1:-open}" in
+  open)
+    systemctl --user start "$unit" || { echo "could not start $unit (run install.sh once)" >&2; exit 1; }
+    for _ in $(seq 20); do curl -fs -o /dev/null "$url" && break; sleep 0.2; done
+    xdg-open "$url" >/dev/null 2>&1 & ;;
+  stop)   systemctl --user stop "$unit" ;;
+  status) systemctl --user is-active "$unit"; echo "$url" ;;
+  *) echo "usage: dostal-tools [open|stop|status]" >&2; exit 2 ;;
+esac

@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""camera-flipd: keeps "BRIO (flipped)" (/dev/video10, v4l2loopback) alive as a normal camera.
+
+The BRIO is mounted upside down. This daemon stays attached to the loopback device as its writer,
+so every app always sees "BRIO (flipped)" as a camera. The real BRIO is only opened (LED on) while
+an app is actually reading the flipped camera; ffmpeg rotates the picture 180 degrees.
+
+State for the panel widget is written to $CAMERA_FLIP_STATE (idle | live | busy).
+"""
+import fcntl
+import os
+import select
+import signal
+import struct
+import subprocess
+import sys
+import threading
+import time
+
+DEV = os.environ.get("CAMERA_FLIP_DEV", "/dev/video10")
+SRC = os.environ.get("CAMERA_FLIP_SRC", "/dev/v4l/by-id/usb-046d_Logitech_BRIO_6210A453-video-index0")
+STATE = os.environ.get("CAMERA_FLIP_STATE") or os.path.join(
+    os.environ.get("XDG_RUNTIME_DIR", "/run"), "camera-flip.state")
+W, H, FPS = 1920, 1080, 30
+FRAME = W * H * 3 // 2          # yuv420p
+LINGER = 3.0                    # seconds to keep the BRIO on after the last reader leaves
+RETRY = 3.0                     # seconds between attempts when the BRIO cannot be opened
+
+VIDIOC_S_FMT = 0xC0D05605
+VIDIOC_SUBSCRIBE_EVENT = 0x4020565A
+VIDIOC_DQEVENT = 0x80885659
+EVENT_CLIENT_USAGE = 0x08000000 + 0x08E00000 + 1   # V4L2_EVENT_PRI_CLIENT_USAGE
+BUF_TYPE_VIDEO_OUTPUT = 2
+BLACK = bytes([16]) * (W * H) + bytes([128]) * (W * H // 2)
+
+
+def log(msg):
+    print(msg, file=sys.stderr, flush=True)
+
+
+def set_state(s):
+    try:
+        tmp = STATE + ".tmp"
+        with open(tmp, "w") as f:
+            f.write(s + "\n")
+        os.replace(tmp, STATE)
+    except OSError:
+        pass
+
+
+class Flipper:
+    def __init__(self):
+        self.fd = os.open(DEV, os.O_RDWR)
+        pix = struct.pack("12I", W, H, 0x32315559, 1, W, FRAME, 8, 0, 0, 0, 0, 0)   # 'YU12', progressive, sRGB
+        fcntl.ioctl(self.fd, VIDIOC_S_FMT, struct.pack("I4x", BUF_TYPE_VIDEO_OUTPUT) + pix.ljust(200, b"\0"))
+        fcntl.ioctl(self.fd, VIDIOC_SUBSCRIBE_EVENT, struct.pack("8I", EVENT_CLIENT_USAGE, 0, 0, 0, 0, 0, 0, 0))
+        os.write(self.fd, BLACK)            # first frame makes the device a capture device
+        self.proc = None
+        self.readers = False
+        self.last_frame = 0.0
+        self.last_reader = 0.0
+        self.next_try = 0.0
+        self.stop = False
+
+    # ---- the real camera -------------------------------------------------------------------
+    def start_camera(self):
+        cmd = ["/usr/bin/ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin",
+               "-f", "v4l2", "-input_format", "mjpeg", "-video_size", f"{W}x{H}", "-framerate", str(FPS),
+               "-i", SRC, "-vf", "hflip,vflip", "-pix_fmt", "yuv420p", "-f", "rawvideo", "pipe:1"]
+        self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=0)
+        try:
+            fcntl.fcntl(self.proc.stdout.fileno(), 1031, 1 << 20)   # F_SETPIPE_SZ
+        except OSError:
+            pass
+        threading.Thread(target=self.pump, args=(self.proc,), daemon=True).start()
+
+    def pump(self, proc):
+        buf = bytearray(FRAME)
+        view = memoryview(buf)
+        out = proc.stdout
+        while True:
+            got = 0
+            while got < FRAME:
+                n = out.readinto(view[got:])
+                if not n:
+                    return
+                got += n
+            try:
+                os.write(self.fd, buf)
+            except OSError:
+                return
+            self.last_frame = time.monotonic()
+
+    def stop_camera(self):
+        proc, self.proc = self.proc, None
+        if proc is None:
+            return
+        if proc.poll() is None:
+            proc.send_signal(signal.SIGINT)
+            try:
+                proc.wait(2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+        proc.stdout.close()
+        self.black()        # never leave the last picture in the buffer for the next reader
+
+    def black(self):
+        try:
+            os.write(self.fd, BLACK)
+        except OSError:
+            pass
+
+    # ---- who is reading the flipped camera -------------------------------------------------
+    def other_openers(self):
+        """True if any other process still has the loopback device open (covers a second app
+        that keeps reading after the first one, which held the driver's reader token, has left)."""
+        me = os.getpid()
+        for pid in os.listdir("/proc"):
+            if not pid.isdigit() or int(pid) == me:
+                continue
+            try:
+                for fd in os.listdir(f"/proc/{pid}/fd"):
+                    try:
+                        if os.readlink(f"/proc/{pid}/fd/{fd}") == DEV:
+                            return True
+                    except OSError:
+                        continue
+            except OSError:
+                continue
+        return False
+
+    def read_events(self):
+        # Only called when poll() reported an event: DQEVENT blocks on an empty queue.
+        pending = 1
+        while pending:
+            ev = bytearray(136)
+            try:
+                fcntl.ioctl(self.fd, VIDIOC_DQEVENT, ev)
+            except OSError:
+                return
+            if struct.unpack_from("I", ev, 0)[0] == EVENT_CLIENT_USAGE:
+                self.readers = struct.unpack_from("I", ev, 8)[0] > 0
+            pending = struct.unpack_from("I", ev, 72)[0]
+
+    def run(self):
+        poller = select.poll()
+        poller.register(self.fd, select.POLLPRI)
+        set_state("idle")
+        log(f"camera-flipd: {DEV} ready, source {SRC}")
+        while not self.stop:
+            if poller.poll(100):
+                self.read_events()
+            now = time.monotonic()
+            if self.readers:
+                self.last_reader = now
+            wanted = self.readers or (self.proc is not None and now - self.last_reader < LINGER)
+            if not wanted and self.proc is not None and self.other_openers():
+                self.last_reader = now
+                wanted = True
+            if wanted:
+                if self.proc is not None and self.proc.poll() is not None:
+                    log(f"camera-flipd: ffmpeg exited ({self.proc.returncode}); is another app using the BRIO directly?")
+                    self.stop_camera()
+                    self.next_try = now + RETRY
+                    set_state("busy")
+                if self.proc is None and now >= self.next_try:
+                    self.start_camera()
+                    self.last_frame = 0.0
+                if now - self.last_frame > 0.3:
+                    self.black()            # keep readers fed while the BRIO starts or is unavailable
+                elif self.proc is not None:
+                    set_state("live")
+            elif self.proc is not None:
+                self.stop_camera()
+                set_state("idle")
+            elif not self.readers:
+                self.next_try = 0.0
+                set_state("idle")
+        self.stop_camera()
+        try:
+            os.unlink(STATE)
+        except OSError:
+            pass
+
+
+def main():
+    f = Flipper()
+
+    def bye(*_):
+        f.stop = True
+    signal.signal(signal.SIGTERM, bye)
+    signal.signal(signal.SIGINT, bye)
+    f.run()
+
+
+if __name__ == "__main__":
+    main()

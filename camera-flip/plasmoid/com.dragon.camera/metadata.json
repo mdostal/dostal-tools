@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "com.dragon.camera",
+        "Name": "Camera Flip",
+        "Description": "Shows and switches the right-way-up virtual camera for the upside-down BRIO",
+        "Icon": "camera-web",
+        "Category": "System Information",
+        "Version": "2.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

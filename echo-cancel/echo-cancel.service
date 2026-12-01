@@ -1,0 +1,12 @@
+[Unit]
+Description=Echo-cancelled BRIO microphone ("BRIO mic (echo cancelled)")
+After=pipewire.service wireplumber.service
+PartOf=pipewire.service
+
+[Service]
+ExecStart=/usr/bin/pipewire -c /pantheon/code/dostal-tools/echo-cancel/echo-cancel.conf
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=pipewire.service

@@ -1,0 +1,8 @@
+[Unit]
+Description=dostal-tools hub: local camera, speaker and microphone test page (127.0.0.1:47800)
+
+[Service]
+Environment=TMPDIR=/pantheon/scratch/tmp
+ExecStart=/usr/bin/python3 /pantheon/code/dostal-tools/hub/server.py
+Restart=on-failure
+RestartSec=3

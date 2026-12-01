@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# camera-flip: control the right-way-up virtual camera for the upside-down BRIO ("BRIO (flipped)", /dev/video10).
+# The service (camera-flipd) keeps that camera present for every app and only powers the real BRIO
+# while an app is reading it. Off = the service is stopped and the flipped camera disappears.
+# Verbs: on | off | toggle | status [--json]
+unit=camera-flip.service
+# A system unit (used once the raw BRIO is hidden from apps) wins over the per-user one.
+if [ -e /etc/systemd/system/$unit ]; then sc=(systemctl); statefile=/run/camera-flip/state
+else sc=(systemctl --user); statefile="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/camera-flip.state"; fi
+is_on() { "${sc[@]}" is-active --quiet "$unit"; }
+case "${1:-status}" in
+  on)     "${sc[@]}" start "$unit" ;;
+  off)    "${sc[@]}" stop "$unit" ;;
+  toggle) if is_on; then "${sc[@]}" stop "$unit"; else "${sc[@]}" start "$unit"; fi ;;
+  status)
+    state=off; label="Cam off"; icon=camera-off; warn=""
+    tip="Flipped camera is off. Click to turn it on."
+    if is_on; then
+      state=on
+      case "$(cat "$statefile" 2>/dev/null)" in
+        live) label="Cam live";  icon=camera-on;    tip="An app is using the camera. Click to cut it off." ;;
+        busy) label="Cam busy";  icon=camera-off;   tip="An app wants the camera, but something else has the real BRIO open."
+              warn="The real BRIO is in use by another app, so the flipped camera shows black." ;;
+        *)    label="Cam ready"; icon=camera-ready; tip="Pick \"BRIO (flipped)\" in any app. The camera only turns on while in use." ;;
+      esac
+    fi
+    [ -e /dev/video10 ] || warn="virtual camera /dev/video10 is missing (v4l2loopback not loaded)"
+    "${sc[@]}" is-failed --quiet "$unit" && warn="camera-flip service failed; see: journalctl ${sc[1]:+--user }-u $unit"
+    if [ "${2:-}" = "--json" ]; then
+      printf '{"state":"%s","label":"%s","icon":"%s","tip":"%s","warning":"%s"}\n' "$state" "$label" "$icon" "${tip//\"/\\\"}" "$warn"
+    else echo "camera flip: $state, $label${warn:+ ($warn)}"; fi ;;
+  *) echo "usage: camera-flip on|off|toggle|status [--json]" >&2; exit 2 ;;
+esac
