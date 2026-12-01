@@ -247,6 +247,8 @@ def act(action, arg):
         return setup.eq_apply(str(arg))
     if action == "eq-off":
         return setup.eq_off()
+    if action == "eq-export":
+        return setup.eq_export_easyeffects(str(arg))
     return {"ok": False, "error": "unknown action"}
 
 

@@ -184,6 +184,8 @@ textarea { width: 100%; min-height: 160px; font: 12px var(--mono); background: v
       <select id="eq-sel" style="flex:0 1 260px"></select>
       <button id="eq-apply">Apply</button>
       <button id="eq-off">Turn EQ off</button>
+      <button id="eq-export">Export to EasyEffects</button>
+      <span class="dim" id="eq-note"></span>
     </div>
   </section>
 
@@ -273,7 +275,7 @@ async function refresh() {
 
   pill($("eq-pill"), s.eq.active ? "EQ: " + s.eq.active : "No EQ", s.eq.active ? "good" : "");
   fillSelect($("eq-sel"), s.eq.profiles.length ? s.eq.profiles.map(p => ({ value: p.name, label: p.name })) : [{ value: "", label: "None saved yet" }], s.eq.active || null);
-  $("eq-apply").disabled = !s.eq.profiles.length; $("eq-off").disabled = !s.eq.active;
+  $("eq-apply").disabled = $("eq-export").disabled = !s.eq.profiles.length; $("eq-off").disabled = !s.eq.active;
 
   const sig = JSON.stringify(s.tools);
   if ($("tools").dataset.sig !== sig) {
@@ -496,6 +498,11 @@ $("ask").onclick = async () => {
 $("eq-save").onclick = async () => { if (lastEq) { const r = await act("eq-save-apply", lastEq); $("ans-eq-pre").textContent = r.ok ? "saved and applied" : (r.error || "could not apply"); } };
 $("eq-apply").onclick = () => { if ($("eq-sel").value) act("eq-apply", $("eq-sel").value); };
 $("eq-off").onclick = () => act("eq-off");
+$("eq-export").onclick = async () => {
+  if (!$("eq-sel").value) return;
+  const r = await act("eq-export", $("eq-sel").value);
+  $("eq-note").textContent = r.ok ? "Exported. In EasyEffects, open Presets and load \"" + r.preset + "\". Turn this EQ off first so it is not applied twice." : (r.error || "Export failed.");
+};
 
 refresh(); listDevices(); setInterval(refresh, 3000);
 </script>

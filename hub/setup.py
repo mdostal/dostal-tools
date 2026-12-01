@@ -455,3 +455,27 @@ def eq_off():
     if hardware and default_sink() == EQ_SINK:
         set_default_sink(hardware)
     return {"ok": run(["systemctl", "--user", "stop", EQ_UNIT], 15)[0] == 0}
+
+
+def eq_export_easyeffects(name):
+    """Write a saved EQ profile as an EasyEffects output preset, so it shows up in EasyEffects' preset list."""
+    try:
+        profile = clean_eq(json.loads((EQ_DIR / f"{slug(name)}.json").read_text()))
+    except (OSError, ValueError):
+        return {"ok": False, "error": "No such EQ profile."}
+    kinds = {"peaking": "Bell", "lowshelf": "Lo-shelf", "highshelf": "Hi-shelf"}
+    bands = {f"band{i}": {"frequency": f["freq"], "gain": f["gain"], "mode": "RLC (BT)", "mute": False, "q": f["q"],
+                          "slope": "x1", "solo": False, "type": kinds[f["type"]], "width": 4.0}
+             for i, f in enumerate(profile["filters"])}
+    preset = {"output": {"blocklist": [], "plugins_order": ["equalizer#0"], "equalizer#0": {
+        "balance": 0.0, "bypass": False, "input-gain": profile["preamp"], "output-gain": 0.0, "mode": "IIR",
+        "num-bands": len(bands), "pitch-left": 0.0, "pitch-right": 0.0, "split-channels": False,
+        "left": bands, "right": bands}}}
+    out = Path(os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share"))) / "easyeffects" / "output"
+    try:
+        out.mkdir(parents=True, exist_ok=True)
+        path = out / f"{profile['name']}.json"
+        path.write_text(json.dumps(preset, indent=4) + "\n")
+    except OSError as e:
+        return {"ok": False, "error": f"Could not write the preset: {e}"}
+    return {"ok": True, "preset": profile["name"], "path": str(path)}
