@@ -1,9 +1,18 @@
 # dostal-tools
 
-Free, open-source desktop audio and video tools for Linux with PipeWire. Check a setup before a call, fix
-an upside-down webcam, cancel speaker echo, and measure and equalize desk speakers. MIT licensed.
+An MIT-licensed collection of desktop AV tools, game art utilities and reusable agent skillsets.
+Browse the [public catalog](REGISTRY.yaml) from a checkout with Python 3.
 
-## What is in here
+```sh
+bin/dostal-tools list
+bin/dostal-tools find sprite
+bin/dostal-tools art --help
+```
+
+## Desktop AV suite
+
+Check a Linux PipeWire setup before a call, fix an upside-down webcam, cancel speaker echo, and
+measure and equalize desk speakers.
 
 **hub/** is a local web page for checking and tuning a setup.
 
@@ -32,14 +41,14 @@ a passwordless on/off, and a KDE Plasma 6 panel widget.
 **echo-cancel/** is a PipeWire echo-cancelled microphone (WebRTC) run as a user service, for calls on
 speakers without a headset.
 
-## Requirements
+### Requirements
 
 - Python 3 with numpy
 - PipeWire with pipewire-pulse (`pactl`, `paplay`, `pw-record`) and alsa-utils (for the spoken test clips)
 - ffmpeg and v4l2loopback (camera-flip only)
 - Optional: EasyEffects, qpwgraph, pavucontrol, bluez, the `claude` CLI, KDE Plasma 6 for the widget
 
-## Install
+### Install
 
 Clone it anywhere and run the installer from the checkout. It links things into place, so keep the
 checkout where it is.
@@ -67,16 +76,93 @@ optional `env` file for the hub (`TMPDIR`, `DOSTAL_TOOLS_PORT`). Camera settings
 `/etc/camera-flip.conf`: source, loopback device, size, frame rate and the ffmpeg filter. The default
 filter is `hflip,vflip` (rotate 180 degrees); use `transpose=1` or `transpose=2` for a sideways camera.
 
-## Using the flipped camera
+### Using the flipped camera
 
 In each call app, pick the camera named "Flipped camera" (the label comes from
 `/etc/modprobe.d/v4l2loopback.conf`). Apps cache their camera list, so one that was already running may
 need a restart the first time. The real camera's light only comes on while an app is reading.
 
-## Measurement caveat
+### Measurement caveat
 
 The response curve is taken with whatever microphone is on the desk. It is good for finding a dead
 channel, missing bass or a large peak. It is not a calibrated measurement.
+
+## Art pipeline
+
+The [art tools](art-pipeline/) work on local files and require Python 3.10 or newer with Pillow
+and NumPy. Install the packages in your Python environment with `python3 -m pip install Pillow numpy`.
+You can run the tools via `bin/dostal-tools art` or call the Python scripts directly.
+
+### Clean and check sprites
+
+```sh
+bin/dostal-tools art clean-sprite source.png sprite.png \
+  --bg '#FFFFFF' --tolerance 30 --feather 1 --trim --pad 2 --extrude \
+  --silhouette silhouette.png --check --max-size 256x256
+bin/dostal-tools art clean-sprite sprite.png --check --max-size 256x256
+```
+
+Background keying follows matching pixels connected to the canvas border. When all four corners
+are opaque, the tool can infer the background from corners with similar colors. Set `--bg` to
+supply the key directly.
+Edge recovery estimates opacity and removes background color from the edge using nearby foreground
+pixels. Increase `--feather` for a wider blended edge, or set it to zero to skip edge recovery.
+`--silhouette` writes a solid black mask of visible pixels on transparency. Use
+`--silhouette-bg '#FFFFFF'` for a white backdrop.
+
+Trim and padding use alpha to find the visible bounds. Extrusion extends RGB through transparent
+padding while keeping alpha at zero. A check by itself validates an existing PNG. With a transform
+or output, the check runs on the prepared sprite and reports opaque pixels at the canvas edge,
+detached regions made entirely of semi-transparent pixels, and dimensions above the requested limit.
+
+### Slice character sheets
+
+```sh
+bin/dostal-tools art slice-parts character-sheet.png parts/ --manifest parts.json --pad 2
+bin/dostal-tools art slice-parts character-sheet.png auto-parts/ --pad 2
+```
+
+The optional manifest is a JSON array. Each `bbox` is `[left, top, right, bottom]` in sheet
+pixels with exclusive right and bottom edges. The input pivots `ox` and `oy` are pixel coordinates
+measured from the upper-left of the box.
+
+```json
+[{"id": "arm", "bbox": [4, 2, 28, 44], "ox": 12, "oy": 8}]
+```
+
+Without a manifest, the tool detects regions of nonzero alpha after removing the sheet background
+and assigns center pivots. Every output part is trimmed and padded. `rig-skin.json` records the
+original sheet dimensions and each part's id, PNG filename, output dimensions and pivot normalized
+to those output dimensions. Pivots outside a trimmed part can fall outside the interval from zero
+to one.
+
+### Review candidates
+
+```sh
+bin/dostal-tools art build-contact-sheet candidates/ review/index.html --silhouettes
+bin/dostal-tools art build-contact-sheet candidates.json review/index.html
+```
+
+The JSON spec can be an array of candidates or an object with a `title` and `candidates` array.
+Candidate paths resolve relative to the spec. An optional `silhouette` image enables the silhouette
+strip and lets you supply a mask. The tool makes any remaining silhouettes from image alpha.
+
+```json
+{"title": "Character review", "candidates": [
+  {"id": "draft-a", "image": "draft-a.png", "silhouette": "draft-a-mask.png"}
+]}
+```
+
+The HTML embeds its images and works offline. The tool creates `selected.yaml` alongside the
+sheet with a selection field and space for notes, preserving any existing notes file.
+
+Run the synthetic-image tests with `python3 -m unittest discover -s art-pipeline -v`.
+
+## Agent skillsets
+
+See the [skill authoring guide](skills/README.md) for the directory layout and instructions for
+registering a skill in [REGISTRY.yaml](REGISTRY.yaml). Use `dostal-tools list` and
+`dostal-tools find <query>` to discover registered tools and skills.
 
 ## License
 
