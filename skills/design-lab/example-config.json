@@ -1,0 +1,42 @@
+{
+  "title": "Example round: maker sayings and a holiday scene",
+  "root": ".",
+  "refs": ["refs/ember.png", "refs/mini-dostal.png"],
+  "size": "2K",
+  "shop": "The Dragon Shop",
+  "brief": "Brand: The Dragon Shop, a maker and tech merch shop; brand colors burnt orange, warm cream and near-black. Style: polished, friendly cartoon illustration with clean bold outlines, funny and cute, appealing to kids and adults.",
+  "likeness": "Use the attached reference images as the exact character designs: keep Ember and mini Dostal on-model (same colors, faces, horns, goggles, mustache and beard). Only include mini Dostal where the prompt asks for him. Do not draw any company logo.",
+  "characters": "Reference characters (attached first): Ember, an orange serpent dragon with dark curved horns, cream chevron belly stripes, a patterned wing and a flame-shaped tail; mini Dostal, a bald cartoon maker with brass goggles on his head, a huge curled handlebar mustache, a long dark beard, a leather jacket and an espresso cup. Extra wings, arms or legs on Ember are accepted by the brand owner and are not a defect.",
+  "formats": {
+    "scene": {
+      "ratio": "16:9",
+      "label": "full illustration for a desk mat and poster",
+      "tail": "This is full-bleed illustrated artwork for a desk mat and poster: fill the whole frame edge to edge, keep the subjects away from the outer 8% of the frame, rich cinematic lighting, highly detailed and polished, no border, no mockup, no product photo. Do not add any text, letters, logos or watermarks."
+    },
+    "print": {
+      "ratio": "4:5",
+      "label": "shirt front graphic, printed 12 in wide on adults, 10 in on youth and 7 in on toddler tees",
+      "tail": "This is a print-ready apparel graphic for the front of a t-shirt, printed as small as 7 inches wide on a toddler shirt, so keep it bold and simple: thick outlines, few large shapes, no tiny details, no fine thin lines, the lettering large and high-contrast. One centered design with crisp clean edges on a plain flat near-black background with generous empty margin, no garment, no mockup. Spell the quoted words exactly, letter for letter, with the same punctuation, and add no other text, letters, logos or watermarks."
+    },
+    "badge": {
+      "ratio": "4:5",
+      "label": "badge-style shirt graphic built around the words",
+      "tail": "This is a bold badge-style apparel graphic: the quoted words set in huge, thick, easy-to-read lettering that fills most of the design, a small character accent that acts out the joke, thick outlines, few large shapes, on a plain flat near-black background with generous empty margin, no garment, no mockup. Spell the quoted words exactly, letter for letter, with the same punctuation, and add no other text, letters, logos or watermarks."
+    },
+    "patch": {
+      "ratio": "1:1",
+      "label": "embroidered hat patch",
+      "tail": "This is an embroidery-friendly patch design for a hat or beanie: bold simple shapes, at most six thread colors, thick outlines, no gradients, no tiny details, one centered patch with a stitched border on a plain flat light grey background. No text."
+    }
+  },
+  "themes": {
+    "s01": {
+      "print": ["a funny, cute apparel graphic: Ember proudly showing off a lopsided, tangled, half-finished 3D print on a workbench while mini Dostal gives a thumbs up with his espresso; the words \"It's not a mess, it's a prototype.\" in big, bold, chunky, highly legible lettering integrated with the illustration"],
+      "badge": ["the words \"It's not a mess, it's a prototype.\" with a small cute Ember holding up a tangled 3D print"]
+    },
+    "winter": {
+      "scene": ["a snowy village rooftop at night: Ember flies like a sleigh dragon pulling mini Dostal on a wooden sled full of wrapped gifts, a big moon, string lights on every roof"],
+      "patch": ["Ember's head wearing a knit winter hat, inside a round embroidered patch with two snowflakes"]
+    }
+  }
+}

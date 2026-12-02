@@ -1,0 +1,9 @@
+{
+  "name": "design-lab-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Only text-prints.mjs needs a dependency; the Gemini scripts use Node's built-in fetch (Node 20+).",
+  "dependencies": {
+    "@vercel/og": "1.0.1"
+  }
+}

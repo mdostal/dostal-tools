@@ -32,6 +32,10 @@ a passwordless on/off, and a KDE Plasma 6 panel widget.
 **echo-cancel/** is a PipeWire echo-cancelled microphone (WebRTC) run as a user service, for calls on
 speakers without a headset.
 
+**skills/** holds Claude Code skills for designing, judging, iterating on and shipping product work: image-model
+art with character references, a 100-trial judge panel, tap-to-pick review pages, second passes, print-ready files and
+a shipping checklist. See [skills/README.md](skills/README.md).
+
 ## Requirements
 
 - Python 3 with numpy
