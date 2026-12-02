@@ -1,0 +1,322 @@
+<meta charset="utf-8">
+<title>Design Picks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@85,800;85,900;100,500;100,700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* A print-shop proof table. One row per item: each option drawn on every garment at true relative size, what changed
+   and why, the judge tally, then the pick controls. Task lists sit at the top, collapsible, with Done marks.
+   A single dark look on purpose: black garments and light ink both read on warm charcoal. build-page.py replaces
+   the DATA placeholder and the <title>. */
+:root {
+  --ground: #24201d;
+  --panel: #2d2824;
+  --line: #3d3631;
+  --ink: #ece7e0;
+  --muted: #a69c91;
+  --accent: #e07a35;
+  --accent-ink: #1b1411;
+  --good: #7fbf7a;
+  --warn: #e8b44a;
+  --bad: #ef6b5b;
+  --garment-edge: #4a423b;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "Archivo", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+html, body { background: var(--ground); }
+body { margin: 0; color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-family: var(--display); font-weight: 900; font-stretch: 85%; font-size: clamp(30px, 5vw, 46px); line-height: 1; margin: 0 0 10px; text-transform: uppercase; letter-spacing: -0.01em; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 68ch; margin: 0 0 18px; }
+.note { color: var(--muted); font-size: 13px; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--ground); border-bottom: 1px solid var(--line); padding: 10px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--ground); }
+.count { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count b { color: var(--ink); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 600 12px var(--mono); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.status { margin-left: auto; font: 500 12px var(--mono); color: var(--muted); }
+/* Task lists */
+.tasks { display: grid; gap: 8px; margin: 0 0 18px; }
+.tasks details { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.tasks summary { cursor: pointer; font: 600 13px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.tasks summary span { color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; margin-left: 8px; }
+.task { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); }
+.task:first-of-type { border-top: 0; }
+.task button { font: 700 13px var(--body); min-height: 36px; min-width: 64px; border-radius: 6px; border: 1px solid var(--line); background: var(--ground); color: var(--ink); cursor: pointer; }
+.task button[aria-pressed="true"] { background: var(--good); border-color: var(--good); color: var(--accent-ink); }
+.task.done .text { color: var(--muted); text-decoration: line-through; }
+.task .detail { color: var(--muted); font-size: 13px; margin-top: 2px; }
+/* Items */
+.cat { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin: 34px 0 8px; }
+.row { border-top: 1px solid var(--line); padding: 18px 0 20px; display: grid; gap: 14px; }
+.head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.num { font: 600 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.item-title { font-family: var(--display); font-weight: 800; font-stretch: 85%; font-size: clamp(20px, 2.6vw, 26px); line-height: 1.1; margin: 0; min-width: 0; }
+.badge { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; background: #f2a9bb; color: #2a1519; padding: 3px 8px; border-radius: 4px; }
+.options { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.opt { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 10px 12px; display: grid; gap: 8px; min-width: 0; }
+.opt h3 { margin: 0; font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.garments { display: flex; align-items: flex-end; gap: 8px; }
+.garment { position: relative; flex: none; cursor: zoom-in; }
+.garment svg { display: block; width: 100%; height: auto; }
+.garment img { position: absolute; object-fit: contain; object-position: center top; }
+.garment .cap { position: absolute; left: 0; right: 0; bottom: -2px; text-align: center; font: 500 10px var(--mono); color: var(--muted); }
+.flat img { display: block; width: 100%; height: auto; border-radius: 6px; background: #1a1a1a; cursor: zoom-in; }
+.judge { font: 500 12px var(--mono); color: var(--muted); display: grid; gap: 3px; font-variant-numeric: tabular-nums; }
+.judge .flag { color: var(--bad); } .judge .ok { color: var(--good); } .judge .warn { color: var(--warn); }
+.judge details summary { cursor: pointer; }
+.judge ul { margin: 4px 0 0; padding-left: 16px; }
+.controls { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; min-width: 0; }
+legend { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); padding: 0; margin-bottom: 6px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: 700 14px var(--body); padding: 9px 14px; min-height: 40px; border-radius: 6px; border: 1px solid var(--line); background: var(--ground); color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+button:focus-visible, .garment:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.saved { font: 500 12px var(--mono); color: var(--muted); align-self: end; }
+.why { font-size: 13px; color: var(--ink); margin: 0; }
+.why b { color: var(--accent); font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 6px; }
+.pass { display: inline-flex; gap: 4px; }
+.pass button { font: 600 11px var(--mono); padding: 4px 8px; min-height: 28px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.pass button[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.delta-up { color: var(--good); } .delta-down { color: var(--bad); }
+.lightbox { position: fixed; inset: 0; z-index: 20; background: rgba(10, 9, 8, 0.92); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); cursor: zoom-out; }
+.lightbox div { padding: 24px; border-radius: 8px; max-width: min(92vw, 760px); }
+.lightbox img { max-height: 80vh; max-width: 100%; width: auto; display: block; margin: 0 auto; }
+.lightbox p { margin: 10px 0 0; text-align: center; font: 500 12px var(--mono); color: var(--muted); }
+@media (max-width: 520px) { .options { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) { .seg button, .task button { transition: background .12s, color .12s; } }
+</style>
+
+<div class="wrap">
+  <h1 id="title"></h1>
+  <p class="lede" id="lede"></p>
+  <p class="note" id="meta"></p>
+  <div class="tasks" id="tasks"></div>
+  <div class="bar">
+    <div class="count" id="count"></div>
+    <div class="filters" id="filters"></div>
+    <div class="status" id="status">Connecting…</div>
+  </div>
+  <div id="list"></div>
+</div>
+
+<script>
+/* DATA shape (build-page.py writes it):
+   { title, lede, meta, picksCollection: "picks", tasksCollection: "tasks",
+     garments: [ { key: "adult", label: "adult 12 in", chestIn: 21, printWIn: 12, printHIn: 16, color: "#1a1a1a", ink: "dark" }, ... ]
+               (empty or missing: options are shown flat, for non-garment decisions),
+     cats: { key: "Label" },
+     fields: [ { name: "format", label: "Make it as", options: [["text","Text only"],["full","Full print"],["skip","Skip"]] } ],
+     tasks: [ { id, group, text, detail } ],
+     items: [ { id, n, cat, title, badge, garmentColors: { toddler: "#ffcfd9" },
+                options: [ { key: "A", label: "Full print A", garmentColors, garmentInks (optional per-option overrides), img: "img/x.webp" | { dark, light }, prev: same | null,
+                             change: "kept" | "Edited" | "Redrawn" | "Reset", why, t: tally row, t1: pass-1 tally row } ] } ] } */
+const DATA = /*DATA*/null;
+const TEE = "M30 6 L41 3 Q50 10 59 3 L70 6 L93 19 L85 35 L76 31 L76 97 L24 97 L24 31 L15 35 L7 19 Z";
+const BODY = 52; // tee body spans 24..76 of the 100-unit drawing = the chest width
+const garments = DATA.garments || [];
+const chestSum = garments.reduce((a, g) => a + g.chestIn, 0);
+const picks = {}, done = {}, syncs = {};
+let db = null, filter = "all";
+const total = DATA.items.length;
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const c of kids) if (c) e.append(c);
+  return e;
+}
+const pickImg = (img, ink) => (img && typeof img === "object" ? img[ink] || img.dark || img.light : img);
+function lightbox(src, label, color) {
+  const box = el("div", {}, el("img", { src, alt: label }), el("p", { text: `${label} · tap anywhere to close` }));
+  box.style.background = color || "#1a1a1a";
+  const lb = el("div", { class: "lightbox", role: "dialog", "aria-label": label }, box);
+  const close = () => { lb.remove(); document.removeEventListener("keydown", esc); };
+  const esc = (e) => { if (e.key === "Escape") close(); };
+  lb.addEventListener("click", close);
+  document.addEventListener("keydown", esc);
+  document.body.append(lb);
+}
+// One garment at true relative size: the tee width follows its chest, the print box follows the print's inches.
+function garment(g, color, srcOf, label) {
+  const w = el("div", { class: "garment", role: "button", tabindex: "0", "aria-label": `Enlarge: ${label}` });
+  w.style.width = `${(g.chestIn / chestSum) * 100}%`;
+  w.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${TEE}" fill="${color}" stroke="var(--garment-edge)" stroke-width="0.6"/><path d="M41 3 Q50 10 59 3" fill="none" stroke="var(--garment-edge)" stroke-width="0.6"/></svg>`;
+  const bw = (BODY * g.printWIn) / g.chestIn, bh = (BODY * g.printHIn) / g.chestIn;
+  const img = el("img", { src: srcOf(), alt: label, loading: "lazy" });
+  Object.assign(img.style, { left: `${50 - bw / 2}%`, top: "16%", width: `${bw}%`, height: `${bh}%` });
+  w.append(img, el("div", { class: "cap", text: g.label }));
+  w._srcOf = srcOf; w._img = img;
+  const open = () => lightbox(srcOf(), label, color);
+  w.addEventListener("click", open);
+  w.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  return w;
+}
+function flat(srcOf, label) {
+  const w = el("div", { class: "flat garment", role: "button", tabindex: "0", "aria-label": `Enlarge: ${label}` });
+  const img = el("img", { src: srcOf(), alt: label, loading: "lazy" });
+  w.append(img); w._srcOf = srcOf; w._img = img;
+  w.addEventListener("click", () => lightbox(srcOf(), label));
+  return w;
+}
+function judgeLine(t, t1) {
+  if (!t) return el("div", { class: "judge", text: "Not judged" });
+  const tod = t.toddler && t.toddler[1] ? ` · toddler-legible ${t.toddler[0]}/${t.toddler[1]}` : "";
+  const read = (t.reads || [])[0] || "";
+  const spell = !t.spelling ? null
+    : t.spelling === "ok" ? el("span", { class: "ok", text: "spelling exact" })
+    : t.spelling === "punctuation" ? el("span", { class: "warn", text: `words exact, punctuation differs (“${read}”)` })
+    : t.spelling === "extra" ? el("span", { class: "warn", text: `wording exact, plus extra text (“${read}”)` })
+    : el("span", { class: "flag", text: `misspelled: “${read}”` });
+  const delta = t1 ? el("span", { class: t.mean - t1.mean >= 0.05 ? "delta-up" : t.mean - t1.mean <= -0.05 ? "delta-down" : "", text: ` (pass 1: ${t1.mean.toFixed(1)})` }) : null;
+  const d = el("details", {}, el("summary", {}, `judges ${t.mean.toFixed(1)}/10`, delta, ` · keep ${t.keep}/${t.n}${tod}`));
+  const ul = el("ul");
+  for (const [lens, txt] of (t.defects || []).slice(0, 6)) ul.append(el("li", { text: `${lens}: ${txt}` }));
+  if (ul.childNodes.length) d.append(ul);
+  return el("div", { class: "judge" }, d, spell);
+}
+function card(it, o) {
+  const st = { p1: false };
+  const src = (ink) => () => pickImg(st.p1 && o.prev ? o.prev : o.img, ink);
+  const views = garments.length
+    ? garments.map((g) => {
+        // Garment color and ink: the option's own override, then the item's, then the garment default.
+        const color = (o.garmentColors || it.garmentColors || {})[g.key] || g.color;
+        const ink = (o.garmentInks || it.garmentInks || {})[g.key] || g.ink || "dark";
+        return garment(g, color, src(ink), `${it.title}, ${o.label}, ${g.label}`);
+      })
+    : [flat(src("dark"), `${it.title}, ${o.label}`)];
+  const wrap = el("div", { class: "garments" }, ...views);
+  const head = el("h3", {}, el("span", { text: o.label }));
+  if (o.prev && o.change && o.change !== "kept") {
+    const sw = el("div", { class: "pass" });
+    for (const [v, label] of [[false, "Pass 2"], [true, "Pass 1"]]) {
+      const b = el("button", { type: "button", "aria-pressed": String(st.p1 === v), text: label });
+      b.addEventListener("click", () => { st.p1 = v; for (const x of sw.children) x.setAttribute("aria-pressed", String(x === b)); for (const w of wrap.children) w._img.src = w._srcOf(); });
+      sw.append(b);
+    }
+    head.append(sw);
+  }
+  const why = o.change || o.why ? el("p", { class: "why" }, o.change ? el("b", { text: o.change === "kept" ? "Kept" : o.change }) : null, o.why || "") : null;
+  return el("div", { class: "opt" }, head, wrap, why, judgeLine(o.t, o.t1));
+}
+function seg(field, item) {
+  const fs = el("fieldset", {}, el("legend", { text: field.label }));
+  const row = el("div", { class: "seg" });
+  for (const [v, label] of field.options) row.append(el("button", { type: "button", "data-v": v, "aria-pressed": "false", text: label }));
+  fs.append(row); fs.dataset.field = field.name;
+  return fs;
+}
+function render() {
+  const list = document.getElementById("list");
+  list.textContent = "";
+  for (const k in syncs) delete syncs[k];
+  let lastCat = null;
+  const first = (DATA.fields[0] || {}).name;
+  for (const it of DATA.items) {
+    const p = picks[it.id] || {};
+    if (filter === "open" && p[first]) continue;
+    if (filter === "badge" && !it.badge) continue;
+    if (filter.startsWith("cat:") && it.cat !== filter.slice(4)) continue;
+    if (it.cat && it.cat !== lastCat) { list.append(el("div", { class: "cat", text: (DATA.cats || {})[it.cat] || it.cat })); lastCat = it.cat; }
+    const opts = el("div", { class: "options" }, ...it.options.map((o) => card(it, o)));
+    const sets = DATA.fields.map((f) => seg(f, it));
+    const saved = el("div", { class: "saved", text: p.updatedAt ? "Saved" : "" });
+    const sync = () => {
+      const q = picks[it.id] || {};
+      const skip = first && q[first] === "skip";
+      for (const fs of sets) for (const b of fs.querySelectorAll("button")) {
+        b.setAttribute("aria-pressed", String(q[fs.dataset.field] === b.dataset.v));
+        b.disabled = skip && fs.dataset.field !== first;
+      }
+    };
+    for (const fs of sets) fs.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b || b.disabled) return;
+      const cur = picks[it.id] || {};
+      const f = fs.dataset.field;
+      save(it, { ...cur, [f]: cur[f] === b.dataset.v ? null : b.dataset.v }, saved); sync();
+    });
+    sync();
+    syncs[it.id] = () => { sync(); if ((picks[it.id] || {}).updatedAt && !saved.textContent) saved.textContent = "Saved"; };
+    const num = it.n != null ? el("span", { class: "num", text: `#${String(it.n).padStart(2, "0")}` }) : null;
+    list.append(el("section", { class: "row", "aria-label": it.title },
+      el("div", { class: "head" }, num, el("h2", { class: "item-title", text: it.title }), it.badge ? el("span", { class: "badge", text: it.badge }) : null),
+      opts, el("div", {}, el("div", { class: "controls" }, ...sets), saved)));
+  }
+  counts();
+}
+function counts() {
+  const first = DATA.fields[0];
+  const c = document.getElementById("count");
+  c.textContent = "";
+  if (!first) return;
+  const vals = DATA.items.map((i) => (picks[i.id] || {})[first.name]);
+  c.append(el("b", { text: `${vals.filter(Boolean).length}/${total} picked` }), ...first.options.map(([v, label]) => ` · ${label.toLowerCase()} ${vals.filter((x) => x === v).length}`));
+}
+async function save(it, next, savedEl) {
+  next.updatedAt = new Date().toISOString();
+  picks[it.id] = next; counts();
+  if (!db) { savedEl.textContent = "Not saved: picks need you signed in to claude.ai"; return; }
+  savedEl.textContent = "Saving…";
+  try { await db.doc(`${DATA.picksCollection || "picks"}/${it.id}`).set({ ...next, title: it.title }); savedEl.textContent = "Saved"; }
+  catch (e) { savedEl.textContent = `Not saved (${e && e.code ? e.code : "error"}). Tap again to retry.`; }
+}
+function renderTasks() {
+  const box = document.getElementById("tasks");
+  box.textContent = "";
+  const groups = {};
+  for (const t of DATA.tasks || []) (groups[t.group || "Tasks"] ??= []).push(t);
+  for (const [name, list] of Object.entries(groups)) {
+    const left = list.filter((t) => !(done[t.id] || {}).done).length;
+    const d = el("details", left ? { open: "" } : {}, el("summary", {}, name, el("span", { text: left ? `${left} of ${list.length} open` : "all done" })));
+    for (const t of list) {
+      const isDone = !!(done[t.id] || {}).done;
+      const b = el("button", { type: "button", "aria-pressed": String(isDone), text: isDone ? "Done" : "Mark done" });
+      b.addEventListener("click", async () => {
+        done[t.id] = { done: !isDone, text: t.text, updatedAt: new Date().toISOString() };
+        renderTasks();
+        if (db) { try { await db.doc(`${DATA.tasksCollection || "tasks"}/${t.id}`).set(done[t.id]); } catch { /* shown as unsaved on reload */ } }
+      });
+      d.append(el("div", { class: `task${isDone ? " done" : ""}` }, b, el("div", {}, el("div", { class: "text", text: t.text }), t.detail ? el("div", { class: "detail", text: t.detail }) : null)));
+    }
+    box.append(d);
+  }
+}
+function filters() {
+  const f = document.getElementById("filters");
+  const opts = [["all", `All ${total}`], ["open", "Not picked yet"], ...(DATA.items.some((i) => i.badge) ? [["badge", DATA.badgeFilter || "Flagged"]] : []), ...Object.entries(DATA.cats || {}).map(([k, v]) => [`cat:${k}`, v])];
+  for (const [v, label] of opts) {
+    const b = el("button", { class: "chip", type: "button", "aria-pressed": String(v === filter), text: label });
+    b.addEventListener("click", () => { filter = v; for (const x of f.children) x.setAttribute("aria-pressed", String(x === b)); render(); });
+    f.append(b);
+  }
+}
+document.getElementById("title").textContent = DATA.title || "Picks";
+document.getElementById("lede").textContent = DATA.lede || "";
+document.getElementById("meta").textContent = DATA.meta || "";
+filters(); renderTasks(); render();
+(async () => {
+  const status = document.getElementById("status");
+  const timer = setTimeout(() => { if (!db) status.textContent = "Offline: picks won't save here"; }, 10000);
+  try { db = await window.claude?.use?.("db"); } catch { db = null; }
+  if (!db) { clearTimeout(timer); status.textContent = "Offline: picks won't save here"; return; }
+  db.collection(DATA.picksCollection || "picks").onSnapshot((snap) => {
+    clearTimeout(timer);
+    for (const d of snap.docs) picks[d.id] = d.data();
+    status.textContent = "Picks save automatically";
+    if (filter === "open") render(); else { for (const f of Object.values(syncs)) f(); counts(); }
+  }, (e) => { clearTimeout(timer); status.textContent = `Can't load saved picks (${e && e.code ? e.code : "error"})`; });
+  if ((DATA.tasks || []).length) db.collection(DATA.tasksCollection || "tasks").onSnapshot((snap) => {
+    for (const d of snap.docs) done[d.id] = d.data();
+    renderTasks();
+  }, () => {});
+})();
+</script>
