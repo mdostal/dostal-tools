@@ -13,14 +13,14 @@ const meta = JSON.parse(readFileSync(`${sceneDir}/steps.json`, "utf8"));
 const id = meta.id;
 const total = meta.steps.at(-1).end + 1.2;
 
-// Build the audio timeline: each narration starts at its step's start (+ lead), padded with silence to the step end.
+// Build the audio timeline: each narration starts at its step's start (+ lead). Input 0 is the scene video, so WAV k is ffmpeg input k+1.
 const inputs = []; const filters = []; const labels = [];
 meta.steps.forEach((s, i) => {
   const wav = `${ttsDir}/${s.lineId}.wav`;
   if (!existsSync(wav)) return;
   inputs.push("-i", wav);
   const delayMs = Math.round((s.start + 0.35) * 1000);
-  filters.push(`[${inputs.length / 2 - 1}:a]adelay=${delayMs}|${delayMs}[a${i}]`);
+  filters.push(`[${inputs.length / 2}:a]adelay=${delayMs}|${delayMs}[a${i}]`);
   labels.push(`[a${i}]`);
 });
 filters.push(`${labels.join("")}amix=inputs=${labels.length}:normalize=0:dropout_transition=0,apad=whole_dur=${total.toFixed(2)}[aout]`);
