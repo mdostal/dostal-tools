@@ -1,0 +1,27 @@
+schema_version: 1
+repo: dostal-tools
+visibility: public
+tools:
+  - id: walkthrough-video
+    name: Narrated walkthrough video pipeline
+    category: media
+    path: walkthrough-video
+    entrypoint: node walkthrough-video/tts.mjs | import { record } from walkthrough-video/capture-lib.mjs | node walkthrough-video/assemble.mjs
+    summary: Playwright capture with a visible cursor and voice-first step pacing, Gemini TTS via the Vercel AI Gateway, ffmpeg assembly to MP4 with chapters.
+    tags:
+      - video
+      - walkthrough
+      - playwright
+      - tts
+      - ffmpeg
+  - id: av-hub
+    name: Desktop AV test hub
+    category: desktop
+    path: hub
+    entrypoint: dostal-tools hub
+    summary: Local web page for checking camera, speakers, microphone, echo cancellation and room EQ on Linux/PipeWire.
+    tags:
+      - audio
+      - video
+      - linux
+      - pipewire
