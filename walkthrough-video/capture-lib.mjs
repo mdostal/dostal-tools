@@ -77,7 +77,9 @@ export async function record({ id, outDir, size = { width: 1440, height: 900 }, 
     async click(target, opts = {}) {
       const loc = await api.moveTo(target, opts);
       await sleep(180);
-      await page.mouse.down(); await sleep(90); await page.mouse.up();
+      // Playwright's own click (not raw mouse.down/up at the hovered point): it re-targets after hover
+      // transitions move the element and dispatches the full pointer sequence React buttons expect.
+      await loc.click({ delay: 90 });
       await sleep(opts.settle ?? 450);
       return loc;
     },
