@@ -38,16 +38,28 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * record({ id, outDir, size, device, headers, cookies, lines: [{id,text}], build: async (api) => {} })
  * Writes outDir/<id>/scene.webm and outDir/<id>/steps.json.
  */
-export async function record({ id, outDir, size = { width: 1440, height: 900 }, device, headers = {}, cookies = [], lines, ttsDir, build, slowMo = 0, holdTail = 1.2 }) {
+export async function record({ id, outDir, size = { width: 1440, height: 900 }, device, headers = {}, cookies = [], lines, ttsDir, build, slowMo = 0, holdTail = 1.2, userDataDir, colorScheme = "dark", routes }) {
   const dir = `${outDir}/${id}`;
   mkdirSync(dir, { recursive: true });
-  const browser = await chromium.launch({ slowMo });
   const ctxOpts = device ? { ...device } : { viewport: size, deviceScaleFactor: 1 };
   const vp = device ? device.viewport : size;
-  const ctx = await browser.newContext({ ...ctxOpts, extraHTTPHeaders: headers, recordVideo: { dir, size: vp }, colorScheme: "dark" });
+  const shared = { ...ctxOpts, extraHTTPHeaders: headers, recordVideo: { dir, size: vp }, colorScheme };
+  // userDataDir: reuse a profile a human signed into beforehand (see login-session.mjs). Needed for
+  // sites whose login cannot be scripted (2FA, device checks): Meta, Google, etc. The profile is
+  // never committed; keep it outside any repo.
+  let browser = null, ctx;
+  if (userDataDir) {
+    ctx = await chromium.launchPersistentContext(userDataDir, { ...shared, slowMo, headless: true });
+  } else {
+    browser = await chromium.launch({ slowMo });
+    ctx = await browser.newContext(shared);
+  }
   if (cookies.length) await ctx.addCookies(cookies);
   await ctx.addInitScript(CURSOR_SCRIPT);
-  const page = await ctx.newPage();
+  // routes: [{ match: glob|RegExp, handler(route, request) }] registered before the first navigation.
+  // Use it to answer write calls with fixtures so a recording never mutates a real account.
+  for (const r of routes || []) await ctx.route(r.match, r.handler);
+  const page = userDataDir ? (ctx.pages()[0] ?? await ctx.newPage()) : await ctx.newPage();
   const t0 = Date.now();
   const steps = [];
   const lineText = Object.fromEntries((lines || []).map((l) => [l.id, l.text]));
@@ -116,7 +128,7 @@ export async function record({ id, outDir, size = { width: 1440, height: 900 }, 
     await ctx.close();
     const tmp = await video.path();
     renameSync(tmp, `${dir}/scene.webm`);
-    await browser.close();
+    if (browser) await browser.close();
   }
   writeFileSync(`${dir}/steps.json`, JSON.stringify({ id, size: vp, steps }, null, 2));
   console.log(`recorded ${id}: ${steps.length} steps, ${(steps.at(-1)?.end ?? 0).toFixed(1)}s -> ${dir}/scene.webm`);
