@@ -78,6 +78,13 @@ need a restart the first time. The real camera's light only comes on while an ap
 The response curve is taken with whatever microphone is on the desk. It is good for finding a dead
 channel, missing bass or a large peak. It is not a calibrated measurement.
 
+## Related tools
+
+[**Ariadne**](https://github.com/mdostal/ariadne) maps every screen of a web app, measures how complex
+each one is, and shows the way through it. It crawls a running app per role and viewport, scores each
+screen and flow, charts the whole app as a graph, and checks that a redesign loses no features. It lives
+in its own repository (MIT): see its [site and docs](https://mdostal.github.io/ariadne/).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
