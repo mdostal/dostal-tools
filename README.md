@@ -1,6 +1,6 @@
 # dostal-tools
 
-An MIT-licensed collection of desktop AV tools, game art utilities and reusable agent skillsets.
+An MIT-licensed collection of desktop AV tools, game art utilities, a web UI analyzer and reusable agent skillsets.
 Browse the [public catalog](REGISTRY.yaml) from a checkout with Python 3.
 
 ```sh
@@ -157,6 +157,19 @@ The HTML embeds its images and works offline. The tool creates `selected.yaml` a
 sheet with a selection field and space for notes, preserving any existing notes file.
 
 Run the synthetic-image tests with `python3 -m unittest discover -s art-pipeline -v`.
+
+## Web UI analysis
+
+[**Ariadne**](https://github.com/mdostal/ariadne) maps every screen of a web app, measures how complex
+each one is, and shows the way through it. It crawls a running app per role and viewport, scores each
+screen and flow, charts the whole app as a graph, guides people and agents through flows, and checks that
+a redesign loses no features. It lives in its own repository (MIT), with a
+[site and docs](https://mdostal.github.io/ariadne/); the catalog entry points there.
+
+```sh
+git clone https://github.com/mdostal/ariadne.git && cd ariadne
+npm ci && npx playwright install chromium && npm run demo
+```
 
 ## Agent skillsets
 

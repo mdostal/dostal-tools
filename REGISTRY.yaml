@@ -4,6 +4,15 @@
   "visibility": "public",
   "tools": [
     {
+      "id": "ariadne",
+      "name": "Ariadne",
+      "category": "web-ui",
+      "path": "https://github.com/mdostal/ariadne",
+      "entrypoint": "npx ariadne (in a clone of mdostal/ariadne; try: npm run demo)",
+      "summary": "Crawl a web app per role and viewport, score every screen and flow for complexity, chart it as a graph, guide users through it and check a redesign for lost features.",
+      "tags": ["web", "ui", "ux", "crawler", "playwright", "accessibility", "complexity", "user-flows", "mcp"]
+    },
+    {
       "id": "hub",
       "name": "Desktop AV hub",
       "category": "desktop-av",
