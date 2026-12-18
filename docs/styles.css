@@ -38,6 +38,7 @@ code { font-size: 0.88em; background: var(--meter); padding: 2px 6px; border-rad
 
 .note-dark { margin-top: 14px; color: var(--hero-dim); font-size: 14px; }
 .note-dark a { color: #7EE2DB; }
+.code.hero-code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .hero-code { border: 1px solid #2f424b; background: #162126; margin-top: 26px; max-width: 640px; font-size: 13.5px; }
 .who { color: var(--fg); max-width: 62ch; border-left: 3px solid var(--accent); padding-left: 14px; }
 .diagram-m { display: none; list-style: none; margin: 0; padding: 0; gap: 10px; counter-reset: d; }
@@ -173,17 +174,22 @@ footer .brand { color: var(--hero-fg); }
 .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity var(--t-slow) var(--ease), transform var(--t-slow) var(--ease); }
 .js .reveal.seen { opacity: 1; transform: none; }
 @media (max-width: 860px) {
-  .hero .wrap, .qs-grid, .preview aside { grid-template-columns: 1fr; }
+  .hero .wrap, .qs-grid, .preview aside { grid-template-columns: minmax(0, 1fr); }
   .hero .wrap { padding-top: 48px; padding-bottom: 56px; }
   section.block { padding: 60px 0; }
   .site-head nav { margin-left: 0; width: 100%; }
 }
 @media (max-width: 700px) {
   .diagram { display: none; } .diagram-m { display: grid; }
-  .site-head nav { overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; width: calc(100% + 40px); }
-  .site-head ul { flex-wrap: nowrap; } .site-head nav li { flex: none; } .site-head nav a { min-height: 44px; white-space: nowrap; }
+  .site-head { position: static; }
+  .site-head nav { width: 100%; margin: 0; }
+  .site-head ul { gap: 2px 4px; } .site-head nav a { min-height: 44px; white-space: nowrap; }
   .shot .frame { min-width: 760px; }
   .tabs button { min-height: 44px; }
+  .code { padding: 16px 16px 64px; }
+  .code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .copy { top: auto; bottom: 10px; right: 10px; min-height: 44px; min-width: 88px; }
+  .hero .cta .btn { flex: 1 1 100%; }
 }
 @media (max-width: 520px) { body { font-size: 16px; } .bar2 { grid-template-columns: 92px 1fr 58px; } .site-head nav a { padding: 0 9px; font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) {
