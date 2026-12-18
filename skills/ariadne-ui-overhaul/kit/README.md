@@ -44,3 +44,7 @@ Scripts behind the [ariadne-ui-overhaul](../SKILL.md) skill. The first full run 
 - takes explicit `--tile` choices and a `--caveat`. Pick like-for-like comparisons and say plainly what did not improve; extra figures such as `route_compare.py` results go in with `--fig "id|value|source"`.
 
 `check_case.mjs <dir>` resolves and renders the case with Ariadne's own `cases.mjs` (`ARIADNE_SITE` = an Ariadne `site/` folder) and fails on a missing or unsourced figure.
+
+## Running the panel judges
+
+`panel/judge.sh <passDir> [model]` runs the six cohort judges for one pass as separate `claude -p` processes (default `sonnet`), in parallel. Each can only Read the evidence pack and must return valid JSON for its 5 personas, or it is retried once. Use it instead of spawning sub-agents: Codex `spawn_agent` fails on ChatGPT-subscription providers (`subscription_sharing_unsupported_capability`), and a separate process keeps the judges blind to the agent that made the changes. It refuses a pack with no PNGs.
