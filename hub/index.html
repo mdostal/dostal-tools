@@ -64,7 +64,7 @@ input[type=range] { flex: 1 1 160px; accent-color: var(--accent); min-height: 24
 .pill.good { color: var(--good); border-color: var(--good); }
 .pill.warn { color: var(--warn); border-color: var(--warn); }
 .pill.bad { color: var(--bad); border-color: var(--bad); }
-.stage { position: relative; aspect-ratio: 16 / 9; background: #0d1317; border-radius: var(--radius-control); overflow: hidden; }
+.stage { position: relative; aspect-ratio: 16 / 9; width: min(100%, 80vh); margin-inline: auto; background: #0d1317; border-radius: var(--radius-control); overflow: hidden; }
 .stage video { width: 100%; height: 100%; display: block; object-fit: contain; }
 .stage .idle { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px; text-align: center; color: #c9d3d9; padding: 16px; }
 .stage .idle b { font-size: 15px; color: #fff; }
@@ -96,6 +96,14 @@ textarea { width: 100%; min-height: 160px; font: 12px var(--mono); background: v
 .answer { border-left: 3px solid var(--accent); padding-left: 12px; display: grid; gap: 10px; }
 .answer ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 /* overview */
+.tile.attn { border-color: var(--warn); box-shadow: inset 4px 0 0 var(--warn); }
+.tile.attn.bad { border-color: var(--bad); box-shadow: inset 4px 0 0 var(--bad); }
+.sub { font-size: 14px; margin: 0; color: var(--fg); }
+.group { display: grid; gap: 8px; }
+.facts { display: grid; gap: 6px; margin: 0; padding-left: 20px; color: var(--dim); }
+.foot { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; color: var(--dim); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.foot a { color: var(--accent-text); }
+kbd { font: 12px var(--mono); border: 1px solid var(--control); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--panel); }
 .verdict { display: flex; align-items: center; gap: 14px; }
 .verdict .badge { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--meter); color: var(--dim); }
 .verdict .badge svg { width: 24px; height: 24px; }
@@ -132,7 +140,11 @@ svg.resp .pt { animation: fade-in var(--t-slow) 400ms var(--ease) both; }
 .tile { transition: border-color var(--t-base) var(--ease), transform var(--t-base) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .tile:hover { border-color: var(--accent); transform: translateY(-2px); } }
 @media (pointer: coarse) { button, select, .btn, nav a { min-height: 44px; } }
-@media (max-width: 560px) { h1 { font-size: 22px; } nav a { padding: 0 9px; font-size: 13px; } .bar { grid-template-columns: 96px 1fr 62px; } }
+@media (max-width: 560px) {
+  h1 { font-size: 22px; }
+  button, select, .btn { min-height: 44px; }
+  header.top { gap: 4px 12px; } header.top nav { width: 100%; margin: 0 -16px; padding: 0 16px; width: calc(100% + 32px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+  nav ul { flex-wrap: nowrap; } nav li { flex: none; scroll-snap-align: start; } nav a { min-height: 44px; padding: 0 12px; font-size: 14px; white-space: nowrap; } .bar { grid-template-columns: 96px 1fr 62px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .badge svg path.draw, svg.resp .curve { stroke-dashoffset: 0; }
@@ -181,11 +193,19 @@ svg.resp .pt { animation: fade-in var(--t-slow) 400ms var(--ease) both; }
       </div>
     </div>
     <ul class="tiles" id="tiles">
-      <li class="tile" id="tile-cam"><h2><svg aria-hidden="true"><use href="#i-camera"/></svg>Camera</h2><span class="pill" id="t-cam-pill">…</span><p class="dim" id="t-cam-text"></p><div class="acts"><a class="btn" href="/camera" data-link>Open camera</a><button id="fix-cam" hidden>Turn flipped camera on</button></div></li>
+      <li class="tile" id="tile-cam"><h2><svg aria-hidden="true"><use href="#i-camera"/></svg>Camera</h2><span class="pill" id="t-cam-pill">…</span><p class="dim" id="t-cam-text"></p><div class="acts"><a class="btn" href="/camera" data-link>Open camera</a><button class="primary" id="fix-cam" hidden>Turn flipped camera on</button></div></li>
       <li class="tile" id="tile-spk"><h2><svg aria-hidden="true"><use href="#i-speaker"/></svg>Speakers</h2><span class="pill" id="t-spk-pill">…</span><p class="dim" id="t-spk-text"></p><div class="acts"><a class="btn" href="/speakers" data-link>Open speakers</a></div></li>
       <li class="tile" id="tile-mic"><h2><svg aria-hidden="true"><use href="#i-mic"/></svg>Microphone</h2><span class="pill" id="t-mic-pill">…</span><p class="dim" id="t-mic-text"></p><div class="acts"><a class="btn" href="/microphone" data-link>Open microphone</a></div></li>
-      <li class="tile" id="tile-echo"><h2><svg aria-hidden="true"><use href="#i-echo"/></svg>Echo</h2><span class="pill" id="t-echo-pill">…</span><p class="dim" id="t-echo-text"></p><div class="acts"><a class="btn" href="/echo" data-link>Open echo</a><button id="fix-echo" hidden>Fix</button></div></li>
+      <li class="tile" id="tile-echo"><h2><svg aria-hidden="true"><use href="#i-echo"/></svg>Echo</h2><span class="pill" id="t-echo-pill">…</span><p class="dim" id="t-echo-text"></p><div class="acts"><a class="btn" href="/echo" data-link>Open echo</a><button class="primary" id="fix-echo" hidden>Fix</button></div></li>
     </ul>
+    <section class="card" aria-labelledby="h-join">
+      <h2 id="h-join">Before you join</h2>
+      <ul class="facts">
+        <li>In your call app, pick the camera named “Flipped camera” and the microphone named “Microphone (echo cancelled)”.</li>
+        <li>Camera and microphone are only used by this page while a preview or the level meter is on, and are released when you leave the view.</li>
+        <li>Everything runs on this computer. The page is served on 127.0.0.1 and every action needs a token that only this page has.</li>
+      </ul>
+    </section>
     <section class="card" aria-labelledby="h-next">
       <h2 id="h-next">Want it tuned?</h2>
       <p>The setup assistant plays test sound, measures the speakers through the microphone, and proposes a speaker EQ.</p>
@@ -197,7 +217,7 @@ svg.resp .pt { animation: fade-in var(--t-slow) 400ms var(--ease) both; }
   <div class="view" data-view="camera" data-title="Camera" hidden>
     <div><h1 tabindex="-1">Camera</h1><p class="lead">The preview is what other people see. Hold up some text: it should read normally, and your head should be at the top.</p></div>
     <section class="card" aria-labelledby="h-cam">
-      <h2 id="h-cam">Preview <span class="pill" id="cam-pill">…</span></h2>
+      <h2 id="h-cam">Preview <span class="pill" id="cam-state">Off</span></h2>
       <div class="stage"><video id="cam-video" autoplay playsinline muted aria-label="Camera preview"></video><div class="idle" id="cam-idle"><b>Preview is off</b><span>Press Start preview to see what callers see.</span></div></div>
       <div class="row">
         <label for="cam-sel">Camera</label>
@@ -207,7 +227,7 @@ svg.resp .pt { animation: fade-in var(--t-slow) 400ms var(--ease) both; }
       <p class="readout" id="cam-read" role="status">Not running.</p>
     </section>
     <section class="card" aria-labelledby="h-flip">
-      <h2 id="h-flip">Flipped camera</h2>
+      <h2 id="h-flip">Flipped camera <span class="pill" id="cam-pill">…</span></h2>
       <p class="dim">For a webcam mounted upside down: apps that use the corrected virtual camera see it the right way up.</p>
       <div class="row"><button id="cam-toggle">Turn flipped camera off</button><span class="dim" id="cam-tip"></span></div>
     </section>
@@ -231,20 +251,32 @@ svg.resp .pt { animation: fade-in var(--t-slow) 400ms var(--ease) both; }
       </section>
       <section class="card" aria-labelledby="h-tests">
         <h2 id="h-tests">Test sounds</h2>
-        <p class="dim">Left and right: each plays on one speaker only.</p>
-        <div class="row">
-          <button data-say="left">Say "front left"</button>
-          <button data-say="right">Say "front right"</button>
-          <button data-tone="-1">Tone left</button>
-          <button data-tone="1">Tone right</button>
+        <div class="group">
+          <h3 class="sub">Left and right</h3>
+          <p class="dim">Each plays on one speaker only. You should hear it from the side it names.</p>
+          <div class="row">
+            <button data-say="left">Say "front left"</button>
+            <button data-say="right">Say "front right"</button>
+            <button data-tone="-1">Tone left</button>
+            <button data-tone="1">Tone right</button>
+          </div>
         </div>
-        <p class="dim">Full range: listen for rattles, dropouts or one side going quiet. The phase check plays noise in phase (should sound dead centre), then out of phase (should sound wide and hollow). If it is the other way round, one speaker is wired backwards.</p>
-        <div class="row">
-          <button id="t-sweep">Sweep 20 Hz to 20 kHz</button>
-          <button id="t-bass">Bass steps 40 to 120 Hz</button>
-          <button id="t-pink">Pink noise</button>
-          <button id="t-phase">Phase check</button>
-          <button class="primary" id="t-stop" hidden>Stop sound</button>
+        <div class="group">
+          <h3 class="sub">Full range</h3>
+          <p class="dim">Listen for rattles, dropouts or one side going quiet.</p>
+          <div class="row">
+            <button id="t-sweep">Sweep 20 Hz to 20 kHz</button>
+            <button id="t-bass">Bass steps 40 to 120 Hz</button>
+            <button id="t-pink">Pink noise</button>
+          </div>
+        </div>
+        <div class="group">
+          <h3 class="sub">Wiring</h3>
+          <p class="dim">Noise that should sound dead centre, then wide and hollow. If it is the other way round, one speaker is wired backwards.</p>
+          <div class="row">
+            <button id="t-phase">Phase check</button>
+            <button class="primary" id="t-stop" hidden>Stop sound</button>
+          </div>
         </div>
       </section>
     </div>
@@ -258,7 +290,7 @@ svg.resp .pt { animation: fade-in var(--t-slow) 400ms var(--ease) both; }
       <div class="row"><label for="in-sel">System default</label><select id="in-sel"></select></div>
       <div class="row"><label for="mic-sel">Microphone to test</label><select id="mic-sel"></select><button class="primary" id="mic-start">Listen</button></div>
       <div class="meter" aria-hidden="true"><i id="mic-meter"></i></div>
-      <p class="readout" id="mic-read" role="status">Not listening.</p>
+      <p class="readout" id="mic-read" role="status">Not listening. Press Listen and say a few words.</p>
       <div class="row">
         <button id="rec">Record 5 seconds and play it back</button>
         <audio id="rec-audio" controls hidden aria-label="Recording"></audio>
@@ -341,6 +373,12 @@ svg.resp .pt { animation: fade-in var(--t-slow) 400ms var(--ease) both; }
     </section>
   </div>
 </main>
+<footer class="foot">
+  <span>Dostal Tools, MIT licensed</span>
+  <a href="https://github.com/mdostal/dostal-tools">Source</a>
+  <a href="https://mdostal.github.io/dostal-tools/">How it fits together</a>
+  <span>Keyboard: press <kbd>g</kbd> then <kbd>o</kbd> <kbd>c</kbd> <kbd>s</kbd> <kbd>m</kbd> <kbd>e</kbd> <kbd>a</kbd> <kbd>t</kbd> to jump to Overview, Camera, Speakers, Microphone, Echo, Assistant or Tools.</span>
+</footer>
 
 <script>
 const TOKEN = "__TOKEN__";
@@ -385,6 +423,7 @@ function route(path, push) {
   });
   document.querySelectorAll("nav a").forEach(a => { if (new URL(a.href).pathname === (VIEWS[path] ? path : "/")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   document.title = title;
+  const cur = document.querySelector("nav a[aria-current]"); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "center" });
   if (push) { history.pushState({}, "", path); window.scrollTo(0, 0); const h = document.querySelector('[data-view="' + name + '"] h1'); if (h) h.focus({ preventScroll: true }); }
 }
 document.addEventListener("click", e => {
@@ -393,9 +432,16 @@ document.addEventListener("click", e => {
   e.preventDefault(); route(new URL(a.href).pathname, true);
 });
 addEventListener("popstate", () => route(location.pathname, false));
+let gArmed = 0;
+const GO = { o: "/", c: "/camera", s: "/speakers", m: "/microphone", e: "/echo", a: "/assistant", t: "/tools" };
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === "g") { gArmed = Date.now(); return; }
+  if (gArmed && Date.now() - gArmed < 1500 && GO[e.key]) { gArmed = 0; route(GO[e.key], true); }
+});
 
 /* ---------- status from the local service ---------- */
-function tile(id, level, word, text) { pill($("t-" + id + "-pill"), word, level); $("t-" + id + "-text").textContent = text; return level; }
+function tile(id, level, word, text) { pill($("t-" + id + "-pill"), word, level); $("t-" + id + "-text").textContent = text; const t = $("tile-" + id); t.classList.toggle("attn", level === "warn" || level === "bad"); t.classList.toggle("bad", level === "bad"); return level; }
 async function refresh() {
   try { state = await api("/api/status"); $("offline").hidden = true; }
   catch (e) { $("offline").hidden = false; return; }
@@ -508,7 +554,7 @@ let camStream = null, frames = 0, fpsTimer = null;
 function camStop() {
   if (camStream) camStream.getTracks().forEach(t => t.stop());
   camStream = null; $("cam-video").srcObject = null; clearInterval(fpsTimer);
-  $("cam-start").textContent = "Start preview"; $("cam-start").classList.add("primary"); $("cam-idle").hidden = false;
+  $("cam-start").textContent = "Start preview"; $("cam-start").classList.add("primary"); $("cam-idle").hidden = false; pill($("cam-state"), "Off", "");
   $("cam-read").textContent = "Not running.";
 }
 async function camStart() {
@@ -519,7 +565,7 @@ async function camStart() {
   catch (e) { $("cam-read").textContent = "Could not open the camera (" + e.name + "). Allow camera access for this page, then try again."; $("cam-start").textContent = "Try again"; return; }
   const v = $("cam-video"), track = camStream.getVideoTracks()[0];
   v.srcObject = camStream; $("cam-idle").hidden = true;
-  $("cam-start").textContent = "Stop preview"; $("cam-start").classList.remove("primary");
+  $("cam-start").textContent = "Stop preview"; $("cam-start").classList.remove("primary"); pill($("cam-state"), "Live", "good");
   await listDevices();
   frames = 0;
   const tick = () => { frames++; if (camStream && v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); };
@@ -574,7 +620,7 @@ let micStream = null, micRaf = 0, peak = -100;
 function micStop() {
   if (micStream) micStream.getTracks().forEach(t => t.stop());
   micStream = null; cancelAnimationFrame(micRaf); $("mic-meter").style.width = "0";
-  $("mic-start").textContent = "Listen"; $("mic-start").classList.add("primary"); $("mic-read").textContent = "Not listening.";
+  $("mic-start").textContent = "Listen"; $("mic-start").classList.add("primary"); $("mic-read").textContent = "Not listening. Press Listen and say a few words.";
 }
 async function micOpen() {
   if (!navigator.mediaDevices) throw { name: "NotSupportedError" };
