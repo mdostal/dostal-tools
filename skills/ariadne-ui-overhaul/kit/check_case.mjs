@@ -1,7 +1,9 @@
 // check_case.mjs <caseDir>: resolve a case_to_ariadne.py output with Ariadne's own site code, read-only.
 // ARIADNE_SITE points at an Ariadne checkout's site/ folder that has src/pages/cases.mjs (PR #29 or later).
 import { readFileSync } from 'node:fs';
-const site = process.env.ARIADNE_SITE || '/pantheon/code/worktrees/ariadne/site-motion/site';
+// Default: a read-only export of Ariadne's dev branch site/ (refresh with
+//   git -C /pantheon/code/ariadne archive origin/dev site/src | tar -x -C <dir>).
+const site = process.env.ARIADNE_SITE || '/pantheon/scratch/tools-overhaul-1217/ariadne-cases/ariadne-dev-site/site';
 const { resolveCase, casesBody } = await import(site + '/src/pages/cases.mjs');
 const dir = process.argv[2];
 const c = JSON.parse(readFileSync(dir + '/case.json', 'utf8'));
