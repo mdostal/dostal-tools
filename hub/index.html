@@ -4,142 +4,249 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dostal Tools</title>
+<meta name="description" content="Check the camera, speakers and microphone before a call, and open the tools that set them up.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
-/* Layout: a bench of instrument cards, two columns on a wide screen, one on a narrow one. */
+/* tokens:start (generated from .pHive/brand/tokens.json by scripts/sync-tokens.py; do not edit by hand) */
 :root {
-  --bg: #f3f5f6; --panel: #ffffff; --line: #d5dbde; --fg: #16222a; --dim: #5b6b75;
-  --accent: #0b7a75; --accent-fg: #ffffff; --good: #1f8a4c; --warn: #b26a00; --bad: #c0392b;
-  --meter: #dfe5e8; --radius: 8px;
+  --bg: #F3F5F6; --panel: #FFFFFF; --line: #C3CCD1; --fg: #16222A; --dim: #4F5F69;
+  --accent: #0B7A75; --accent-fg: #FFFFFF; --accent-text: #0B6A66; --good: #17713C; --warn: #8F5300;
+  --bad: #B3281A; --meter: #DFE5E8; --control: #7B8A93;
+  --radius-control: 6px; --radius-card: 10px; --radius-pill: 999px;
   --sans: system-ui, "Noto Sans", "Segoe UI", sans-serif; --mono: ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  --t-fast: 120ms; --t-base: 200ms; --t-slow: 360ms; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #11181c; --panel: #1a2328; --line: #2c3a42; --fg: #e6edf0; --dim: #93a3ad;
-    --accent: #35b8b0; --accent-fg: #06201f; --good: #4cc27d; --warn: #e2a13a; --bad: #ef6b5b; --meter: #263239; color-scheme: dark; }
+  :root {
+    --bg: #11181C; --panel: #1A2328; --line: #34444D; --fg: #E6EDF0; --dim: #A5B4BD;
+    --accent: #35B8B0; --accent-fg: #06201F; --accent-text: #4FD0C8; --good: #4CC27D; --warn: #E2A13A;
+    --bad: #F08577; --meter: #263239; --control: #6B7F8A;
+    color-scheme: dark;
+  }
 }
+/* tokens:end */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 var(--sans); }
-main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 16px; }
-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
-h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
-header p { margin: 0; color: var(--dim); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
+.skip { position: absolute; left: 8px; top: -48px; background: var(--accent); color: var(--accent-fg); padding: 8px 12px; border-radius: var(--radius-control); z-index: 5; }
+.skip:focus { top: 8px; }
+.top { max-width: 1100px; margin: 0 auto; padding: 14px 16px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+.brand svg { width: 30px; height: 30px; }
+nav ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: var(--radius-control); color: var(--dim); text-decoration: none; font-weight: 600; font-size: 14px; }
+nav a:hover { color: var(--fg); background: var(--meter); }
+nav a[aria-current="page"] { color: var(--accent-text); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 56px; display: grid; gap: 16px; outline: none; }
+.view { display: grid; gap: 16px; align-content: start; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0; letter-spacing: -0.015em; outline: none; }
+.lead { margin: 0; color: var(--dim); max-width: 62ch; }
 .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); align-items: start; }
-section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+section.card, .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 16px; display: grid; gap: 12px; min-width: 0; align-content: start; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 p { margin: 0; }
 .dim { color: var(--dim); font-size: 13px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .row > label { color: var(--dim); font-size: 13px; }
-button, select { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; min-width: 0; }
-button { cursor: pointer; }
-button:hover:not(:disabled) { border-color: var(--accent); }
-button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
-button:disabled { opacity: 0.5; cursor: default; }
+button, select, .btn { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--control); border-radius: var(--radius-control); padding: 7px 12px; min-height: 36px; min-width: 0; }
+button, .btn { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+button:hover:not(:disabled), .btn:hover { border-color: var(--accent); background: var(--panel); }
+button:active:not(:disabled), .btn:active { transform: translateY(1px); }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, textarea:focus-visible, h1:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary, .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+button.primary:hover:not(:disabled), .btn.primary:hover { background: var(--accent); filter: brightness(1.08); }
+button:disabled { color: var(--dim); border-style: dashed; border-color: var(--line); background: transparent; cursor: default; }
 select { max-width: 100%; flex: 1 1 200px; }
-input[type=range] { flex: 1 1 160px; accent-color: var(--accent); }
-.pill { font: 600 12px/1 var(--sans); padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); text-transform: none; letter-spacing: 0; white-space: nowrap; }
+input[type=range] { flex: 1 1 160px; accent-color: var(--accent); min-height: 24px; }
+.pill { font: 600 12px/1 var(--sans); padding: 5px 9px; border-radius: var(--radius-pill); border: 1px solid var(--control); color: var(--dim); text-transform: none; letter-spacing: 0; white-space: nowrap; }
 .pill.good { color: var(--good); border-color: var(--good); }
 .pill.warn { color: var(--warn); border-color: var(--warn); }
 .pill.bad { color: var(--bad); border-color: var(--bad); }
-video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; display: block; }
-.readout { font: 13px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.stage { position: relative; aspect-ratio: 16 / 9; background: #0d1317; border-radius: var(--radius-control); overflow: hidden; }
+.stage video { width: 100%; height: 100%; display: block; object-fit: contain; }
+.stage .idle { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px; text-align: center; color: #c9d3d9; padding: 16px; }
+.stage .idle b { font-size: 15px; color: #fff; }
+.readout { font: 13px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .meter { height: 14px; background: var(--meter); border-radius: 7px; overflow: hidden; }
 .meter > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 60ms linear; }
 .bars { display: grid; gap: 8px; }
 .bar { display: grid; grid-template-columns: 130px 1fr 70px; gap: 8px; align-items: center; font-size: 13px; }
 .bar .meter > i { transition: width 400ms ease; }
 .bar b { font: 13px var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
-ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-li { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 14px; }
-.tools { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
-.tool { border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: grid; gap: 8px; align-content: start; }
-.tool strong { font-size: 14px; }
-.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: baseline; }
+ul.plain { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+ul.plain li { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 14px; }
 code { font: 12px var(--mono); background: var(--bg); padding: 1px 5px; border-radius: 4px; }
-#offline { background: var(--bad); color: #fff; padding: 10px 14px; border-radius: 6px; }
-@media (prefers-reduced-motion: reduce) { .meter > i { transition: none; } }
+#offline { background: var(--bad); color: #fff; padding: 10px 14px; border-radius: var(--radius-control); max-width: 1068px; margin: 12px auto 0; }
+#offline code { color: var(--fg); }
 .findings li { justify-content: flex-start; align-items: baseline; }
 .findings .pill { flex: none; min-width: 52px; text-align: center; }
 svg.resp { width: 100%; height: auto; display: block; }
-svg.resp .grid { stroke: var(--line); stroke-width: 1; }
+svg.resp .gl { stroke: var(--line); stroke-width: 1; }
 svg.resp .zero { stroke: var(--dim); stroke-width: 1; }
 svg.resp .curve { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
 svg.resp .pt { fill: var(--accent); }
-svg.resp .pt.off { fill: var(--line); }
+svg.resp .pt.off { fill: var(--control); }
 svg.resp text { fill: var(--dim); font: 11px var(--mono); }
 table { border-collapse: collapse; font-size: 13px; }
 td, th { padding: 4px 14px 4px 0; text-align: left; font-variant-numeric: tabular-nums; }
 th { color: var(--dim); font-weight: 500; }
-textarea { width: 100%; min-height: 160px; font: 12px var(--mono); background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+textarea { width: 100%; min-height: 160px; font: 12px var(--mono); background: var(--bg); color: var(--fg); border: 1px solid var(--control); border-radius: var(--radius-control); padding: 8px; }
 .answer { border-left: 3px solid var(--accent); padding-left: 12px; display: grid; gap: 10px; }
 .answer ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+/* overview */
+.verdict { display: flex; align-items: center; gap: 14px; }
+.verdict .badge { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--meter); color: var(--dim); }
+.verdict .badge svg { width: 24px; height: 24px; }
+.verdict.good .badge { background: var(--good); color: var(--panel); }
+.verdict.warn .badge { background: var(--warn); color: var(--panel); }
+.verdict.bad .badge { background: var(--bad); color: var(--panel); }
+.tiles { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); list-style: none; margin: 0; padding: 0; }
+.tile h2 { justify-content: flex-start; gap: 8px; }
+.tile h2 svg { width: 20px; height: 20px; flex: none; }
+.tile .pill { justify-self: start; }
+.tile .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.tool { border: 1px solid var(--line); border-radius: var(--radius-control); padding: 12px; display: grid; gap: 8px; align-content: start; }
+.tool strong { font-size: 14px; }
+.tools { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+@media (pointer: coarse) { button, select, .btn, nav a { min-height: 44px; } }
+@media (max-width: 560px) { h1 { font-size: 22px; } nav a { padding: 0 9px; font-size: 13px; } .bar { grid-template-columns: 96px 1fr 62px; } }
+@media (prefers-reduced-motion: reduce) { .meter > i { transition: none; } button:active:not(:disabled), .btn:active { transform: none; } }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Dostal Tools</h1>
-    <p>Check the camera, speakers and microphone before a call, and open the tools that set them up.</p>
-  </header>
-  <div id="offline" hidden>The local service is not answering. Start it again with <code>dostal-tools</code>.</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-echo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2l2-6 3 12 3-9 2 3h6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v8M12 18.2v.1"/></symbol>
+  <symbol id="i-wait" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 12h.1M12 12h.1M17 12h.1"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/" data-link aria-label="Dostal Tools, overview">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="9"/><g fill="var(--accent)"><circle cx="50" cy="50" r="33" fill="none" stroke="var(--accent)" stroke-width="3"/><rect x="34" y="52" width="9" height="16" rx="2"/><rect x="46.5" y="40" width="9" height="28" rx="2"/><rect x="59" y="28" width="9" height="40" rx="2"/></g></svg>
+    Dostal Tools
+  </a>
+  <nav aria-label="Sections">
+    <ul>
+      <li><a href="/" data-link>Overview</a></li>
+      <li><a href="/camera" data-link>Camera</a></li>
+      <li><a href="/speakers" data-link>Speakers</a></li>
+      <li><a href="/microphone" data-link>Microphone</a></li>
+      <li><a href="/echo" data-link>Echo</a></li>
+      <li><a href="/assistant" data-link>Assistant</a></li>
+      <li><a href="/tools" data-link>Tools</a></li>
+    </ul>
+  </nav>
+</header>
+<div id="offline" role="alert" hidden>The local service is not answering. Start it again with <code>dostal-tools</code>.</div>
 
-  <div class="grid">
-    <section aria-labelledby="h-cam">
-      <h2 id="h-cam">Camera <span class="pill" id="cam-pill">…</span></h2>
-      <video id="cam-video" autoplay playsinline muted></video>
+<main id="main" tabindex="-1">
+
+  <!-- ===== Overview ===== -->
+  <div class="view" data-view="overview" data-title="Overview">
+    <div class="verdict" id="verdict-box">
+      <span class="badge" aria-hidden="true"><svg><use href="#i-wait" id="verdict-icon"/></svg></span>
+      <div>
+        <h1 id="verdict" tabindex="-1">Checking…</h1>
+        <p class="lead" id="verdict-sub" role="status">Looking at the camera, speakers and microphone.</p>
+      </div>
+    </div>
+    <ul class="tiles" id="tiles">
+      <li class="tile" id="tile-cam"><h2><svg aria-hidden="true"><use href="#i-camera"/></svg>Camera</h2><span class="pill" id="t-cam-pill">…</span><p class="dim" id="t-cam-text"></p><div class="acts"><a class="btn" href="/camera" data-link>Open camera</a><button id="fix-cam" hidden>Turn flipped camera on</button></div></li>
+      <li class="tile" id="tile-spk"><h2><svg aria-hidden="true"><use href="#i-speaker"/></svg>Speakers</h2><span class="pill" id="t-spk-pill">…</span><p class="dim" id="t-spk-text"></p><div class="acts"><a class="btn" href="/speakers" data-link>Open speakers</a></div></li>
+      <li class="tile" id="tile-mic"><h2><svg aria-hidden="true"><use href="#i-mic"/></svg>Microphone</h2><span class="pill" id="t-mic-pill">…</span><p class="dim" id="t-mic-text"></p><div class="acts"><a class="btn" href="/microphone" data-link>Open microphone</a></div></li>
+      <li class="tile" id="tile-echo"><h2><svg aria-hidden="true"><use href="#i-echo"/></svg>Echo</h2><span class="pill" id="t-echo-pill">…</span><p class="dim" id="t-echo-text"></p><div class="acts"><a class="btn" href="/echo" data-link>Open echo</a><button id="fix-echo" hidden>Fix</button></div></li>
+    </ul>
+    <section class="card" aria-labelledby="h-next">
+      <h2 id="h-next">Want it tuned?</h2>
+      <p>The setup assistant plays test sound, measures the speakers through the microphone, and proposes a speaker EQ.</p>
+      <div class="row"><a class="btn primary" href="/assistant" data-link>Run the full check</a><a class="btn" href="/tools" data-link>Open the mixers and patchbays</a></div>
+    </section>
+  </div>
+
+  <!-- ===== Camera ===== -->
+  <div class="view" data-view="camera" data-title="Camera" hidden>
+    <div><h1 tabindex="-1">Camera</h1><p class="lead">The preview is what other people see. Hold up some text: it should read normally, and your head should be at the top.</p></div>
+    <section class="card" aria-labelledby="h-cam">
+      <h2 id="h-cam">Preview <span class="pill" id="cam-pill">…</span></h2>
+      <div class="stage"><video id="cam-video" autoplay playsinline muted aria-label="Camera preview"></video><div class="idle" id="cam-idle"><b>Preview is off</b><span>Press Start preview to see what callers see.</span></div></div>
       <div class="row">
-        <select id="cam-sel" aria-label="Camera"></select>
+        <label for="cam-sel">Camera</label>
+        <select id="cam-sel"></select>
         <button class="primary" id="cam-start">Start preview</button>
-        <button id="cam-stop" disabled>Stop</button>
       </div>
-      <p class="readout" id="cam-read">Not running.</p>
-      <p class="dim">This preview is not mirrored: it is what other people see. Text you hold up should read normally and your head should be at the top.</p>
-      <div class="row">
-        <button id="cam-toggle">Turn flipped camera off</button>
-        <span class="dim" id="cam-tip"></span>
-      </div>
+      <p class="readout" id="cam-read" role="status">Not running.</p>
     </section>
-
-    <section aria-labelledby="h-spk">
-      <h2 id="h-spk">Speakers <span class="pill" id="spk-pill">…</span></h2>
-      <div class="row"><label for="out-sel">Output</label><select id="out-sel"></select></div>
-      <div class="row"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100" step="1"><span class="readout" id="vol-read">–</span></div>
-      <div class="row">
-        <button data-say="left">Say "front left"</button>
-        <button data-say="right">Say "front right"</button>
-        <button data-tone="-1">Tone left</button>
-        <button data-tone="1">Tone right</button>
-      </div>
-      <div class="row">
-        <button id="t-sweep">Sweep 20 Hz to 20 kHz</button>
-        <button id="t-bass">Bass steps 40 to 120 Hz</button>
-        <button id="t-pink">Pink noise</button>
-        <button id="t-phase">Phase check</button>
-        <button id="t-stop">Stop sound</button>
-      </div>
-      <p class="dim" id="spk-note">Sweep: listen for rattles, dropouts or one side going quiet. Phase check plays noise in phase (should sound dead centre), then out of phase (should sound wide and hollow). If it is the other way round, one speaker is wired backwards.</p>
-      <ul id="jacks"></ul>
+    <section class="card" aria-labelledby="h-flip">
+      <h2 id="h-flip">Flipped camera</h2>
+      <p class="dim">For a webcam mounted upside down: apps that use the corrected virtual camera see it the right way up.</p>
+      <div class="row"><button id="cam-toggle">Turn flipped camera off</button><span class="dim" id="cam-tip"></span></div>
     </section>
+  </div>
 
-    <section aria-labelledby="h-mic">
-      <h2 id="h-mic">Microphone <span class="pill" id="mic-pill">…</span></h2>
+  <!-- ===== Speakers ===== -->
+  <div class="view" data-view="speakers" data-title="Speakers" hidden>
+    <div><h1 tabindex="-1">Speakers</h1><p class="lead">Pick the output, set the volume, and play sounds to hear whether both speakers work.</p></div>
+    <div class="grid">
+      <section class="card" aria-labelledby="h-spk">
+        <h2 id="h-spk">Output <span class="pill" id="spk-pill">…</span></h2>
+        <div class="row"><label for="out-sel">Output</label><select id="out-sel"></select></div>
+        <div class="row"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100" step="1"><span class="readout" id="vol-read">–</span></div>
+        <ul class="plain" id="jacks" aria-label="Jacks"></ul>
+        <div id="bt-section" hidden>
+          <h2 id="h-bt" style="margin-bottom:8px">Bluetooth speakers <span class="pill" id="bt-pill">…</span></h2>
+          <p class="dim" style="margin-bottom:8px">Bluetooth adds a delay that keeps shifting, which defeats echo cancelling. For calls on speakers, use a cable and disconnect Bluetooth here.</p>
+          <ul class="plain" id="bt-list"></ul>
+          <p class="dim" id="edifier" hidden style="margin-top:8px">Edifier MR-series light: red is Monitor (flat, best for calls), green is Music (boosted), white is Customized (your own EQ, set with the EDIFIER ConneX phone app and stored in the speaker). Blinking means it is waiting for a Bluetooth connection; a wired input still plays. Press the knob to change mode.</p>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="h-tests">
+        <h2 id="h-tests">Test sounds</h2>
+        <p class="dim">Left and right: each plays on one speaker only.</p>
+        <div class="row">
+          <button data-say="left">Say "front left"</button>
+          <button data-say="right">Say "front right"</button>
+          <button data-tone="-1">Tone left</button>
+          <button data-tone="1">Tone right</button>
+        </div>
+        <p class="dim">Full range: listen for rattles, dropouts or one side going quiet. The phase check plays noise in phase (should sound dead centre), then out of phase (should sound wide and hollow). If it is the other way round, one speaker is wired backwards.</p>
+        <div class="row">
+          <button id="t-sweep">Sweep 20 Hz to 20 kHz</button>
+          <button id="t-bass">Bass steps 40 to 120 Hz</button>
+          <button id="t-pink">Pink noise</button>
+          <button id="t-phase">Phase check</button>
+          <button class="primary" id="t-stop" hidden>Stop sound</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== Microphone ===== -->
+  <div class="view" data-view="microphone" data-title="Microphone" hidden>
+    <div><h1 tabindex="-1">Microphone</h1><p class="lead">Watch the level while you talk, then record a few seconds and play it back to hear what callers hear.</p></div>
+    <section class="card" aria-labelledby="h-mic">
+      <h2 id="h-mic">Level meter <span class="pill" id="mic-pill">…</span></h2>
       <div class="row"><label for="in-sel">System default</label><select id="in-sel"></select></div>
-      <div class="row">
-        <select id="mic-sel" aria-label="Microphone to test"></select>
-        <button class="primary" id="mic-start">Listen</button>
-        <button id="mic-stop" disabled>Stop</button>
-      </div>
+      <div class="row"><label for="mic-sel">Microphone to test</label><select id="mic-sel"></select><button class="primary" id="mic-start">Listen</button></div>
       <div class="meter" aria-hidden="true"><i id="mic-meter"></i></div>
-      <p class="readout" id="mic-read">Not listening.</p>
+      <p class="readout" id="mic-read" role="status">Not listening.</p>
       <div class="row">
         <button id="rec">Record 5 seconds and play it back</button>
-        <audio id="rec-audio" controls hidden></audio>
+        <audio id="rec-audio" controls hidden aria-label="Recording"></audio>
       </div>
     </section>
+  </div>
 
-    <section aria-labelledby="h-echo">
-      <h2 id="h-echo">Echo <span class="pill" id="echo-pill">…</span></h2>
+  <!-- ===== Echo ===== -->
+  <div class="view" data-view="echo" data-title="Echo" hidden>
+    <div><h1 tabindex="-1">Echo</h1><p class="lead">On speakers, the microphone hears them. The echo canceller removes that so callers do not hear themselves.</p></div>
+    <section class="card" aria-labelledby="h-echo">
+      <h2 id="h-echo">Echo canceller <span class="pill" id="echo-pill">…</span></h2>
       <p class="dim">Plays about 8 seconds of test sound through the speakers and measures how much of it each microphone picks up. Stay quiet while it runs.</p>
       <div class="row">
         <button class="primary" id="echo-run">Run echo test</button>
@@ -150,58 +257,65 @@ textarea { width: 100%; min-height: 160px; font: 12px var(--mono); background: v
         <div class="bar"><span>Plain mic</span><div class="meter"><i id="eb-raw"></i></div><b id="ev-raw"></b></div>
         <div class="bar"><span>Echo-cancelled</span><div class="meter"><i id="eb-ec"></i></div><b id="ev-ec"></b></div>
       </div>
-      <p id="echo-verdict"></p>
+      <p id="echo-verdict" role="status"></p>
     </section>
   </div>
 
-  <section aria-labelledby="h-setup">
-    <h2 id="h-setup">Setup assistant <span class="pill" id="eq-pill">…</span></h2>
-    <p class="dim">Measures the speakers through the microphone (about 35 seconds of test sound), judges the result, and can hand the report to Claude for advice and a speaker EQ. An ordinary desk or webcam microphone makes this a rough guide, not a calibration. Pause other sound and stay quiet while it runs.</p>
-    <div class="row">
-      <label for="goal">Tune for</label>
-      <select id="goal" style="flex:0 1 220px"><option value="calls">Calls on speakers</option><option value="music">Music</option><option value="games">Games and films</option></select>
-      <button class="primary" id="check-run">Run full check</button>
-      <button id="ask" disabled>Ask Claude</button>
-      <button id="copy-report" disabled>Copy report</button>
-    </div>
-    <ul class="findings" id="findings"></ul>
-    <div id="resp-wrap" hidden>
-      <svg class="resp" id="resp" viewBox="0 0 640 230" role="img" aria-label="Speaker response by frequency"></svg>
-      <p class="dim">Response in dB against the midrange, 20 Hz to 20 kHz. Grey points were too close to the room noise to trust.</p>
-    </div>
-    <textarea id="report-box" readonly hidden aria-label="Report text"></textarea>
-    <div class="answer" id="answer" hidden>
-      <p id="ans-summary"></p>
-      <ol id="ans-advice"></ol>
-      <div id="ans-eq" hidden>
-        <p><strong id="ans-eq-name"></strong> <span class="dim" id="ans-eq-pre"></span></p>
-        <table><thead><tr><th>Filter</th><th>Frequency</th><th>Gain</th><th>Q</th></tr></thead><tbody id="ans-eq-rows"></tbody></table>
-        <div class="row" style="margin-top:8px"><button class="primary" id="eq-save">Save and apply this EQ</button><span class="dim">Run the check again afterwards to see the difference.</span></div>
+  <!-- ===== Setup assistant ===== -->
+  <div class="view" data-view="assistant" data-title="Setup assistant" hidden>
+    <div><h1 tabindex="-1">Setup assistant <span class="pill" id="eq-pill" style="vertical-align:middle">…</span></h1><p class="lead">Measures the speakers through the microphone (about 35 seconds of test sound), judges the result, and can hand the report to Claude for advice and a speaker EQ. An ordinary desk or webcam microphone makes this a rough guide, not a calibration.</p></div>
+    <section class="card" aria-labelledby="h-setup">
+      <h2 id="h-setup">Check</h2>
+      <div class="row">
+        <label for="goal">Tune for</label>
+        <select id="goal" style="flex:0 1 220px"><option value="calls">Calls on speakers</option><option value="music">Music</option><option value="games">Games and films</option></select>
+        <button class="primary" id="check-run">Run full check</button>
       </div>
-    </div>
-    <div class="row">
-      <label for="eq-sel">Saved EQ profiles</label>
-      <select id="eq-sel" style="flex:0 1 260px"></select>
-      <button id="eq-apply">Apply</button>
-      <button id="eq-off">Turn EQ off</button>
-      <button id="eq-export">Export to EasyEffects</button>
-      <span class="dim" id="eq-note"></span>
-    </div>
-  </section>
+      <p class="dim">Pause other sound and stay quiet while it runs.</p>
+      <ul class="plain findings" id="findings"></ul>
+      <div id="resp-wrap" hidden>
+        <svg class="resp" id="resp" viewBox="0 0 640 230" role="img" aria-label="Speaker response by frequency"></svg>
+        <p class="dim">Response in dB against the midrange, 20 Hz to 20 kHz. Grey points were too close to the room noise to trust.</p>
+      </div>
+      <div class="row" id="report-actions" hidden>
+        <button id="ask">Ask Claude</button>
+        <button id="copy-report">Copy report</button>
+      </div>
+      <p class="dim" id="ask-note" hidden>Ask Claude sends the report text (device names and measurements, no recordings) to the <code>claude</code> command on this computer, which sends it to Anthropic. Copy report keeps everything local.</p>
+      <textarea id="report-box" readonly hidden aria-label="Report text"></textarea>
+      <div class="answer" id="answer" hidden>
+        <p id="ans-summary"></p>
+        <ol id="ans-advice"></ol>
+        <div id="ans-eq" hidden>
+          <p><strong id="ans-eq-name"></strong> <span class="dim" id="ans-eq-pre"></span></p>
+          <table><thead><tr><th>Filter</th><th>Frequency</th><th>Gain</th><th>Q</th></tr></thead><tbody id="ans-eq-rows"></tbody></table>
+          <div class="row" style="margin-top:8px"><button class="primary" id="eq-save">Save and apply this EQ</button><span class="dim">Run the check again afterwards to see the difference.</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="h-eq">
+      <h2 id="h-eq">Saved EQ profiles</h2>
+      <p class="dim" id="eq-empty" hidden>None saved yet. Run the check, ask Claude, and save the EQ it proposes.</p>
+      <div class="row" id="eq-row">
+        <label for="eq-sel">Profile</label>
+        <select id="eq-sel" style="flex:0 1 260px"></select>
+        <button id="eq-apply">Apply</button>
+        <button id="eq-off">Turn EQ off</button>
+        <button id="eq-export">Export to EasyEffects</button>
+      </div>
+      <p class="dim" id="eq-note" role="status"></p>
+    </section>
+  </div>
 
-  <section aria-labelledby="h-bt" id="bt-section" hidden>
-    <h2 id="h-bt">Bluetooth speakers <span class="pill" id="bt-pill">…</span></h2>
-    <p class="dim">Bluetooth adds a delay that keeps shifting, which defeats echo cancelling. For calls on speakers, use a cable and disconnect Bluetooth here.</p>
-    <ul id="bt-list"></ul>
-    <div id="edifier" hidden>
-      <p class="dim">Edifier MR-series light: red is Monitor (flat, best for calls), green is Music (boosted), white is Customized (your own EQ, set with the EDIFIER ConneX phone app and stored in the speaker). Blinking means it is waiting for a Bluetooth connection; a wired input still plays. Press the knob to change mode.</p>
-    </div>
-  </section>
-
-  <section aria-labelledby="h-tools">
-    <h2 id="h-tools">Tools</h2>
-    <div class="tools" id="tools"></div>
-  </section>
+  <!-- ===== Tools ===== -->
+  <div class="view" data-view="tools" data-title="Tools" hidden>
+    <div><h1 tabindex="-1">Tools</h1><p class="lead">Open-source programs that go deeper than this page. Only the ones installed on this computer can be opened.</p></div>
+    <section class="card" aria-labelledby="h-tools">
+      <h2 id="h-tools">Installed</h2>
+      <div class="tools" id="tools"></div>
+      <p class="dim" id="tools-missing"></p>
+    </section>
+  </div>
 </main>
 
 <script>
@@ -231,17 +345,48 @@ function fillSelect(sel, items, current) {
   if (current != null) sel.value = current;
 }
 
+/* ---------- views (real paths, so every screen has its own address) ---------- */
+const VIEWS = { "/": "overview", "/camera": "camera", "/speakers": "speakers", "/microphone": "microphone", "/echo": "echo", "/assistant": "assistant", "/tools": "tools" };
+let current = null;
+function route(path, push) {
+  const name = VIEWS[path] || "overview";
+  if (current === "camera" && name !== "camera") camStop();
+  if (current === "microphone" && name !== "microphone") micStop();
+  if (current === "speakers" && name !== "speakers") stopSound();
+  current = name;
+  let title = "Dostal Tools";
+  document.querySelectorAll("[data-view]").forEach(v => {
+    const on = v.dataset.view === name; v.hidden = !on;
+    if (on) title = v.dataset.title === "Overview" ? "Dostal Tools" : v.dataset.title + " · Dostal Tools";
+  });
+  document.querySelectorAll("nav a").forEach(a => { if (new URL(a.href).pathname === (VIEWS[path] ? path : "/")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.title = title;
+  if (push) { history.pushState({}, "", path); window.scrollTo(0, 0); const h = document.querySelector('[data-view="' + name + '"] h1'); if (h) h.focus({ preventScroll: true }); }
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-link]");
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault(); route(new URL(a.href).pathname, true);
+});
+addEventListener("popstate", () => route(location.pathname, false));
+
 /* ---------- status from the local service ---------- */
+function tile(id, level, word, text) { pill($("t-" + id + "-pill"), word, level); $("t-" + id + "-text").textContent = text; return level; }
 async function refresh() {
   try { state = await api("/api/status"); $("offline").hidden = true; }
   catch (e) { $("offline").hidden = false; return; }
-  const s = state;
+  const s = state, levels = [];
 
   const cam = s.camera;
   pill($("cam-pill"), cam.installed ? cam.label || "?" : "No flip service", !cam.installed ? "" : cam.warning ? "bad" : cam.label === "Cam live" ? "good" : cam.state === "on" ? "" : "warn");
-  $("cam-tip").textContent = cam.installed ? cam.warning || cam.tip || "" : "";
+  $("cam-tip").textContent = cam.installed ? cam.warning || cam.tip || "" : "The flip service is not installed. Only needed for an upside-down webcam.";
   $("cam-toggle").hidden = !cam.installed;
   $("cam-toggle").textContent = cam.state === "on" ? "Turn flipped camera off" : "Turn flipped camera on";
+  if (!cam.installed) levels.push(tile("cam", "", "Not set up", "No flipped camera. Only needed for an upside-down webcam."));
+  else if (cam.warning) levels.push(tile("cam", "bad", "Problem", cam.warning));
+  else if (cam.state === "on") levels.push(tile("cam", "good", "Flipped camera on", cam.tip || "Pick “Flipped camera” in your call app."));
+  else levels.push(tile("cam", "warn", "Flip is off", "Apps see the raw camera, which may be upside down."));
+  $("fix-cam").hidden = !(cam.installed && !cam.warning && cam.state !== "on");
 
   const out = s.sinks.find(x => x.default);
   fillSelect($("out-sel"), s.sinks.map(x => ({ value: x.name, label: x.desc })), out ? out.name : null);
@@ -252,15 +397,29 @@ async function refresh() {
     a.textContent = j.desc; b.textContent = j.plugged ? "plugged in" : "empty"; b.className = "pill" + (j.plugged ? " good" : "");
     li.append(a, b); return li;
   }));
+  levels.push(!out ? tile("spk", "bad", "No output", "No speakers or headphones are set as the default.")
+    : out.mute ? tile("spk", "bad", "Muted", out.desc + " is muted.")
+    : tile("spk", "good", "Playing on " + out.volume + "%", out.desc));
 
   const src = s.sources.find(x => x.default);
   fillSelect($("in-sel"), s.sources.map(x => ({ value: x.name, label: x.desc })), src ? src.name : null);
   pill($("mic-pill"), src ? src.desc : "No mic", src ? "good" : "bad");
+  levels.push(src ? tile("mic", "good", "Default mic set", src.desc) : tile("mic", "bad", "No microphone", "No microphone is set as the default."));
 
   const e = s.echo;
   pill($("echo-pill"), !e.active ? "Canceller off" : e.isDefault ? "On and default" : "On, not default", !e.active ? "warn" : e.isDefault ? "good" : "warn");
   $("echo-toggle").textContent = e.active ? "Turn echo canceller off" : "Turn echo canceller on";
   $("echo-default").hidden = !(e.active && !e.isDefault);
+  if (!e.active) { levels.push(tile("echo", "warn", "Canceller off", "On speakers, callers will hear themselves.")); $("fix-echo").textContent = "Turn canceller on"; $("fix-echo").dataset.fix = "echo-on"; $("fix-echo").hidden = false; }
+  else if (!e.isDefault) { levels.push(tile("echo", "warn", "Not the default mic", "The canceller runs, but call apps use the plain mic.")); $("fix-echo").textContent = "Make it the default"; $("fix-echo").dataset.fix = "default"; $("fix-echo").hidden = false; }
+  else { levels.push(tile("echo", "good", "Echo cancelled", "Callers should not hear their own voice back.")); $("fix-echo").hidden = true; }
+
+  const bad = levels.filter(l => l === "bad").length, warn = levels.filter(l => l === "warn").length, n = bad + warn;
+  const box = $("verdict-box");
+  box.className = "verdict " + (bad ? "bad" : warn ? "warn" : "good");
+  $("verdict-icon").setAttribute("href", n ? "#i-alert" : "#i-check");
+  $("verdict").textContent = n ? (n === 1 ? "1 thing to check before your call" : n + " things to check before your call") : "Ready for a call";
+  $("verdict-sub").textContent = n ? "Open a card below to see what is wrong and how to fix it." : "Camera, speakers, microphone and echo cancelling all look fine.";
 
   const bt = s.bluetooth || [], on = bt.filter(d => d.connected).length;
   $("bt-section").hidden = !bt.length;
@@ -275,23 +434,27 @@ async function refresh() {
   }
 
   pill($("eq-pill"), s.eq.active ? "EQ: " + s.eq.active : "No EQ", s.eq.active ? "good" : "");
-  fillSelect($("eq-sel"), s.eq.profiles.length ? s.eq.profiles.map(p => ({ value: p.name, label: p.name })) : [{ value: "", label: "None saved yet" }], s.eq.active || null);
-  $("eq-apply").disabled = $("eq-export").disabled = !s.eq.profiles.length; $("eq-off").disabled = !s.eq.active;
+  const has = s.eq.profiles.length > 0;
+  $("eq-row").hidden = !has; $("eq-empty").hidden = has;
+  fillSelect($("eq-sel"), has ? s.eq.profiles.map(p => ({ value: p.name, label: p.name })) : [{ value: "", label: "None saved yet" }], s.eq.active || null);
+  $("eq-off").disabled = !s.eq.active;
 
   const sig = JSON.stringify(s.tools);
   if ($("tools").dataset.sig !== sig) {
     $("tools").dataset.sig = sig;
-    $("tools").replaceChildren(...s.tools.map(t => {
+    const have = s.tools.filter(t => t.installed), miss = s.tools.filter(t => !t.installed);
+    $("tools").replaceChildren(...have.map(t => {
       const d = document.createElement("div"), n = document.createElement("strong"), w = document.createElement("span"), b = document.createElement("button");
       d.className = "tool"; n.textContent = t.name; w.className = "dim"; w.textContent = t.what;
-      b.textContent = t.installed ? "Open" : "Not installed"; b.disabled = !t.installed; b.onclick = () => act("launch", t.id);
-      d.append(n, w, b);
-      if (!t.installed) { const c = document.createElement("span"); c.className = "dim"; c.textContent = "Usually in the package \"" + t.pkg + "\"."; d.append(c); }
-      return d;
+      b.textContent = "Open " + t.name; b.onclick = () => act("launch", t.id);
+      d.append(n, w, b); return d;
     }));
+    $("tools-missing").textContent = miss.length ? "Not installed: " + miss.map(t => t.name + " (package “" + t.pkg + "”)").join(", ") + "." : "";
   }
 }
 $("cam-toggle").onclick = () => act("camera-toggle");
+$("fix-cam").onclick = () => act("camera-toggle");
+$("fix-echo").onclick = e => act(e.target.dataset.fix === "echo-on" ? "echo-on" : "default-source", e.target.dataset.fix === "echo-on" ? undefined : state.echo.source);
 $("out-sel").onchange = e => act("default-sink", e.target.value);
 $("in-sel").onchange = e => act("default-source", e.target.value);
 let volTimer;
@@ -309,22 +472,25 @@ async function listDevices() {
   fillSelect($("cam-sel"), cams.length ? cams : [{ value: "", label: "No camera found" }], $("cam-sel").value || null);
   fillSelect($("mic-sel"), mics.length ? mics : [{ value: "", label: "No microphone found" }], $("mic-sel").value || null);
 }
-navigator.mediaDevices.addEventListener("devicechange", listDevices);
+if (navigator.mediaDevices) navigator.mediaDevices.addEventListener("devicechange", listDevices);
 
 /* ---------- camera preview ---------- */
 let camStream = null, frames = 0, fpsTimer = null;
 function camStop() {
   if (camStream) camStream.getTracks().forEach(t => t.stop());
   camStream = null; $("cam-video").srcObject = null; clearInterval(fpsTimer);
-  $("cam-stop").disabled = true; $("cam-read").textContent = "Not running.";
+  $("cam-start").textContent = "Start preview"; $("cam-start").classList.add("primary"); $("cam-idle").hidden = false;
+  $("cam-read").textContent = "Not running.";
 }
 async function camStart() {
   camStop();
+  if (!navigator.mediaDevices) { $("cam-read").textContent = "This browser cannot open the camera on this address."; return; }
   const id = $("cam-sel").value, want = { width: { ideal: 1920 }, height: { ideal: 1080 } };
   try { camStream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, ...want } : want }); }
-  catch (e) { $("cam-read").textContent = "Could not open the camera: " + e.name + ". " + (e.message || ""); return; }
+  catch (e) { $("cam-read").textContent = "Could not open the camera (" + e.name + "). Allow camera access for this page, then try again."; return; }
   const v = $("cam-video"), track = camStream.getVideoTracks()[0];
-  v.srcObject = camStream; $("cam-stop").disabled = false;
+  v.srcObject = camStream; $("cam-idle").hidden = true;
+  $("cam-start").textContent = "Stop preview"; $("cam-start").classList.remove("primary");
   await listDevices();
   frames = 0;
   const tick = () => { frames++; if (camStream && v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); };
@@ -335,19 +501,20 @@ async function camStart() {
     frames = 0;
   }, 1000);
 }
-$("cam-start").onclick = camStart; $("cam-stop").onclick = camStop;
+$("cam-start").onclick = () => camStream ? camStop() : camStart();
 
 /* ---------- speaker tests (Web Audio, played on the default output) ---------- */
-let actx = null, playing = [];
+let actx = null, playing = [], soundTimer = 0;
 function audio() { actx = actx || new AudioContext(); actx.resume(); return actx; }
-function stopSound() { playing.forEach(n => { try { n.stop(); } catch (e) {} }); playing = []; }
+function showStop(until) { $("t-stop").hidden = false; clearTimeout(soundTimer); soundTimer = setTimeout(() => { if (!playing.length || actx.currentTime >= until) { $("t-stop").hidden = true; } }, Math.max(0, (until - actx.currentTime) * 1000) + 150); }
+function stopSound() { playing.forEach(n => { try { n.stop(); } catch (e) {} }); playing = []; clearTimeout(soundTimer); $("t-stop").hidden = true; }
 function osc(freq, pan, start, dur, sweepTo) {
   const c = audio(), o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(), t = c.currentTime + start;
   o.frequency.setValueAtTime(freq, t); if (sweepTo) o.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
   p.pan.value = pan;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25, t + 0.04);
   g.gain.setValueAtTime(0.25, t + dur - 0.06); g.gain.linearRampToValueAtTime(0, t + dur);
-  o.connect(g).connect(p).connect(c.destination); o.start(t); o.stop(t + dur); playing.push(o);
+  o.connect(g).connect(p).connect(c.destination); o.start(t); o.stop(t + dur); playing.push(o); showStop(t + dur);
 }
 function pinkBuffer(seconds, invertRight) {
   const c = audio(), n = Math.floor(c.sampleRate * seconds), buf = c.createBuffer(2, n, c.sampleRate), L = buf.getChannelData(0), R = buf.getChannelData(1);
@@ -363,7 +530,7 @@ function pinkBuffer(seconds, invertRight) {
 }
 function noise(start, seconds, invertRight) {
   const c = audio(), src = c.createBufferSource(); src.buffer = pinkBuffer(seconds, invertRight);
-  src.connect(c.destination); src.start(c.currentTime + start); playing.push(src);
+  src.connect(c.destination); src.start(c.currentTime + start); playing.push(src); showStop(c.currentTime + start + seconds);
 }
 document.querySelectorAll("[data-tone]").forEach(b => b.onclick = () => { stopSound(); osc(440, Number(b.dataset.tone), 0, 1.2); });
 $("t-sweep").onclick = () => { stopSound(); osc(20, 0, 0, 12, 20000); };
@@ -377,19 +544,20 @@ let micStream = null, micRaf = 0, peak = -100;
 function micStop() {
   if (micStream) micStream.getTracks().forEach(t => t.stop());
   micStream = null; cancelAnimationFrame(micRaf); $("mic-meter").style.width = "0";
-  $("mic-stop").disabled = true; $("mic-read").textContent = "Not listening.";
+  $("mic-start").textContent = "Listen"; $("mic-start").classList.add("primary"); $("mic-read").textContent = "Not listening.";
 }
 async function micOpen() {
+  if (!navigator.mediaDevices) throw { name: "NotSupportedError" };
   const id = $("mic-sel").value, raw = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
   return navigator.mediaDevices.getUserMedia({ audio: id ? { deviceId: { exact: id }, ...raw } : raw });
 }
 async function micStart() {
   micStop();
-  try { micStream = await micOpen(); } catch (e) { $("mic-read").textContent = "Could not open the microphone: " + e.name; return; }
+  try { micStream = await micOpen(); } catch (e) { $("mic-read").textContent = "Could not open the microphone (" + e.name + "). Allow microphone access for this page, then try again."; return; }
   await listDevices();
   const c = audio(), an = c.createAnalyser(), buf = new Float32Array(2048);
   an.fftSize = 2048; c.createMediaStreamSource(micStream).connect(an);
-  $("mic-stop").disabled = false; peak = -100;
+  $("mic-start").textContent = "Stop listening"; $("mic-start").classList.remove("primary"); peak = -100;
   const label = micStream.getAudioTracks()[0].label;
   const loop = () => {
     an.getFloatTimeDomainData(buf);
@@ -402,10 +570,10 @@ async function micStart() {
   };
   loop();
 }
-$("mic-start").onclick = micStart; $("mic-stop").onclick = micStop;
+$("mic-start").onclick = () => micStream ? micStop() : micStart();
 $("rec").onclick = async () => {
   const btn = $("rec"); let stream;
-  try { stream = await micOpen(); } catch (e) { $("mic-read").textContent = "Could not open the microphone: " + e.name; return; }
+  try { stream = await micOpen(); } catch (e) { $("mic-read").textContent = "Could not open the microphone (" + e.name + "). Allow microphone access for this page, then try again."; return; }
   await listDevices();
   const rec = new MediaRecorder(stream), chunks = [];
   rec.ondataavailable = e => chunks.push(e.data);
@@ -435,7 +603,7 @@ $("echo-run").onclick = async () => {
         ? "The echo canceller is off, so callers hear the speakers at the plain-mic level."
         : r.reduction >= 25 ? "Good: the canceller removes " + r.reduction + " dB of speaker sound. Callers should not hear themselves."
         : r.reduction >= 10 ? "Partial: only " + r.reduction + " dB removed. Lower the speaker volume or check the speakers are on a cable, not Bluetooth."
-        : "Not working: " + r.reduction + " dB removed. Check the output above is the one actually playing.";
+        : "Not working: " + r.reduction + " dB removed. Check the output is the one actually playing.";
     }
   } catch (e) { $("echo-verdict").textContent = "The test did not finish."; }
   btn.disabled = false; btn.textContent = "Run echo test"; refresh();
@@ -449,8 +617,8 @@ function drawResponse(bands) {
   const svg = $("resp"), X0 = 44, X1 = 630, Y0 = 12, Y1 = 196, LO = -30, HI = 15;
   const x = hz => X0 + (Math.log10(hz / 20) / 3) * (X1 - X0), y = d => Y0 + (HI - Math.max(LO, Math.min(HI, d))) / (HI - LO) * (Y1 - Y0);
   const kids = [];
-  for (const d of [10, 0, -10, -20, -30]) { kids.push(svgEl("line", { x1: X0, x2: X1, y1: y(d), y2: y(d), class: d === 0 ? "zero" : "grid" })); kids.push(svgEl("text", { x: X0 - 6, y: y(d) + 4, "text-anchor": "end" }, (d > 0 ? "+" : "") + d)); }
-  for (const hz of [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]) { kids.push(svgEl("line", { x1: x(hz), x2: x(hz), y1: Y0, y2: Y1, class: "grid" })); kids.push(svgEl("text", { x: x(hz), y: Y1 + 16, "text-anchor": "middle" }, hz >= 1000 ? hz / 1000 + "k" : hz)); }
+  for (const d of [10, 0, -10, -20, -30]) { kids.push(svgEl("line", { x1: X0, x2: X1, y1: y(d), y2: y(d), class: d === 0 ? "zero" : "gl" })); kids.push(svgEl("text", { x: X0 - 6, y: y(d) + 4, "text-anchor": "end" }, (d > 0 ? "+" : "") + d)); }
+  for (const hz of [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]) { kids.push(svgEl("line", { x1: x(hz), x2: x(hz), y1: Y0, y2: Y1, class: "gl" })); kids.push(svgEl("text", { x: x(hz), y: Y1 + 16, "text-anchor": "middle" }, hz >= 1000 ? hz / 1000 + "k" : hz)); }
   const good = bands.filter(b => b.reliable);
   if (good.length > 1) kids.push(svgEl("polyline", { class: "curve", points: good.map(b => x(b.hz).toFixed(1) + "," + y(b.rel).toFixed(1)).join(" ") }));
   for (const b of bands) kids.push(svgEl("circle", { cx: x(b.hz), cy: y(b.rel), r: 3, class: b.reliable ? "pt" : "pt off" }));
@@ -470,7 +638,7 @@ $("check-run").onclick = async () => {
     const m = r.measure || {};
     if (m.error) showFindings([{ level: "bad", text: m.error }].concat(r.findings || []));
     $("resp-wrap").hidden = !m.bands; if (m.bands) drawResponse(m.bands);
-    $("ask").disabled = $("copy-report").disabled = !r.report;
+    $("report-actions").hidden = $("ask-note").hidden = !r.report;
   } catch (e) { showFindings([{ level: "bad", text: "The check did not finish." }]); }
   btn.disabled = false; btn.textContent = "Run full check"; refresh();
 };
@@ -503,7 +671,7 @@ $("eq-export").onclick = async () => {
   $("eq-note").textContent = r.ok ? "Exported. In EasyEffects, open Presets and load \"" + r.preset + "\". Turn this EQ off first so it is not applied twice." : (r.error || "Export failed.");
 };
 
-refresh(); listDevices(); setInterval(refresh, 3000);
+route(location.pathname, false); refresh(); listDevices(); setInterval(refresh, 3000);
 </script>
 </body>
 </html>
