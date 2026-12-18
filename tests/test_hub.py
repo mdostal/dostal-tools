@@ -53,7 +53,6 @@ class Demo(unittest.TestCase):
         self.assertFalse(demo.act("volume", "loud")["ok"])
 
     def test_check_then_ask_then_eq(self):
-        self.assertIn("error", demo.act("ask", None))
         check = demo.act("check", "calls")
         self.assertTrue(check["measure"]["bands"])
         self.assertTrue(any(f["level"] == "good" for f in check["findings"]))

@@ -121,8 +121,6 @@ def act(action, arg):
         S["last"] = {"measure": m, "echo": echo, "findings": findings, "report": setup.report(st, m, echo, findings, goal)}
         return dict(S["last"])
     if action == "ask":
-        if not S["last"].get("report"):
-            return {"error": "Run the check first."}
         time.sleep(0.5)
         return copy.deepcopy(_ANSWER)
     if action == "eq-save-apply":

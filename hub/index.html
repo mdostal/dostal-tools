@@ -80,9 +80,9 @@ ul.plain li { display: flex; justify-content: space-between; gap: 12px; align-it
 code { font: 12px var(--mono); background: var(--bg); padding: 1px 5px; border-radius: 4px; }
 #offline { background: var(--bad); color: #fff; padding: 10px 14px; border-radius: var(--radius-control); max-width: 1068px; margin: 12px auto 0; }
 #offline code { color: var(--fg); }
-.findings li { justify-content: flex-start; align-items: baseline; }
+ul.findings li { justify-content: flex-start; align-items: baseline; }
 .findings .pill { flex: none; min-width: 52px; text-align: center; }
-svg.resp { width: 100%; height: auto; display: block; }
+svg.resp { width: 100%; max-width: 760px; height: auto; display: block; }
 svg.resp .gl { stroke: var(--line); stroke-width: 1; }
 svg.resp .zero { stroke: var(--dim); stroke-width: 1; }
 svg.resp .curve { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
@@ -110,9 +110,33 @@ textarea { width: 100%; min-height: 160px; font: 12px var(--mono); background: v
 .tool { border: 1px solid var(--line); border-radius: var(--radius-control); padding: 12px; display: grid; gap: 8px; align-content: start; }
 .tool strong { font-size: 14px; }
 .tools { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+/* motion: one quiet entrance per view, a staggered rise for lists, a drawn tick when the desk is ready */
+.view { animation: view-in var(--t-base) var(--ease) both; }
+@keyframes view-in { from { opacity: 0; transform: translateY(6px); } }
+.tiles > li { animation: rise var(--t-slow) var(--ease) both; }
+.tiles > li:nth-child(2) { animation-delay: 60ms; } .tiles > li:nth-child(3) { animation-delay: 120ms; } .tiles > li:nth-child(4) { animation-delay: 180ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+ul.findings li { animation: rise var(--t-base) var(--ease) both; }
+ul.findings li:nth-child(2) { animation-delay: 50ms; } ul.findings li:nth-child(3) { animation-delay: 100ms; } ul.findings li:nth-child(4) { animation-delay: 150ms; } ul.findings li:nth-child(n+5) { animation-delay: 200ms; }
+.answer { animation: rise var(--t-slow) var(--ease) both; }
+.pill, .verdict .badge, nav a { transition: color var(--t-base) var(--ease), background-color var(--t-base) var(--ease), border-color var(--t-base) var(--ease); }
+button, .btn { transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), filter var(--t-fast) var(--ease); }
+.badge svg path.draw { stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 420ms 120ms var(--ease) both; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+.verdict .badge.pop { animation: pop var(--t-slow) var(--ease); }
+@keyframes pop { 0% { transform: scale(.8); } 60% { transform: scale(1.08); } 100% { transform: none; } }
+svg.resp .curve { stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 800ms var(--ease) both; }
+svg.resp .pt { animation: fade-in var(--t-slow) 400ms var(--ease) both; }
+@keyframes fade-in { from { opacity: 0; } }
+.stage .idle { transition: opacity var(--t-base) var(--ease); }
+.tile { transition: border-color var(--t-base) var(--ease), transform var(--t-base) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .tile:hover { border-color: var(--accent); transform: translateY(-2px); } }
 @media (pointer: coarse) { button, select, .btn, nav a { min-height: 44px; } }
 @media (max-width: 560px) { h1 { font-size: 22px; } nav a { padding: 0 9px; font-size: 13px; } .bar { grid-template-columns: 96px 1fr 62px; } }
-@media (prefers-reduced-motion: reduce) { .meter > i { transition: none; } button:active:not(:disabled), .btn:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .badge svg path.draw, svg.resp .curve { stroke-dashoffset: 0; }
+}
 </style>
 </head>
 <body>
@@ -150,7 +174,7 @@ textarea { width: 100%; min-height: 160px; font: 12px var(--mono); background: v
   <!-- ===== Overview ===== -->
   <div class="view" data-view="overview" data-title="Overview">
     <div class="verdict" id="verdict-box">
-      <span class="badge" aria-hidden="true"><svg><use href="#i-wait" id="verdict-icon"/></svg></span>
+      <span class="badge" id="verdict-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path id="verdict-path" d="M7 12h.1M12 12h.1M17 12h.1"/></svg></span>
       <div>
         <h1 id="verdict" tabindex="-1">Checking…</h1>
         <p class="lead" id="verdict-sub" role="status">Looking at the camera, speakers and microphone.</p>
@@ -417,7 +441,12 @@ async function refresh() {
   const bad = levels.filter(l => l === "bad").length, warn = levels.filter(l => l === "warn").length, n = bad + warn;
   const box = $("verdict-box");
   box.className = "verdict " + (bad ? "bad" : warn ? "warn" : "good");
-  $("verdict-icon").setAttribute("href", n ? "#i-alert" : "#i-check");
+  const vp = $("verdict-path"), kind = n ? "alert" : "check";
+  if (vp.dataset.kind !== kind) {
+    vp.dataset.kind = kind; vp.setAttribute("d", n ? "M12 6v8M12 18.2v.1" : "M5 12.5l4.5 4.5L19 7.5");
+    vp.setAttribute("pathLength", "1"); vp.classList.remove("draw"); void vp.getBoundingClientRect(); if (!n) vp.classList.add("draw");
+    const bd = $("verdict-badge"); bd.classList.remove("pop"); void bd.offsetWidth; bd.classList.add("pop");
+  }
   $("verdict").textContent = n ? (n === 1 ? "1 thing to check before your call" : n + " things to check before your call") : "Ready for a call";
   $("verdict-sub").textContent = n ? "Open a card below to see what is wrong and how to fix it." : "Camera, speakers, microphone and echo cancelling all look fine.";
 
@@ -487,7 +516,7 @@ async function camStart() {
   if (!navigator.mediaDevices) { $("cam-read").textContent = "This browser cannot open the camera on this address."; return; }
   const id = $("cam-sel").value, want = { width: { ideal: 1920 }, height: { ideal: 1080 } };
   try { camStream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, ...want } : want }); }
-  catch (e) { $("cam-read").textContent = "Could not open the camera (" + e.name + "). Allow camera access for this page, then try again."; return; }
+  catch (e) { $("cam-read").textContent = "Could not open the camera (" + e.name + "). Allow camera access for this page, then try again."; $("cam-start").textContent = "Try again"; return; }
   const v = $("cam-video"), track = camStream.getVideoTracks()[0];
   v.srcObject = camStream; $("cam-idle").hidden = true;
   $("cam-start").textContent = "Stop preview"; $("cam-start").classList.remove("primary");
@@ -502,6 +531,7 @@ async function camStart() {
   }, 1000);
 }
 $("cam-start").onclick = () => camStream ? camStop() : camStart();
+$("cam-sel").onchange = () => { if (camStream) camStart(); };
 
 /* ---------- speaker tests (Web Audio, played on the default output) ---------- */
 let actx = null, playing = [], soundTimer = 0;
@@ -553,7 +583,7 @@ async function micOpen() {
 }
 async function micStart() {
   micStop();
-  try { micStream = await micOpen(); } catch (e) { $("mic-read").textContent = "Could not open the microphone (" + e.name + "). Allow microphone access for this page, then try again."; return; }
+  try { micStream = await micOpen(); } catch (e) { $("mic-read").textContent = "Could not open the microphone (" + e.name + "). Allow microphone access for this page, then try again."; $("mic-start").textContent = "Try again"; return; }
   await listDevices();
   const c = audio(), an = c.createAnalyser(), buf = new Float32Array(2048);
   an.fftSize = 2048; c.createMediaStreamSource(micStream).connect(an);
@@ -620,7 +650,7 @@ function drawResponse(bands) {
   for (const d of [10, 0, -10, -20, -30]) { kids.push(svgEl("line", { x1: X0, x2: X1, y1: y(d), y2: y(d), class: d === 0 ? "zero" : "gl" })); kids.push(svgEl("text", { x: X0 - 6, y: y(d) + 4, "text-anchor": "end" }, (d > 0 ? "+" : "") + d)); }
   for (const hz of [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]) { kids.push(svgEl("line", { x1: x(hz), x2: x(hz), y1: Y0, y2: Y1, class: "gl" })); kids.push(svgEl("text", { x: x(hz), y: Y1 + 16, "text-anchor": "middle" }, hz >= 1000 ? hz / 1000 + "k" : hz)); }
   const good = bands.filter(b => b.reliable);
-  if (good.length > 1) kids.push(svgEl("polyline", { class: "curve", points: good.map(b => x(b.hz).toFixed(1) + "," + y(b.rel).toFixed(1)).join(" ") }));
+  if (good.length > 1) kids.push(svgEl("polyline", { class: "curve", pathLength: 1, points: good.map(b => x(b.hz).toFixed(1) + "," + y(b.rel).toFixed(1)).join(" ") }));
   for (const b of bands) kids.push(svgEl("circle", { cx: x(b.hz), cy: y(b.rel), r: 3, class: b.reliable ? "pt" : "pt off" }));
   svg.replaceChildren(...kids);
 }

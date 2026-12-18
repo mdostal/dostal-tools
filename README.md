@@ -1,11 +1,26 @@
 # dostal-tools
 
-Free, open-source desktop audio and video tools for Linux with PipeWire. Check a setup before a call, fix
-an upside-down webcam, cancel speaker echo, and measure and equalize desk speakers. MIT licensed.
+**Check your camera, speakers and microphone before the call.** A local page for Linux desktops on
+PipeWire that tests what callers see and hear, plus a corrected virtual camera for an upside-down webcam
+and an echo-cancelled microphone for calls on speakers. MIT licensed, nothing leaves your machine unless you
+ask.
+
+![The overview: a verdict, and cards for camera, speakers, microphone and echo](docs/img/hub-overview.png)
+
+[Site and quickstart](https://mdostal.github.io/dostal-tools/) · [tools.mdostal.com](https://tools.mdostal.com) ·
+[Install](#install)
+
+Try it first, on any machine, with made-up devices (nothing on your computer is touched):
+
+```sh
+DOSTAL_TOOLS_DEMO=1 python3 hub/server.py     # then open http://127.0.0.1:47800
+```
 
 ## What is in here
 
-**hub/** is a local web page for checking and tuning a setup.
+**hub/** is a local web page for checking and tuning a setup. It opens on an overview that says whether the
+desk is ready for a call; camera, speakers, microphone, echo, setup assistant and tools each have their own
+view and address (`/camera`, `/speakers`, `/microphone`, `/echo`, `/assistant`, `/tools`).
 
 - Camera: live preview as callers see it, with resolution and frame rate.
 - Speakers: output picker, volume, spoken left/right, tones, a 20 Hz to 20 kHz sweep, bass steps, pink
@@ -84,6 +99,16 @@ channel, missing bass or a large peak. It is not a calibrated measurement.
 each one is, and shows the way through it. It crawls a running app per role and viewport, scores each
 screen and flow, charts the whole app as a graph, and checks that a redesign loses no features. It lives
 in its own repository (MIT): see its [site and docs](https://mdostal.github.io/ariadne/).
+
+## Development
+
+```sh
+python3 -m unittest discover -s tests -v   # demo mode, server routes, design tokens
+scripts/sync-tokens.py                     # write .pHive/brand/tokens.json into hub/ and docs/ CSS
+python3 -m http.server 4173 --directory docs   # preview the site
+```
+
+Brand, tokens and logo notes are in `.pHive/brand/`.
 
 ## License
 
