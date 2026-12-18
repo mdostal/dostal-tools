@@ -100,7 +100,7 @@ for surface, dirs in (('app', split(a.app_panel)), ('pages', split(a.pages_panel
         if not per: raise SystemExit(f'no cohort JSONs in {src}')
         per_pass.append(per)
         v = [s for _, s in per.values()]
-        tag = f'{rel}/cohort-*.json, SIMULATED 30-persona panel (mean of 6 dimensions, 1-7)'
+        tag = f'{rel}/cohort-*.json, SIMULATED 30-persona panel (mean of 6 dimensions, 1-10)'
         fig(f'panel.{surface}.p{i}.mean', round(st.mean(v), 2), tag)
         fig(f'panel.{surface}.p{i}.min', round(min(v), 2), tag)
         for n in range(1, 7):
@@ -135,7 +135,7 @@ default_tiles = [
     tile('Mean screen complexity, desktop', 'app.p1.desktop.meanComplexity', f'app.p{pa}.desktop.meanComplexity', '0 to 100, lower is calmer'),
     tile('Heaviest screen, phone', 'app.p1.mobile.maxComplexity', f'app.p{pa}.mobile.maxComplexity', 'max complexity, 390 px'),
     tile('Contrast failures, light + dark', 'app.p1.desktop.contrastFails', f'app.p{pa}.desktop.contrastFails', 'WCAG 2 and APCA, desktop'),
-    tile('Simulated panel score', 'panel.app.p1.mean', f'panel.app.p{last("app_panel")}.mean', '30 personas, 1 to 7'),
+    tile('Simulated panel score', 'panel.app.p1.mean', f'panel.app.p{last("app_panel")}.mean', '30 personas, 1 to 10'),
     tile('Pages contrast failures, phone', 'pages.p1.mobile.contrastFails', f'pages.p{pp}.mobile.contrastFails', 'GitHub Pages site'),
 ]
 tiles = [t for t in default_tiles if t][:4]
