@@ -14,8 +14,11 @@
     });
     if (focus) tab.focus();
   };
+  const hash = (location.hash.match(/^#preview-(\w+)$/) || [])[1];
+  const fromHash = hash && tabs.find(t => t.id === "tab-" + hash);
+  if (fromHash) select(fromHash);
   tabs.forEach((t, i) => {
-    t.addEventListener("click", () => select(t));
+    t.addEventListener("click", () => { select(t); history.replaceState(null, "", "#preview-" + t.id.slice(4)); });
     t.addEventListener("keydown", e => {
       const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
       if (k === undefined) return;

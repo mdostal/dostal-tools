@@ -39,6 +39,7 @@ nav ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-s
 nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: var(--radius-control); color: var(--dim); text-decoration: none; font-weight: 600; font-size: 14px; }
 nav a:hover { color: var(--fg); background: var(--meter); }
 nav a[aria-current="page"] { color: var(--accent-text); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+@media (max-width: 560px) { nav a[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--accent); } }
 main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 56px; display: grid; gap: 16px; outline: none; }
 .view { display: grid; gap: 16px; align-content: start; }
 h1 { font-size: 26px; line-height: 1.2; margin: 0; letter-spacing: -0.015em; outline: none; }
@@ -139,12 +140,15 @@ svg.resp .pt { animation: fade-in var(--t-slow) 400ms var(--ease) both; }
 .stage .idle { transition: opacity var(--t-base) var(--ease); }
 .tile { transition: border-color var(--t-base) var(--ease), transform var(--t-base) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .tile:hover { border-color: var(--accent); transform: translateY(-2px); } }
-@media (pointer: coarse) { button, select, .btn, nav a { min-height: 44px; } }
+@media (pointer: coarse) { button, select, .btn, nav a { min-height: 44px; } .kbd-hint { display: none; } }
 @media (max-width: 560px) {
   h1 { font-size: 22px; }
   button, select, .btn { min-height: 44px; }
-  header.top { gap: 4px 12px; } header.top nav { width: 100%; margin: 0 -16px; padding: 0 16px; width: calc(100% + 32px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
-  nav ul { flex-wrap: nowrap; } nav li { flex: none; scroll-snap-align: start; } nav a { min-height: 44px; padding: 0 12px; font-size: 14px; white-space: nowrap; } .bar { grid-template-columns: 96px 1fr 62px; } }
+  header.top { gap: 4px 12px; } header.top nav { width: 100%; }
+  nav ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; } nav li { display: flex; } nav li a { flex: 1; }
+  nav a { min-height: 44px; justify-content: center; padding: 0 4px; font-size: 14px; box-shadow: inset 0 0 0 1px var(--line); background: var(--panel); }
+  .bar { grid-template-columns: 96px 1fr 62px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .badge svg path.draw, svg.resp .curve { stroke-dashoffset: 0; }
@@ -307,11 +311,14 @@ svg.resp .pt { animation: fade-in var(--t-slow) 400ms var(--ease) both; }
       <div class="row">
         <button class="primary" id="echo-run">Run echo test</button>
         <button id="echo-toggle">…</button>
-        <button id="echo-default" hidden>Make the echo-cancelled mic the default</button>
+        <button id="echo-default" hidden>Make it the default mic</button>
       </div>
-      <div class="bars" id="echo-bars" hidden>
-        <div class="bar"><span>Plain mic</span><div class="meter"><i id="eb-raw"></i></div><b id="ev-raw"></b></div>
-        <div class="bar"><span>Echo-cancelled</span><div class="meter"><i id="eb-ec"></i></div><b id="ev-ec"></b></div>
+      <div class="group" id="echo-result" hidden>
+        <h3 class="sub">Result</h3>
+        <div class="bars" id="echo-bars">
+          <div class="bar"><span>Plain mic</span><div class="meter"><i id="eb-raw"></i></div><b id="ev-raw"></b></div>
+          <div class="bar"><span>Echo-cancelled</span><div class="meter"><i id="eb-ec"></i></div><b id="ev-ec"></b></div>
+        </div>
       </div>
       <p id="echo-verdict" role="status"></p>
     </section>
@@ -328,6 +335,7 @@ svg.resp .pt { animation: fade-in var(--t-slow) 400ms var(--ease) both; }
         <button class="primary" id="check-run">Run full check</button>
       </div>
       <p class="dim">Pause other sound and stay quiet while it runs.</p>
+      <h3 class="sub" id="h-findings" hidden>Findings</h3>
       <ul class="plain findings" id="findings"></ul>
       <div id="resp-wrap" hidden>
         <svg class="resp" id="resp" viewBox="0 0 640 230" role="img" aria-label="Speaker response by frequency"></svg>
@@ -377,7 +385,7 @@ svg.resp .pt { animation: fade-in var(--t-slow) 400ms var(--ease) both; }
   <span>Dostal Tools, MIT licensed</span>
   <a href="https://github.com/mdostal/dostal-tools">Source</a>
   <a href="https://mdostal.github.io/dostal-tools/">How it fits together</a>
-  <span>Keyboard: press <kbd>g</kbd> then <kbd>o</kbd> <kbd>c</kbd> <kbd>s</kbd> <kbd>m</kbd> <kbd>e</kbd> <kbd>a</kbd> <kbd>t</kbd> to jump to Overview, Camera, Speakers, Microphone, Echo, Assistant or Tools.</span>
+  <span class="kbd-hint">Keyboard: press <kbd>g</kbd> then <kbd>o</kbd> <kbd>c</kbd> <kbd>s</kbd> <kbd>m</kbd> <kbd>e</kbd> <kbd>a</kbd> <kbd>t</kbd> to jump to Overview, Camera, Speakers, Microphone, Echo, Assistant or Tools.</span>
 </footer>
 
 <script>
@@ -481,7 +489,7 @@ async function refresh() {
   $("echo-toggle").textContent = e.active ? "Turn echo canceller off" : "Turn echo canceller on";
   $("echo-default").hidden = !(e.active && !e.isDefault);
   if (!e.active) { levels.push(tile("echo", "warn", "Canceller off", "On speakers, callers will hear themselves.")); $("fix-echo").textContent = "Turn canceller on"; $("fix-echo").dataset.fix = "echo-on"; $("fix-echo").hidden = false; }
-  else if (!e.isDefault) { levels.push(tile("echo", "warn", "Not the default mic", "The canceller runs, but call apps use the plain mic.")); $("fix-echo").textContent = "Make it the default"; $("fix-echo").dataset.fix = "default"; $("fix-echo").hidden = false; }
+  else if (!e.isDefault) { levels.push(tile("echo", "warn", "Not the default mic", "The canceller runs, but call apps use the plain mic.")); $("fix-echo").textContent = "Make it the default mic"; $("fix-echo").dataset.fix = "default"; $("fix-echo").hidden = false; }
   else { levels.push(tile("echo", "good", "Echo cancelled", "Callers should not hear their own voice back.")); $("fix-echo").hidden = true; }
 
   const bad = levels.filter(l => l === "bad").length, warn = levels.filter(l => l === "warn").length, n = bad + warn;
@@ -561,10 +569,11 @@ async function camStart() {
   camStop();
   if (!navigator.mediaDevices) { $("cam-read").textContent = "This browser cannot open the camera on this address."; return; }
   const id = $("cam-sel").value, want = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+  $("cam-read").textContent = "Your browser may ask to use the camera. Choose Allow.";
   try { camStream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, ...want } : want }); }
-  catch (e) { $("cam-read").textContent = "Could not open the camera (" + e.name + "). Allow camera access for this page, then try again."; $("cam-start").textContent = "Try again"; return; }
+  catch (e) { $("cam-read").textContent = "Could not open the camera (" + e.name + "). Allow camera access for this page, then try again."; $("cam-start").textContent = "Try again"; $("cam-start").disabled = false; return; }
   const v = $("cam-video"), track = camStream.getVideoTracks()[0];
-  v.srcObject = camStream; $("cam-idle").hidden = true;
+  v.srcObject = camStream; $("cam-idle").hidden = true; $("cam-start").disabled = false;
   $("cam-start").textContent = "Stop preview"; $("cam-start").classList.remove("primary"); pill($("cam-state"), "Live", "good");
   await listDevices();
   frames = 0;
@@ -629,11 +638,12 @@ async function micOpen() {
 }
 async function micStart() {
   micStop();
-  try { micStream = await micOpen(); } catch (e) { $("mic-read").textContent = "Could not open the microphone (" + e.name + "). Allow microphone access for this page, then try again."; $("mic-start").textContent = "Try again"; return; }
+  $("mic-read").textContent = "Your browser may ask to use the microphone. Choose Allow.";
+  try { micStream = await micOpen(); } catch (e) { $("mic-read").textContent = "Could not open the microphone (" + e.name + "). Allow microphone access for this page, then try again."; $("mic-start").textContent = "Try again"; $("mic-start").disabled = false; return; }
   await listDevices();
   const c = audio(), an = c.createAnalyser(), buf = new Float32Array(2048);
   an.fftSize = 2048; c.createMediaStreamSource(micStream).connect(an);
-  $("mic-start").textContent = "Stop listening"; $("mic-start").classList.remove("primary"); peak = -100;
+  $("mic-start").textContent = "Stop listening"; $("mic-start").classList.remove("primary"); $("mic-start").disabled = false; peak = -100;
   const label = micStream.getAudioTracks()[0].label;
   const loop = () => {
     an.getFloatTimeDomainData(buf);
@@ -649,6 +659,7 @@ async function micStart() {
 $("mic-start").onclick = () => micStream ? micStop() : micStart();
 $("rec").onclick = async () => {
   const btn = $("rec"); let stream;
+  $("mic-read").textContent = "Your browser may ask to use the microphone. Choose Allow.";
   try { stream = await micOpen(); } catch (e) { $("mic-read").textContent = "Could not open the microphone (" + e.name + "). Allow microphone access for this page, then try again."; return; }
   await listDevices();
   const rec = new MediaRecorder(stream), chunks = [];
@@ -672,7 +683,7 @@ $("echo-run").onclick = async () => {
     if (r.error) { $("echo-verdict").textContent = r.error; }
     else {
       const w = db => db == null ? 0 : Math.max(2, Math.min(100, (db + 95) / 75 * 100));
-      $("echo-bars").hidden = false;
+      $("echo-result").hidden = false;
       $("eb-raw").style.width = w(r.raw) + "%"; $("ev-raw").textContent = r.raw == null ? "–" : r.raw + " dB";
       $("eb-ec").style.width = w(r.cancelled) + "%"; $("ev-ec").textContent = r.cancelled == null ? "off" : r.cancelled + " dB";
       $("echo-verdict").textContent = r.reduction == null
@@ -701,6 +712,7 @@ function drawResponse(bands) {
   svg.replaceChildren(...kids);
 }
 function showFindings(list) {
+  $("h-findings").hidden = !list.length;
   const kind = { good: "good", warn: "warn", bad: "bad", info: "" }, word = { good: "OK", warn: "Check", bad: "Fix", info: "Note" };
   $("findings").replaceChildren(...list.map(f => { const li = document.createElement("li"), p = document.createElement("span"), t = document.createElement("span");
     p.className = "pill " + (kind[f.level] || ""); p.textContent = word[f.level] || "Note"; t.textContent = f.text; li.append(p, t); return li; }));
