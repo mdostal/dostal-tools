@@ -34,3 +34,13 @@ Scripts behind the [ariadne-ui-overhaul](../SKILL.md) skill. The first full run 
 - **What doesn't count.** Same-page anchors are not flow steps. States reached by clicking a tab have no entry URL, so contrast skips them.
 - **Rising complexity.** More reachable routes and a new global help dialog raise mean complexity even when every page gets lighter. Report the per-route comparison next to the mean.
 - **Panel cost.** Each pass uses 6 judges, one per cohort of 5 personas. Keep the prompt identical across passes so scores stay comparable. Masked secrets show up as magenta blocks, and judges count them as bugs equally in every pass.
+
+## Case studies for the Ariadne site
+
+`case_to_ariadne.py` turns one overhaul's evidence into a case for the Ariadne site's case studies page (`site/cases/cases.json`, mdostal/ariadne#29). That page shows only numbers that resolve, with a source, in the case's numbers file, so the script:
+
+- copies `metrics.jsonl` and **scores-only** panel cohort files to `/pantheon/shared/ariadne/cases/<id>/` (judge rationales quote screenshots and can carry private data, so they stay in scratch);
+- writes `numbers.json` (one sourced figure per metric, viewport and pass, plus panel means, cohort means and the paired Wilcoxon result) and `case.json` (`status: draft` until the PR merges);
+- takes explicit `--tile` choices and a `--caveat`. Pick like-for-like comparisons and say plainly what did not improve; extra figures such as `route_compare.py` results go in with `--fig "id|value|source"`.
+
+`check_case.mjs <dir>` resolves and renders the case with Ariadne's own `cases.mjs` (`ARIADNE_SITE` = an Ariadne `site/` folder) and fails on a missing or unsourced figure.
