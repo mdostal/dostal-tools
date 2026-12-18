@@ -91,25 +91,31 @@ export function themeWipe(apply, { from, duration = 560, easing = 'cubic-bezier(
 // ---------------------------------------------------------------------------------------------------
 
 const isDigit = (c) => c >= '0' && c <= '9';
+const BLANK = '-1'; // the empty cell above 0: where a digit rolls in from and rolls away to
 
-function digitSlot() {
+function digitSlot(start) {
   const slot = span('mk-odo-digit');
   const strip = span('mk-odo-strip');
+  strip.append(span()); // blank
   for (let d = 0; d <= 9; d++) {
     const s = span();
     s.textContent = String(d);
     strip.append(s);
   }
+  strip.style.setProperty('--mk-d', start);
   slot.append(strip);
   return slot;
 }
 
 /**
  * Show `value` in `el` as rolling digits. Call again with a new value to roll to it. `format` turns a
- * number into the text shown (default: String). The text itself stays in the element for screen readers.
+ * number into the text shown (default: String). `from` sets the value it starts at, without motion, the
+ * first time (to show a change: odometer(el, 1, {from: 20})). Digits that a shorter value no longer
+ * needs roll away to blank and are then removed; new leading digits roll in from blank. The real text
+ * stays in the element for screen readers.
  */
-export function odometer(el, value, { format = String } = {}) {
-  const text = typeof value === 'number' ? format(value) : String(value);
+export function odometer(el, value, { format = String, from } = {}) {
+  const fmt = (v) => (typeof v === 'number' ? format(v) : String(v));
   let sr = el.querySelector(':scope > .mk-sr');
   let row = el.querySelector(':scope > .mk-odo');
   if (!row) {
@@ -118,36 +124,57 @@ export function odometer(el, value, { format = String } = {}) {
     row = span('mk-odo');
     row.setAttribute('aria-hidden', 'true');
     el.append(sr, row);
+    if (from !== undefined) {
+      [...fmt(from)].forEach((c) => {
+        if (isDigit(c)) row.append(digitSlot(c));
+        else row.append(Object.assign(span('mk-odo-sep'), { textContent: c }));
+      });
+    }
   }
+  const text = fmt(value);
   sr.textContent = text;
   const chars = [...text];
-  const slots = [...row.children];
+  const slots = [...row.children].filter((s) => !s.classList.contains('is-leaving'));
   const same = slots.length === chars.length && slots.every((s, i) => isDigit(chars[i]) === s.classList.contains('mk-odo-digit'));
+  let leaving = [];
   if (!same) {
-    // New shape (more digits, a new separator): rebuild, keeping digits that line up from the right.
-    const old = slots.map((s) => (s.classList.contains('mk-odo-digit') ? s.querySelector('.mk-odo-strip').style.getPropertyValue('--mk-d') : null));
+    // A new shape: rebuild, lining digits up from the right so units stay units.
+    const old = slots.map((s) => (s.classList.contains('mk-odo-digit') ? s.firstChild.style.getPropertyValue('--mk-d') : null));
     row.textContent = '';
+    const extra = old.length - chars.length;
+    for (let k = 0; k < extra; k++) {
+      if (old[k] === null) continue; // a separator just goes
+      const slot = digitSlot(old[k]);
+      slot.classList.add('is-leaving');
+      leaving.push(slot);
+      row.append(slot);
+    }
     chars.forEach((c, i) => {
       if (!isDigit(c)) {
-        const s = span('mk-odo-sep');
-        s.textContent = c;
-        row.append(s);
+        row.append(Object.assign(span('mk-odo-sep'), { textContent: c }));
         return;
       }
-      const slot = digitSlot();
       const prev = old[old.length - (chars.length - i)];
-      slot.firstChild.style.setProperty('--mk-d', prev || '0');
-      row.append(slot);
+      row.append(digitSlot(prev ?? BLANK));
     });
     void row.offsetWidth; // commit the start positions so the roll animates from them
   }
-  const n = chars.length;
-  [...row.children].forEach((slot, i) => {
-    if (!slot.classList.contains('mk-odo-digit')) return;
+  const kids = [...row.children];
+  const n = kids.length;
+  let c = chars.length - 1;
+  for (let i = n - 1; i >= 0; i--) {
+    const slot = kids[i];
     const strip = slot.firstChild;
-    strip.style.setProperty('--mk-i', String(n - 1 - i));
-    strip.style.setProperty('--mk-d', chars[i]);
-  });
+    if (slot.classList.contains('is-leaving')) strip.style.setProperty('--mk-d', BLANK);
+    else if (slot.classList.contains('mk-odo-digit')) strip.style.setProperty('--mk-d', chars[c]);
+    if (slot.classList.contains('mk-odo-digit')) strip.style.setProperty('--mk-i', String(n - 1 - i));
+    if (!slot.classList.contains('is-leaving')) c--;
+  }
+  if (leaving.length) {
+    const drop = () => leaving.forEach((s) => s.remove());
+    if (reducedMotion()) drop();
+    else setTimeout(drop, 700 + 40 * n);
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------

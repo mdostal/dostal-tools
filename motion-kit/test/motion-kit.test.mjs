@@ -75,7 +75,22 @@ describe('number odometer', () => {
     assert.equal(await page.getAttribute('#odo .mk-odo', 'aria-hidden'), 'true');
     await inPage(page, async () => (await import('./motion-kit.js')).odometer(document.getElementById('odo'), '7'));
     assert.equal(await page.textContent('#odo .mk-sr'), '7');
-    assert.equal(await page.$$eval('#odo .mk-odo-digit', (s) => s.length), 1);
+    // The three digits 7 does not need roll away to blank, then go.
+    assert.deepEqual(await page.$$eval('#odo .mk-odo-digit.is-leaving .mk-odo-strip', (s) => s.map((x) => x.style.getPropertyValue('--mk-d'))), ['-1', '-1', '-1']);
+    await page.waitForFunction(() => document.querySelectorAll('#odo .mk-odo-digit').length === 1);
+    assert.equal(await page.$eval('#odo .mk-odo-strip', (s) => s.style.getPropertyValue('--mk-d')), '7');
+    await close();
+  });
+  test('from: starts at the old value with no motion, then rolls to the new one', async () => {
+    const { page, close } = await open();
+    const start = await inPage(page, async () => {
+      const { odometer } = await import('./motion-kit.js');
+      const el = document.createElement('span');
+      document.body.append(el);
+      odometer(el, 1, { from: 528 });
+      return [...el.querySelectorAll('.mk-odo-strip')].map((x) => x.style.getPropertyValue('--mk-d') + (x.parentElement.classList.contains('is-leaving') ? 'L' : '')).join(',');
+    });
+    assert.equal(start, '-1L,-1L,1');
     await close();
   });
 });

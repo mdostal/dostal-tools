@@ -63,7 +63,8 @@ html.mk-wiping::view-transition-new(root) {
 .mk-odo-strip {
   display: flex;
   flex-direction: column;
-  transform: translateY(calc(var(--mk-d, 0) * -1em));
+  /* Cell 0 is blank; digit d sits in cell d + 1. */
+  transform: translateY(calc((var(--mk-d, 0) + 1) * -1em));
   transition: transform var(--mk-slow) var(--mk-spring);
   transition-delay: calc(var(--mk-i, 0) * 40ms);
 }
