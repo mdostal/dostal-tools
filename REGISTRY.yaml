@@ -10,7 +10,13 @@
       "path": "hub/",
       "entrypoint": "bin/dostal-tools open",
       "summary": "Check cameras, speakers, microphones and echo on a PipeWire desktop.",
-      "tags": ["linux", "pipewire", "camera", "audio", "speaker-eq"]
+      "tags": [
+        "linux",
+        "pipewire",
+        "camera",
+        "audio",
+        "speaker-eq"
+      ]
     },
     {
       "id": "camera-flip",
@@ -19,7 +25,12 @@
       "path": "camera-flip/",
       "entrypoint": "camera-flip/camera-flip",
       "summary": "Expose a corrected virtual webcam from an upside-down camera.",
-      "tags": ["linux", "webcam", "v4l2loopback", "plasma"]
+      "tags": [
+        "linux",
+        "webcam",
+        "v4l2loopback",
+        "plasma"
+      ]
     },
     {
       "id": "echo-cancel",
@@ -28,7 +39,12 @@
       "path": "echo-cancel/",
       "entrypoint": "systemctl --user start echo-cancel.service",
       "summary": "Provide a PipeWire microphone with WebRTC echo cancellation.",
-      "tags": ["linux", "pipewire", "webrtc", "microphone"]
+      "tags": [
+        "linux",
+        "pipewire",
+        "webrtc",
+        "microphone"
+      ]
     },
     {
       "id": "clean-sprite",
@@ -37,7 +53,13 @@
       "path": "art-pipeline/",
       "entrypoint": "art-pipeline/clean_sprite.py",
       "summary": "Key and defringe sprite backgrounds, make silhouettes, and prepare and check atlas-ready PNGs.",
-      "tags": ["sprite", "background-removal", "silhouette", "texture-atlas", "qa"]
+      "tags": [
+        "sprite",
+        "background-removal",
+        "silhouette",
+        "texture-atlas",
+        "qa"
+      ]
     },
     {
       "id": "slice-parts",
@@ -46,7 +68,12 @@
       "path": "art-pipeline/",
       "entrypoint": "art-pipeline/slice_parts.py",
       "summary": "Slice a character sheet into cleaned sprite parts and record their normalized rig pivots.",
-      "tags": ["sprite", "character", "rigging", "connected-components"]
+      "tags": [
+        "sprite",
+        "character",
+        "rigging",
+        "connected-components"
+      ]
     },
     {
       "id": "build-contact-sheet",
@@ -55,8 +82,46 @@
       "path": "art-pipeline/",
       "entrypoint": "art-pipeline/build_contact_sheet.py",
       "summary": "Review full-color art candidates and silhouettes in a standalone HTML contact sheet.",
-      "tags": ["sprite", "game-art", "silhouette", "contact-sheet", "review"]
+      "tags": [
+        "sprite",
+        "game-art",
+        "silhouette",
+        "contact-sheet",
+        "review"
+      ]
+    },
+    {
+      "id": "motion-kit",
+      "name": "Motion Kit",
+      "category": "web-ui",
+      "path": "motion-kit/",
+      "entrypoint": "motion-kit/motion-kit.js",
+      "summary": "Ten named UI transitions as dependency-free functions (dark-mode wipe, odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw, carousel depth, delete collapse), each with a reduced-motion end state and a demo page.",
+      "tags": [
+        "motion",
+        "animation",
+        "ui",
+        "view-transitions",
+        "reduced-motion",
+        "accessibility"
+      ]
     }
   ],
-  "skills": []
+  "skills": [
+    {
+      "id": "motion-vocabulary",
+      "name": "Motion Vocabulary",
+      "category": "skill",
+      "path": "skills/motion-vocabulary/",
+      "entrypoint": "skills/motion-vocabulary/SKILL.md",
+      "summary": "Named UI transitions and scroll effects with when to use each, the reduced-motion fallback and a reference implementation in motion-kit/.",
+      "tags": [
+        "motion",
+        "animation",
+        "ui",
+        "design",
+        "skill"
+      ]
+    }
+  ]
 }
