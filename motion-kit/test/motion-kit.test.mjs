@@ -95,6 +95,31 @@ describe('number odometer', () => {
   });
 });
 
+describe('odometer baseline', () => {
+  test('the rolled digits sit on the same baseline as the text around them', async () => {
+    const { page, close } = await open({ reduce: true });
+    const d = await inPage(page, async () => {
+      const { odometer } = await import('./motion-kit.js');
+      const p = document.createElement('p');
+      p.style.cssText = 'font-size:40px;line-height:1.1;margin:0';
+      p.innerHTML = '20 → <span id="bl"></span>';
+      document.body.prepend(p);
+      odometer(document.getElementById('bl'), 1, { from: 20 });
+      await new Promise((r) => setTimeout(r, 900));
+      // An empty inline-block sits with its bottom on the baseline of the line it is in.
+      const probe = () => Object.assign(document.createElement('span'), { style: 'display:inline-block;width:0;height:0' });
+      const a = probe();
+      p.insertBefore(a, p.firstChild);
+      const strip = document.querySelector('#bl .mk-odo-digit:not(.is-leaving) .mk-odo-strip');
+      const bp = probe();
+      strip.children[Number(strip.style.getPropertyValue('--mk-d')) + 1].append(bp);
+      return bp.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom;
+    });
+    assert.ok(Math.abs(d) <= 0.5, `digits off the baseline by ${d} px`);
+    await close();
+  });
+});
+
 describe('text decode', () => {
   test('the box never changes size, the text stays the real text, and the DOM is put back exactly', async () => {
     const { page, close } = await open();

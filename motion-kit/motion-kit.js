@@ -96,7 +96,9 @@ const BLANK = '-1'; // the empty cell above 0: where a digit rolls in from and r
 function digitSlot(start) {
   const slot = span('mk-odo-digit');
   const strip = span('mk-odo-strip');
-  strip.append(span()); // blank
+  // The blank cell holds a no-break space so the strip keeps a text baseline: the digits line up with
+  // the text around them.
+  strip.append(Object.assign(span(), { textContent: '\u00a0' }));
   for (let d = 0; d <= 9; d++) {
     const s = span();
     s.textContent = String(d);
