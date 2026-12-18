@@ -42,9 +42,11 @@
   });
 
   // Copy buttons.
+  const status = Object.assign(document.createElement("p"), { className: "sr-only" }); status.setAttribute("role", "status"); document.body.append(status);
+  const live = m => { status.textContent = ""; setTimeout(() => status.textContent = m, 30); };
   document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; }
-    catch (e) { const r = document.createRange(); r.selectNodeContents(b.parentElement.querySelector("code")); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "Selected"; }
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; live("Copied to clipboard"); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(b.parentElement.querySelector("code")); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "Selected"; live("Command selected, press Control C to copy"); }
     setTimeout(() => b.textContent = "Copy", 1600);
   }));
 

@@ -41,6 +41,7 @@ code { font-size: 0.88em; background: var(--meter); padding: 2px 6px; border-rad
 .code.hero-code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .hero-code { border: 1px solid #2f424b; background: #162126; margin-top: 26px; max-width: 640px; font-size: 13.5px; }
 .who { color: var(--fg); max-width: 62ch; border-left: 3px solid var(--accent); padding-left: 14px; }
+.swipe { display: none; color: var(--dim); font-size: 14px; margin: 8px 0 0; }
 .diagram-m { display: none; list-style: none; margin: 0; padding: 0; gap: 10px; counter-reset: d; }
 .diagram-m li { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 16px; display: grid; gap: 2px; position: relative; }
 .diagram-m li + li::before { content: "↓"; position: absolute; top: -14px; left: 24px; color: var(--accent-text); font-weight: 700; background: var(--bg); line-height: 1; }
@@ -122,7 +123,7 @@ section.block.alt { background: var(--panel); border-block: 1px solid var(--line
 .demo-note { font-size: 13px; color: var(--dim); }
 
 /* cards */
-.cards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.cards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 24px; display: grid; gap: 10px; align-content: start; transition: transform var(--t-base) var(--ease), border-color var(--t-base) var(--ease); }
 .card:hover { transform: translateY(-3px); border-color: var(--accent); }
 .card svg { width: 30px; height: 30px; color: var(--accent-text); }
@@ -181,9 +182,11 @@ footer .brand { color: var(--hero-fg); }
 }
 @media (max-width: 700px) {
   .diagram { display: none; } .diagram-m { display: grid; }
-  .site-head { position: static; }
-  .site-head nav { width: 100%; margin: 0; }
-  .site-head ul { gap: 2px 4px; } .site-head nav a { min-height: 44px; white-space: nowrap; }
+  .site-head nav { margin-left: auto; width: auto; }
+  .site-head .wrap { flex-wrap: nowrap; }
+  .site-head ul { gap: 2px 4px; flex-wrap: nowrap; } .site-head nav a { min-height: 44px; white-space: nowrap; }
+  .site-head nav li:not(.keep) { display: none; }
+  .swipe { display: block; }
   .shot .frame { min-width: 760px; }
   .tabs button { min-height: 44px; }
   .code { padding: 16px 16px 64px; }
@@ -198,3 +201,5 @@ footer .brand { color: var(--hero-fg); }
   .js .reveal { opacity: 1; transform: none; }
   .eq i { height: 50%; }
 }
+
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

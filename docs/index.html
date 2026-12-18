@@ -36,8 +36,8 @@
         <li><a href="#preview">Preview</a></li>
         <li><a href="#features">Features</a></li>
         <li><a href="#how">How it works</a></li>
-        <li><a href="#quickstart">Quickstart</a></li>
-        <li><a class="gh" href="https://github.com/mdostal/dostal-tools">GitHub</a></li>
+        <li class="keep"><a href="#quickstart">Quickstart</a></li>
+        <li class="keep"><a class="gh" href="https://github.com/mdostal/dostal-tools">GitHub</a></li>
       </ul>
     </nav>
   </div>
@@ -85,7 +85,7 @@
         </div>
 
         <div class="preview panel" role="tabpanel" id="p-overview" aria-labelledby="tab-overview">
-          <div class="shot"><figure class="frame" style="margin:0"><div class="bar"><i></i><i></i><i></i><span>127.0.0.1:47800</span></div><img src="img/hub-overview.png" width="1200" height="750" alt="The overview: a verdict reading 1 thing to check before your call, and cards for camera, speakers, microphone and echo."></figure></div>
+          <div class="shot"><figure class="frame" style="margin:0"><div class="bar"><i></i><i></i><i></i><span>127.0.0.1:47800</span></div><img src="img/hub-overview.png" width="1200" height="750" alt="The overview: a verdict reading 1 thing to check before your call, and cards for camera, speakers, microphone and echo."></figure></div><p class="swipe">Swipe the screenshot sideways to see all of it.</p>
           <aside>
             <h3>Ready, or not, in one look</h3>
             <p>The heading counts what needs attention. Each card shows one state in plain words and, when there is a fix, one button to apply it.</p>
@@ -93,7 +93,7 @@
           </aside>
         </div>
         <div class="preview panel" role="tabpanel" id="p-speakers" aria-labelledby="tab-speakers" hidden>
-          <div class="shot"><figure class="frame" style="margin:0"><div class="bar"><i></i><i></i><i></i><span>127.0.0.1:47800/speakers</span></div><img src="img/hub-speakers.png" width="1200" height="750" alt="The speakers view: output picker, volume, plugged-in jacks, and buttons for spoken left and right, tones, a sweep, bass steps, pink noise and a phase check." loading="lazy"></figure></div>
+          <div class="shot"><figure class="frame" style="margin:0"><div class="bar"><i></i><i></i><i></i><span>127.0.0.1:47800/speakers</span></div><img src="img/hub-speakers.png" width="1200" height="750" alt="The speakers view: output picker, volume, plugged-in jacks, and buttons for spoken left and right, tones, a sweep, bass steps, pink noise and a phase check." loading="lazy"></figure></div><p class="swipe">Swipe the screenshot sideways to see all of it.</p>
           <aside>
             <h3>Hear each speaker on its own</h3>
             <p>A spoken “front left” plays on the left speaker only. The sweep runs from 20 Hz to 20 kHz so you can listen for rattles and dropouts.</p>
@@ -101,7 +101,7 @@
           </aside>
         </div>
         <div class="preview panel" role="tabpanel" id="p-echo" aria-labelledby="tab-echo" hidden>
-          <div class="shot"><figure class="frame" style="margin:0"><div class="bar"><i></i><i></i><i></i><span>127.0.0.1:47800/echo</span></div><img src="img/hub-echo.png" width="1200" height="750" alt="The echo view after a test: the plain microphone at minus 31 decibels, the echo-cancelled one at minus 58, and the verdict that 27 decibels were removed." loading="lazy"></figure></div>
+          <div class="shot"><figure class="frame" style="margin:0"><div class="bar"><i></i><i></i><i></i><span>127.0.0.1:47800/echo</span></div><img src="img/hub-echo.png" width="1200" height="750" alt="The echo view after a test: the plain microphone at minus 31 decibels, the echo-cancelled one at minus 58, and the verdict that 27 decibels were removed." loading="lazy"></figure></div><p class="swipe">Swipe the screenshot sideways to see all of it.</p>
           <aside>
             <h3>Measure the echo, do not guess</h3>
             <p>The test plays about 8 seconds of sound and records the plain and the cancelled microphone at once. The gap is how much echo the canceller removes.</p>
@@ -115,7 +115,7 @@
           </aside>
         </div>
         <div class="preview panel" role="tabpanel" id="p-assistant" aria-labelledby="tab-assistant" hidden>
-          <div class="shot"><figure class="frame" style="margin:0"><div class="bar"><i></i><i></i><i></i><span>127.0.0.1:47800/assistant</span></div><img src="img/hub-assistant.png" width="1200" height="750" alt="The setup assistant after a check: findings in plain language, a response curve from 20 hertz to 20 kilohertz, and a proposed speaker EQ." loading="lazy"></figure></div>
+          <div class="shot"><figure class="frame" style="margin:0"><div class="bar"><i></i><i></i><i></i><span>127.0.0.1:47800/assistant</span></div><img src="img/hub-assistant.png" width="1200" height="750" alt="The setup assistant after a check: findings in plain language, a response curve from 20 hertz to 20 kilohertz, and a proposed speaker EQ." loading="lazy"></figure></div><p class="swipe">Swipe the screenshot sideways to see all of it.</p>
           <aside>
             <h3>A response curve and an EQ to try</h3>
             <p>It measures room noise, each speaker and a third-octave curve through your microphone, then lists findings in plain language. You can copy the report, or send it to the <code>claude</code> command for advice and a proposed EQ.</p>
