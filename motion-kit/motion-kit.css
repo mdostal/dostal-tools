@@ -85,7 +85,13 @@ html.mk-wiping::view-transition-new(root) {
   /* Empty alt text: screen readers read the real letter underneath, not the scramble. */
   content: attr(data-g) / '';
   position: absolute;
-  inset: 0;
+  /* Centre the glyph on the real letter's content box: with line-height 1 and a -50% shift the glyph
+     lands exactly where the letter is, whatever the line-height of the text around it. */
+  left: 0;
+  right: 0;
+  top: 50%;
+  line-height: 1;
+  transform: translateY(-50%);
   /* The parent's own glyph is transparent, so the ink is passed in from JS (--mk-decode-ink). */
   color: var(--mk-decode-color, var(--mk-decode-ink));
   text-align: center;
