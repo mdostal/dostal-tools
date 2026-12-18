@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # pass.sh <config.json> <label> [measure.json]
 # One measured pass: crawl desktop, resume the set for mobile, then contrast, digest, measure and
-# chart both runs, and append a metrics row. Run it with `ariadne` at $ARIADNE_HOME.
-# Env: KIT_SCRATCH (required; runs/ and metrics.jsonl live here), ARIADNE_HOME (default /pantheon/code/ariadne),
+# chart both runs, and append a metrics row. Run it with `ariadne` from the checkout at $ARIADNE_REPO.
+# Env: KIT_SCRATCH (required; runs/ and metrics.jsonl live here), ARIADNE_REPO (Ariadne checkout, default /pantheon/code/ariadne; not ARIADNE_HOME, which env.sh sets to its data folder),
 #      KIT_STATES (default 160), KIT_SESSION_LIMIT seconds (default 1500).
 set -uo pipefail
 C=$(realpath "$1"); L=$2; M=${3:+$(realpath "$3")}
-: "${KIT_SCRATCH:?set KIT_SCRATCH}"; A=${ARIADNE_HOME:-/pantheon/code/ariadne}; KIT=$(cd "$(dirname "$0")" && pwd)
+: "${KIT_SCRATCH:?set KIT_SCRATCH}"; A=${ARIADNE_REPO:-/pantheon/code/ariadne}; KIT=$(cd "$(dirname "$0")" && pwd)
 export ARIADNE_RUNS=$KIT_SCRATCH/runs ARIADNE_LOCK=$KIT_SCRATCH/ariadne.lock TMPDIR=${TMPDIR:-/pantheon/scratch/tmp}
 mkdir -p "$KIT_SCRATCH/runs" "$KIT_SCRATCH/logs"
 # The config's outDir may be the placeholder ${KIT_RUNS}; render a concrete copy.

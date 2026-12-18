@@ -1,6 +1,6 @@
 # Ariadne UI overhaul kit
 
-Scripts behind the [ariadne-ui-overhaul](../SKILL.md) skill. The first full run used them on GigRadar: the dashboard and its GitHub Pages site, with three measured passes and a 30-persona panel after each pass. Everything here is plain bash, Python 3 (with Pillow) and Node 20+. Every script runs `ariadne` from `$ARIADNE_HOME`.
+Scripts behind the [ariadne-ui-overhaul](../SKILL.md) skill. The first full run used them on GigRadar: the dashboard and its GitHub Pages site, with three measured passes and a 30-persona panel after each pass. Everything here is plain bash, Python 3 (with Pillow) and Node 20+. Every script runs `ariadne` from the checkout at `$ARIADNE_REPO` (default `/pantheon/code/ariadne`). Don't use `ARIADNE_HOME` for this: Ariadne's `scripts/env.sh` sets it to its data folder.
 
 | Script | What it does |
 |---|---|

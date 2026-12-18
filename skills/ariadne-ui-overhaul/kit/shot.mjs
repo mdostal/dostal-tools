@@ -1,5 +1,5 @@
 // Usage: node shot.mjs <url> <outPrefix>  -> desktop/mobile x light/dark full-page PNGs (+ reduced-motion)
-const { chromium } = await import((process.env.ARIADNE_HOME || '/pantheon/code/ariadne') + '/node_modules/playwright/index.mjs');
+const { chromium } = await import((process.env.ARIADNE_REPO || '/pantheon/code/ariadne') + '/node_modules/playwright/index.mjs');
 const [url, out] = process.argv.slice(2);
 const browser = await chromium.launch();
 for (const [vp, w, h] of [['desktop', 1440, 900], ['mobile', 390, 844]]) {

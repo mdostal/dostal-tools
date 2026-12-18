@@ -1,4 +1,4 @@
-const { chromium } = await import((process.env.ARIADNE_HOME || '/pantheon/code/ariadne') + '/node_modules/playwright/index.mjs');
+const { chromium } = await import((process.env.ARIADNE_REPO || '/pantheon/code/ariadne') + '/node_modules/playwright/index.mjs');
 const [base, out, ...routes] = process.argv.slice(2);
 const b = await chromium.launch();
 for (const [vp, w, h] of [['desktop', 1440, 900], ['mobile', 390, 844]]) for (const scheme of ['dark', 'light']) {

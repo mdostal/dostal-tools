@@ -2,7 +2,7 @@
 # pack_pages.sh <url> <packDir> <desktopRun> <mobileRun>: judge pack for a one-page site. Full-page shots
 # (dark+light, desktop+mobile, reduced motion) sliced into readable chunks, plus both digests.
 set -e
-KIT=$(cd "$(dirname "$0")/.." && pwd); A=${ARIADNE_HOME:-/pantheon/code/ariadne}; P=$(realpath -m "$2"); mkdir -p "$P/screens"
+KIT=$(cd "$(dirname "$0")/.." && pwd); A=${ARIADNE_REPO:-/pantheon/code/ariadne}; P=$(realpath -m "$2"); mkdir -p "$P/screens"
 (cd "$A" && scripts/env.sh node "$KIT/shot.mjs" "$1" "$P/full" > /dev/null)
 python3 - "$P" <<'PY'
 import sys, os
