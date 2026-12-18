@@ -1,0 +1,73 @@
+{
+  "target": "gigradar-pages",
+  "startUrl": "http://127.0.0.1:4173/",
+  "role": {
+    "name": "visitor"
+  },
+  "budget": {
+    "maxStates": 60,
+    "maxDepth": 5,
+    "timeLimitSec": 1500,
+    "perRouteCap": 6,
+    "maxActionsPerState": 60,
+    "maxSelectOptions": 2,
+    "hardMaxStates": 80
+  },
+  "politeness": {
+    "actionDelayMs": 250,
+    "settleTimeoutMs": 5000,
+    "navigationTimeoutMs": 30000,
+    "maxLoadAvg": 150,
+    "loadWaitSec": 60
+  },
+  "safety": {
+    "allowedOrigins": [],
+    "blockMutatingRequests": true,
+    "mutatingAllowPatterns": [],
+    "respectRobots": false,
+    "robotsOptOutReason": "Own local sandbox instance on 127.0.0.1 (no robots.txt); crawled by its operator for UI measurement."
+  },
+  "typing": [],
+  "excludeRoutes": [],
+  "screenshots": {
+    "enabled": true,
+    "maskSelectors": []
+  },
+  "queue": {
+    "appVersionChange": "warn"
+  },
+  "outDir": "${KIT_RUNS}",
+  "contrast": {
+    "themes": [
+      {
+        "name": "light",
+        "colorScheme": "light"
+      },
+      {
+        "name": "dark",
+        "colorScheme": "dark"
+      }
+    ],
+    "maxStates": 80
+  },
+  "measure": {
+    "flows": [
+      {
+        "name": "get the code",
+        "description": "Reach the GitHub repository link.",
+        "goal": {
+          "route": "^/$"
+        },
+        "finalAction": "github"
+      },
+      {
+        "name": "install",
+        "description": "Reach install / download instructions.",
+        "goal": {
+          "route": "^/$"
+        },
+        "finalAction": "quickstart|download|set it up"
+      }
+    ]
+  }
+}

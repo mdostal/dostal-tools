@@ -1,0 +1,104 @@
+{
+  "target": "gigradar",
+  "startUrl": "http://127.0.0.1:3927/",
+  "role": {
+    "name": "operator"
+  },
+  "budget": {
+    "maxStates": 160,
+    "maxDepth": 5,
+    "timeLimitSec": 1500,
+    "perRouteCap": 6,
+    "maxActionsPerState": 60,
+    "maxSelectOptions": 2,
+    "hardMaxStates": 220
+  },
+  "politeness": {
+    "actionDelayMs": 250,
+    "settleTimeoutMs": 5000,
+    "navigationTimeoutMs": 30000,
+    "maxLoadAvg": 150,
+    "loadWaitSec": 60
+  },
+  "safety": {
+    "allowedOrigins": [],
+    "blockMutatingRequests": true,
+    "mutatingAllowPatterns": [],
+    "respectRobots": false,
+    "robotsOptOutReason": "Own local sandbox instance on 127.0.0.1 (no robots.txt); crawled by its operator for UI measurement."
+  },
+  "typing": [],
+  "excludeRoutes": [
+    "^/api/",
+    "^/_next/"
+  ],
+  "screenshots": {
+    "enabled": true,
+    "maskSelectors": []
+  },
+  "queue": {
+    "appVersionChange": "warn"
+  },
+  "outDir": "${KIT_RUNS}",
+  "contrast": {
+    "themes": [
+      {
+        "name": "light",
+        "colorScheme": "light"
+      },
+      {
+        "name": "dark",
+        "colorScheme": "dark"
+      }
+    ],
+    "maxStates": 80
+  },
+  "measure": {
+    "flows": [
+      {
+        "name": "triage pipeline",
+        "description": "Home to the pipeline.",
+        "goal": {
+          "route": "^/pipeline"
+        }
+      },
+      {
+        "name": "review applications",
+        "description": "Home to sent applications.",
+        "goal": {
+          "route": "^/(applied|pipeline)"
+        },
+        "finalAction": "applied|sent"
+      },
+      {
+        "name": "open engagements",
+        "description": "Home to engagements.",
+        "goal": {
+          "route": "^/engagements$"
+        }
+      },
+      {
+        "name": "open profile",
+        "description": "Home to profile.",
+        "goal": {
+          "route": "^/profile$"
+        }
+      },
+      {
+        "name": "open settings",
+        "description": "Home to settings.",
+        "goal": {
+          "route": "^/settings$"
+        }
+      },
+      {
+        "name": "apply queue",
+        "description": "Home to the apply queue.",
+        "goal": {
+          "route": "^/(apply|pipeline)"
+        },
+        "finalAction": "apply"
+      }
+    ]
+  }
+}
