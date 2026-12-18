@@ -111,7 +111,15 @@
     {
       "id": "ariadne-ui-overhaul",
       "path": "skills/ariadne-ui-overhaul/SKILL.md",
-      "summary": "Three measured crawl-improve-verify passes with a 30-persona panel, for an app and its GitHub Pages site."
+      "summary": "Three measured crawl-improve-verify passes with a 30-persona panel, for an app and its GitHub Pages site.",
+      "name": "Ariadne UI overhaul",
+      "category": "web-ui",
+      "tags": [
+        "ariadne",
+        "ui",
+        "persona-panel"
+      ],
+      "entrypoint": "skills/ariadne-ui-overhaul/SKILL.md"
     }
   ]
 }
