@@ -1,5 +1,5 @@
 """summarize.py <label> <run>... [--save]: one metrics row per pass (per viewport: states, mean/max complexity,
-heavy screens, controls, light/dark contrast failures, dead ends, flow steps). --save appends to $KIT_SCRATCH/metrics.jsonl."""
+heavy screens, controls, light/dark contrast failures, dead ends, flow steps, and result-goal status and times when the config has result goals). --save appends to $KIT_SCRATCH/metrics.jsonl."""
 import json, os, sys, statistics as st
 args = [a for a in sys.argv[1:] if a != '--save']; label, runs = args[0], args[1:]
 row = {'label': label}
@@ -17,6 +17,10 @@ for r in runs:
         'deadEnds': m['deadEnds'] if isinstance(m['deadEnds'], int) else len(m['deadEnds']),
         'flows': {f.get('name'): (f.get('steps') if f.get('found', f.get('status') != 'not-found') else None) for f in m.get('flows', [])},
     }
+    # Result goals (Ariadne >= mdostal/ariadne#32): status, steps (press included) and times per flow.
+    res = {f['name']: {'status': f['result']['status'], 'steps': f.get('steps'), 'resultMs': f['result'].get('resultMs'),
+                       'timeToResultMs': f['result'].get('timeToResultMs')} for f in m.get('flows', []) if f.get('result')}
+    if res: row[vp]['flowResults'] = res
 print(json.dumps(row))
 if '--save' in sys.argv and os.environ.get('KIT_SCRATCH'):
     open(os.environ['KIT_SCRATCH'] + '/metrics.jsonl', 'a').write(json.dumps(row) + '\n')

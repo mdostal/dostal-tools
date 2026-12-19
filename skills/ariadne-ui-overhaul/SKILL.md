@@ -70,6 +70,8 @@ ariadne measure <RUN_DIR> --json > <RUN_DIR>/scores.json
 ariadne chart <RUN_DIR> --out <RUN_DIR>/chart
 ```
 
+Declare the primary flows in the config's `measure.flows`. A flow that ends on a screen uses `goal.route`; a flow that ends on a result on the same screen (a preview starts, a check runs, a status line or toast appears, a toggle flips, an "Install" link jumps to `#quickstart`) uses `goal.result` with its `finalAction`, so the crawl presses it and counts its steps and time-to-result instead of reporting it "not found". See [kit/README.md](kit/README.md#result-goals-flows-that-end-on-a-result-not-a-route).
+
 ### Per-Pass 30-Agent Persona Judge
 
 Evaluate `<RUN_DIR>/measures.md`, `<RUN_DIR>/contrast.json`, key flow walkthroughs, and screenshots using all **30 personas (6 cohorts x 5 personas)** defined in [personas-30.md](personas-30.md). Record mean and minimum scores per cohort plus top-3 friction items.

@@ -62,11 +62,15 @@
       },
       {
         "name": "install",
-        "description": "Reach install / download instructions.",
+        "description": "Press the install / quickstart link and land on the install steps (same-page anchor).",
         "goal": {
-          "route": "^/$"
+          "route": "^/$",
+          "result": {
+            "urlHash": "^#(quickstart|install)",
+            "timeoutMs": 5000
+          }
         },
-        "finalAction": "quickstart|download|set it up"
+        "finalAction": "quickstart|install|set it up"
       }
     ]
   }
