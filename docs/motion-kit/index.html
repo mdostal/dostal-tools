@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Motion kit: ten named UI transitions</title>
-<meta name="description" content="Ten named UI transitions as small, dependency-free functions: dark-mode wipe, odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw, carousel depth and delete collapse.">
+<meta name="description" content="Ten named UI transitions and the small page pieces (image viewer, navigation line, hover affordances) as dependency-free functions: dark-mode wipe, odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw, carousel depth and delete collapse.">
 <link rel="stylesheet" href="motion-kit.css">
 <script>try{var t=localStorage.getItem('mk-demo-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
@@ -62,6 +62,13 @@
   .checks li { display: flex; gap: 0.5rem; align-items: center; }
   .checks .mk-check { color: var(--accent); }
   footer { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem 3rem; color: var(--muted); font-size: 0.9rem; }
+  .viewer-demo { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
+  .viewer-demo figure { margin: 0; }
+  .viewer-demo img { display: block; width: 100%; height: auto; }
+  .viewer-demo figcaption { font-size: 14px; margin-top: 6px; }
+  .afford-demo { display: grid; gap: 16px; justify-items: start; }
+  .afford-card { display: grid; gap: 4px; max-width: 360px; padding: 14px 16px; border: 1px solid currentColor; text-decoration: none; color: inherit; --mk-thread: #932c66; }
+  .mk-link-thread { --mk-thread: #932c66; }
 </style>
 </head>
 <body>
@@ -172,12 +179,36 @@
       <li><span>draft-04.png</span><button type="button">Delete</button></li>
     </ul>
   </section>
+  <section aria-labelledby="h-viewer">
+    <h2 id="h-viewer">11. Image viewer</h2>
+    <p class="use">A picture that is a link to its file opens on the page, grown from the thumbnail, instead of leaving it. Arrow keys, swipe and Esc; ctrl/cmd-click and "Open original" still open the file. <code>imageViewer(root)</code></p>
+    <div class="viewer-demo">
+      <figure><a href="demo/harbour.svg" class="mk-door" data-mk-label="View larger"><img src="demo/harbour.svg" width="1200" height="800" alt="A harbour at sunset with a sailing boat."></a><figcaption>Harbour (wide)</figcaption></figure>
+      <figure><a href="demo/tower.svg" class="mk-door" data-mk-label="View larger"><img src="demo/tower.svg" width="800" height="1400" alt="A tall tower with lit windows and a rose roof."></a><figcaption>Tower (taller than the screen: click it in the viewer for full size)</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-afford">
+    <h2 id="h-afford">12. Pointer affordances</h2>
+    <p class="use">What is interactive says so when you point at it, and gives when pressed. Classes, no script: <code>.mk-thread-edge</code>, <code>.mk-link-thread</code>, <code>.mk-press</code>, <code>.mk-door</code>. Hover parts run only where a real pointer can hover.</p>
+    <div class="afford-demo">
+      <a class="afford-card mk-thread-edge" href="#h-afford"><b>Thread edge</b><span>A card that is a link: the thread draws down its edge and it rises 2 px.</span></a>
+      <p>A text link with a <a class="mk-link-thread" href="#h-afford">thread underline</a> that draws on hover.</p>
+      <button class="mk-press" type="button" id="press-demo">Press me</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-navline">
+    <h2 id="h-navline">13. Navigation line</h2>
+    <p class="use">A thin line along the top while the next page loads, only if it takes more than 120 ms; a fast page shows nothing. <code>navProgress()</code></p>
+    <p><a id="nav-demo" href="index.html?next">Load this page again</a></p>
+  </section>
 </main>
 <div id="toasts"></div>
 <footer>MIT, part of <a href="https://github.com/mdostal/dostal-tools">dostal-tools</a>. Write-up and when to use each: <code>skills/motion-vocabulary/SKILL.md</code>.</footer>
 
 <script type="module">
-  import { themeWipe, odometer, textDecode, dragLift, avatarFan, toastStack, swipeActions, checkmark, drawCheck, carouselDepth, deleteCollapse, whenVisible } from './motion-kit.js';
+  import { themeWipe, odometer, textDecode, dragLift, avatarFan, toastStack, swipeActions, checkmark, drawCheck, carouselDepth, deleteCollapse, whenVisible, imageViewer, navProgress } from './motion-kit.js';
   const root = document.documentElement;
   const themeBtn = document.getElementById('theme');
   const syncThemeLabel = () => { themeBtn.textContent = root.dataset.theme === 'dark' ? 'Light theme' : 'Dark theme'; };
@@ -228,6 +259,9 @@
   });
 
   carouselDepth(document.getElementById('depth'));
+
+  imageViewer(document);
+  navProgress();
 
   document.querySelectorAll('#del button').forEach((b) => b.addEventListener('click', () => {
     const li = b.closest('li');

@@ -283,3 +283,159 @@ describe('reduced motion overall', () => {
     await close();
   });
 });
+
+describe('image viewer', () => {
+  const isOpen = (page) => inPage(page, () => document.querySelector('dialog.mk-viewer')?.open ?? false);
+  test('a picture opens on the page, grown from its thumbnail; arrows move, Esc closes and focus returns', async () => {
+    const { page, errors, close } = await open();
+    const link = page.locator('#h-viewer ~ .viewer-demo a').first();
+    await link.scrollIntoViewIfNeeded();
+    const before = page.url();
+    await link.click();
+    assert.equal(await isOpen(page), true);
+    assert.equal(page.url(), before, 'the page did not navigate');
+    // The picture starts at the thumbnail and ends larger, in the middle.
+    const thumb = await link.locator('img').boundingBox();
+    const anim = await inPage(page, () => document.querySelector('.mk-v-img').getAnimations().length);
+    assert.ok(anim > 0, 'the picture animates in');
+    await page.waitForTimeout(450);
+    const big = await page.locator('.mk-v-img').boundingBox();
+    assert.ok(big.width > thumb.width, 'the picture ends larger than its thumbnail');
+    assert.equal(await page.textContent('.mk-v-count'), '1 of 2');
+    assert.equal(await inPage(page, () => document.activeElement.classList.contains('mk-v-close')), true, 'focus starts on Close');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(350);
+    assert.equal(await page.textContent('.mk-v-count'), '2 of 2');
+    assert.match(await page.textContent('.mk-v-cap'), /Tower/);
+    assert.equal(await page.getAttribute('.mk-v-orig', 'href'), new URL('demo/tower.svg', page.url()).href);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    assert.equal(await isOpen(page), false);
+    assert.equal(await inPage(page, () => document.activeElement?.getAttribute('href')), 'demo/tower.svg', 'focus goes back to the link of the picture last shown');
+    assert.equal(await inPage(page, () => document.documentElement.classList.contains('mk-viewer-open')), false, 'the page scrolls again');
+    assert.deepEqual(errors, []);
+    await close();
+  });
+  test('a picture taller than the screen shows at full size when clicked, and fits again on a second click', async () => {
+    const { page, close } = await open({ height: 700 });
+    const link = page.locator('#h-viewer ~ .viewer-demo a').nth(1);
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    await page.waitForTimeout(450);
+    const fit = await page.locator('.mk-v-img').boundingBox();
+    assert.ok(fit.height < 700, 'it fits the screen first');
+    await page.locator('.mk-v-img').click();
+    const full = await page.locator('.mk-v-img').boundingBox();
+    assert.equal(Math.round(full.height), 1400, 'then it shows at its own size');
+    await page.locator('.mk-v-img').click();
+    assert.ok((await page.locator('.mk-v-img').boundingBox()).height < 700, 'and fits again');
+    await close();
+  });
+  test('ctrl-click leaves the link to the browser', async () => {
+    const { page, close } = await open();
+    const link = page.locator('#h-viewer ~ .viewer-demo a').first();
+    await link.scrollIntoViewIfNeeded();
+    const prevented = await inPage(page, () => new Promise((res) => {
+      const a = document.querySelector('.viewer-demo a');
+      a.addEventListener('click', (e) => { res(e.defaultPrevented); e.preventDefault(); }, { once: true });
+      a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true, button: 0 }));
+    }));
+    assert.equal(prevented, false, 'the viewer does not take a ctrl-click');
+    assert.equal(await isOpen(page), false);
+    await close();
+  });
+  test('under reduced motion it opens and closes at once, with nothing running', async () => {
+    const { page, close } = await open({ reduce: true });
+    const link = page.locator('#h-viewer ~ .viewer-demo a').first();
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    assert.equal(await isOpen(page), true);
+    assert.equal(await running(page), 0);
+    await page.keyboard.press('Escape');
+    assert.equal(await isOpen(page), false, 'closed with no wait');
+    await close();
+  });
+});
+
+describe('pointer affordances', () => {
+  const ty = (page, sel) => page.$eval(sel, (e) => new DOMMatrix(getComputedStyle(e).transform).m42);
+  const sy = (page, sel) => page.$eval(sel, (e) => new DOMMatrix(getComputedStyle(e, '::before').transform).d);
+  test('a thread-edge card rises 2 px and draws its thread on hover; a press gives 3 %', async () => {
+    const { page, close } = await open();
+    await page.locator('.afford-card').scrollIntoViewIfNeeded();
+    assert.equal(await sy(page, '.afford-card'), 0, 'no thread at rest');
+    await page.hover('.afford-card');
+    await page.waitForTimeout(300);
+    assert.equal(await ty(page, '.afford-card'), -2);
+    assert.equal(await sy(page, '.afford-card'), 1, 'the thread is drawn');
+    const b = await page.locator('#press-demo').boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(150);
+    assert.equal(await page.$eval('#press-demo', (e) => new DOMMatrix(getComputedStyle(e).transform).a), 0.97);
+    await page.mouse.up();
+    await close();
+  });
+  test('keyboard focus shows the thread too', async () => {
+    const { page, close } = await open();
+    await page.focus('.afford-card');
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(300);
+    assert.equal(await sy(page, '.afford-card'), 1);
+    await close();
+  });
+  test('on a touch screen nothing hovers, so a tap leaves no card stuck in its hover state', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto(url);
+    await page.locator('.afford-card').scrollIntoViewIfNeeded();
+    await page.locator('.afford-card').tap();
+    await page.waitForTimeout(300);
+    assert.equal(await ty(page, '.afford-card'), 0);
+    await ctx.close();
+  });
+  test('under reduced motion the thread still shows on hover but nothing travels', async () => {
+    const { page, close } = await open({ reduce: true });
+    await page.locator('.afford-card').scrollIntoViewIfNeeded();
+    await page.hover('.afford-card');
+    assert.equal(await sy(page, '.afford-card'), 1);
+    assert.equal(await ty(page, '.afford-card'), 0);
+    await close();
+  });
+});
+
+describe('navigation line', () => {
+  test('shows only while a slow page loads', async () => {
+    const { page, close } = await open();
+    await page.route(/index\.html\?next$/, async (route) => {
+      await new Promise((r) => setTimeout(r, 900));
+      await route.continue();
+    });
+    await page.locator('#nav-demo').scrollIntoViewIfNeeded();
+    // The old page cannot be read once its navigation is under way; window.name outlives it.
+    await inPage(page, () => {
+      window.name = '';
+      const line = document.querySelector('.mk-navline');
+      new MutationObserver(() => { if (line.classList.contains('is-on')) window.name = 'navline-on'; }).observe(line, { attributes: true });
+    });
+    await page.click('#nav-demo', { noWaitAfter: true });
+    await page.waitForURL(/\?next$/, { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelector('.mk-navline'));
+    assert.equal(await inPage(page, () => window.name), 'navline-on', 'the line came on while the page loaded');
+    assert.equal(await inPage(page, () => document.querySelector('.mk-navline').classList.contains('is-on')), false, 'the new page starts without it');
+    await close();
+  });
+  test('a fast page, a ctrl-click and an in-page anchor show nothing', async () => {
+    const { page, close } = await open();
+    await inPage(page, () => {
+      const a = document.querySelector('#nav-demo');
+      a.addEventListener('click', (e) => e.preventDefault(), { once: true });
+      a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true, button: 0 }));
+    });
+    await page.click('.afford-card');
+    await page.waitForTimeout(250);
+    assert.equal(await inPage(page, () => document.querySelector('.mk-navline').classList.contains('is-on')), false);
+    await close();
+  });
+});

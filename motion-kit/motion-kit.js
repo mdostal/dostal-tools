@@ -710,7 +710,8 @@ const el = (tag, props = {}, ...kids) => {
  * buttons and a sideways swipe move through every such link in `root`; Esc, ✕ or a click outside the
  * picture closes it, and focus goes back to the link. Clicking a picture larger than the screen shows it
  * at full size, scrollable. The link stays a link: ctrl/cmd/shift/middle-click still open the file,
- * and "Open original" in the viewer does too. Under reduced motion it opens and closes at once.
+ * and "Open original" in the viewer does too. The caption is the link's data-mk-caption, else the
+ * figure's figcaption, else the image's alt. Under reduced motion it opens and closes at once.
  * Returns { open(index), close(), destroy() }.
  */
 export function imageViewer(root = document, { selector = 'a[href]', open: style = 'zoom', label = 'Image viewer' } = {}) {
@@ -721,6 +722,7 @@ export function imageViewer(root = document, { selector = 'a[href]', open: style
   const orig = el('a', { className: 'mk-v-orig', textContent: 'Open original', target: '_blank', rel: 'noopener' });
   const close = el('button', { className: 'mk-v-btn mk-v-close', type: 'button', textContent: '✕' });
   close.setAttribute('aria-label', 'Close');
+  close.autofocus = true; // the dialog opens with focus on Close, not on "Open original"
   const prev = el('button', { className: 'mk-v-btn mk-v-prev', type: 'button', textContent: '‹' });
   prev.setAttribute('aria-label', 'Previous image');
   const next = el('button', { className: 'mk-v-btn mk-v-next', type: 'button', textContent: '›' });
@@ -764,7 +766,7 @@ export function imageViewer(root = document, { selector = 'a[href]', open: style
     img.src = a.href;
     img.alt = t.alt || '';
     const fc = a.closest('figure')?.querySelector('figcaption');
-    cap.textContent = (fc?.textContent || t.alt || '').trim();
+    cap.textContent = (a.dataset.mkCaption || fc?.textContent || t.alt || '').trim();
     count.textContent = list.length > 1 ? `${i + 1} of ${list.length}` : '';
     orig.href = a.href;
     prev.hidden = next.hidden = list.length < 2;
@@ -876,19 +878,17 @@ export function imageViewer(root = document, { selector = 'a[href]', open: style
 /**
  * A thin line across the top of the window while a link loads the next page, shown only if the load
  * takes longer than `delay` ms (a fast page shows nothing). It is real: it starts when you click and
- * goes when the page goes, or comes back from the back-forward cache. Under reduced motion the line
- * appears without growing. Same-origin links only; new-tab clicks, downloads and in-page anchors are
- * left alone.
+ * goes when the page goes, or comes back from the back-forward cache. The delay is a CSS
+ * animation-delay, not a timer: a page whose navigation is under way may run no more script. Under
+ * reduced motion the line appears, after the same delay, without growing. Same-origin links only;
+ * new-tab clicks, downloads, image links and in-page anchors are left alone.
  */
 export function navProgress({ delay = 120 } = {}) {
   const line = el('div', { className: 'mk-navline' });
   line.setAttribute('aria-hidden', 'true');
+  line.style.setProperty('--mk-navline-delay', `${delay}ms`);
   document.body.append(line);
-  let timer = 0;
-  const stop = () => {
-    clearTimeout(timer);
-    line.classList.remove('is-on');
-  };
+  const stop = () => line.classList.remove('is-on');
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -899,9 +899,9 @@ export function navProgress({ delay = 120 } = {}) {
     if (u.pathname === location.pathname && u.search === location.search && u.hash) return;
     if (IMAGE_HREF.test(u.pathname)) return;
     stop();
-    timer = setTimeout(() => line.classList.add('is-on'), delay);
+    void line.offsetWidth; // restart the animation if the line was already on
+    line.classList.add('is-on');
   });
   addEventListener('pageshow', stop);
-  addEventListener('pagehide', () => clearTimeout(timer));
   return { stop };
 }

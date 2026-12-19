@@ -486,12 +486,14 @@ html.mk-viewer-open {
   pointer-events: none;
 }
 .mk-navline.is-on {
-  opacity: 1;
-  animation: mk-navline 1.6s var(--mk-ease-out) forwards;
+  animation: mk-navline 1.6s var(--mk-ease-out) var(--mk-navline-delay, 120ms) forwards;
 }
 @keyframes mk-navline {
-  from { transform: scaleX(0.04); }
-  to { transform: scaleX(0.86); }
+  from { opacity: 1; transform: scaleX(0.04); }
+  to { opacity: 1; transform: scaleX(0.86); }
+}
+@keyframes mk-navline-still {
+  from, to { opacity: 1; transform: scaleX(0.6); }
 }
 
 /* ---------- affordances: what is interactive says so when you point at it ---------- */
@@ -601,8 +603,8 @@ html.mk-viewer-open {
 @media (prefers-reduced-motion: reduce) {
   .mk-thread-edge, .mk-thread-edge::before, .mk-link-thread, .mk-press, .mk-door, .mk-door::after { transition: none; }
   .mk-thread-edge:hover, .mk-door:hover, .mk-press:active { transform: none; }
-  .mk-navline.is-on { animation: none; transform: scaleX(0.6); }
+  .mk-navline.is-on { animation: mk-navline-still 0s var(--mk-navline-delay, 120ms) forwards; }
 }
 html[data-motion="reduce"] :is(.mk-thread-edge, .mk-thread-edge::before, .mk-link-thread, .mk-press, .mk-door, .mk-door::after) { transition: none; }
 html[data-motion="reduce"] :is(.mk-thread-edge:hover, .mk-door:hover, .mk-press:active) { transform: none; }
-html[data-motion="reduce"] .mk-navline.is-on { animation: none; transform: scaleX(0.6); }
+html[data-motion="reduce"] .mk-navline.is-on { animation: mk-navline-still 0s var(--mk-navline-delay, 120ms) forwards; }
