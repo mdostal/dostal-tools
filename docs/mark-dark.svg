@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Dostal Tools">
+  <circle cx="50" cy="50" r="44" fill="none" stroke="#E6EDF0" stroke-width="9"/>
+  <circle cx="50" cy="50" r="33" fill="none" stroke="#35B8B0" stroke-width="3"/>
+  <rect x="34" y="52" width="9" height="16" rx="2" fill="#35B8B0"/>
+  <rect x="46.5" y="40" width="9" height="28" rx="2" fill="#35B8B0"/>
+  <rect x="59" y="28" width="9" height="40" rx="2" fill="#35B8B0"/>
+</svg>

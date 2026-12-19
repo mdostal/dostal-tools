@@ -22,12 +22,14 @@ import tempfile
 import time
 from pathlib import Path
 
+import demo
 import setup
 
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("DOSTAL_TOOLS_PORT", "47800"))
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
+DEMO = os.environ.get("DOSTAL_TOOLS_DEMO") == "1"   # made-up devices; touches nothing on this machine
 TOKEN = secrets.token_urlsafe(24)
 TMP = os.path.join(tempfile.gettempdir(), "dostal-tools")
 
@@ -36,6 +38,10 @@ EC_UNIT = "echo-cancel.service"
 EC_SOURCE = "echo-cancel-source"
 EC_CONF = setup.STATE / "echo-cancel.conf"
 SOUNDS = Path("/usr/share/sounds/alsa")
+# The page is one file with its own paths, so every screen has an address that can be opened or bookmarked.
+PAGES = {"/", "/camera", "/speakers", "/microphone", "/echo", "/assistant", "/tools"}
+ASSETS = {"/favicon.svg": ("image/svg+xml", "favicon.svg"), "/favicon-32.png": ("image/png", "favicon-32.png"),
+          "/apple-touch-icon.png": ("image/png", "apple-touch-icon.png")}
 LAST = {}      # result of the most recent full check
 CLIPS = {"left": "Front_Left.wav", "right": "Front_Right.wav", "center": "Front_Center.wav", "noise": "Noise.wav"}
 
@@ -107,6 +113,8 @@ def bluetooth_audio():
 
 
 def status():
+    if DEMO:
+        return demo.status()
     dsink = run(["pactl", "get-default-sink"])[1]
     dsrc = run(["pactl", "get-default-source"])[1]
     sinks = [{"name": s["name"], "desc": s.get("description", s["name"]), "default": s["name"] == dsink,
@@ -194,6 +202,8 @@ def echo_test():
 
 
 def act(action, arg):
+    if DEMO:
+        return demo.act(action, arg)
     if action == "camera-toggle":
         return {"ok": run([CAMERA_FLIP, "toggle"], 15)[0] == 0}
     if action in ("echo-on", "echo-off"):
@@ -287,7 +297,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.local():
             return self.send_json({"error": "forbidden"}, 403)
-        if self.path.split("?")[0] == "/":
+        path = self.path.split("?")[0]
+        if path in PAGES:
+            if DEMO:
+                demo.reset()      # every page load starts from the same made-up desk
             body = (ROOT / "index.html").read_text().replace("__TOKEN__", TOKEN).encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -295,7 +308,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
-        elif self.path == "/api/status":
+        elif path in ASSETS:
+            ctype, name = ASSETS[path]
+            body = (ROOT / name).read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "max-age=3600")
+            self.end_headers()
+            self.wfile.write(body)
+        elif path == "/api/status":
             if not self.authed():
                 return self.send_json({"error": "forbidden"}, 403)
             self.send_json(status())
