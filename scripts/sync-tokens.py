@@ -39,7 +39,9 @@ def css(t):
         f"  --sans: {val(t, 'font', 'sans')}; --mono: {val(t, 'font', 'mono')};\n"
         f"  --t-fast: {val(t, 'motion', 'fast')}; --t-base: {val(t, 'motion', 'base')}; --t-slow: {val(t, 'motion', 'slow')}; --ease: cubic-bezier({ease});\n"
         "}\n"
-        "@media (prefers-color-scheme: dark) {\n  :root {\n" + colors(dark, "    ") + "\n    color-scheme: dark;\n  }\n}\n"
+        # Dark follows the system unless the page pins a theme: <html data-theme="light|dark"> (the Pages site's toggle).
+        "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme=\"light\"]) {\n" + colors(dark, "    ") + "\n    color-scheme: dark;\n  }\n}\n"
+        ":root[data-theme=\"dark\"] {\n" + colors(dark, "  ") + "\n  color-scheme: dark;\n}\n"
     )
 
 

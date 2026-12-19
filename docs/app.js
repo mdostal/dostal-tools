@@ -1,5 +1,5 @@
 (() => {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce";
 
   // Tabs: arrow keys move between them, Home and End jump.
   const tabs = [...document.querySelectorAll('[role="tab"]')];

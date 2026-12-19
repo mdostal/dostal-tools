@@ -7,13 +7,19 @@
 <meta name="description" content="Linux desktop fixes that check your camera, speakers and mic before a call, plus a shelf of tools and kits for sprites, design, motion, UI overhauls and walkthrough videos. MIT licensed, runs on your machine.">
 <meta property="og:title" content="Dostal Tools">
 <meta property="og:description" content="Linux desktop fixes for calls, and a shelf of tools and kits for sprites, design, motion, UI overhauls and walkthrough videos.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mdostal.github.io/dostal-tools/">
 <meta property="og:image" content="https://mdostal.github.io/dostal-tools/img/hub-overview.png">
+<meta property="og:image:alt" content="The Dostal Tools hub overview: camera, speakers, microphone and echo status on one screen, with made-up devices">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mdostal.github.io/dostal-tools/">
 <meta name="theme-color" content="#0F171B">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
-<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="motion-kit/motion-kit.css">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("dostal-tools-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -45,9 +51,13 @@
         <li><a href="#preview">Preview</a></li>
         <li><a href="#quickstart">Install</a></li>
         <li class="keep"><a href="#tools"><span class="long">Tools and kits</span><span class="short">Tools</span></a></li>
-        <li class="keep"><a class="gh" href="https://github.com/mdostal/dostal-tools">GitHub</a></li>
+        <li class="keep gh-li"><a class="gh" href="https://github.com/mdostal/dostal-tools">GitHub</a></li>
       </ul>
     </nav>
+    <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+      <span class="lbl">Theme: auto</span>
+    </button>
   </div>
 </header>
 
@@ -71,7 +81,7 @@
         <div class="row"><svg><use href="#i-camera"/></svg><div><b>Camera</b><small>Flipped camera, 1920×1080</small></div><span class="tag"><span aria-hidden="true">✓ </span>On</span></div>
         <div class="row"><svg><use href="#i-speaker"/></svg><div><b>Speakers</b><small>Desk speakers (line out), 55%</small></div><span class="tag"><span aria-hidden="true">✓ </span>Playing</span></div>
         <div class="row"><svg><use href="#i-mic"/></svg><div><b>Microphone</b><small>Desk microphone (USB)</small></div><span class="tag"><span aria-hidden="true">✓ </span>Default</span></div>
-        <div class="row"><svg><use href="#i-echo"/></svg><div><b>Echo</b><small>27 dB of speaker sound removed</small></div><span class="tag warn"><span aria-hidden="true">▲ </span>Check default</span></div>
+        <div class="row"><svg><use href="#i-echo"/></svg><div><b>Echo</b><small><span data-roll-from="0">27</span> dB of speaker sound removed</small></div><span class="tag warn"><span aria-hidden="true">▲ </span>Check default</span></div>
         <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
     </div>
@@ -266,5 +276,6 @@ npm install &amp;&amp; npm run check</code></pre><button class="copy" type="butt
   </div>
 </footer>
 <script src="app.js"></script>
+<script type="module" src="motion.js"></script>
 </body>
 </html>
