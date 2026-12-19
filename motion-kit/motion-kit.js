@@ -772,10 +772,22 @@ export function imageViewer(root = document, { selector = 'a[href]', open: style
     prev.hidden = next.hidden = list.length < 2;
     return place();
   }
-  const flip = (from, to) => [
-    { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})` },
-    { transform: 'none' },
-  ];
+  // The picture grows out of the thumbnail. A thumbnail far from the centre or much smaller than the
+  // picture would make a long, fast flight, so the trip is capped (a quarter of the short side of the
+  // window, and no smaller than 0.6 of full size) and the picture fades in over the shortened trip.
+  const flip = (from, to) => {
+    let dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    let sx = from.width / to.width, sy = from.height / to.height;
+    const max = Math.min(innerWidth, innerHeight) * 0.25, d = Math.hypot(dx, dy), far = d > max || Math.min(sx, sy) < 0.6;
+    if (d > max) { dx *= max / d; dy *= max / d; }
+    if (far) { sx = Math.max(sx, 0.6); sy = Math.max(sy, 0.6); }
+    // transform-origin is 0 0: move the top-left corner so the centre lands where it should.
+    const tx = dx + (to.width * (1 - sx)) / 2, ty = dy + (to.height * (1 - sy)) / 2;
+    return [
+      { transform: `translate(${tx}px, ${ty}px) scale(${sx}, ${sy})`, opacity: far ? 0 : 1 },
+      { transform: 'none', opacity: 1 },
+    ];
+  };
   function openAt(k) {
     list = links();
     if (!list.length) return;

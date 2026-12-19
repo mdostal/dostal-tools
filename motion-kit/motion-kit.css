@@ -400,8 +400,8 @@ html.mk-viewer-open {
   font-size: 22px;
   line-height: 1;
   border-radius: 4px;
-  border: 1px solid rgb(255 255 255 / 0.28);
-  background: rgb(0 0 0 / 0.45);
+  border: 1px solid rgb(255 255 255 / 0.5);
+  background: rgb(0 0 0 / 0.6);
   color: #fff;
   cursor: pointer;
 }
@@ -584,6 +584,13 @@ html.mk-viewer-open {
 .mk-door:focus-visible::after {
   opacity: 1;
   transform: none;
+}
+/* No hover on touch screens: the label is always there, so a tap is known to open the picture. */
+@media (hover: none) {
+  .mk-door::after {
+    opacity: 1;
+    transform: none;
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   .mk-door {

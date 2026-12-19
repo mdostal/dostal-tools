@@ -316,6 +316,32 @@ describe('image viewer', () => {
     assert.deepEqual(errors, []);
     await close();
   });
+  test('the flight from a small or far thumbnail is capped: a quarter of the short side, 0.6 of full size, fading in', async () => {
+    const { page, errors, close } = await open();
+    const link = page.locator('#h-viewer ~ .viewer-demo a').first();
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    const m = await inPage(page, () => {
+      const img = document.querySelector('.mk-v-img');
+      const [a] = img.getAnimations();
+      a.pause();
+      a.currentTime = a.effect.getComputedTiming().duration;
+      const end = img.getBoundingClientRect();
+      a.currentTime = 0;
+      const start = img.getBoundingClientRect();
+      const op = +getComputedStyle(img).opacity;
+      a.finish();
+      const c = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+      const [sx, sy] = c(start), [ex, ey] = c(end);
+      return { d: Math.hypot(sx - ex, sy - ey), max: Math.min(innerWidth, innerHeight) * 0.25, k: start.width / end.width, op };
+    });
+    assert.ok(m.d <= m.max + 1, `travel ${m.d.toFixed(0)} px is within ${m.max.toFixed(0)} px`);
+    assert.ok(m.k >= 0.6 - 0.01, `starts at ${m.k.toFixed(2)} of full size, not smaller than 0.6`);
+    if (m.k < 1) assert.ok(m.op < 1, 'a capped flight fades in');
+    assert.deepEqual(errors, []);
+    await close();
+  });
+
   test('a picture taller than the screen shows at full size when clicked, and fits again on a second click', async () => {
     const { page, close } = await open({ height: 700 });
     const link = page.locator('#h-viewer ~ .viewer-demo a').nth(1);
@@ -393,6 +419,9 @@ describe('pointer affordances', () => {
     await page.locator('.afford-card').tap();
     await page.waitForTimeout(300);
     assert.equal(await ty(page, '.afford-card'), 0);
+    // With no hover to reveal it, a picture link's "View larger" label is always shown.
+    const label = await inPage(page, () => getComputedStyle(document.querySelector('a.mk-door'), '::after').opacity);
+    assert.equal(label, '1');
     await ctx.close();
   });
   test('under reduced motion the thread still shows on hover but nothing travels', async () => {
