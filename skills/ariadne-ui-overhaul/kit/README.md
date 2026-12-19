@@ -20,7 +20,7 @@ Scripts behind the [ariadne-ui-overhaul](../SKILL.md) skill. The first full run 
 `examples/` holds the GigRadar configs:
 - `app.config.json`: the app crawl.
 - `app.measure.json`: six primary flows, plus input profiles for mouse and touch.
-- `pages.config.json`: a one-page site with two flows, "get the code" and "install".
+- `pages.config.json`: a one-page site with two flows, "get the code" and "install" (a result goal: the install link's `#quickstart` jump).
 
 `outDir` is `${KIT_RUNS}`, which `pass.sh` fills in. To adapt them for another product:
 1. Copy the files.
@@ -31,9 +31,34 @@ Scripts behind the [ariadne-ui-overhaul](../SKILL.md) skill. The first full run 
 - **Contrast resumes.** `ariadne contrast` reuses an existing `contrast.json` and skips states it has already measured. After you fix colours, move the old report aside first, or the fix won't show up.
 - **Dead ends.** Under load the crawler captures route loading skeletons as dead ends. Prefer no `loading.tsx` over a skeleton the crawl can land on.
 - **Blocked writes.** The crawler blocks mutating requests, so server actions fail during a crawl. Give failed actions an error screen with a way out, such as *Try again* and a link home, or they count as dead ends.
-- **What doesn't count.** Same-page anchors are not flow steps. States reached by clicking a tab have no entry URL, so contrast skips them.
+- **What doesn't count.** Same-page anchors are not flow steps on their own, and a button whose result changes neither the route nor the page structure leaves no edge, so a route-only flow ending on it is "not found". Give such flows a result goal (below). States reached by clicking a tab have no entry URL, so contrast skips them.
 - **Rising complexity.** More reachable routes and a new global help dialog raise mean complexity even when every page gets lighter. Report the per-route comparison next to the mean.
 - **Panel cost.** Each pass uses 6 judges, one per cohort of 5 personas. Keep the prompt identical across passes so scores stay comparable. Masked secrets show up as magenta blocks, and judges count them as bugs equally in every pass.
+
+## Result goals: flows that end on a result, not a route
+
+A flow's goal can carry a `result` (Ariadne with mdostal/ariadne#32: `dev` now, `main` from the next release). After the crawl, Ariadne replays the flow, presses its `finalAction` and waits for the result, so a camera preview, a mic meter, an echo test, "Run full check", an `aria-live` status line, a toast, an `aria-pressed` toggle or an "Install" link that jumps to `#quickstart` gets a step count and a time instead of "not found". Use it for every primary flow whose last step is a button or an anchor on the same page; keep `goal.route` alone for flows that end on a screen.
+
+```json
+{
+  "fakeMediaDevices": true,
+  "measure": {
+    "flows": [
+      { "name": "check the camera", "goal": { "route": "^/camera", "result": { "attribute": { "selector": "#cam-video", "name": "readyState", "value": "^[1-4]$" }, "timeoutMs": 15000 } }, "finalAction": "start preview" },
+      { "name": "test the microphone", "goal": { "route": "^/microphone", "result": { "text": "peak -?\\d+ dB" } }, "finalAction": "^listen$" },
+      { "name": "run the full check", "goal": { "route": "^/assistant", "result": { "selector": "#resp-wrap", "timeoutMs": 90000 } }, "finalAction": "run full check" },
+      { "name": "install", "goal": { "result": { "urlHash": "^#quickstart$" } }, "finalAction": "^install$" }
+    ],
+    "thresholds": { "flow": { "resultMs": 3000 } }
+  }
+}
+```
+
+- **Signals** (give at least one; the first that fires wins): `selector` (becomes visible), `text` (regex, more matches in visible text or a live region), `role` + `name` (one more such element), `liveRegion: true` (any `aria-live`/`role=status`/`role=alert` announcement), `attribute: { selector, name, value }` (an attribute or DOM property, e.g. `aria-pressed`, `data-state`, `readyState`, starts to match), `urlHash` (regex). `timeoutMs` defaults to 10000.
+- **Pick a signal only success gives.** A status line that also announces errors ("Could not open the camera") is a bad signal; the video's `readyState`, a "Stop preview" button or a revealed result panel is a good one.
+- **Camera and microphone.** Set `"fakeMediaDevices": true` in the crawl config, or the headless browser has no devices and the flow times out.
+- **Safety still holds.** A risky final action is not pressed, and a press that sends a write outside `safety.mutatingAllowPatterns` is reported `blocked-by-safety`. Allow only your sandbox's own write endpoints (the dostal-tools hub's demo `/api/act`).
+- **What you get.** `measures.md` has a "Result goals" table (status, steps including the press, press-to-result and start-to-result ms) and lists every flow that is not measurable; `scores.json` has `results`; `summarize.py` adds `flowResults` to the metrics row. Statuses: `reached`, `result-timeout`, `final-action-not-found`, `blocked-by-safety`, `not-reached`, `not-probed`, `route-only`. Compare `steps` and `resultMs` across passes; `timeToResultMs` includes Ariadne's settle waits, so compare it only between passes of the same config.
 
 ## Case studies for the Ariadne site
 
