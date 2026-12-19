@@ -10,7 +10,17 @@
       "path": "https://github.com/mdostal/ariadne",
       "entrypoint": "npx ariadne (in a clone of mdostal/ariadne; try: npm run demo)",
       "summary": "Crawl a web app per role and viewport, score every screen and flow for complexity, chart it as a graph, guide users through it and check a redesign for lost features.",
-      "tags": ["web", "ui", "ux", "crawler", "playwright", "accessibility", "complexity", "user-flows", "mcp"]
+      "tags": [
+        "web",
+        "ui",
+        "ux",
+        "crawler",
+        "playwright",
+        "accessibility",
+        "complexity",
+        "user-flows",
+        "mcp"
+      ]
     },
     {
       "id": "hub",
@@ -114,6 +124,22 @@
         "persona-panel",
         "logo"
       ]
+    },
+    {
+      "id": "motion-kit",
+      "name": "Motion Kit",
+      "category": "web-ui",
+      "path": "motion-kit/",
+      "entrypoint": "motion-kit/motion-kit.js",
+      "summary": "Ten named UI transitions as dependency-free functions (dark-mode wipe, odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw, carousel depth, delete collapse), each with a reduced-motion end state and a demo page.",
+      "tags": [
+        "motion",
+        "animation",
+        "ui",
+        "view-transitions",
+        "reduced-motion",
+        "accessibility"
+      ]
     }
   ],
   "skills": [
@@ -129,6 +155,21 @@
         "persona-panel"
       ],
       "entrypoint": "skills/ariadne-ui-overhaul/SKILL.md"
+    },
+    {
+      "id": "motion-vocabulary",
+      "name": "Motion Vocabulary",
+      "category": "skill",
+      "path": "skills/motion-vocabulary/",
+      "entrypoint": "skills/motion-vocabulary/SKILL.md",
+      "summary": "Named UI transitions and scroll effects with when to use each, the reduced-motion fallback and a reference implementation in motion-kit/.",
+      "tags": [
+        "motion",
+        "animation",
+        "ui",
+        "design",
+        "skill"
+      ]
     }
   ]
 }

@@ -176,6 +176,26 @@ sheet with a selection field and space for notes, preserving any existing notes 
 
 Run the synthetic-image tests with `python3 -m unittest discover -s art-pipeline -v`.
 
+## Motion kit
+
+**motion-kit/** has ten named UI transitions as small, dependency-free functions: dark-mode wipe,
+number odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw,
+carousel depth and delete collapse. Each one has a still end state under reduced motion, keeps its
+layout, stays readable for screen readers and has a keyboard path.
+
+```sh
+cd motion-kit && npm install && npm run demo   # the demo page on 127.0.0.1:4180
+npm test                                        # drives the demo in Chromium
+```
+
+```js
+import { themeWipe, odometer, textDecode } from './motion-kit/motion-kit.js';
+button.addEventListener('click', (e) => themeWipe(() => root.classList.toggle('dark'), { from: e }));
+```
+
+When to use which effect, and the scroll and 3D effects not built yet, are in the
+[motion-vocabulary skill](skills/motion-vocabulary/SKILL.md).
+
 ## Agent skillsets
 
 See the [skill authoring guide](skills/README.md) for the directory layout and instructions for
