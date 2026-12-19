@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "repo": "dostal-tools",
+  "visibility": "public",
+  "tools": [
+    {
+      "id": "hub",
+      "name": "Desktop AV hub",
+      "category": "desktop-av",
+      "path": "hub/",
+      "entrypoint": "bin/dostal-tools open",
+      "summary": "Check cameras, speakers, microphones and echo on a PipeWire desktop.",
+      "tags": ["linux", "pipewire", "camera", "audio", "speaker-eq"]
+    },
+    {
+      "id": "camera-flip",
+      "name": "Camera Flip",
+      "category": "desktop-av",
+      "path": "camera-flip/",
+      "entrypoint": "camera-flip/camera-flip",
+      "summary": "Expose a corrected virtual webcam from an upside-down camera.",
+      "tags": ["linux", "webcam", "v4l2loopback", "plasma"]
+    },
+    {
+      "id": "echo-cancel",
+      "name": "Echo Cancel",
+      "category": "desktop-av",
+      "path": "echo-cancel/",
+      "entrypoint": "systemctl --user start echo-cancel.service",
+      "summary": "Provide a PipeWire microphone with WebRTC echo cancellation.",
+      "tags": ["linux", "pipewire", "webrtc", "microphone"]
+    },
+    {
+      "id": "clean-sprite",
+      "name": "Clean Sprite",
+      "category": "art",
+      "path": "art-pipeline/",
+      "entrypoint": "art-pipeline/clean_sprite.py",
+      "summary": "Key and defringe sprite backgrounds, make silhouettes, and prepare and check atlas-ready PNGs.",
+      "tags": ["sprite", "background-removal", "silhouette", "texture-atlas", "qa"]
+    },
+    {
+      "id": "slice-parts",
+      "name": "Slice Parts",
+      "category": "art",
+      "path": "art-pipeline/",
+      "entrypoint": "art-pipeline/slice_parts.py",
+      "summary": "Slice a character sheet into cleaned sprite parts and record their normalized rig pivots.",
+      "tags": ["sprite", "character", "rigging", "connected-components"]
+    },
+    {
+      "id": "build-contact-sheet",
+      "name": "Build Contact Sheet",
+      "category": "art",
+      "path": "art-pipeline/",
+      "entrypoint": "art-pipeline/build_contact_sheet.py",
+      "summary": "Review full-color art candidates and silhouettes in a standalone HTML contact sheet.",
+      "tags": ["sprite", "game-art", "silhouette", "contact-sheet", "review"]
+    }
+  ],
+  "skills": []
+}
