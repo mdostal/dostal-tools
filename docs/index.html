@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dostal Tools: check your camera, speakers and mic before the call</title>
+<meta name="description" content="A local page for Linux desktops that tests what callers see and hear, fixes an upside-down webcam and cancels speaker echo. MIT licensed, nothing leaves your machine.">
+<meta property="og:title" content="Dostal Tools">
+<meta property="og:description" content="Check your camera, speakers and mic before the call. A local page, a flipped virtual camera and an echo-cancelled mic for Linux desktops.">
+<meta property="og:image" content="https://mdostal.github.io/dostal-tools/img/hub-overview.png">
+<meta name="theme-color" content="#0F171B">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M7 8l-3 4 3 4M17 8l3 4-3 4"/><path d="M12 4v3M12 17v3"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-echo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2l2-6 3 12 3-9 2 3h6"/></symbol>
+  <symbol id="i-curve" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V4M3 20h18"/><path d="M6 16c3-8 5-9 7-5s4 2 6-4"/></symbol>
+  <symbol id="i-bt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="mark.svg" alt="" width="30" height="30"> Dostal Tools</a>
+    <nav aria-label="Page sections">
+      <ul>
+        <li><a href="#preview">Preview</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li class="keep"><a href="#quickstart">Quickstart</a></li>
+        <li class="keep"><a class="gh" href="https://github.com/mdostal/dostal-tools">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="top">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow" style="color:var(--hero-accent)">For Linux desktops on PipeWire</p>
+        <h1 id="top" style="margin-top:14px">Check your camera, speakers and mic <em>before</em> the call.</h1>
+        <p class="lead">A local page that tests what callers see and hear. It also fixes an upside-down webcam and cancels the echo your speakers feed back into the microphone. Nothing leaves your machine unless you ask.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/mdostal/dostal-tools">Get the code on GitHub</a>
+          <a class="btn ghost-dark" href="#quickstart">Read the quickstart</a>
+          <a class="btn ghost-dark" href="#demo">Try the demo (no Linux needed)</a>
+        </div>
+        <div class="code hero-code"><pre><code>git clone https://github.com/mdostal/dostal-tools &amp;&amp; cd dostal-tools &amp;&amp; ./install.sh</code></pre><button class="copy" type="button" data-copy="git clone https://github.com/mdostal/dostal-tools &amp;&amp; cd dostal-tools &amp;&amp; ./install.sh">Copy</button></div>
+        <p class="meta"><span>MIT licensed</span><span>Runs on 127.0.0.1 only</span><span>No account, no cloud</span></p>
+        <p class="note-dark">Linux only. No Linux machine handy? <a href="#demo">Demo mode</a> serves the same page with made-up devices on anything that runs Python 3.</p>
+      </div>
+      <div class="rack" role="img" aria-label="Example readout: flipped camera on, speakers playing at 55 percent, default microphone set, echo reduced by 27 decibels">
+        <div class="row"><svg><use href="#i-camera"/></svg><div><b>Camera</b><small>Flipped camera, 1920×1080</small></div><span class="tag"><span aria-hidden="true">✓ </span>On</span></div>
+        <div class="row"><svg><use href="#i-speaker"/></svg><div><b>Speakers</b><small>Desk speakers (line out), 55%</small></div><span class="tag"><span aria-hidden="true">✓ </span>Playing</span></div>
+        <div class="row"><svg><use href="#i-mic"/></svg><div><b>Microphone</b><small>Desk microphone (USB)</small></div><span class="tag"><span aria-hidden="true">✓ </span>Default</span></div>
+        <div class="row"><svg><use href="#i-echo"/></svg><div><b>Echo</b><small>27 dB of speaker sound removed</small></div><span class="tag warn"><span aria-hidden="true">▲ </span>Check default</span></div>
+        <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="preview" aria-labelledby="h-preview">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">The page</p>
+        <h2 id="h-preview">One screen tells you if the desk is ready.</h2>
+        <p class="lead">Open <code>dostal-tools</code> and the overview says whether the camera, speakers, microphone and echo canceller are set for a call. Each card opens its own view with its own address. These screenshots use made-up devices.</p>
+        <p class="who"><strong>Who it is for:</strong> anyone who takes calls on a Linux desktop with PipeWire, especially on speakers, with a webcam that is mounted upside down, or with a microphone that picks up the room.</p>
+      </div>
+      <div class="reveal">
+        <div class="tabs" role="tablist" aria-label="Product views">
+          <button role="tab" id="tab-overview" aria-controls="p-overview" aria-selected="true">Overview</button>
+          <button role="tab" id="tab-speakers" aria-controls="p-speakers" aria-selected="false" tabindex="-1">Speakers</button>
+          <button role="tab" id="tab-echo" aria-controls="p-echo" aria-selected="false" tabindex="-1">Echo</button>
+          <button role="tab" id="tab-assistant" aria-controls="p-assistant" aria-selected="false" tabindex="-1">Setup assistant</button>
+        </div>
+
+        <div class="preview panel" role="tabpanel" id="p-overview" aria-labelledby="tab-overview">
+          <div class="shot"><figure class="frame" style="margin:0"><div class="bar"><i></i><i></i><i></i><span>127.0.0.1:47800</span></div><img src="img/hub-overview.png" width="1200" height="750" alt="The overview: a verdict reading 1 thing to check before your call, and cards for camera, speakers, microphone and echo."></figure></div><p class="swipe">Swipe the screenshot sideways to see all of it.</p>
+          <aside>
+            <h3>Ready, or not, in one look</h3>
+            <p>The heading counts what needs attention. Each card shows one state in plain words and, when there is a fix, one button to apply it.</p>
+            <ul class="points"><li>Flipped camera on or off</li><li>Default output, volume and mute</li><li>Default microphone</li><li>Echo canceller running, and whether apps will use it</li></ul>
+          </aside>
+        </div>
+        <div class="preview panel" role="tabpanel" id="p-speakers" aria-labelledby="tab-speakers" hidden>
+          <div class="shot"><figure class="frame" style="margin:0"><div class="bar"><i></i><i></i><i></i><span>127.0.0.1:47800/speakers</span></div><img src="img/hub-speakers.png" width="1200" height="750" alt="The speakers view: output picker, volume, plugged-in jacks, and buttons for spoken left and right, tones, a sweep, bass steps, pink noise and a phase check." loading="lazy"></figure></div><p class="swipe">Swipe the screenshot sideways to see all of it.</p>
+          <aside>
+            <h3>Hear each speaker on its own</h3>
+            <p>A spoken “front left” plays on the left speaker only. The sweep runs from 20 Hz to 20 kHz so you can listen for rattles and dropouts.</p>
+            <ul class="points"><li>Phase check finds a speaker wired backwards</li><li>Bass steps at 40, 60, 80 and 120 Hz</li><li>Pink noise for a steady level</li></ul>
+          </aside>
+        </div>
+        <div class="preview panel" role="tabpanel" id="p-echo" aria-labelledby="tab-echo" hidden>
+          <div class="shot"><figure class="frame" style="margin:0"><div class="bar"><i></i><i></i><i></i><span>127.0.0.1:47800/echo</span></div><img src="img/hub-echo.png" width="1200" height="750" alt="The echo view after a test: the plain microphone at minus 31 decibels, the echo-cancelled one at minus 58, and the verdict that 27 decibels were removed." loading="lazy"></figure></div><p class="swipe">Swipe the screenshot sideways to see all of it.</p>
+          <aside>
+            <h3>Measure the echo, do not guess</h3>
+            <p>The test plays about 8 seconds of sound and records the plain and the cancelled microphone at once. The gap is how much echo the canceller removes.</p>
+            <div class="try" id="try-echo">
+              <h3>Try a demo run</h3>
+              <div class="bar2"><span>Plain mic</span><div class="meter"><i id="m-raw"></i></div><b id="v-raw">–</b></div>
+              <div class="bar2"><span>Echo-cancelled</span><div class="meter"><i id="m-ec"></i></div><b id="v-ec">–</b></div>
+              <button class="btn primary" id="try-run" type="button">Run a demo echo test</button>
+              <p id="try-out" role="status" class="demo-note">Demo numbers, not a measurement of your machine.</p>
+            </div>
+          </aside>
+        </div>
+        <div class="preview panel" role="tabpanel" id="p-assistant" aria-labelledby="tab-assistant" hidden>
+          <div class="shot"><figure class="frame" style="margin:0"><div class="bar"><i></i><i></i><i></i><span>127.0.0.1:47800/assistant</span></div><img src="img/hub-assistant.png" width="1200" height="750" alt="The setup assistant after a check: findings in plain language, a response curve from 20 hertz to 20 kilohertz, and a proposed speaker EQ." loading="lazy"></figure></div><p class="swipe">Swipe the screenshot sideways to see all of it.</p>
+          <aside>
+            <h3>A response curve and an EQ to try</h3>
+            <p>It measures room noise, each speaker and a third-octave curve through your microphone, then lists findings in plain language. You can copy the report, or send it to the <code>claude</code> command for advice and a proposed EQ.</p>
+            <ul class="points"><li>EQ profiles run as a PipeWire filter-chain</li><li>Export a profile to EasyEffects</li><li>An ordinary mic gives a rough guide, not a calibration</li></ul>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="features" aria-labelledby="h-features">
+    <div class="wrap">
+      <div class="head reveal"><p class="eyebrow">What is in it</p><h2 id="h-features">Three tools and one page that ties them together.</h2></div>
+      <div class="cards">
+        <article class="card reveal"><svg aria-hidden="true"><use href="#i-camera"/></svg><h3>Camera check</h3><p>A live preview that is not mirrored, so it is what other people see, with the resolution and frame rate underneath.</p></article>
+        <article class="card reveal"><svg aria-hidden="true"><use href="#i-flip"/></svg><h3>Flipped camera</h3><p><code>camera-flip</code> turns an upside-down webcam into a corrected virtual camera. The real camera only opens while an app is reading, and a Plasma widget switches it on and off.</p></article>
+        <article class="card reveal"><svg aria-hidden="true"><use href="#i-speaker"/></svg><h3>Speaker tests</h3><p>Spoken left and right, tones, a 20 Hz to 20 kHz sweep, bass steps, pink noise and a phase check. It shows which jacks are plugged in.</p></article>
+        <article class="card reveal"><svg aria-hidden="true"><use href="#i-mic"/></svg><h3>Microphone meter</h3><p>Pick the default microphone, watch the level and peak, then record five seconds and play it back.</p></article>
+        <article class="card reveal"><svg aria-hidden="true"><use href="#i-echo"/></svg><h3>Echo-cancelled mic</h3><p><code>echo-cancel</code> runs a WebRTC echo canceller as a user service, so calls on speakers need no headset. The echo test reports how many decibels it removes.</p></article>
+        <article class="card reveal"><svg aria-hidden="true"><use href="#i-curve"/></svg><h3>Setup assistant</h3><p>Measures the speakers through the microphone, explains what it found, and keeps EQ profiles you can apply, turn off or export to EasyEffects.</p></article>
+        <article class="card reveal"><svg aria-hidden="true"><use href="#i-bt"/></svg><h3>Bluetooth speakers</h3><p>Connect or disconnect paired speakers, with a note on why Bluetooth delay defeats echo cancelling.</p></article>
+        <article class="card reveal"><svg aria-hidden="true"><use href="#i-lock"/></svg><h3>Local and locked down</h3><p>Served on <code>127.0.0.1</code> only. Every call needs a token, and the server runs a fixed list of actions, never arbitrary commands.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="how" aria-labelledby="h-how">
+    <div class="wrap">
+      <div class="head reveal"><p class="eyebrow">How it works</p><h2 id="h-how">A small local server between the page and your sound stack.</h2></div>
+      <div class="diagram reveal">
+        <svg viewBox="0 0 960 400" role="img" aria-labelledby="dg-t dg-d">
+          <title id="dg-t">How Dostal Tools fits together</title>
+          <desc id="dg-d">The browser page talks over HTTP with a token to the hub server on localhost. The hub server calls PipeWire and pactl, the camera-flip daemon, bluetoothctl and, if you ask, the claude command. The camera-flip daemon feeds a v4l2loopback device and the echo-cancel service feeds a cleaned microphone, and call apps use both.</desc>
+          <rect class="box" x="16" y="130" width="230" height="120" rx="12"/>
+          <text x="36" y="166">Browser page</text><text class="sub" x="36" y="190">127.0.0.1:47800</text><text class="sub" x="36" y="212">preview, meters, test</text><text class="sub" x="36" y="230">sounds (Web Audio)</text>
+          <rect class="hot" x="330" y="130" width="230" height="120" rx="12"/>
+          <text x="350" y="166">hub/server.py</text><text class="sub" x="350" y="190">fixed list of actions</text><text class="sub" x="350" y="212">token on every call</text><text class="sub" x="350" y="230">Python, no framework</text>
+          <path class="wire flow" d="M246 190H330"/><text class="sub" x="252" y="178">HTTP</text>
+          <rect class="box" x="650" y="20" width="294" height="62" rx="10"/><text x="668" y="46">PipeWire and pactl</text><text class="sub" x="668" y="68">outputs, inputs, volume, EQ sink</text>
+          <rect class="box" x="650" y="104" width="294" height="62" rx="10"/><text x="668" y="130">camera-flip daemon</text><text class="sub" x="668" y="152">virtual camera “Flipped camera”</text>
+          <rect class="box" x="650" y="188" width="294" height="62" rx="10"/><text x="668" y="214">bluetoothctl</text><text class="sub" x="668" y="236">paired speakers on and off</text>
+          <rect class="box" x="650" y="272" width="294" height="62" rx="10" style="stroke-dasharray:6 5"/><text x="668" y="298">claude command (optional)</text><text class="sub" x="668" y="320">only when you press Ask Claude</text>
+          <path class="wire flow" d="M560 175C605 175 605 51 650 51"/><path class="wire flow" d="M560 185C605 185 605 135 650 135"/><path class="wire flow" d="M560 195C605 195 605 219 650 219"/><path class="dash" d="M560 205C605 205 605 303 650 303"/>
+          <text class="sub" x="16" y="372">Call apps pick “Flipped camera” and the echo-cancelled microphone directly. They never talk to this server.</text>
+        </svg>
+      </div>
+      <ol class="diagram-m reveal" aria-label="How it fits together, step by step">
+        <li><b>Browser page</b><span>127.0.0.1:47800. Camera preview, meters and test sounds run here.</span></li>
+        <li><b>hub/server.py</b><span>A token on every call, and a fixed list of actions.</span></li>
+        <li><b>Your sound stack</b><span>PipeWire and pactl, the camera-flip daemon, bluetoothctl, and the claude command only when you press Ask Claude.</span></li>
+        <li><b>Call apps</b><span>Pick “Flipped camera” and the echo-cancelled microphone directly. They never talk to the server.</span></li>
+      </ol>
+      <div class="notes">
+        <p class="reveal"><strong>The page does the seeing and hearing.</strong>The camera preview, the microphone meter and the test sounds run in your browser, so you see and hear what a call app would.</p>
+        <p class="reveal"><strong>The server does the changing.</strong>Defaults, volume, the echo canceller, the flipped camera and the EQ are changed by the local server, one fixed action at a time.</p>
+        <p class="reveal"><strong>Call apps use the results.</strong>Pick “Flipped camera” and the echo-cancelled microphone in your call app. Nothing else needs to change.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="quickstart" aria-labelledby="h-quick">
+    <div class="wrap">
+      <div class="head reveal"><p class="eyebrow">Quickstart</p><h2 id="h-quick">Installed in a minute.</h2><p class="lead">Clone it anywhere and run the installer from the checkout. It links things into place, so keep the checkout where it is.</p></div>
+      <div class="qs-grid">
+        <div class="steps">
+          <div class="step reveal"><div><h3>Install for your user</h3><p>The hub page, the echo-cancelled microphone, the speaker EQ service and the Plasma widget.</p>
+            <div class="code"><pre><code>git clone https://github.com/mdostal/dostal-tools
+cd dostal-tools
+./install.sh</code></pre><button class="copy" type="button" data-copy="git clone https://github.com/mdostal/dostal-tools&#10;cd dostal-tools&#10;./install.sh">Copy</button></div></div></div>
+          <div class="step reveal"><div><h3>Open the page</h3><p>This starts the local service and opens your browser on <code>127.0.0.1:47800</code>.</p>
+            <div class="code"><pre><code>dostal-tools</code></pre><button class="copy" type="button" data-copy="dostal-tools">Copy</button></div></div></div>
+          <div class="step reveal"><div><h3>Add the flipped camera (optional, advanced)</h3><p>Only needed for an upside-down webcam. This step uses sudo for the system service and the udev and polkit rules.</p>
+            <div class="code"><pre><code>./install.sh --system</code></pre><button class="copy" type="button" data-copy="./install.sh --system">Copy</button></div></div></div>
+          <div class="step reveal" id="demo"><div><h3>Try it without an audio stack</h3><p>Demo mode serves the same page with made-up devices and canned measurements. It touches nothing on your machine.</p>
+            <div class="code"><pre><code>DOSTAL_TOOLS_DEMO=1 python3 hub/server.py</code></pre><button class="copy" type="button" data-copy="DOSTAL_TOOLS_DEMO=1 python3 hub/server.py">Copy</button></div>
+            <p style="margin-top:14px">Everything else, including the settings you can change, is in the <a href="https://github.com/mdostal/dostal-tools#install">full install guide</a>.</p></div></div>
+        </div>
+        <aside class="reqs reveal" aria-labelledby="h-req">
+          <details>
+            <summary>What the installer changes</summary>
+            <h3>./install.sh (your user only)</h3>
+            <ul><li>Links <code>dostal-tools</code> and <code>camera-flip</code> into <code>~/.local/bin</code></li><li>Adds user services for the hub page, the speaker EQ and the echo canceller, and a desktop entry and Plasma widget</li><li>Writes the echo canceller config for the microphone in use now, in <code>~/.config/dostal-tools/</code></li></ul>
+            <h3>./install.sh --system (sudo)</h3>
+            <ul><li>Adds a <code>camera-flip</code> system service and a polkit rule for passwordless on and off</li><li>Writes <code>/etc/camera-flip.conf</code> and the v4l2loopback config, and loads the module</li><li>Adds a udev rule that hides the raw camera from desktop apps, unless <code>CAMERA_FLIP_HIDE=0</code></li></ul>
+            <p class="dem">Undo the user-level part with <code>./install.sh --uninstall</code>. Anything installed with <code>--system</code> is left alone.</p>
+          </details>
+          <h3 id="h-req">What you need</h3>
+          <ul><li>Python 3 with numpy</li><li>PipeWire with pipewire-pulse, and alsa-utils for the spoken clips</li><li>ffmpeg and v4l2loopback, for camera-flip only</li><li>Optional: EasyEffects, qpwgraph, pavucontrol, bluez, the <code>claude</code> command, KDE Plasma 6 for the widget</li></ul>
+          <h3>Commands</h3>
+          <ul><li><code>dostal-tools</code> opens the page; <code>stop</code> and <code>status</code> work too</li><li><code>camera-flip</code> turns the flipped camera on or off</li><li><code>./install.sh --uninstall</code> removes the user-level links</li></ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><a class="brand" href="./"><img src="mark-dark.svg" alt="" width="30" height="30"> Dostal Tools</a><p style="margin-top:12px">Check your camera, speakers and mic before the call. MIT licensed.</p></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/mdostal/dostal-tools">Source on GitHub</a></li><li><a href="https://github.com/mdostal/dostal-tools/blob/main/LICENSE">MIT license</a></li><li><a href="https://github.com/mdostal/dostal-tools/issues">Report a problem</a></li></ul></div>
+    <div><h2>More tools</h2><ul><li><a href="https://tools.mdostal.com">tools.mdostal.com</a></li><li><a href="https://mdostal.github.io/ariadne/">Ariadne, the UI mapper used to measure this site</a></li></ul></div>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
