@@ -1,14 +1,31 @@
 # dostal-tools
 
-**Check your camera, speakers and microphone before the call.** A local page for Linux desktops on
-PipeWire that tests what callers see and hear, plus a corrected virtual camera for an upside-down webcam
-and an echo-cancelled microphone for calls on speakers. MIT licensed, nothing leaves your machine unless you
-ask.
+Small MIT-licensed tools that run on your own machine, in two groups: fixes for a **Linux desktop**, and a shelf of
+**other tools and kits** for art, design, motion, UI work and video.
+
+| Section | What it is | Start here |
+|---|---|---|
+| [Linux desktop](#linux-desktop) | Check your camera, speakers and microphone before a call, fix an upside-down webcam and cancel speaker echo. | [Quickstart](#quickstart) |
+| [Other tools and kits](#other-tools-and-kits) | A toolkit catalog, a sprite art pipeline, design skills, a motion kit, a UI overhaul kit and a walkthrough video pipeline. | `bin/dostal-tools list` |
+
+[Site](https://mdostal.github.io/dostal-tools/) · [tools.mdostal.com](https://tools.mdostal.com)
+
+## Linux desktop
+
+**Check your camera, speakers and microphone before the call.** A local page for Linux desktops on PipeWire that
+tests what callers see and hear, plus a corrected virtual camera for an upside-down webcam and an echo-cancelled
+microphone for calls on speakers. Nothing leaves your machine unless you ask.
 
 ![The overview: a verdict, and cards for camera, speakers, microphone and echo](docs/img/hub-overview.png)
 
-[Site and quickstart](https://mdostal.github.io/dostal-tools/) · [tools.mdostal.com](https://tools.mdostal.com) ·
-[Install](#install)
+What is in it:
+
+- **hub/**: the local test page for camera, speakers, microphone and echo, with a setup assistant and speaker EQ.
+- **camera-flip/**: a corrected virtual camera (v4l2loopback) for a webcam mounted upside down, with a KDE Plasma 6 widget.
+- **echo-cancel/**: an echo-cancelled PipeWire microphone for calls on speakers.
+- **install.sh**: links all of it into place for your user (the camera needs `--system`); `--uninstall` removes it.
+
+### Quickstart
 
 Try it first, on any machine, with made-up devices (nothing on your computer is touched):
 
@@ -16,19 +33,13 @@ Try it first, on any machine, with made-up devices (nothing on your computer is 
 DOSTAL_TOOLS_DEMO=1 python3 hub/server.py     # then open http://127.0.0.1:47800
 ```
 
-Beyond the AV suite, the repository is a small catalog of game art utilities, a web UI analyzer and reusable agent skillsets.
-Browse the [public catalog](REGISTRY.yaml) from a checkout with Python 3:
+On a Linux desktop, install it and open the page (details under [Install](#install)):
 
 ```sh
-bin/dostal-tools list
-bin/dostal-tools find sprite
-bin/dostal-tools art --help
+./install.sh && dostal-tools
 ```
 
-## Desktop AV suite
-
-Check a Linux PipeWire setup before a call, fix an upside-down webcam, cancel speaker echo, and
-measure and equalize desk speakers.
+### What each part does
 
 **hub/** is a local web page for checking and tuning a setup. It opens on an overview that says whether the
 desk is ready for a call; camera, speakers, microphone, echo, setup assistant and tools each have their own
@@ -105,13 +116,34 @@ need a restart the first time. The real camera's light only comes on while an ap
 The response curve is taken with whatever microphone is on the desk. It is good for finding a dead
 channel, missing bass or a large peak. It is not a calibrated measurement.
 
-## Art pipeline
+## Other tools and kits
+
+Building blocks that are not tied to Linux. Run them from a checkout. `bin/dostal-tools list` and
+`bin/dostal-tools find <query>` search one catalog that covers these and the Linux tools above.
+
+### Toolkit catalog
+
+**One place to find every tool and skill in this repository.** [REGISTRY.yaml](REGISTRY.yaml) is the public
+catalog (JSON-compatible YAML) and `bin/toolkit.py` reads it with the Python standard library only.
+
+```sh
+bin/dostal-tools list
+bin/dostal-tools find motion
+```
+
+The [skill authoring guide](skills/README.md) explains how to register a new tool or skill.
+
+### Sprite art pipeline
+
+**Turn a generated image into a clean game sprite, slice a character sheet into rig parts and review
+candidates.** Three tools in [art-pipeline/](art-pipeline/): `clean-sprite`, `slice-parts` and
+`build-contact-sheet`. Quickstart: `bin/dostal-tools art --help`.
 
 The [art tools](art-pipeline/) work on local files and require Python 3.10 or newer with Pillow
 and NumPy. Install the packages in your Python environment with `python3 -m pip install Pillow numpy`.
 You can run the tools via `bin/dostal-tools art` or call the Python scripts directly.
 
-### Clean and check sprites
+#### Clean and check sprites
 
 ```sh
 bin/dostal-tools art clean-sprite source.png sprite.png \
@@ -133,7 +165,7 @@ padding while keeping alpha at zero. A check by itself validates an existing PNG
 or output, the check runs on the prepared sprite and reports opaque pixels at the canvas edge,
 detached regions made entirely of semi-transparent pixels, and dimensions above the requested limit.
 
-### Slice character sheets
+#### Slice character sheets
 
 ```sh
 bin/dostal-tools art slice-parts character-sheet.png parts/ --manifest parts.json --pad 2
@@ -154,7 +186,7 @@ original sheet dimensions and each part's id, PNG filename, output dimensions an
 to those output dimensions. Pivots outside a trimmed part can fall outside the interval from zero
 to one.
 
-### Review candidates
+#### Review candidates
 
 ```sh
 bin/dostal-tools art build-contact-sheet candidates/ review/index.html --silhouettes
@@ -176,9 +208,23 @@ sheet with a selection field and space for notes, preserving any existing notes 
 
 Run the synthetic-image tests with `python3 -m unittest discover -s art-pipeline -v`.
 
-## Motion kit
+### Design skills
 
-**motion-kit/** has ten named UI transitions as small, dependency-free functions: dark-mode wipe,
+**Claude Code skills that take product art from a first idea to shipped.** Six skills in [skills/](skills/README.md):
+[design-lab](skills/design-lab/SKILL.md) (image-model art with character references),
+[judge-panel](skills/judge-panel/SKILL.md) (a 100-trial judge panel),
+[review-page](skills/review-page/SKILL.md) (tap-to-pick review pages),
+[design-iteration](skills/design-iteration/SKILL.md) (second passes),
+[print-ready](skills/print-ready/SKILL.md) (print files) and [ship-it](skills/ship-it/SKILL.md) (a shipping
+checklist). Quickstart: link the skill folders into `~/.claude/skills`, as described in the
+[skills README](skills/README.md#install).
+
+### Motion kit
+
+**Ten named UI transitions as small, dependency-free functions.** See them in the
+[live demo](https://mdostal.github.io/dostal-tools/motion-kit/).
+
+[motion-kit/](motion-kit/) has the dark-mode wipe,
 number odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw,
 carousel depth and delete collapse. Each one has a still end state under reduced motion, keeps its
 layout, stays readable for screen readers and has a keyboard path.
@@ -196,22 +242,29 @@ button.addEventListener('click', (e) => themeWipe(() => root.classList.toggle('d
 When to use which effect, and the scroll and 3D effects not built yet, are in the
 [motion-vocabulary skill](skills/motion-vocabulary/SKILL.md).
 
-## Agent skillsets
+### Ariadne UI overhaul kit
 
-Reusable skills for Claude Code and other agents live in [skills/](skills/README.md), which also has the
-authoring guide: directory layout and how to register a skill in [REGISTRY.yaml](REGISTRY.yaml). Use
-`dostal-tools list` and `dostal-tools find <query>` to discover registered tools and skills.
+**Run a measured redesign of a web app and its Pages site.** The [ariadne-ui-overhaul](skills/ariadne-ui-overhaul/SKILL.md)
+skill runs three crawl-improve-verify passes with [Ariadne](#related-tools), judged by a 30-persona panel after each
+pass. Its [kit](skills/ariadne-ui-overhaul/kit/README.md) has the scripts: `pass.sh` (crawl, contrast, digest, measure and
+chart on desktop and mobile), the panel judge pack and scorecard, and logo exploration.
 
-- Design, judge, iterate and ship product work: [design-lab](skills/design-lab/SKILL.md) (image-model art
-  with character references), [judge-panel](skills/judge-panel/SKILL.md) (a 100-trial judge panel),
-  [review-page](skills/review-page/SKILL.md) (tap-to-pick review pages),
-  [design-iteration](skills/design-iteration/SKILL.md) (second passes),
-  [print-ready](skills/print-ready/SKILL.md) (print files) and [ship-it](skills/ship-it/SKILL.md)
-  (a shipping checklist).
-- [motion-vocabulary](skills/motion-vocabulary/SKILL.md): named UI transitions, with a reference
-  implementation in the [motion kit](#motion-kit).
-- [ariadne-ui-overhaul](skills/ariadne-ui-overhaul/SKILL.md): three measured Ariadne passes with a
-  30-persona panel; its [kit](skills/ariadne-ui-overhaul/kit/README.md) runs the measured passes.
+```sh
+ARIADNE_REPO=/path/to/ariadne KIT_SCRATCH=/path/to/scratch \
+  skills/ariadne-ui-overhaul/kit/pass.sh my-app.config.json before
+```
+
+Start from the configs in [kit/examples](skills/ariadne-ui-overhaul/kit/examples/).
+
+### Walkthrough video
+
+**Turn a scripted browser session into a narrated MP4.** [walkthrough-video/](walkthrough-video/README.md) records
+one Playwright session with a visible cursor, makes the narration with Gemini text to speech through the Vercel AI
+Gateway, and assembles the video with ffmpeg and chapter timestamps. Needs Node 20+, ffmpeg and a Gateway key.
+
+```sh
+cd walkthrough-video && npm install && npm run check
+```
 
 ## Related tools
 
@@ -229,10 +282,13 @@ npm ci && npx playwright install chromium && npm run demo
 ## Development
 
 ```sh
-python3 -m unittest discover -s tests -v   # demo mode, server routes, design tokens
+python3 -m unittest discover -s tests -v   # demo mode, server routes, design tokens, site links, catalog
 scripts/sync-tokens.py                     # write .pHive/brand/tokens.json into hub/ and docs/ CSS
 python3 -m http.server 4173 --directory docs   # preview the site
 ```
+
+The site's motion demo in `docs/motion-kit/` is a copy of `motion-kit/index.html`, `motion-kit.css` and `motion-kit.js`
+(Pages serves only `docs/`); copy them again after changing the kit. A test fails if they drift.
 
 Brand, tokens and logo notes are in `.pHive/brand/`.
 
