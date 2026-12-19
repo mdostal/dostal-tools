@@ -69,6 +69,11 @@ them before reaching for anything in the table above.
 | Thread underline | A 2 px line draws over the underline from the left, in the same 220 ms as the card thread | Text links in prose, leads, footers | Navigation bars (use a current-page mark) | Line shows at once | class `mk-link-thread` |
 | Press | The button shrinks 3 % while held | Buttons | Links | No shrink | class `mk-press` |
 | Door | The picture rises 3 px and a "View larger" pill appears | Image links, with the image viewer | Decorative images | Pill shows, nothing rises | class `mk-door`, label in `data-mk-label` |
+| Bounce | A solid button hops 2 px on a light spring and squashes (0.96 × 0.94) while pressed | Primary buttons on a site with some play in it | Dense tools where buttons are pressed all day; destructive buttons | No hop, no squash | class `mk-bounce` |
+| Fill sweep | Colour sweeps across an outline button from its start edge, the label turns to the fill's ink, and a press gives 2 % | Secondary (outline) buttons | Buttons inside dense tables | Fill shows at once | class `mk-sweep`, `--mk-sweep-fill`, `--mk-sweep-ink` |
+| Spring zoom | The viewer's picture lands with a soft spring (about 5 % overshoot, 520 ms) | Showcase images | Screenshots read as evidence many times a day (use the plain zoom) | Opens at once | `imageViewer(root, { open: 'spring' })` or `data-mk-open="spring"` |
+| Scroll peek | A cropped screenshot of a tall page pans from its top to its bottom while the pointer rests on it | Thumbnails of long pages | Pictures that fit their box (nothing to show) | Stays at the top | class `mk-peek` on the link, `<img>` with `object-fit: cover` |
+| Title morph | The clicked card's title becomes the next page's heading; Back turns it into the card again | Card lists leading to pages on a static site (docs, case studies) | Single-page apps (use `startViewTransition` or React's `<ViewTransition>`) | Page loads normally | `@view-transition { navigation: auto; }` plus `titleMorph({ links })` in a render-blocking module |
 
 Notes from building them:
 
@@ -87,6 +92,11 @@ Notes from building them:
   class).
 - **Hover parts** (lift, door, thread) sit inside `@media (hover: hover) and (pointer: fine)`, so a tap
   on a phone never leaves a card stuck up. Keyboard focus shows the same line or pill.
+- **Title morph** needs both pages to opt in with `@view-transition { navigation: auto; }` (inside
+  `@media (prefers-reduced-motion: no-preference)`) and `titleMorph()` in
+  `<script type="module" blocking="render">` in the head, or the arriving page misses its
+  `pagereveal`. Only the card title and the page heading are named; any other navigation is a 200 ms
+  crossfade, and two headings never morph into each other.
 - Set `--mk-thread` to the brand accent. Shadows go dark-on-dark in a dark theme: give the dark theme
   its own shadow token, or rely on the line, not the shadow.
 
@@ -145,6 +155,25 @@ with a cheap still fallback.
 | Spiral gallery | Cards arranged on a 3D helix that turns with scroll | A gallery of many items | CSS 3D transforms driven by scroll progress | A grid |
 | ASCII art | An image or video rendered as characters, live | A playful developer-tool hero | Canvas sampling brightness to a character ramp | A static ASCII render in `<pre>` |
 
+## People choose; the panel advises
+
+The budget above is what a panel of 30 AI personas agreed on. When Ariadne's owner judged the same five
+option sets (2026-12-19), the owner agreed with the panel on cards and thumbnails and went the other way on the
+other three, giving 5 of 5 to the bounce button (panel 3.1 of 10, all 30 "too much"), the spring zoom
+(3.6, all 30 "too much" and "too slow") and the 2.2 s scroll peek (3.5, all 30 "too slow"). Taste is
+real and differs by person, product and audience. So:
+
+- **Offer options, do not decide.** For each kind of thing (cards, buttons, links, images, page
+  changes, thumbnails, loading) show a set of options, live, with what each one does and costs. Ten
+  per kind is a good default; fewer when the owner asks.
+- **Put the panel and the measures beside each option**, as advice: its score, how many said too much,
+  too slow or too subtle, and the measured timing and travel.
+- **The person's pick is the decision**, and it is recorded with the panel's view next to it. A pick
+  outside the budget is fine; write it down as a preference with its reason, so a guard can allow it by
+  name rather than loosen for everything.
+- **Accessibility is not a preference.** Reduced motion, keyboard focus, touch and no layout shift hold
+  for every option, whichever is picked.
+
 ## How to apply it
 
 1. Add the page pieces first: image links open in the viewer, link cards get the thread edge, buttons
@@ -155,11 +184,13 @@ with a cheap still fallback.
 3. Check it: turn on reduced motion and confirm the end state is complete; tab through every control
    the effect touches; confirm no layout shift (Ariadne's layout-shift and motion checks, or the kit's
    own tests as a model).
-4. For a bigger pass, capture each interaction frame by frame (CDP `Animation.setPlaybackRate(0)`,
+4. When a site feels flat or asks for polish, build the option sets above (the kit's pieces plus
+   variations), let the owner judge them live, and build what they pick.
+5. For a bigger pass, capture each interaction frame by frame (CDP `Animation.setPlaybackRate(0)`,
    then seek `document.getAnimations()`), put the filmstrips in front of a persona panel, and fix what
    most of them flag as too much, too slow or too subtle. The `ariadne-ui-overhaul` skill describes
    the panel.
-5. Say in the change log which effect went where and why.
+6. Say in the change log which effect went where and why, and whose pick it was.
 
 ## Related skills
 

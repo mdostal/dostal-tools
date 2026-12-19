@@ -7,6 +7,7 @@
 <meta name="description" content="Ten named UI transitions and the small page pieces (image viewer, navigation line, hover affordances) as dependency-free functions: dark-mode wipe, odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw, carousel depth and delete collapse.">
 <link rel="stylesheet" href="motion-kit.css">
 <script>try{var t=localStorage.getItem('mk-demo-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script type="module" blocking="render">import { titleMorph } from './motion-kit.js'; titleMorph({ links: 'a.morph-card' });</script>
 <style>
   :root {
     color-scheme: light;
@@ -67,6 +68,14 @@
   .viewer-demo img { display: block; width: 100%; height: auto; }
   .viewer-demo figcaption { font-size: 14px; margin-top: 6px; }
   .afford-demo { display: grid; gap: 16px; justify-items: start; }
+  .afford-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn-solid { padding: 10px 18px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: var(--accent-ink); font: inherit; cursor: pointer; }
+  .btn-line { padding: 10px 18px; border: 1px solid var(--accent); border-radius: 6px; background: transparent; color: var(--accent); font: inherit; cursor: pointer; --mk-sweep-fill: var(--accent); --mk-sweep-ink: var(--accent-ink); }
+  .peek { display: block; position: relative; width: 220px; height: 160px; overflow: hidden; border: 1px solid var(--line); }
+  .peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .morph-card { display: block; max-width: 360px; padding: 14px 16px; border: 1px solid var(--line); text-decoration: none; color: inherit; }
+  .morph-card strong { display: block; font-size: 18px; }
+  @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
   .afford-card { display: grid; gap: 4px; max-width: 360px; padding: 14px 16px; border: 1px solid currentColor; text-decoration: none; color: inherit; --mk-thread: #932c66; }
   .mk-link-thread { --mk-thread: #932c66; }
 </style>
@@ -181,20 +190,28 @@
   </section>
   <section aria-labelledby="h-viewer">
     <h2 id="h-viewer">11. Image viewer</h2>
-    <p class="use">A picture that is a link to its file opens on the page, grown from the thumbnail, instead of leaving it. Arrow keys, swipe and Esc; ctrl/cmd-click and "Open original" still open the file. <code>imageViewer(root)</code></p>
+    <p class="use">A picture that is a link to its file opens on the page, grown from the thumbnail, instead of leaving it. Arrow keys, swipe and Esc; ctrl/cmd-click and "Open original" still open the file. <code>imageViewer(root)</code>; the last picture lands with a soft spring: <code>imageViewer(root, { open: 'spring' })</code>, or <code>data-mk-open="spring"</code> on one link.</p>
     <div class="viewer-demo">
       <figure><a href="demo/harbour.svg" class="mk-door" data-mk-label="View larger"><img src="demo/harbour.svg" width="1200" height="800" alt="A harbour at sunset with a sailing boat."></a><figcaption>Harbour (wide)</figcaption></figure>
       <figure><a href="demo/tower.svg" class="mk-door" data-mk-label="View larger"><img src="demo/tower.svg" width="800" height="1400" alt="A tall tower with lit windows and a rose roof."></a><figcaption>Tower (taller than the screen: click it in the viewer for full size)</figcaption></figure>
+    </div>
+    <div class="viewer-demo" id="spring-viewer">
+      <figure><a href="demo/harbour.svg" class="mk-door" data-mk-label="View larger" data-mk-open="spring"><img src="demo/harbour.svg" width="1200" height="800" alt="The harbour again, opening with a spring."></a><figcaption>Harbour, spring zoom</figcaption></figure>
     </div>
   </section>
 
   <section aria-labelledby="h-afford">
     <h2 id="h-afford">12. Pointer affordances</h2>
-    <p class="use">What is interactive says so when you point at it, and gives when pressed. Classes, no script: <code>.mk-thread-edge</code>, <code>.mk-link-thread</code>, <code>.mk-press</code>, <code>.mk-door</code>. Hover parts run only where a real pointer can hover.</p>
+    <p class="use">What is interactive says so when you point at it, and gives when pressed. Classes, no script: <code>.mk-thread-edge</code>, <code>.mk-link-thread</code>, <code>.mk-press</code>, <code>.mk-door</code>, and the livelier <code>.mk-bounce</code> (solid buttons), <code>.mk-sweep</code> (outline buttons) and <code>.mk-peek</code> (a cropped screenshot of a tall page pans to its bottom). Hover parts run only where a real pointer can hover.</p>
     <div class="afford-demo">
       <a class="afford-card mk-thread-edge" href="#h-afford"><b>Thread edge</b><span>A card that is a link: the thread draws down its edge and it rises 2 px.</span></a>
       <p>A text link with a <a class="mk-link-thread" href="#h-afford">thread underline</a> that draws on hover.</p>
       <button class="mk-press" type="button" id="press-demo">Press me</button>
+      <div class="afford-buttons">
+        <button class="btn-solid mk-bounce" type="button" id="bounce-demo">Bounce</button>
+        <button class="btn-line mk-sweep" type="button" id="sweep-demo">Fill sweep</button>
+      </div>
+      <a class="peek mk-peek mk-door" href="demo/tower.svg" data-mk-label="View larger" id="peek-demo"><img src="demo/tower.svg" width="800" height="1400" alt="The tower, cropped to its top: rest the pointer to see the rest."></a>
     </div>
   </section>
 
@@ -202,6 +219,12 @@
     <h2 id="h-navline">13. Navigation line</h2>
     <p class="use">A thin line along the top while the next page loads, only if it takes more than 120 ms; a fast page shows nothing. <code>navProgress()</code></p>
     <p><a id="nav-demo" href="index.html?next">Load this page again</a></p>
+  </section>
+
+  <section aria-labelledby="h-morph">
+    <h2 id="h-morph">14. Title morph</h2>
+    <p class="use">The title of the card you click becomes the next page's heading; Back turns it into the card again. Cross-document View Transitions: <code>@view-transition { navigation: auto; }</code> on both pages and <code>titleMorph()</code> in a render-blocking module script. Other browsers just load the page.</p>
+    <a class="morph-card" href="demo/morph.html"><strong>A page about harbours</strong><span>Open it and watch this title.</span></a>
   </section>
 </main>
 <div id="toasts"></div>

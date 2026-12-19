@@ -227,8 +227,10 @@ them in the [live demo](https://mdostal.github.io/dostal-tools/motion-kit/).
 [motion-kit/](motion-kit/) has the dark-mode wipe,
 number odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw,
 carousel depth and delete collapse. The page pieces: an image viewer (image links open in place, the
-picture grows out of its thumbnail), a navigation line for slow page loads, and hover affordances
-(thread edge for cards, thread underline for links, press for buttons, door for image links). Each one
+picture grows out of its thumbnail, plainly or on a soft spring), a navigation line for slow page
+loads, a title morph between pages (cross-document View Transitions), and hover affordances (thread
+edge for cards, thread underline for links, press, bounce or fill sweep for buttons, door and scroll
+peek for image links). The skill says which to offer and that the person choosing decides. Each one
 has a still end state under reduced motion, keeps its layout, stays readable for screen readers and has
 a keyboard path.
 

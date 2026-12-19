@@ -131,7 +131,7 @@
       "category": "web-ui",
       "path": "motion-kit/",
       "entrypoint": "motion-kit/motion-kit.js",
-      "summary": "Ten named UI transitions as dependency-free functions (dark-mode wipe, odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw, carousel depth, delete collapse) plus page pieces (image viewer, navigation line, thread edge, thread underline, press, door), each with a reduced-motion end state and a demo page.",
+      "summary": "Ten named UI transitions as dependency-free functions (dark-mode wipe, odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw, carousel depth, delete collapse) plus page pieces (image viewer with zoom or spring, navigation line, title morph, thread edge, thread underline, press, bounce, fill sweep, door, scroll peek), each with a reduced-motion end state and a demo page.",
       "tags": [
         "motion",
         "animation",

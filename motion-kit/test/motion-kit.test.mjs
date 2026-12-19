@@ -301,11 +301,11 @@ describe('image viewer', () => {
     await page.waitForTimeout(450);
     const big = await page.locator('.mk-v-img').boundingBox();
     assert.ok(big.width > thumb.width, 'the picture ends larger than its thumbnail');
-    assert.equal(await page.textContent('.mk-v-count'), '1 of 2');
+    assert.equal(await page.textContent('.mk-v-count'), '1 of 4');
     assert.equal(await inPage(page, () => document.activeElement.classList.contains('mk-v-close')), true, 'focus starts on Close');
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(350);
-    assert.equal(await page.textContent('.mk-v-count'), '2 of 2');
+    assert.equal(await page.textContent('.mk-v-count'), '2 of 4');
     assert.match(await page.textContent('.mk-v-cap'), /Tower/);
     assert.equal(await page.getAttribute('.mk-v-orig', 'href'), new URL('demo/tower.svg', page.url()).href);
     await page.keyboard.press('Escape');
@@ -355,6 +355,17 @@ describe('image viewer', () => {
     assert.equal(Math.round(full.height), 1400, 'then it shows at its own size');
     await page.locator('.mk-v-img').click();
     assert.ok((await page.locator('.mk-v-img').boundingBox()).height < 700, 'and fits again');
+    await close();
+  });
+  test("open: 'spring' lands the picture on a soft spring over 520 ms", async () => {
+    const { page, close } = await open();
+    await page.locator('#spring-viewer a').scrollIntoViewIfNeeded();
+    await page.click('#spring-viewer a');
+    const t = await inPage(page, () => document.querySelector('.mk-v-img').getAnimations().map((a) => a.effect.getTiming()));
+    assert.equal(t.length, 1);
+    assert.equal(t[0].duration, 520);
+    assert.match(t[0].easing, /^linear\(/);
+    await page.keyboard.press('Escape');
     await close();
   });
   test('ctrl-click leaves the link to the browser', async () => {
@@ -424,6 +435,39 @@ describe('pointer affordances', () => {
     assert.equal(label, '1');
     await ctx.close();
   });
+  test('bounce hops 2 px on a spring and squashes when pressed; fill sweep fills and gives 2 %', async () => {
+    const { page, close } = await open();
+    await page.locator('#bounce-demo').scrollIntoViewIfNeeded();
+    await page.hover('#bounce-demo');
+    assert.match(await page.$eval('#bounce-demo', (e) => getComputedStyle(e).transitionTimingFunction), /linear\(/, 'the hop rides the spring');
+    await page.waitForTimeout(500);
+    assert.equal(await ty(page, '#bounce-demo'), -2);
+    await page.mouse.down();
+    await page.waitForTimeout(150);
+    const m = await page.$eval('#bounce-demo', (e) => new DOMMatrix(getComputedStyle(e).transform));
+    assert.deepEqual([m.a, m.d], [0.96, 0.94]);
+    await page.mouse.up();
+    const sx = (sel) => page.$eval(sel, (e) => new DOMMatrix(getComputedStyle(e, '::before').transform).a);
+    assert.equal(await sx('#sweep-demo'), 0, 'no fill at rest');
+    await page.hover('#sweep-demo');
+    await page.waitForTimeout(350);
+    assert.equal(await sx('#sweep-demo'), 1, 'filled');
+    await page.mouse.down();
+    await page.waitForTimeout(150);
+    assert.equal(await page.$eval('#sweep-demo', (e) => new DOMMatrix(getComputedStyle(e).transform).a), 0.98);
+    await page.mouse.up();
+    await close();
+  });
+  test('scroll peek pans a cropped tall screenshot to its bottom while the pointer rests on it', async () => {
+    const { page, close } = await open();
+    await page.locator('#peek-demo').scrollIntoViewIfNeeded();
+    const pos = () => page.$eval('#peek-demo img', (e) => getComputedStyle(e).objectPosition);
+    assert.equal(await pos(), '50% 0%');
+    await page.hover('#peek-demo');
+    await page.waitForTimeout(2600);
+    assert.equal(await pos(), '50% 100%');
+    await close();
+  });
   test('under reduced motion the thread still shows on hover but nothing travels', async () => {
     const { page, close } = await open({ reduce: true });
     await page.locator('.afford-card').scrollIntoViewIfNeeded();
@@ -465,6 +509,40 @@ describe('navigation line', () => {
     await page.click('.afford-card');
     await page.waitForTimeout(250);
     assert.equal(await inPage(page, () => document.querySelector('.mk-navline').classList.contains('is-on')), false);
+    await close();
+  });
+});
+
+describe('title morph', () => {
+  test("the card's title becomes the next page's heading, and the heading becomes the card again on the way back", async () => {
+    const { page, close } = await open();
+    // Record which element carries the shared name while each page's transition is ready.
+    await page.addInitScript(() => {
+      addEventListener('pagereveal', (e) => {
+        if (!e.viewTransition) return;
+        e.viewTransition.ready.then(() => {
+          const n = [...document.querySelectorAll('*')].filter((x) => x.style.viewTransitionName === 'mk-title').map((x) => x.tagName + ':' + x.textContent.trim().slice(0, 24));
+          sessionStorage.setItem('mk-morph', JSON.stringify(n));
+        }, () => sessionStorage.setItem('mk-morph', 'skipped'));
+      });
+    });
+    await page.reload();
+    await page.locator('.morph-card').scrollIntoViewIfNeeded();
+    await page.click('.morph-card');
+    await page.waitForURL(/morph\.html$/);
+    await page.waitForTimeout(500);
+    assert.equal(await inPage(page, () => sessionStorage.getItem('mk-morph')), JSON.stringify(['H1:A page about harbours']));
+    await page.goBack();
+    await page.waitForTimeout(500);
+    assert.equal(await inPage(page, () => sessionStorage.getItem('mk-morph')), JSON.stringify(['STRONG:A page about harbours']));
+    assert.equal(await inPage(page, () => document.querySelector('.morph-card strong').style.viewTransitionName), '', 'the name is cleared afterwards');
+    await close();
+  });
+  test('under reduced motion the page just loads', async () => {
+    const { page, close } = await open({ reduce: true });
+    await page.click('.morph-card');
+    await page.waitForURL(/morph\.html$/);
+    assert.equal(await inPage(page, () => document.getAnimations().length), 0);
     await close();
   });
 });
