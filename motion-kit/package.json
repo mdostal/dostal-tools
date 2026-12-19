@@ -1,0 +1,22 @@
+{
+  "name": "dostal-motion-kit",
+  "version": "0.1.0",
+  "description": "Ten named UI transitions as small, dependency-free functions, with a demo page.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./motion-kit.js",
+    "./motion-kit.css": "./motion-kit.css"
+  },
+  "scripts": {
+    "test": "node --test test/motion-kit.test.mjs",
+    "demo": "node test/serve.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

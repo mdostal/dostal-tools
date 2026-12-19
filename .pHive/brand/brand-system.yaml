@@ -1,0 +1,59 @@
+# Dostal Tools — brand-system.yaml
+# Written non-interactively in the 2026-12-18 UI overhaul, derived from the README and the existing look
+# (teal accent on cool grey, instrument-card layout). Machine-readable tokens: tokens.json (hub/tokens.css is generated from it).
+assumptions:
+  - "The README describes a local bench page for a Linux desktop: check the camera, speakers and microphone before a call. The reader is its owner (a person on a call in five minutes), so the page leads with state and one clear next action."
+  - "The existing teal accent and cool-grey surfaces are kept as the brand. The old teal text on tinted surfaces and the dim grey failed 4.5:1 in places, so text uses darker/lighter siblings listed under modes."
+  - "Local-first: no web fonts and nothing fetched. The hub and the Pages site use the system sans and system monospace stacks, so the first paint is instant and works offline."
+  - "Measurement colours follow studio gear: green for OK, amber for check, red for fix. Every state also has a word, so colour is never the only signal."
+  - "Motion is a quiet confirmation (meters move, cards settle, a pill changes) and never decoration: 120/200/360 ms, one ease-out curve, nothing moves under prefers-reduced-motion."
+  - "Demo mode (DOSTAL_TOOLS_DEMO=1) exists so every screenshot uses made-up devices. No real device names, MACs or room data appear in public material."
+
+personality:
+  statement: "A calm bench instrument: precise, plain-spoken, and a little warm, like the channel strip of a good mixing desk."
+  tone: "Plain language, short sentences, say what is wrong and what to press."
+  concept_directions:
+    - "A camera lens whose iris is drawn as three rising level-meter bars: the whole desk check in one mark."
+    - "A rounded instrument tile holding a single sine pulse that crosses a lens ring: sound and picture on one trace."
+    - "A monogram D whose counter is a level meter, in teal on a quiet tile."
+
+logo:
+  status: shipped
+  concept: "Lens and level: a round lens ring around three rising meter bars (camera, speakers and microphone in one mark)."
+  files:
+    mark: "logo/mark.svg (light) and logo/mark-dark.svg"
+    favicon: "logo/favicon.svg, hub/favicon.svg, favicon-32.png, icon-192.png, apple-touch-icon.png"
+  exploration: "logo-explorations/<ts> (selected.yaml records the choice)"
+
+modes:
+  light: { bg: "#F3F5F6", panel: "#FFFFFF", line: "#C3CCD1", fg: "#16222A", dim: "#4F5F69", accent: "#0B7A75", accent_text: "#0B6A66", good: "#17713C", warn: "#8F5300", bad: "#B3281A", meter: "#DFE5E8", control_border: "#7B8A93" }
+  dark:  { bg: "#11181C", panel: "#1A2328", line: "#34444D", fg: "#E6EDF0", dim: "#A5B4BD", accent: "#35B8B0", accent_text: "#4FD0C8", good: "#4CC27D", warn: "#E2A13A", bad: "#F08577", meter: "#263239", control_border: "#6B7F8A" }
+
+motion:
+  durations_ms: { fast: 120, base: 200, slow: 360 }
+  easing: "cubic-bezier(0.2, 0.7, 0.2, 1)"
+  rules:
+    - "Animate transform and opacity (and meter width, which is a data readout) only."
+    - "Every animation has a prefers-reduced-motion: reduce fallback that removes the movement and keeps the state change."
+
+colors:
+  primary:   { name: "Signal Teal",  hex: "#0B7A75", rgb: "rgb(11, 122, 117)", usage: "Primary actions, meters, the curve, focus rings, the logo" }
+  secondary: { name: "Meter Amber",  hex: "#8F5300", rgb: "rgb(143, 83, 0)",  usage: "Check states and peak warnings, always with the word Check" }
+  neutral:   { name: "Bench Slate",  hex: "#16222A", rgb: "rgb(22, 34, 42)",  usage: "Text, borders, icons" }
+  surface:   { name: "Rack Paper",   hex: "#F3F5F6", rgb: "rgb(243, 245, 246)", usage: "Page background; cards are white (light) or #1A2328 (dark)" }
+
+typography:
+  heading_font: "system-ui (Noto Sans / Segoe UI fallback)"
+  body_font: "system-ui (Noto Sans / Segoe UI fallback)"
+  mono_font: "ui-monospace (JetBrains Mono / DejaVu Sans Mono fallback), tabular numerals for every readout"
+  scale: [12, 13, 15, 17, 22, 32, 48]
+  weights:
+    - { weight: 400, name: "Regular", usage: "Body copy" }
+    - { weight: 600, name: "SemiBold", usage: "Buttons, pills, card titles" }
+    - { weight: 700, name: "Bold", usage: "Page title, hero" }
+  usage_guidance: "One sans for everything a person reads, one mono for everything a meter says. Section labels are small caps-style uppercase with wide tracking; never use the mono face for sentences."
+
+spacing:
+  base: 4
+  scale: [4, 8, 12, 16, 24, 32, 48, 64]
+  radius: { control: 6, card: 10, pill: 999 }
