@@ -1,4 +1,4 @@
-// Shared capture helpers for CADEX walkthrough videos (rebuilt 2026-12-14, durable copy).
+// Shared capture helpers for walkthrough videos (rebuilt 2026-12-14, durable copy).
 // Model: one continuous Playwright recording per video. Each `step(lineId, fn)` runs its actions,
 // then holds until the step is at least as long as its narration line (voice-first), and logs the
 // step's real duration so assemble.mjs can lay the narration onto the same timeline.
@@ -18,11 +18,11 @@ export function wavDuration(path) {
 
 const CURSOR_SCRIPT = `
 (() => {
-  if (window.__cadexCursorInstalled) return; window.__cadexCursorInstalled = true;
+  if (window.__wtCursorInstalled) return; window.__wtCursorInstalled = true;
   const pos = JSON.parse(sessionStorage.getItem('__cur') || '{"x":-100,"y":-100}');
   function install() {
-    if (document.getElementById('__cadex_cursor')) return;
-    const c = document.createElement('div'); c.id = '__cadex_cursor';
+    if (document.getElementById('__wt_cursor')) return;
+    const c = document.createElement('div'); c.id = '__wt_cursor';
     c.style.cssText = 'position:fixed;z-index:2147483647;width:22px;height:22px;border-radius:50%;background:rgba(225,29,42,.85);border:2px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;transform:translate(-50%,-50%);transition:transform .08s ease, background .08s ease;left:'+pos.x+'px;top:'+pos.y+'px';
     (document.body || document.documentElement).appendChild(c);
     window.addEventListener('mousemove', e => { c.style.left = e.clientX+'px'; c.style.top = e.clientY+'px'; sessionStorage.setItem('__cur', JSON.stringify({x:e.clientX,y:e.clientY})); }, true);

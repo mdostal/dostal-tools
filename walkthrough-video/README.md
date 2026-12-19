@@ -13,7 +13,7 @@ Pipeline, in order:
 
 Requirements: Node 20+, ffmpeg/ffprobe on PATH, Playwright browsers installed (`npx playwright install chromium`), Python 3 for `pgenv.py`.
 
-Lessons baked in (from the Nov–Dec 2026 CADEX walkthroughs):
+Lessons baked in (from earlier client walkthroughs):
 - Pre-set the site's consent cookie or the cookie banner eats clicks.
 - `waitForURL(/\/parent\//)` also matches `/parent/login`; match the destination page.
 - Target a form's own `<input type=file>` with `setInputFiles`; don't click the styled button.

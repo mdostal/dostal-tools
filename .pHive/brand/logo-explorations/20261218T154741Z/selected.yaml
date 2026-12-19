@@ -1,0 +1,16 @@
+direction: 1
+candidate: 2
+notes: |
+  Picked direction-1 candidate 2 (Gemini Nano Banana 3): a camera-lens ring (with a thin inner ring) around three rising
+  level-meter bars. The product has no logo today (no favicon, no mark), and this is the one candidate that says both
+  halves of the product at once: the lens is the camera, the bars are the speakers and microphone.
+  Not chosen:
+    - direction-3 (monogram D with bars) is clean but reads as a generic "D" and says nothing about picture;
+    - direction-2 (sine pulse in a tile) is close, but the wave turns to a single hairline under 32px;
+    - every candidate with a wrench or the words "Dostal Tools" was dropped: wrenches say "utility belt", and text in a mark never survives 16px.
+  The raster was not traced. The shipped mark is a hand-built SVG (logo/mark.svg):
+    - an outer ring (r 44, stroke 9) in Bench Slate, an inner ring (r 33, stroke 3) and three rounded bars in Signal Teal;
+    - the dark variant (logo/mark-dark.svg) swaps the slate for #E6EDF0 and lifts the teal to #35B8B0 (both 4.5:1+ on #11181C);
+    - the favicon (logo/favicon.svg) is a separate teal tile with a white ring and white bars and no inner ring,
+      because the hairline ring turns to noise under 32px. It was checked at 16px.
+  PNGs: favicon-32.png, favicon-192.png, favicon-512.png, apple-touch-icon.png (180), mark-512.png.

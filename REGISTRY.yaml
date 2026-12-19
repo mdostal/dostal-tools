@@ -1,27 +1,275 @@
-schema_version: 1
-repo: dostal-tools
-visibility: public
-tools:
-  - id: walkthrough-video
-    name: Narrated walkthrough video pipeline
-    category: media
-    path: walkthrough-video
-    entrypoint: node walkthrough-video/tts.mjs | import { record } from walkthrough-video/capture-lib.mjs | node walkthrough-video/assemble.mjs
-    summary: Playwright capture with a visible cursor and voice-first step pacing, Gemini TTS via the Vercel AI Gateway, ffmpeg assembly to MP4 with chapters.
-    tags:
-      - video
-      - walkthrough
-      - playwright
-      - tts
-      - ffmpeg
-  - id: av-hub
-    name: Desktop AV test hub
-    category: desktop
-    path: hub
-    entrypoint: dostal-tools hub
-    summary: Local web page for checking camera, speakers, microphone, echo cancellation and room EQ on Linux/PipeWire.
-    tags:
-      - audio
-      - video
-      - linux
-      - pipewire
+{
+  "schema_version": 1,
+  "repo": "dostal-tools",
+  "visibility": "public",
+  "tools": [
+    {
+      "id": "ariadne",
+      "name": "Ariadne",
+      "category": "web-ui",
+      "path": "https://github.com/mdostal/ariadne",
+      "entrypoint": "npx ariadne (in a clone of mdostal/ariadne; try: npm run demo)",
+      "summary": "Crawl a web app per role and viewport, score every screen and flow for complexity, chart it as a graph, guide users through it and check a redesign for lost features.",
+      "tags": [
+        "web",
+        "ui",
+        "ux",
+        "crawler",
+        "playwright",
+        "accessibility",
+        "complexity",
+        "user-flows",
+        "mcp"
+      ]
+    },
+    {
+      "id": "hub",
+      "name": "Desktop AV hub",
+      "category": "desktop-av",
+      "path": "hub/",
+      "entrypoint": "bin/dostal-tools open",
+      "summary": "Check cameras, speakers, microphones and echo on a PipeWire desktop.",
+      "tags": [
+        "linux",
+        "pipewire",
+        "camera",
+        "audio",
+        "speaker-eq"
+      ]
+    },
+    {
+      "id": "camera-flip",
+      "name": "Camera Flip",
+      "category": "desktop-av",
+      "path": "camera-flip/",
+      "entrypoint": "camera-flip/camera-flip",
+      "summary": "Expose a corrected virtual webcam from an upside-down camera.",
+      "tags": [
+        "linux",
+        "webcam",
+        "v4l2loopback",
+        "plasma"
+      ]
+    },
+    {
+      "id": "echo-cancel",
+      "name": "Echo Cancel",
+      "category": "desktop-av",
+      "path": "echo-cancel/",
+      "entrypoint": "systemctl --user start echo-cancel.service",
+      "summary": "Provide a PipeWire microphone with WebRTC echo cancellation.",
+      "tags": [
+        "linux",
+        "pipewire",
+        "webrtc",
+        "microphone"
+      ]
+    },
+    {
+      "id": "clean-sprite",
+      "name": "Clean Sprite",
+      "category": "art",
+      "path": "art-pipeline/",
+      "entrypoint": "art-pipeline/clean_sprite.py",
+      "summary": "Key and defringe sprite backgrounds, make silhouettes, and prepare and check atlas-ready PNGs.",
+      "tags": [
+        "sprite",
+        "background-removal",
+        "silhouette",
+        "texture-atlas",
+        "qa"
+      ]
+    },
+    {
+      "id": "slice-parts",
+      "name": "Slice Parts",
+      "category": "art",
+      "path": "art-pipeline/",
+      "entrypoint": "art-pipeline/slice_parts.py",
+      "summary": "Slice a character sheet into cleaned sprite parts and record their normalized rig pivots.",
+      "tags": [
+        "sprite",
+        "character",
+        "rigging",
+        "connected-components"
+      ]
+    },
+    {
+      "id": "build-contact-sheet",
+      "name": "Build Contact Sheet",
+      "category": "art",
+      "path": "art-pipeline/",
+      "entrypoint": "art-pipeline/build_contact_sheet.py",
+      "summary": "Review full-color art candidates and silhouettes in a standalone HTML contact sheet.",
+      "tags": [
+        "sprite",
+        "game-art",
+        "silhouette",
+        "contact-sheet",
+        "review"
+      ]
+    },
+    {
+      "id": "ui-overhaul-kit",
+      "name": "UI overhaul kit",
+      "category": "web-ui",
+      "path": "skills/ariadne-ui-overhaul/kit/",
+      "entrypoint": "skills/ariadne-ui-overhaul/kit/pass.sh",
+      "summary": "Measured Ariadne passes, 30-persona judge packs and scorecards, and image-model logo exploration.",
+      "tags": [
+        "ariadne",
+        "ui",
+        "accessibility",
+        "contrast",
+        "persona-panel",
+        "logo"
+      ]
+    },
+    {
+      "id": "motion-kit",
+      "name": "Motion Kit",
+      "category": "web-ui",
+      "path": "motion-kit/",
+      "entrypoint": "motion-kit/motion-kit.js",
+      "summary": "Ten named UI transitions as dependency-free functions (dark-mode wipe, odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw, carousel depth, delete collapse), each with a reduced-motion end state and a demo page.",
+      "tags": [
+        "motion",
+        "animation",
+        "ui",
+        "view-transitions",
+        "reduced-motion",
+        "accessibility"
+      ]
+    },
+    {
+      "id": "walkthrough-video",
+      "name": "Narrated walkthrough video",
+      "category": "media",
+      "path": "walkthrough-video/",
+      "entrypoint": "node walkthrough-video/tts.mjs, then capture-lib.mjs and assemble.mjs",
+      "summary": "Playwright capture with a visible cursor and voice-first step pacing, Gemini TTS via the Vercel AI Gateway, and ffmpeg assembly to MP4 with chapters.",
+      "tags": [
+        "video",
+        "walkthrough",
+        "playwright",
+        "tts",
+        "ffmpeg"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "ariadne-ui-overhaul",
+      "path": "skills/ariadne-ui-overhaul/SKILL.md",
+      "summary": "Three measured crawl-improve-verify passes with a 30-persona panel, for an app and its GitHub Pages site.",
+      "name": "Ariadne UI overhaul",
+      "category": "web-ui",
+      "tags": [
+        "ariadne",
+        "ui",
+        "persona-panel"
+      ],
+      "entrypoint": "skills/ariadne-ui-overhaul/SKILL.md"
+    },
+    {
+      "id": "motion-vocabulary",
+      "name": "Motion Vocabulary",
+      "category": "skill",
+      "path": "skills/motion-vocabulary/",
+      "entrypoint": "skills/motion-vocabulary/SKILL.md",
+      "summary": "Named UI transitions and scroll effects with when to use each, the reduced-motion fallback and a reference implementation in motion-kit/.",
+      "tags": [
+        "motion",
+        "animation",
+        "ui",
+        "design",
+        "skill"
+      ]
+    },
+    {
+      "id": "design-lab",
+      "name": "Design Lab",
+      "category": "skill",
+      "path": "skills/design-lab/",
+      "entrypoint": "skills/design-lab/SKILL.md",
+      "summary": "Make product art with an image model and character reference images, with prompts per format, sized for the smallest garment.",
+      "tags": [
+        "design",
+        "image-model",
+        "art",
+        "characters",
+        "skill"
+      ]
+    },
+    {
+      "id": "judge-panel",
+      "name": "Judge Panel",
+      "category": "skill",
+      "path": "skills/judge-panel/",
+      "entrypoint": "skills/judge-panel/SKILL.md",
+      "summary": "Score candidates or any set of options with about 100 judge trials over 15 lenses; advice, not a gate.",
+      "tags": [
+        "judging",
+        "panel",
+        "decisions",
+        "skill"
+      ]
+    },
+    {
+      "id": "review-page",
+      "name": "Review Page",
+      "category": "skill",
+      "path": "skills/review-page/",
+      "entrypoint": "skills/review-page/SKILL.md",
+      "summary": "Publish a tap-to-pick decision page as a claude.ai artifact, with options at true size and picks saved to a shared database.",
+      "tags": [
+        "review",
+        "artifact",
+        "picks",
+        "skill"
+      ]
+    },
+    {
+      "id": "design-iteration",
+      "name": "Design Iteration",
+      "category": "skill",
+      "path": "skills/design-iteration/",
+      "entrypoint": "skills/design-iteration/SKILL.md",
+      "summary": "Run a second design pass item by item from the judges' notes: keep, narrow edit or redraw, re-judge and roll back what didn't land.",
+      "tags": [
+        "design",
+        "iteration",
+        "judging",
+        "skill"
+      ]
+    },
+    {
+      "id": "print-ready",
+      "name": "Print Ready",
+      "category": "skill",
+      "path": "skills/print-ready/",
+      "entrypoint": "skills/print-ready/SKILL.md",
+      "summary": "Turn approved art into print files: 4K on a key color, keyed and cleaned, type re-rendered, wording verified, with a manifest.",
+      "tags": [
+        "print",
+        "assets",
+        "cleanup",
+        "skill"
+      ]
+    },
+    {
+      "id": "ship-it",
+      "name": "Ship It",
+      "category": "skill",
+      "path": "skills/ship-it/",
+      "entrypoint": "skills/ship-it/SKILL.md",
+      "summary": "Build and ship product changes: worktrees, full local verification, browser and buy-flow checks, stacked PRs and a live check.",
+      "tags": [
+        "release",
+        "checklist",
+        "deploy",
+        "skill"
+      ]
+    }
+  ]
+}
