@@ -140,6 +140,21 @@
         "reduced-motion",
         "accessibility"
       ]
+    },
+    {
+      "id": "walkthrough-video",
+      "name": "Narrated walkthrough video",
+      "category": "media",
+      "path": "walkthrough-video/",
+      "entrypoint": "node walkthrough-video/tts.mjs, then capture-lib.mjs and assemble.mjs",
+      "summary": "Playwright capture with a visible cursor and voice-first step pacing, Gemini TTS via the Vercel AI Gateway, and ffmpeg assembly to MP4 with chapters.",
+      "tags": [
+        "video",
+        "walkthrough",
+        "playwright",
+        "tts",
+        "ffmpeg"
+      ]
     }
   ],
   "skills": [

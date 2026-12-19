@@ -1,0 +1,11 @@
+{
+  "name": "@dostal/walkthrough-video",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Narrated product walkthrough videos: Playwright capture with a visible cursor, Gemini TTS through the Vercel AI Gateway, ffmpeg voice-first assembly.",
+  "license": "MIT",
+  "exports": { ".": "./capture-lib.mjs" },
+  "scripts": { "check": "node --check capture-lib.mjs && node --check tts.mjs && node --check assemble.mjs && python3 -m py_compile pgenv.py && node test/smoke.mjs" },
+  "dependencies": { "@ai-sdk/gateway": "^4.0.167", "ai": "^7.1.5", "playwright": "^1.62.1" }
+}
