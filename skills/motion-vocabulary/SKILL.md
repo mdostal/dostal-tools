@@ -66,7 +66,7 @@ them before reaching for anything in the table above.
 | Image viewer | The picture grows out of the thumbnail into a dark viewer; arrows and swipe move through the page's images; Esc shrinks it back | Every link that opens an image (screenshots, before/after, diagrams) | Images that are not links; galleries needing pinch-zoom (use PhotoSwipe) | Opens and closes at once | `imageViewer(document)` |
 | Navigation line | A thin line grows across the top while the next page loads, only if it takes longer than 120 ms | Multi-page static sites | Single-page apps (they have their own pending state) | The line appears without growing | `navProgress()` |
 | Thread edge | A 3 px line draws down the card's leading edge; the card rises 2 px | Cards and tiles that are whole links | Cards with several controls inside | Line shows, nothing rises | class `mk-thread-edge` |
-| Thread underline | A 2 px line draws over the underline from the left | Text links in prose, leads, footers | Navigation bars (use a current-page mark) | Line shows at once | class `mk-link-thread` |
+| Thread underline | A 2 px line draws over the underline from the left, in the same 220 ms as the card thread | Text links in prose, leads, footers | Navigation bars (use a current-page mark) | Line shows at once | class `mk-link-thread` |
 | Press | The button shrinks 3 % while held | Buttons | Links | No shrink | class `mk-press` |
 | Door | The picture rises 3 px and a "View larger" pill appears | Image links, with the image viewer | Decorative images | Pill shows, nothing rises | class `mk-door`, label in `data-mk-label` |
 
@@ -75,9 +75,9 @@ Notes from building them:
 - **Image viewer** keeps the link a link: ctrl/cmd/middle-click still open the file, and "Open
   original" is in the viewer. Focus goes to Close on open and back to the link on close; page scroll is
   locked while it is open (`html.mk-viewer-open`). It never upscales a small image. A thumbnail far from the centre or much smaller than the picture
-  would make a long, fast flight (a panel called 786 px at 0.4 scale "too much"), so the flight is
-  capped at a quarter of the window's short side and 0.6 of full size, and the picture fades in over
-  it. On touch screens the door's "View larger" label is always shown. The caption is
+  would make a long, fast flight (a panel called 786 px at 0.4 scale "too much", and 225 px still
+  ghosted), so the flight is capped at 14 % of the window's short side (about 125 px) and 0.6 of full
+  size, and the picture is fully opaque a quarter of the way in. On touch screens the door's "View larger" label is always shown. The caption is
   `data-mk-caption`, else the figcaption, else the alt, so set `data-mk-caption` when a figcaption is
   only "Before" or "After".
 - **Navigation line** is honest: it starts on the click and goes when the page goes (or comes back from

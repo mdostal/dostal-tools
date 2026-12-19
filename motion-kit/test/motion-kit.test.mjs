@@ -316,7 +316,7 @@ describe('image viewer', () => {
     assert.deepEqual(errors, []);
     await close();
   });
-  test('the flight from a small or far thumbnail is capped: a quarter of the short side, 0.6 of full size, fading in', async () => {
+  test('the flight from a small or far thumbnail is capped: 14 % of the short side, 0.6 of full size, fading in', async () => {
     const { page, errors, close } = await open();
     const link = page.locator('#h-viewer ~ .viewer-demo a').first();
     await link.scrollIntoViewIfNeeded();
@@ -333,7 +333,7 @@ describe('image viewer', () => {
       a.finish();
       const c = (r) => [r.left + r.width / 2, r.top + r.height / 2];
       const [sx, sy] = c(start), [ex, ey] = c(end);
-      return { d: Math.hypot(sx - ex, sy - ey), max: Math.min(innerWidth, innerHeight) * 0.25, k: start.width / end.width, op };
+      return { d: Math.hypot(sx - ex, sy - ey), max: Math.min(innerWidth, innerHeight) * 0.14, k: start.width / end.width, op };
     });
     assert.ok(m.d <= m.max + 1, `travel ${m.d.toFixed(0)} px is within ${m.max.toFixed(0)} px`);
     assert.ok(m.k >= 0.6 - 0.01, `starts at ${m.k.toFixed(2)} of full size, not smaller than 0.6`);
