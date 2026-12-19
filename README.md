@@ -198,9 +198,20 @@ When to use which effect, and the scroll and 3D effects not built yet, are in th
 
 ## Agent skillsets
 
-See the [skill authoring guide](skills/README.md) for the directory layout and instructions for
-registering a skill in [REGISTRY.yaml](REGISTRY.yaml). Use `dostal-tools list` and
-`dostal-tools find <query>` to discover registered tools and skills.
+Reusable skills for Claude Code and other agents live in [skills/](skills/README.md), which also has the
+authoring guide: directory layout and how to register a skill in [REGISTRY.yaml](REGISTRY.yaml). Use
+`dostal-tools list` and `dostal-tools find <query>` to discover registered tools and skills.
+
+- Design, judge, iterate and ship product work: [design-lab](skills/design-lab/SKILL.md) (image-model art
+  with character references), [judge-panel](skills/judge-panel/SKILL.md) (a 100-trial judge panel),
+  [review-page](skills/review-page/SKILL.md) (tap-to-pick review pages),
+  [design-iteration](skills/design-iteration/SKILL.md) (second passes),
+  [print-ready](skills/print-ready/SKILL.md) (print files) and [ship-it](skills/ship-it/SKILL.md)
+  (a shipping checklist).
+- [motion-vocabulary](skills/motion-vocabulary/SKILL.md): named UI transitions, with a reference
+  implementation in the [motion kit](#motion-kit).
+- [ariadne-ui-overhaul](skills/ariadne-ui-overhaul/SKILL.md): three measured Ariadne passes with a
+  30-persona panel; its [kit](skills/ariadne-ui-overhaul/kit/README.md) runs the measured passes.
 
 ## Related tools
 
