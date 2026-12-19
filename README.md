@@ -16,7 +16,7 @@ Try it first, on any machine, with made-up devices (nothing on your computer is 
 DOSTAL_TOOLS_DEMO=1 python3 hub/server.py     # then open http://127.0.0.1:47800
 ```
 
-Beyond the AV suite, the repository is a small catalog of game art utilities and reusable agent skillsets.
+Beyond the AV suite, the repository is a small catalog of game art utilities, a web UI analyzer and reusable agent skillsets.
 Browse the [public catalog](REGISTRY.yaml) from a checkout with Python 3:
 
 ```sh
@@ -186,8 +186,14 @@ registering a skill in [REGISTRY.yaml](REGISTRY.yaml). Use `dostal-tools list` a
 
 [**Ariadne**](https://github.com/mdostal/ariadne) maps every screen of a web app, measures how complex
 each one is, and shows the way through it. It crawls a running app per role and viewport, scores each
-screen and flow, charts the whole app as a graph, and checks that a redesign loses no features. It lives
-in its own repository (MIT): see its [site and docs](https://mdostal.github.io/ariadne/).
+screen and flow, charts the whole app as a graph, guides people and agents through flows, and checks that
+a redesign loses no features. It lives in its own repository (MIT): see its
+[site and docs](https://mdostal.github.io/ariadne/). Try it:
+
+```sh
+git clone https://github.com/mdostal/ariadne.git && cd ariadne
+npm ci && npx playwright install chromium && npm run demo
+```
 
 ## Development
 
