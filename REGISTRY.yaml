@@ -4,6 +4,25 @@
   "visibility": "public",
   "tools": [
     {
+      "id": "ariadne",
+      "name": "Ariadne",
+      "category": "web-ui",
+      "path": "https://github.com/mdostal/ariadne",
+      "entrypoint": "npx ariadne (in a clone of mdostal/ariadne; try: npm run demo)",
+      "summary": "Crawl a web app per role and viewport, score every screen and flow for complexity, chart it as a graph, guide users through it and check a redesign for lost features.",
+      "tags": [
+        "web",
+        "ui",
+        "ux",
+        "crawler",
+        "playwright",
+        "accessibility",
+        "complexity",
+        "user-flows",
+        "mcp"
+      ]
+    },
+    {
       "id": "hub",
       "name": "Desktop AV hub",
       "category": "desktop-av",
@@ -91,6 +110,22 @@
       ]
     },
     {
+      "id": "ui-overhaul-kit",
+      "name": "UI overhaul kit",
+      "category": "web-ui",
+      "path": "skills/ariadne-ui-overhaul/kit/",
+      "entrypoint": "skills/ariadne-ui-overhaul/kit/pass.sh",
+      "summary": "Measured Ariadne passes, 30-persona judge packs and scorecards, and image-model logo exploration.",
+      "tags": [
+        "ariadne",
+        "ui",
+        "accessibility",
+        "contrast",
+        "persona-panel",
+        "logo"
+      ]
+    },
+    {
       "id": "motion-kit",
       "name": "Motion Kit",
       "category": "web-ui",
@@ -108,6 +143,19 @@
     }
   ],
   "skills": [
+    {
+      "id": "ariadne-ui-overhaul",
+      "path": "skills/ariadne-ui-overhaul/SKILL.md",
+      "summary": "Three measured crawl-improve-verify passes with a 30-persona panel, for an app and its GitHub Pages site.",
+      "name": "Ariadne UI overhaul",
+      "category": "web-ui",
+      "tags": [
+        "ariadne",
+        "ui",
+        "persona-panel"
+      ],
+      "entrypoint": "skills/ariadne-ui-overhaul/SKILL.md"
+    },
     {
       "id": "motion-vocabulary",
       "name": "Motion Vocabulary",

@@ -9,7 +9,7 @@ let server;
 let url;
 let browser;
 before(async () => {
-  ({ server, url } = await serve());
+  ({ server, url } = await serve(Number(process.env.PORT) || 0));
   browser = await chromium.launch();
 });
 after(async () => {

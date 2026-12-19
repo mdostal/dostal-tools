@@ -1,0 +1,11 @@
+# Hive configuration (consumer override layer; provisioned by Vulcan).
+schema_version: "1.2"
+
+paths:
+  state_dir: .pHive
+
+git_flow:
+  default_pr_base: main
+
+task_tracking:
+  adapter: multica
