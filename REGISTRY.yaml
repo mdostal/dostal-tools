@@ -19,7 +19,13 @@
       "path": "hub/",
       "entrypoint": "bin/dostal-tools open",
       "summary": "Check cameras, speakers, microphones and echo on a PipeWire desktop.",
-      "tags": ["linux", "pipewire", "camera", "audio", "speaker-eq"]
+      "tags": [
+        "linux",
+        "pipewire",
+        "camera",
+        "audio",
+        "speaker-eq"
+      ]
     },
     {
       "id": "camera-flip",
@@ -28,7 +34,12 @@
       "path": "camera-flip/",
       "entrypoint": "camera-flip/camera-flip",
       "summary": "Expose a corrected virtual webcam from an upside-down camera.",
-      "tags": ["linux", "webcam", "v4l2loopback", "plasma"]
+      "tags": [
+        "linux",
+        "webcam",
+        "v4l2loopback",
+        "plasma"
+      ]
     },
     {
       "id": "echo-cancel",
@@ -37,7 +48,12 @@
       "path": "echo-cancel/",
       "entrypoint": "systemctl --user start echo-cancel.service",
       "summary": "Provide a PipeWire microphone with WebRTC echo cancellation.",
-      "tags": ["linux", "pipewire", "webrtc", "microphone"]
+      "tags": [
+        "linux",
+        "pipewire",
+        "webrtc",
+        "microphone"
+      ]
     },
     {
       "id": "clean-sprite",
@@ -46,7 +62,13 @@
       "path": "art-pipeline/",
       "entrypoint": "art-pipeline/clean_sprite.py",
       "summary": "Key and defringe sprite backgrounds, make silhouettes, and prepare and check atlas-ready PNGs.",
-      "tags": ["sprite", "background-removal", "silhouette", "texture-atlas", "qa"]
+      "tags": [
+        "sprite",
+        "background-removal",
+        "silhouette",
+        "texture-atlas",
+        "qa"
+      ]
     },
     {
       "id": "slice-parts",
@@ -55,7 +77,12 @@
       "path": "art-pipeline/",
       "entrypoint": "art-pipeline/slice_parts.py",
       "summary": "Slice a character sheet into cleaned sprite parts and record their normalized rig pivots.",
-      "tags": ["sprite", "character", "rigging", "connected-components"]
+      "tags": [
+        "sprite",
+        "character",
+        "rigging",
+        "connected-components"
+      ]
     },
     {
       "id": "build-contact-sheet",
@@ -64,8 +91,44 @@
       "path": "art-pipeline/",
       "entrypoint": "art-pipeline/build_contact_sheet.py",
       "summary": "Review full-color art candidates and silhouettes in a standalone HTML contact sheet.",
-      "tags": ["sprite", "game-art", "silhouette", "contact-sheet", "review"]
+      "tags": [
+        "sprite",
+        "game-art",
+        "silhouette",
+        "contact-sheet",
+        "review"
+      ]
+    },
+    {
+      "id": "ui-overhaul-kit",
+      "name": "UI overhaul kit",
+      "category": "web-ui",
+      "path": "skills/ariadne-ui-overhaul/kit/",
+      "entrypoint": "skills/ariadne-ui-overhaul/kit/pass.sh",
+      "summary": "Measured Ariadne passes, 30-persona judge packs and scorecards, and image-model logo exploration.",
+      "tags": [
+        "ariadne",
+        "ui",
+        "accessibility",
+        "contrast",
+        "persona-panel",
+        "logo"
+      ]
     }
   ],
-  "skills": []
+  "skills": [
+    {
+      "id": "ariadne-ui-overhaul",
+      "path": "skills/ariadne-ui-overhaul/SKILL.md",
+      "summary": "Three measured crawl-improve-verify passes with a 30-persona panel, for an app and its GitHub Pages site.",
+      "name": "Ariadne UI overhaul",
+      "category": "web-ui",
+      "tags": [
+        "ariadne",
+        "ui",
+        "persona-panel"
+      ],
+      "entrypoint": "skills/ariadne-ui-overhaul/SKILL.md"
+    }
+  ]
 }
