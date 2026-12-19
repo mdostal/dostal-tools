@@ -54,7 +54,7 @@ code { font-size: 0.88em; background: var(--meter); padding: 2px 6px; border-rad
 /* header */
 .site-head { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .site-head .wrap { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; min-height: 56px; padding-top: 6px; padding-bottom: 6px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; font-weight: 700; letter-spacing: -0.01em; }
+.brand { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; font-weight: 700; letter-spacing: -0.01em; }
 .brand img { width: 30px; height: 30px; }
 .site-head nav { margin-left: auto; }
 .site-head ul { display: flex; flex-wrap: wrap; gap: 2px; list-style: none; margin: 0; padding: 0; }
@@ -162,6 +162,17 @@ section.alt .card { background: var(--bg); }
 .reqs ul { margin: 0; padding-left: 20px; color: var(--dim); display: grid; gap: 6px; font-size: 16px; }
 .reqs h3 { font-size: 16px; }
 
+/* tools and kits */
+.cards.tools { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.card.tool .value { color: var(--fg); font-weight: 600; font-size: 17px; }
+.card.tool .req { font-size: 14px; }
+.card.tool .code { padding: 12px 14px 54px; font-size: 13.5px; }
+.card.tool .code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.card.tool .copy { top: auto; bottom: 8px; right: 8px; min-height: 36px; }
+.card.tool .links { font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.card.tool .btn { min-height: 44px; }
+.site-head .short { display: none; }
+
 /* footer */
 footer { background: var(--hero-bg); color: var(--hero-dim); padding: 48px 0; }
 footer .wrap { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
@@ -186,6 +197,7 @@ footer .brand { color: var(--hero-fg); }
   .site-head .wrap { flex-wrap: nowrap; }
   .site-head ul { gap: 2px 4px; flex-wrap: nowrap; } .site-head nav a { min-height: 44px; white-space: nowrap; }
   .site-head nav li:not(.keep) { display: none; }
+  .site-head .long { display: none; } .site-head .short { display: inline; }
   .swipe { display: block; }
   .shot .frame { min-width: 760px; }
   .tabs button { min-height: 44px; }

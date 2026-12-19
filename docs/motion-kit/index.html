@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion kit: ten named UI transitions</title>
+<meta name="description" content="Ten named UI transitions as small, dependency-free functions: dark-mode wipe, odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw, carousel depth and delete collapse.">
+<link rel="stylesheet" href="motion-kit.css">
+<script>try{var t=localStorage.getItem('mk-demo-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f3ef; --panel: #ffffff; --ink: #1b1d1f; --muted: #5b6168; --line: #dcdad3;
+    --accent: #2f6f5e; --accent-ink: #ffffff; --danger: #b3261e; --warn: #8a5a00;
+    --mk-toast-bg: var(--panel); --mk-toast-fg: var(--ink); --mk-toast-border: var(--line);
+    --mk-swipe-bg: var(--panel); --mk-focus: var(--accent);
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #131517; --panel: #1c1f22; --ink: #eceae4; --muted: #a2a8ae; --line: #2f3337;
+    --accent: #7fc8b2; --accent-ink: #0d1a16; --danger: #ff8a80; --warn: #f2c063;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 1rem; }
+  header h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.25rem); letter-spacing: -0.02em; line-height: 1.15; }
+  header p { margin: 0.25rem 0 0; color: var(--muted); max-width: 46rem; }
+  .bar { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  button.btn { white-space: nowrap; }
+  button.btn { min-height: 2.5rem; padding: 0 1rem; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-weight: 550; cursor: pointer; }
+  button.btn:hover { border-color: var(--muted); }
+  button.btn.solid { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  main { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem 4rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); align-items: start; }
+  section { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.1rem 1.25rem; display: grid; gap: 0.75rem; align-content: start; }
+  section h2 { margin: 0; font-size: 1.05rem; }
+  section .use { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  section code { font-size: 0.85em; }
+  .stage { min-height: 6.5rem; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--bg) 70%, var(--panel)); padding: 1rem; }
+  .big { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.02em; }
+  .decode { font-size: 1.5rem; font-weight: 700; text-align: center; margin: 0; }
+  .row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+  .cards li { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.6rem; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+  .cards { width: 100%; }
+  .grip { min-width: 2.25rem; min-height: 2.25rem; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 1.1rem; }
+  .grip:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  #fan { --mk-fan-anchor: 0.5; }
+  .avatar { text-decoration: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; box-shadow: 0 0 0 3px var(--panel); }
+  .swipe-list { width: 100%; display: grid; gap: 0.5rem; }
+  .mk-swipe { border-radius: 10px; border: 1px solid var(--line); }
+  .mk-swipe-content { padding: 0.75rem 0.9rem; display: flex; justify-content: space-between; gap: 0.5rem; }
+  .mk-swipe-actions button { min-width: 4.75rem; border: 0; font: inherit; font-weight: 600; color: #fff; }
+  .act-archive { background: #3f6aa8; }
+  .act-delete { background: #b3261e; }
+  .depth-wrap { width: 100%; --mk-depth-card: 9.5rem; }
+  .depth-card { aspect-ratio: 3 / 4; border-radius: 12px; display: grid; place-items: end start; padding: 0.75rem; color: #fff; font-weight: 700; }
+  .list { width: 100%; margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .list li { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0.4rem 0.4rem 0.75rem; border: 1px solid var(--line); border-radius: 8px; }
+  .list button { min-height: 2rem; border: 0; background: transparent; color: var(--danger); font: inherit; font-weight: 600; border-radius: 6px; padding: 0 0.6rem; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+  .checks li { display: flex; gap: 0.5rem; align-items: center; }
+  .checks .mk-check { color: var(--accent); }
+  footer { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem 3rem; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title">Ten named UI transitions</h1>
+    <p>Small, dependency-free functions. Each one has a still end state, keeps its layout, stays readable for screen readers, and goes straight to the end when you ask for reduced motion.</p>
+  </div>
+  <div class="bar">
+    <button class="btn" type="button" id="motion" aria-pressed="false">Reduce motion</button>
+    <button class="btn solid" type="button" id="theme">Dark theme</button>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="h-wipe">
+    <h2 id="h-wipe">1. Dark-mode wipe</h2>
+    <p class="use">Switching theme: the new one spreads from the toggle like ink. Use on the one theme control. <code>themeWipe(apply, {from: event})</code></p>
+    <div class="stage"><button class="btn solid" type="button" data-wipe>Switch theme from here</button></div>
+  </section>
+
+  <section aria-labelledby="h-odo">
+    <h2 id="h-odo">2. Number odometer</h2>
+    <p class="use">A score or count that changes: the digits roll. Use on one headline number, not every cell. <code>odometer(el, value)</code></p>
+    <div class="stage"><span class="big" id="odo">0</span></div>
+    <div class="row"><button class="btn" type="button" id="odo-go">New score</button></div>
+  </section>
+
+  <section aria-labelledby="h-decode">
+    <h2 id="h-decode">3. Text decode</h2>
+    <p class="use">A short headline arriving: letters scramble, then resolve. Once per page load, on a few words. <code>textDecode(el)</code></p>
+    <div class="stage"><p class="decode" id="decode">Every screen, mapped.</p></div>
+    <div class="row"><button class="btn" type="button" id="decode-go">Decode again</button></div>
+  </section>
+
+  <section aria-labelledby="h-drag">
+    <h2 id="h-drag">4. Drag lift</h2>
+    <p class="use">Reordering: the card lifts, its shadow grows, the list parts. Keyboard: Space, arrows, Space. <code>dragLift(list)</code></p>
+    <ul class="cards" id="drag">
+      <li data-mk-label="Crawl"><button class="grip" type="button" data-mk-handle>⠿</button>Crawl</li>
+      <li data-mk-label="Measure"><button class="grip" type="button" data-mk-handle>⠿</button>Measure</li>
+      <li data-mk-label="Judge"><button class="grip" type="button" data-mk-handle>⠿</button>Judge</li>
+      <li data-mk-label="Fix"><button class="grip" type="button" data-mk-handle>⠿</button>Fix</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-fan">
+    <h2 id="h-fan">5. Avatar fan-out</h2>
+    <p class="use">A crowded group of people or items: stacked at rest, spread on hover or focus. <code>avatarFan(group)</code></p>
+    <div class="stage">
+      <ul id="fan" aria-label="Reviewers">
+        <li><a class="avatar" href="#h-fan" style="background:#2f6f5e" aria-label="Ada">A</a></li>
+        <li><a class="avatar" href="#h-fan" style="background:#3f6aa8" aria-label="Bo">B</a></li>
+        <li><a class="avatar" href="#h-fan" style="background:#8a4fa8" aria-label="Cy">C</a></li>
+        <li><a class="avatar" href="#h-fan" style="background:#a8613f" aria-label="Di">D</a></li>
+        <li><a class="avatar" href="#h-fan" style="background:#4f7f2f" aria-label="Ed">E</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-toast">
+    <h2 id="h-toast">6. Toast stack</h2>
+    <p class="use">Several notices at once: they pile up, and fan out on hover or focus. Timers pause meanwhile. <code>toastStack(container).push(text)</code></p>
+    <div class="row"><button class="btn" type="button" id="toast-go">Send a notice</button></div>
+  </section>
+
+  <section aria-labelledby="h-swipe">
+    <h2 id="h-swipe">7. Swipe actions</h2>
+    <p class="use">Touch lists with row actions: swipe left to reveal them. Tabbing to an action reveals it too. <code>swipeActions(row)</code></p>
+    <div class="swipe-list">
+      <div class="sw"><div class="mk-swipe-content"><span>Crawl finished</span><span>2m</span></div><div class="mk-swipe-actions"><button class="act-archive" type="button">Archive</button><button class="act-delete" type="button">Delete</button></div></div>
+      <div class="sw"><div class="mk-swipe-content"><span>Contrast fixed</span><span>9m</span></div><div class="mk-swipe-actions"><button class="act-archive" type="button">Archive</button><button class="act-delete" type="button">Delete</button></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-check">
+    <h2 id="h-check">8. Checkmark draw</h2>
+    <p class="use">A step that just succeeded: the ring settles, the tick draws. On the moment of success only. <code>drawCheck(checkmark())</code></p>
+    <ul class="checks" id="checks">
+      <li data-label="Contrast: 0 failures">Contrast: 0 failures</li>
+      <li data-label="No dead ends">No dead ends</li>
+      <li data-label="Every task in two clicks">Every task in two clicks</li>
+    </ul>
+    <div class="row"><button class="btn" type="button" id="check-go">Run checks</button></div>
+  </section>
+
+  <section aria-labelledby="h-depth">
+    <h2 id="h-depth">9. Carousel depth</h2>
+    <p class="use">A browsable set where one is in focus: side cards shrink and blur. Arrow keys move it. <code>carouselDepth(track)</code></p>
+    <div class="depth-wrap">
+      <div id="depth" aria-label="Case studies" role="group">
+        <div class="depth-card" style="background:linear-gradient(160deg,#2f6f5e,#173a31)">Ariadne</div>
+        <div class="depth-card" style="background:linear-gradient(160deg,#3f6aa8,#1d3355)">Gig Radar</div>
+        <div class="depth-card" style="background:linear-gradient(160deg,#8a4fa8,#3e2150)">Portunus</div>
+        <div class="depth-card" style="background:linear-gradient(160deg,#a8613f,#53301e)">Mnemosyne</div>
+        <div class="depth-card" style="background:linear-gradient(160deg,#4f7f2f,#253d15)">Heimdall</div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-del">
+    <h2 id="h-del">10. Delete collapse</h2>
+    <p class="use">Removing a row: it slides out, then the gap closes, so the eye follows what moved. <code>deleteCollapse(el)</code></p>
+    <ul class="list" id="del">
+      <li><span>draft-01.png</span><button type="button">Delete</button></li>
+      <li><span>draft-02.png</span><button type="button">Delete</button></li>
+      <li><span>draft-03.png</span><button type="button">Delete</button></li>
+      <li><span>draft-04.png</span><button type="button">Delete</button></li>
+    </ul>
+  </section>
+</main>
+<div id="toasts"></div>
+<footer>MIT, part of <a href="https://github.com/mdostal/dostal-tools">dostal-tools</a>. Write-up and when to use each: <code>skills/motion-vocabulary/SKILL.md</code>.</footer>
+
+<script type="module">
+  import { themeWipe, odometer, textDecode, dragLift, avatarFan, toastStack, swipeActions, checkmark, drawCheck, carouselDepth, deleteCollapse, whenVisible } from './motion-kit.js';
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('theme');
+  const syncThemeLabel = () => { themeBtn.textContent = root.dataset.theme === 'dark' ? 'Light theme' : 'Dark theme'; };
+  syncThemeLabel();
+  const flipTheme = (e) => themeWipe(() => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('mk-demo-theme', root.dataset.theme); } catch {}
+    syncThemeLabel();
+  }, { from: e });
+  themeBtn.addEventListener('click', flipTheme);
+  document.querySelector('[data-wipe]').addEventListener('click', flipTheme);
+
+  const motionBtn = document.getElementById('motion');
+  motionBtn.addEventListener('click', () => {
+    const on = root.dataset.motion !== 'reduce';
+    if (on) root.dataset.motion = 'reduce'; else delete root.dataset.motion;
+    motionBtn.setAttribute('aria-pressed', String(on));
+  });
+
+  const odo = document.getElementById('odo');
+  const fmt = (v) => v.toLocaleString('en-US');
+  whenVisible(odo, () => odometer(odo, 1284, { format: fmt }));
+  document.getElementById('odo-go').addEventListener('click', () => odometer(odo, Math.round(Math.random() * 99999), { format: fmt }));
+
+  const dec = document.getElementById('decode');
+  whenVisible(dec, () => textDecode(dec));
+  document.getElementById('decode-go').addEventListener('click', () => textDecode(dec));
+
+  dragLift(document.getElementById('drag'));
+  avatarFan(document.getElementById('fan'));
+
+  const toasts = toastStack(document.getElementById('toasts'));
+  const notes = ['Crawl finished: 42 screens', 'Contrast: 0 failures in both themes', 'Story published', 'Pass 2 scored 5.1 of 7', 'New dead end found on /settings'];
+  let k = 0;
+  document.getElementById('toast-go').addEventListener('click', () => toasts.push(notes[k++ % notes.length]));
+
+  document.querySelectorAll('.sw').forEach((row) => {
+    swipeActions(row);
+    row.querySelector('.act-delete').addEventListener('click', () => deleteCollapse(row));
+    row.querySelector('.act-archive').addEventListener('click', () => { toasts.push('Archived'); deleteCollapse(row); });
+  });
+
+  const checks = document.getElementById('checks');
+  const marks = [...checks.children].map((li) => { const m = checkmark(); li.prepend(m); return m; });
+  document.getElementById('check-go').addEventListener('click', () => {
+    marks.forEach((m) => m.classList.remove('is-drawn'));
+    marks.forEach((m, i) => setTimeout(() => drawCheck(m), 180 * i));
+  });
+
+  carouselDepth(document.getElementById('depth'));
+
+  document.querySelectorAll('#del button').forEach((b) => b.addEventListener('click', () => {
+    const li = b.closest('li');
+    const next = li.nextElementSibling?.querySelector('button') ?? li.previousElementSibling?.querySelector('button');
+    deleteCollapse(li).then(() => next?.focus());
+  }));
+</script>
+</body>
+</html>
