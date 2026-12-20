@@ -30,6 +30,7 @@ that needs broad consensus.
 |---|---|
 | [motion-vocabulary](motion-vocabulary/SKILL.md) | Pick a named UI transition or scroll effect, with its reduced-motion fallback. The reference implementation is [motion-kit/](../motion-kit/). |
 | [ariadne-ui-overhaul](ariadne-ui-overhaul/SKILL.md) | Run three measured Ariadne passes with a 30-persona panel over an app and its Pages site, using the [kit](ariadne-ui-overhaul/kit/README.md). |
+| [deep-research](deep-research/SKILL.md) | Answer a research question with one brief, Gemini Deep Research and a Claude pass in parallel, claims checked at primary sources and one verdict doc. The CLI is [deep-research/](../deep-research/). |
 
 ## Install
 

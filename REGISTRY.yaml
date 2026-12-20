@@ -155,6 +155,23 @@
         "tts",
         "ffmpeg"
       ]
+    },
+    {
+      "id": "deep-research",
+      "name": "Gemini Deep Research CLI",
+      "category": "research",
+      "path": "deep-research/",
+      "entrypoint": "node deep-research/gemini-deep-research.mjs run --brief <file> [--max]",
+      "summary": "Run Google's Gemini Deep Research agent from a brief, wait for it and write a cited markdown report with the real source links, token and search counts; follow-up questions on a finished run.",
+      "tags": [
+        "research",
+        "deep-research",
+        "gemini",
+        "interactions-api",
+        "citations",
+        "market-research",
+        "due-diligence"
+      ]
     }
   ],
   "skills": [
@@ -268,6 +285,22 @@
         "release",
         "checklist",
         "deploy",
+        "skill"
+      ]
+    },
+    {
+      "id": "skill-deep-research",
+      "name": "Deep research method",
+      "category": "research",
+      "path": "skills/deep-research/",
+      "entrypoint": "skills/deep-research/SKILL.md",
+      "summary": "Brief, Gemini Deep Research and a Claude pass in parallel, claims checked at primary sources, one verdict doc.",
+      "tags": [
+        "research",
+        "deep-research",
+        "gemini",
+        "claude",
+        "verification",
         "skill"
       ]
     }
