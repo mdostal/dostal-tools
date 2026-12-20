@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { reportText, usageLine, resolveRedirects, AGENTS } from "../gemini-deep-research.mjs";
+import { reportText, usageLine, resolveRedirects, keyFromFile, AGENTS } from "../gemini-deep-research.mjs";
 
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "gemini-deep-research.mjs");
 const KEY = "test-key-SECRET-123456";
@@ -123,7 +123,7 @@ test("an API error never prints the key, even when the server echoes it", async 
 test("the key can come from a file; no key is a clear error", async () => {
   reset();
   const dir = tmp(), kf = path.join(dir, "k");
-  fs.writeFileSync(kf, KEY + "\n");
+  fs.writeFileSync(kf, `# written by a secrets manager\nGEMINI_API_KEY="${KEY}"\n`);
   assert.equal((await runCli(["start", "--brief", brief(dir), "--out", path.join(dir, "o")], { GEMINI_API_KEY: "", GEMINI_API_KEY_FILE: kf })).status, 0);
   const none = await runCli(["start", "--brief", brief(dir)], { GEMINI_API_KEY: "" });
   assert.equal(none.status, 1);
@@ -144,6 +144,9 @@ test("ask sends a follow-up on the finished interaction", async () => {
 
 test("helpers: text extraction, usage line, redirect resolver", async () => {
   assert.equal(reportText({ output_text: "x" }), "x");
+  assert.equal(keyFromFile("abc123\n"), "abc123");
+  assert.equal(keyFromFile("# from vault\nGEMINI_API_KEY='abc123'\n"), "abc123");
+  assert.equal(keyFromFile('export GEMINI_API_KEY="abc123"'), "abc123");
   assert.equal(reportText({ steps: [{ type: "model_output", content: [{ type: "text", text: "a" }, { type: "image", data: "zz" }] }] }), "a");
   assert.equal(usageLine({}), "0 input, 0 output and 0 thought tokens; 0 Google searches");
   const m = await resolveRedirects([`${base}/grounding-api-redirect/x1`, `${base}/grounding-api-redirect/dead`, "http://127.0.0.1:1/nothing"]);

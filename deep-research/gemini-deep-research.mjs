@@ -16,9 +16,15 @@ const REDIRECT = /https?:\/\/[^\s)\]>"']+\/grounding-api-redirect\/[^\s)\]>"']+/
 
 const apiBase = () => (process.env.GEMINI_API_BASE || "https://generativelanguage.googleapis.com/v1beta").replace(/\/$/, "");
 
+/** A key file holds the bare key, or an env-style line `GEMINI_API_KEY=...` (what secrets managers often write). */
+export function keyFromFile(text) {
+  const line = text.match(/^\s*(?:export\s+)?GEMINI_API_KEY\s*=\s*(.*)$/m);
+  return (line ? line[1].trim().replace(/^(["'])(.*)\1$/, "$2") : text).trim();
+}
+
 export function apiKey() {
   const file = process.env.GEMINI_API_KEY_FILE;
-  const key = file ? fs.readFileSync(file, "utf8").trim() : (process.env.GEMINI_API_KEY || "").trim();
+  const key = file ? keyFromFile(fs.readFileSync(file, "utf8")) : (process.env.GEMINI_API_KEY || "").trim();
   if (!key) throw new Error("set GEMINI_API_KEY_FILE (a key file from your secrets manager) or GEMINI_API_KEY");
   return key;
 }

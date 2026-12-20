@@ -5,7 +5,7 @@ the run, waits for it (usually 5 to 20 minutes, at most 60), and writes `report.
 at the real page instead of Google's short-lived redirect links. No dependencies; Node 20 or newer.
 
 ```sh
-export GEMINI_API_KEY_FILE=/path/to/key-file   # or GEMINI_API_KEY; never printed or saved
+export GEMINI_API_KEY_FILE=/path/to/key-file   # bare key or a GEMINI_API_KEY=... line; or set GEMINI_API_KEY
 node deep-research/gemini-deep-research.mjs run --brief my-brief.md --out research/widgets-2026-12
 node deep-research/gemini-deep-research.mjs ask research/widgets-2026-12 "Which of these is cheapest at 10k a month?"
 ```
