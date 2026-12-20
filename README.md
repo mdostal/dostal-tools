@@ -6,7 +6,7 @@ Small MIT-licensed tools that run on your own machine, in two groups: fixes for 
 | Section | What it is | Start here |
 |---|---|---|
 | [Linux desktop](#linux-desktop) | Check your camera, speakers and microphone before a call, fix an upside-down webcam and cancel speaker echo. | [Quickstart](#quickstart) |
-| [Other tools and kits](#other-tools-and-kits) | A toolkit catalog, a sprite art pipeline, design skills, a motion kit, a UI overhaul kit and a walkthrough video pipeline. | `bin/dostal-tools list` |
+| [Other tools and kits](#other-tools-and-kits) | A toolkit catalog, a sprite art pipeline, design skills, a motion kit, a UI overhaul kit, a walkthrough video pipeline and a Gemini Deep Research CLI. | `bin/dostal-tools list` |
 
 [Site](https://mdostal.github.io/dostal-tools/) · [tools.mdostal.com](https://tools.mdostal.com)
 
@@ -269,6 +269,18 @@ Gateway, and assembles the video with ffmpeg and chapter timestamps. Needs Node 
 
 ```sh
 cd walkthrough-video && npm install && npm run check
+```
+
+### Deep research
+
+**Run Google's Gemini Deep Research agent from a brief and get a cited report.** [deep-research/](deep-research/README.md)
+starts the run, waits for it and writes `report.md` with every citation pointing at the real page (Google's redirect
+links expire), plus token and search counts. The [deep-research skill](skills/deep-research/SKILL.md) is the method
+around it: one brief, Gemini and a Claude pass in parallel, claims checked at primary sources, one verdict doc.
+Needs Node 20+ and a Gemini API key; a run costs about $1 to $7.
+
+```sh
+node deep-research/gemini-deep-research.mjs run --brief deep-research/brief-template.md --out research/my-topic
 ```
 
 ## Related tools
