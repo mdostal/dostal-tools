@@ -221,13 +221,18 @@ checklist). Quickstart: link the skill folders into `~/.claude/skills`, as descr
 
 ### Motion kit
 
-**Ten named UI transitions as small, dependency-free functions.** See them in the
-[live demo](https://mdostal.github.io/dostal-tools/motion-kit/).
+**Ten named UI transitions and the small pieces every page needs, as dependency-free functions.** See
+them in the [live demo](https://mdostal.github.io/dostal-tools/motion-kit/).
 
 [motion-kit/](motion-kit/) has the dark-mode wipe,
 number odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw,
-carousel depth and delete collapse. Each one has a still end state under reduced motion, keeps its
-layout, stays readable for screen readers and has a keyboard path.
+carousel depth and delete collapse. The page pieces: an image viewer (image links open in place, the
+picture grows out of its thumbnail, plainly or on a soft spring), a navigation line for slow page
+loads, a title morph between pages (cross-document View Transitions), and hover affordances (thread
+edge for cards, thread underline for links, press, bounce or fill sweep for buttons, door and scroll
+peek for image links). The skill says which to offer and that the person choosing decides. Each one
+has a still end state under reduced motion, keeps its layout, stays readable for screen readers and has
+a keyboard path.
 
 ```sh
 cd motion-kit && npm install && npm run demo   # the demo page on 127.0.0.1:4180
@@ -239,8 +244,8 @@ import { themeWipe, odometer, textDecode } from './motion-kit/motion-kit.js';
 button.addEventListener('click', (e) => themeWipe(() => root.classList.toggle('dark'), { from: e }));
 ```
 
-When to use which effect, and the scroll and 3D effects not built yet, are in the
-[motion-vocabulary skill](skills/motion-vocabulary/SKILL.md).
+When to use which effect, the motion budget, which library to add when the kit is not enough, and the
+scroll and 3D effects not built yet are in the [motion-vocabulary skill](skills/motion-vocabulary/SKILL.md).
 
 ### Ariadne UI overhaul kit
 

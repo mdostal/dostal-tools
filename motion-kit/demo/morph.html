@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A page about harbours: motion kit title morph</title>
+<link rel="stylesheet" href="../motion-kit.css">
+<script>try{var t=localStorage.getItem('mk-demo-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script type="module" blocking="render">import { titleMorph } from '../motion-kit.js'; titleMorph({ links: 'a.morph-card' });</script>
+<style>
+  :root { color-scheme: light; --bg: #f4f3ef; --ink: #1b1d1f; --accent: #2f6f5e; }
+  :root[data-theme='dark'] { color-scheme: dark; --bg: #131517; --ink: #eceae4; --accent: #7fc8b2; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem; }
+  h1 { width: fit-content; font-size: 2.25rem; line-height: 1.15; margin: 0 0 1rem; }
+  a { color: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>A page about harbours</h1>
+  <p>This heading was the card's title a moment ago. Go back and it becomes the card again.</p>
+  <p><a href="../index.html#h-morph" id="morph-back">Back to the motion kit</a></p>
+</main>
+</body>
+</html>

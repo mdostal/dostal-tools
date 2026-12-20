@@ -131,7 +131,7 @@
       "category": "web-ui",
       "path": "motion-kit/",
       "entrypoint": "motion-kit/motion-kit.js",
-      "summary": "Ten named UI transitions as dependency-free functions (dark-mode wipe, odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw, carousel depth, delete collapse), each with a reduced-motion end state and a demo page.",
+      "summary": "Ten named UI transitions as dependency-free functions (dark-mode wipe, odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw, carousel depth, delete collapse) plus page pieces (image viewer with zoom or spring, navigation line, title morph, thread edge, thread underline, press, bounce, fill sweep, door, scroll peek), each with a reduced-motion end state and a demo page.",
       "tags": [
         "motion",
         "animation",
@@ -177,7 +177,7 @@
       "category": "skill",
       "path": "skills/motion-vocabulary/",
       "entrypoint": "skills/motion-vocabulary/SKILL.md",
-      "summary": "Named UI transitions and scroll effects with when to use each, the reduced-motion fallback and a reference implementation in motion-kit/.",
+      "summary": "Named UI transitions, page pieces and scroll effects with when to use each, the reduced-motion fallback, a motion budget, library choices (platform first, Motion, AutoAnimate, PhotoSwipe) and a reference implementation in motion-kit/.",
       "tags": [
         "motion",
         "animation",
