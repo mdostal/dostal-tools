@@ -94,6 +94,39 @@ Evaluate `<RUN_DIR>/measures.md`, `<RUN_DIR>/contrast.json`, key flow walkthroug
   - Compare `Pass 1 -> Pass 2 -> Pass 3` metrics.
   - **Hard gate:** Zero contrast regressions, lower mean screen complexity and primary-flow step counts vs. Pass 1, and **improved mean + floor scores across all 6 cohorts (30/30 personas)**. If any cohort regresses, fix and re-verify before Step 3.
 
+### Reference shelves
+
+Use these to pick a direction before Pass 2, and give the judges two or three examples to compare against. They are references, not sources: never copy their code, prompts or screenshots into the product.
+
+| Shelf | Use it for | Cost |
+|---|---|---|
+| [navbar.gallery](https://navbar.gallery/) | Navigation: real sites' menus on desktop and mobile, filtered by type (mega menu, dropdown, full screen, side bar, search bar). The comparison set for the Jakob's Law check below. | Free |
+| [Inspora](https://inspora.design) | Art direction: curated recent web, branding and product work with creator credits. | Free to browse |
+| [Scrolltide components](https://scrolltide.co/components) and [shaders](https://scrolltide.co/shaders) | Named effects only (theme toggles, ripple, liquid and ink pieces, shader background families). Build your own version with the motion-vocabulary rules. | Paid |
+
+### CTA check
+
+Every primary action names what the person gets, not the mechanics of the click.
+
+- Flag buttons and links whose whole label is generic: Get started, Learn more, Sign up, Submit, Click here, Contact us, Book a call, Join now, View pricing.
+- Rewrite each to the outcome in the reader's words ("Create your free account", "See plans for your team"), two to five words, and make sure the label matches what happens next (a gated sign-up says "Request an invite"; a calendar link says it opens a calendar).
+- One primary action per screen; everything else is visibly secondary.
+- Plain verbs stay plain on small in-app actions (Save, Next, Cancel).
+
+### Seven UI/UX laws checklist
+
+Give the persona panel these as named checks, and use the measures where they exist.
+
+| Law | Check | How to measure |
+|---|---|---|
+| Jakob's Law | Navigation, sign-in, settings and checkout sit where similar products put them, with the usual labels. | Judged: compare against two or three picks from the reference shelves; Ariadne flow step counts side by side with a competitor are a proxy. |
+| Hick's Law | Each screen and step offers few choices. | Ariadne: interactive controls per screen and the complexity score (limits above: over 100 controls or a score over 70). |
+| 60-30-10 colour rule | One dominant surface colour, one secondary, a sparing accent. | Judged for now (a colour-share measure from screenshots is proposed); contrast stays the hard gate. |
+| Von Restorff effect | Exactly one primary action stands out per screen. | Judged for now (a primary-action count measure is proposed); use contrast data for how much it stands out. |
+| Aesthetic-usability effect | The screen looks deliberate, not generic. | Judged by the persona panel. |
+| Peak-end rule | Main flows end on a clear success state; the key moment gets the polish. | Ariadne dead ends and flow ends, plus a judge item on the last screen of each main flow. |
+| Zeigarnik effect | Multi-step flows show progress and let people resume. | Ariadne flow step counts find the long flows; check each has a progress indicator and a saved draft. |
+
 ---
 
 ## Step 3 — GitHub Pages (`/docs`): Matching Ariadne Triplet + 30-Persona Overhaul
