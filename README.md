@@ -219,6 +219,12 @@ Run the synthetic-image tests with `python3 -m unittest discover -s art-pipeline
 checklist). Quickstart: link the skill folders into `~/.claude/skills`, as described in the
 [skills README](skills/README.md#install).
 
+### Decide together
+
+**One page for everything that needs an answer, with a conversation on each item.** Agree or disagree, type, record, or
+paste a screenshot. Sound is saved every few seconds, so a closed tab costs seconds instead of the whole recording, and
+it is turned into text on your own machine. Start with [skills/decide-together](skills/decide-together/SKILL.md).
+
 ### Motion kit
 
 **Ten named UI transitions and the small pieces every page needs, as dependency-free functions.** See

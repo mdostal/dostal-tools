@@ -247,6 +247,20 @@
       ]
     },
     {
+      "id": "decide-together",
+      "name": "Decide together",
+      "category": "skill",
+      "path": "skills/decide-together/",
+      "entrypoint": "skills/decide-together/SKILL.md",
+      "summary": "One claude.ai page of open proposals with a conversation on each: agree or disagree, voice recordings that survive a closed tab, screenshots and files, and offline speech to text.",
+      "tags": [
+        "decisions",
+        "voice",
+        "transcription",
+        "artifact"
+      ]
+    },
+    {
       "id": "design-iteration",
       "name": "Design Iteration",
       "category": "skill",
