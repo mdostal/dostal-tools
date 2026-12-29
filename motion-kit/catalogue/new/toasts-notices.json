@@ -30,7 +30,7 @@
         "js": [
           "// <ul class=\"nt-quiet\" aria-live=\"polite\" aria-label=\"Notices\"></ul>",
           "const list = document.querySelector('.nt-quiet');",
-          "const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
           "const openers = new WeakMap(); // the control that sent each notice, for focus to go back to",
           "const shown = () => [...list.children].filter((x) => !x.classList.contains('is-leaving'));",
           "// Focus inside a notice is not an opener: use the opener of that notice instead.",
@@ -208,7 +208,7 @@
           "// <div class=\"nt-morph\" data-state=\"idle\" inert>",
           "//   <span aria-hidden=\"true\" data-say=\"saving\">Saving changes…</span><span aria-hidden=\"true\" data-say=\"saved\">Changes saved</span>",
           "//   <button type=\"button\" aria-label=\"Dismiss the save notice\">×</button></div>",
-          "// <p class=\"visually-hidden\" role=\"status\"></p>",
+          "// <p role=\"status\"></p>  (hidden on screen by the option's CSS; it announces both steps)",
           "const note = document.querySelector('.nt-morph');",
           "const live = document.querySelector('.nt-morph + [role=\"status\"]');",
           "let opener = null;",
@@ -227,6 +227,7 @@
           "  const hadFocus = note.contains(document.activeElement);",
           "  note.dataset.state = 'idle';",
           "  note.inert = true;",
+          "  live.textContent = '';",
           "  if (hadFocus) opener?.focus(); // the notice is now inert",
           "});"
         ]
@@ -289,7 +290,7 @@
           "// <ul class=\"nt-pulse\" aria-live=\"polite\" aria-label=\"Notices\"></ul>",
           "// The dot is the pill's ::before: .is-ringing sets its ring with no transition; removing it lets the ring fade out once.",
           "const list = document.querySelector('.nt-pulse');",
-          "const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
           "const openers = new WeakMap(); // the control that sent each notice, for focus to go back to",
           "const shown = () => [...list.children].filter((x) => !x.classList.contains('is-leaving'));",
           "// Focus inside a notice is not an opener: use the opener of that notice instead.",
@@ -387,13 +388,20 @@
           "// <ul class=\"nt-undo\" aria-live=\"polite\" aria-label=\"Notices\"></ul>",
           "const list = document.querySelector('.nt-undo');",
           "const LIFE = 6000;",
+          "const MAX = 2; // past this, the oldest notice leaves",
+          "const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "const openers = new WeakMap(); // the control that sent each notice, for focus to go back to",
+          "const leaves = new WeakMap();",
+          "// Focus inside a notice is not an opener: use the opener of that notice instead.",
+          "const outside = (el) => (list.contains(el) ? openers.get(el.closest('li')) : el);",
+          "const shown = () => [...list.children].filter((x) => !x.inert);",
           "const make = (tag, text) => {",
           "  const el = document.createElement(tag);",
           "  el.textContent = text;",
           "  return el;",
           "};",
           "",
-          "export function undoable(text, onUndo, opener = list.contains(document.activeElement) ? null : document.activeElement) {",
+          "export function undoable(text, onUndo, opener = outside(document.activeElement)) {",
           "  const li = document.createElement('li');",
           "  const undo = make('button', 'Undo');",
           "  const close = make('button', '×');",
@@ -409,13 +417,18 @@
           "  let start = 0;",
           "  let timer = 0;",
           "  const leave = () => {",
+          "    if (li.inert) return; // already leaving",
           "    clearTimeout(timer);",
           "    timer = 0;",
           "    const hadFocus = li.contains(document.activeElement);",
           "    li.classList.add('is-leaving');",
           "    li.inert = true; // first, so the focus moving out does not restart the timer",
-          "    if (hadFocus) opener?.focus();",
-          "    setTimeout(() => li.remove(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160);",
+          "    if (hadFocus) {",
+          "      // Focus goes to the newest notice left, else back to what sent this one.",
+          "      const next = shown().at(-1)?.querySelector('button[aria-label^=\"Dismiss\"]');",
+          "      (next ?? openers.get(li))?.focus();",
+          "    }",
+          "    setTimeout(() => li.remove(), still() ? 0 : 160);",
           "  };",
           "  const run = () => {",
           "    if (timer || li.inert) return; // already running, or leaving",
@@ -439,11 +452,15 @@
           "  li.addEventListener('focusout', (e) => li.contains(e.relatedTarget) || li.matches(':hover') || run());",
           "  undo.addEventListener('click', () => { onUndo(); leave(); });",
           "  close.addEventListener('click', leave);",
+          "  openers.set(li, opener);",
+          "  leaves.set(li, leave);",
           "  li.classList.add('is-entering');",
           "  list.append(li);",
           "  void li.offsetWidth;",
           "  li.classList.remove('is-entering');",
           "  run();",
+          "  const now = shown();",
+          "  if (now.length > MAX) leaves.get(now[0])();",
           "  return li;",
           "}"
         ]
@@ -592,7 +609,7 @@
         "js": [
           "// <ul class=\"nt-edge\" aria-live=\"polite\" aria-label=\"Notices\"></ul>",
           "const list = document.querySelector('.nt-edge');",
-          "const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
           "const openers = new WeakMap(); // the control that sent each notice, for focus to go back to",
           "const shown = () => [...list.children].filter((x) => !x.classList.contains('is-leaving'));",
           "// Focus inside a notice is not an opener: use the opener of that notice instead.",
@@ -679,104 +696,6 @@
       ]
     },
     {
-      "id": "new-toasts-soft-focus",
-      "kind": "toasts-notices",
-      "name": "Soft focus",
-      "sees": "A new notice comes into focus: it starts slightly blurred and 2 % small, and sharpens to full size as it fades in.",
-      "trigger": [
-        "enter"
-      ],
-      "spec": {
-        "durationMs": 260,
-        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "travelPx": 0,
-        "scale": [
-          0.98,
-          1
-        ],
-        "properties": [
-          "opacity",
-          "filter",
-          "transform"
-        ]
-      },
-      "liveliness": "calm",
-      "budget": {
-        "fits": false,
-        "trips": [
-          "properties"
-        ]
-      },
-      "reducedMotion": "Notices appear sharp and at full size, at once.",
-      "touch": "Nothing to hover; each notice has a dismiss button, and notices are announced politely.",
-      "layout": "changes",
-      "use": {
-        "js": [
-          "// <ul class=\"nt-soft\" aria-live=\"polite\" aria-label=\"Notices\"></ul>",
-          "const list = document.querySelector('.nt-soft');",
-          "const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
-          "const openers = new WeakMap(); // the control that sent each notice, for focus to go back to",
-          "const shown = () => [...list.children].filter((x) => !x.classList.contains('is-leaving'));",
-          "// Focus inside a notice is not an opener: use the opener of that notice instead.",
-          "const outside = (el) => (list.contains(el) ? openers.get(el.closest('li')) : el);",
-          "",
-          "export function dismiss(li) {",
-          "  if (li.classList.contains('is-leaving')) return;",
-          "  const hadFocus = li.contains(document.activeElement);",
-          "  li.classList.add('is-leaving');",
-          "  li.inert = true;",
-          "  if (hadFocus) {",
-          "    // Focus goes to the next notice's dismiss button, else back to what sent this one.",
-          "    const next = shown().at(-1)?.querySelector('button[aria-label^=\"Dismiss\"]');",
-          "    (next ?? openers.get(li))?.focus();",
-          "  }",
-          "  setTimeout(() => li.remove(), still() ? 0 : 180);",
-          "}",
-          "",
-          "export function notify(text, opener = outside(document.activeElement)) {",
-          "  const li = document.createElement('li');",
-          "  const p = document.createElement('p');",
-          "  p.textContent = text;",
-          "  const close = document.createElement('button');",
-          "  close.type = 'button';",
-          "  close.textContent = '×';",
-          "  close.setAttribute('aria-label', `Dismiss: ${text}`);",
-          "  close.addEventListener('click', () => dismiss(li));",
-          "  li.append(p, close);",
-          "  openers.set(li, opener);",
-          "  li.classList.add('is-entering');",
-          "  list.append(li);",
-          "  void li.offsetWidth; // start from the entering state",
-          "  li.classList.remove('is-entering');",
-          "  const now = shown();",
-          "  if (now.length > 3) dismiss(now[0]);",
-          "  return li;",
-          "}"
-        ]
-      },
-      "demo": "demo-new-toasts-soft-focus",
-      "demoHtml": [
-        "<div class=\"cat-stack\">",
-        "  <ul class=\"nt-soft\" aria-live=\"polite\" aria-label=\"Demo notices\"></ul>",
-        "  <button class=\"cat-btn\" type=\"button\" data-cat-target>Send a notice</button>",
-        "</div>"
-      ],
-      "sources": [
-        {
-          "title": "Emil Kowalski's skills",
-          "url": "https://github.com/emilkowalski/skills",
-          "licence": "MIT",
-          "took": "idea: a little blur hides the in-between frames of an enter; never start from scale 0"
-        },
-        {
-          "title": "motion-vocabulary skill (dostal-tools)",
-          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
-          "licence": "MIT",
-          "took": "budget: pop 0.96 to 1.04; filter is outside the house properties, so the label says so"
-        }
-      ]
-    },
-    {
       "id": "new-toasts-spring-pop",
       "kind": "toasts-notices",
       "name": "Spring pop",
@@ -813,7 +732,7 @@
         "js": [
           "// <ul class=\"nt-pop\" aria-live=\"polite\" aria-label=\"Notices\"></ul>",
           "const list = document.querySelector('.nt-pop');",
-          "const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
           "const openers = new WeakMap(); // the control that sent each notice, for focus to go back to",
           "const shown = () => [...list.children].filter((x) => !x.classList.contains('is-leaving'));",
           "// Focus inside a notice is not an opener: use the opener of that notice instead.",
@@ -1019,7 +938,7 @@
           "};",
           "const recount = () => { count.textContent = String(list.querySelectorAll('li:not(.is-leaving)').length); };",
           "const list = document.querySelector('.nt-bell-list');",
-          "const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
           "const openers = new WeakMap(); // the control that sent each notice, for focus to go back to",
           "const shown = () => [...list.children].filter((x) => !x.classList.contains('is-leaving'));",
           "// Focus inside a notice is not an opener: use the opener of that notice instead.",

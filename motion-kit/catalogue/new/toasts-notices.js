@@ -276,10 +276,6 @@ export default {
     },
   },
 
-  'new-toasts-soft-focus': {
-    setup: (stage) => ({ play: stackDemo(stage, { leaveMs: 180 }).play }),
-  },
-
   'new-toasts-spring-pop': {
     setup: (stage) => ({ play: stackDemo(stage, { leaveMs: 160 }).play }),
   },

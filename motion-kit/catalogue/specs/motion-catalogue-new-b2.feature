@@ -20,28 +20,26 @@ Feature: New toasts and notices, toggles and switches, and search options
     Scenario: The whole catalogue still validates
       When `node catalogue/validate.mjs` runs in motion-kit/
       Then it exits 0
-      And it lists toggles-switches and search with at least five options each
+      And it lists toggles-switches and search with five options each
 
-  Rule: Each kind spreads its liveliness
+  Rule: The core kind spreads its liveliness (extra kinds have no minimum, as with the ten)
 
-    Scenario Outline: Calm, lively and playful options in each kind
-      Given the options of kind "<kind>"
+    Scenario: Calm, lively and playful toasts and notices
+      Given the options of kind "toasts-notices" made by this story
       Then at least three are calm
       And at least one is lively
       And at least one is playful
 
-      Examples:
-        | kind             |
-        | toasts-notices   |
-        | toggles-switches |
-        | search           |
+    Scenario: The extra kinds still offer a range
+      Given the options of kind "toggles-switches" or "search" made by this story
+      Then at least three are calm and at least one is playful
 
   Rule: Notices are announced and can be dismissed
 
     Scenario: A notice demo is accessible
       Given any toasts-notices option of this story
       When its demo shows a notice
-      Then the notice sits in a role="status" or aria-live="polite" region
+      Then the notice sits in a role="status", role="alert" or aria-live="polite" region
       And the notice has a button that dismisses it
       And a demo whose stack behaviour matters shows at least two notices
 

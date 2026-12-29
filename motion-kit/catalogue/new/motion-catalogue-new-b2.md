@@ -1,9 +1,13 @@
 # Story motion-catalogue-new-b2: toasts and notices, toggles and switches, search
 
 Ariadne epic motion-grading (rev 4.1, slice S9, decision D24). The owner asked (2026-12-28) for new pieces to
-suggest. This story adds 21 options in `new/`: eleven toasts and notices (a core kind, which needs ten), and five
+suggest. This story adds 20 options in `new/`: ten toasts and notices (a core kind, which needs ten; with the seed's toast stack
+it has eleven), and five
 each for two extra kinds that had none, toggles and switches, and search. The behaviour spec is
 [`../specs/motion-catalogue-new-b2.feature`](../specs/motion-catalogue-new-b2.feature).
+
+After review (2026-12-28) a blur-in "soft focus" toast was cut as too close to the quiet fade, and the highlighter
+was relabelled calm. The calm, lively and playful spread is required of the core kind; search has no lively option.
 
 The aim was options a person would really want to choose between: each feels different, from calm to playful, and
 each says in one sentence what someone sees. Where an option breaks the house budget, its label says so. That is
@@ -11,7 +15,7 @@ still a choice, labelled.
 
 ## What was built
 
-### Toasts and notices (11: 7 calm, 2 lively, 2 playful)
+### Toasts and notices (10: 6 calm, 2 lively, 2 playful; 4 fit the budget)
 
 | Option | Feel | Budget | Why it is here |
 |---|---|---|---|
@@ -21,7 +25,6 @@ still a choice, labelled.
 | `new-toasts-dot-pulse`: Dot that rings once | calm | fits | Compact pills; the dot rings once on arrival and then stays still. |
 | `new-toasts-undo-timer`: Undo with a timer bar | calm | outside (6 s bar) | Undo instead of "are you sure"; the bar pauses on point or focus. |
 | `new-toasts-banner-expand`: Banner that opens in place | calm | outside (grid rows) | Inline notice that makes room, for a notice about one area. |
-| `new-toasts-soft-focus`: Soft focus | calm | outside (filter) | A gentle blur-to-sharp enter. |
 | `new-toasts-edge-slide`: Slide from the edge | lively | outside (travel) | Enters from its edge and can be swiped out the same way. |
 | `new-toasts-error-nudge`: Error nudge | lively | outside (keyframes) | A repeat failure shakes the one error instead of stacking copies. |
 | `new-toasts-spring-pop`: Spring pop | playful | outside (spring, 80 %) | Tossed onto the pile. |
@@ -40,14 +43,14 @@ still a choice, labelled.
 Each is a real `<button role="switch" aria-checked>` with its label inside it. The whole row is the target, at least
 44 px tall.
 
-### Search (5: 3 calm, 1 lively, 1 playful)
+### Search (5: 4 calm, 1 playful)
 
 | Option | Feel | Budget |
 |---|---|---|
 | `new-search-quiet-focus`: Quiet focus | calm | fits: border, halo and icon on focus (CSS only) |
 | `new-search-expand`: Icon that opens a field | calm | outside: it widens (`inline-size`) |
 | `new-search-results-rise`: Results rise | calm | fits: only new matches rise, with a capped stagger |
-| `new-search-highlight`: Highlighter on matches | lively | fits: a highlighter stroke sweeps over the matching letters |
+| `new-search-highlight`: Highlighter on matches | calm | fits: a highlighter stroke sweeps over the matching letters |
 | `new-search-pop`: Results drop in | playful | outside: a bounce, and a clear button that pops |
 
 ## How they keep the floor
@@ -57,7 +60,10 @@ Each is a real `<button role="switch" aria-checked>` with its label inside it. T
   24 px minimum). Dismissing a focused notice moves focus to the next notice's dismiss button, or back to the control
   that sent it: in the demos and in each option's `use.js`, the code a person copies. Search announces the number of
   matches.
-- **Two notices at rest** where the stack matters (quiet fade, dot pulse, edge slide, soft focus, spring pop, bell).
+- **Two notices at rest** where the stack matters (quiet fade, dot pulse, edge slide, spring pop, bell). The undo
+  timer keeps at most two; a third sends the oldest out, and its copy says so.
+- **Hidden text has its own rule.** The save state's announcement is hidden on screen by that option's own CSS, so the
+  copied markup does not depend on a page's `.visually-hidden` class. Dismissing the save clears the announcement.
 - **Reduced motion.** Each option has its own `prefers-reduced-motion` block and the `html[data-motion="reduce"]` copy
   (the timer bar is replaced by "6 s", the shake by a count of tries in the text).
 - **No hover-only states.** None of these options is triggered by hover. The small buttons inside notices tint on hover
@@ -85,8 +91,9 @@ Each is a real `<button role="switch" aria-checked>` with its label inside it. T
 ## Checks
 
 The suite runs the demos, not the `use.js` a person copies. The author also ran each toast option's `use.js` by hand,
-once, in Chromium: focus after dismiss (including a notice sent while focus was in another), the undo timer held once
-by pointer and focus together, and a notice dismissed while saving staying dismissed. That check is not in the suite;
+in Chromium: focus after dismiss (including a notice sent while focus was in another), the undo timer held once
+by pointer and focus together, a third undo sending the oldest out, and a notice dismissed while saving staying
+dismissed. The review ran its own copies of these checks too. They are not in the suite;
 a test of `use.js` for every option belongs in `test/` in a later change.
 
 From `motion-kit/`: `node catalogue/validate.mjs --min-per-kind 10 --kinds toasts-notices`, `npm test` (the browser
