@@ -69,10 +69,19 @@ Feature: New loading-progress and rows-lists options
       Then the boxes of every element outside its container are the same before and after
       And an option with layout "stable" keeps every layout box inside its container too
 
-    Scenario: Rows that insert, delete or reorder say so
-      Given a rows-lists option that inserts, deletes or reorders rows
+    Scenario: Rows that insert, remove or reorder say so
+      Given a rows-lists option that inserts, removes or reorders rows
       Then its layout is "changes"
       And it resizes or reorders only inside its own container
+      # The undo strip deletes without removing: its strip takes the row's own grid cell, so it is "stable".
+
+    Scenario: The copyable code keeps the same floor as the demo
+      Given any of the story's options, its CSS, its use.js and its markup on a blank page
+      When it runs under prefers-reduced-motion: reduce, and again under <html data-motion="reduce">
+      Then no Web Animation and no transition runs, and nothing blinks
+      And a loader's motion has ended within five seconds even when the load goes on longer
+      And what its card says is announced, is announced by the copied code
+      And a load that fails leaves nothing busy, dimmed or disabled
 
   Rule: Every label is honest
 

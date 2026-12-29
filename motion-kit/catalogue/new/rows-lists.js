@@ -94,26 +94,71 @@ export default {
       const list = stage.querySelector('.nrl-off');
       const say = stage.querySelector('[data-say]');
       const original = [...list.children].map((row) => row.cloneNode(true));
-      const finish = async (row, moveFocus) => {
-        if (row.classList.contains('is-leaving')) return;
-        const next = (row.nextElementSibling ?? row.previousElementSibling)?.querySelector('button');
+      const leaving = (r) => r.classList.contains('is-leaving');
+      const finish = async (row) => {
+        if (leaving(row)) return;
+        // Focus moves at once to the next row that stays (the one before, at the end; the list once it is empty),
+        // so a second quick Done never leaves it on a row that is already going.
+        const rows = [...list.children];
+        const stay = rows.filter((r) => r !== row && !leaving(r));
+        const next = stay.find((r) => rows.indexOf(r) > rows.indexOf(row)) ?? stay.at(-1);
+        if (row.contains(document.activeElement)) (next?.querySelector('button') ?? list).focus();
+        row.classList.add('is-leaving');
+        row.inert = true;
         say.textContent = `${row.firstElementChild.textContent}: done`;
-        if (kit.reducedMotion()) {
-          row.remove();
-        } else {
-          row.classList.add('is-leaving');
-          await wait(220);
-          flip([...list.children], () => row.remove(), { duration: 240, easing: EASE });
-        }
-        if (moveFocus) (next?.isConnected ? next : list).focus();
+        if (kit.reducedMotion()) return row.remove();
+        await wait(220);
+        flip([...list.children].filter((r) => !leaving(r) || r === row), () => row.remove(), { duration: 240, easing: EASE });
+        return undefined;
       };
       list.addEventListener('click', (e) => {
         const btn = e.target.closest('button');
-        if (btn) finish(btn.closest('li'), true);
+        if (btn) finish(btn.closest('li'));
+      });
+      // The swipe: the row follows the pointer; let go past a third of its width (or flick) and it leaves, short
+      // of that it glides back. A drag that starts on Done is left to the button.
+      list.addEventListener('pointerdown', (e) => {
+        const row = e.target.closest('li');
+        if (!row || !e.isPrimary || e.button !== 0 || e.target.closest('button') || leaving(row)) return;
+        if (e.pointerType === 'mouse') e.preventDefault();
+        const x0 = e.clientX;
+        const y0 = e.clientY;
+        let dx = 0;
+        let v = 0;
+        let last = { x: x0, t: e.timeStamp };
+        let dragging = false;
+        const onMove = (ev) => {
+          if (ev.pointerId !== e.pointerId) return;
+          const d = ev.clientX - x0;
+          if (!dragging) {
+            if (Math.abs(d) < 6 || Math.abs(d) < Math.abs(ev.clientY - y0)) return;
+            dragging = true;
+            row.setPointerCapture(ev.pointerId);
+            row.classList.add('is-dragging');
+          }
+          v = (ev.clientX - last.x) / Math.max(1, ev.timeStamp - last.t);
+          last = { x: ev.clientX, t: ev.timeStamp };
+          dx = d > 0 ? d : d / 4;
+          row.style.transform = `translateX(${dx}px)`;
+        };
+        const onEnd = (ev) => {
+          if (ev.pointerId !== e.pointerId) return;
+          removeEventListener('pointermove', onMove);
+          removeEventListener('pointerup', onEnd);
+          removeEventListener('pointercancel', onEnd);
+          if (!dragging) return;
+          row.classList.remove('is-dragging');
+          row.style.transform = '';
+          const flick = v > 0.4 && dx > 24 && ev.timeStamp - last.t < 100; // still moving fast when let go
+          if (ev.type === 'pointerup' && (dx > row.offsetWidth / 3 || flick)) finish(row);
+        };
+        addEventListener('pointermove', onMove); // on the window, so a gesture that ends off the row still ends
+        addEventListener('pointerup', onEnd);
+        addEventListener('pointercancel', onEnd);
       });
       const play = () => {
         const row = list.querySelector('.nrl-off-row:not(.is-leaving)');
-        if (row) return finish(row, false);
+        if (row) return finish(row);
         list.replaceChildren(...original.map((r) => r.cloneNode(true))); // all done: put the rows back, without motion
         say.textContent = '';
         return undefined;
@@ -222,16 +267,18 @@ export default {
         const checked = done(row);
         const name = row.querySelector('.nrl-done-text').textContent;
         say.textContent = checked ? `${name}: done, moved below the open tasks` : `${name}: open again`;
-        if (kit.reducedMotion()) return change(row)();
-        if (checked) {
-          row.classList.add('is-lifted');
-          await wait(240); // the strike draws, the row pops
+        if (!checked) {
           row.classList.remove('is-lifted');
-          if (turns.get(row) !== turn) return undefined;
-          flip([...list.children], change(row), { duration: 300, easing: EASE, lead: row, leadFrame: (dy) => `translateY(${dy}px) scale(1.03)`, leadDuration: 420, leadEasing: DROP });
-        } else {
+          if (kit.reducedMotion()) return change(row)();
           flip([...list.children], change(row), { duration: 260, easing: EASE });
+          return undefined;
         }
+        if (kit.reducedMotion()) return change(row)();
+        row.classList.add('is-lifted');
+        await wait(240); // the strike draws, the row pops
+        if (turns.get(row) !== turn) return undefined; // toggled again during the pop: the newer turn finishes it
+        row.classList.remove('is-lifted');
+        flip([...list.children], change(row), { duration: 300, easing: EASE, lead: row, leadFrame: (dy) => `translateY(${dy}px) scale(1.03)`, leadDuration: 420, leadEasing: DROP });
         return undefined;
       };
       list.addEventListener('change', (e) => settle(e.target.closest('li')));

@@ -57,11 +57,14 @@ export default {
     setup(stage, kit) {
       const box = stage.querySelector('.nlp-still');
       const real = box.querySelector('.nlp-still-real');
+      const say = box.querySelector('[data-say]');
       const r = runs();
+      // At rest the bones show and the box is not busy; it is aria-busy only while the made-up load runs.
       const show = (loaded) => {
         box.dataset.state = loaded ? 'loaded' : 'loading';
         box.setAttribute('aria-busy', String(!loaded));
         real.inert = !loaded;
+        say.textContent = loaded ? 'Loaded' : 'Loading…';
       };
       const play = async () => {
         const k = r.next();
@@ -79,11 +82,14 @@ export default {
     setup(stage, kit) {
       const box = stage.querySelector('.nlp-sheen');
       const real = box.querySelector('.nlp-sheen-real');
+      const say = box.querySelector('[data-say]');
       const r = runs();
+      // At rest (idle) the box is not busy; it is aria-busy only while the made-up load runs.
       const show = (loaded) => {
         box.dataset.state = loaded ? 'loaded' : kit.reducedMotion() ? 'idle' : 'loading';
         box.setAttribute('aria-busy', String(!loaded));
         real.inert = !loaded;
+        say.textContent = loaded ? 'Loaded' : 'Loading…';
       };
       const play = async () => {
         const k = r.next();

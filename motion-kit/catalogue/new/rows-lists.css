@@ -166,9 +166,18 @@ html[data-motion="reduce"] .nrl-undo-face {
   border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
   border-radius: 8px;
   background-color: var(--nrl-row-bg, Canvas);
+  touch-action: pan-y;
+  cursor: grab;
   transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 220ms ease-out;
 }
-/* Done: the row slides off to the right; then it leaves the list and the rows below glide up (FLIP). */
+/* While a finger or the mouse drags it, the row follows with no transition (the script sets its translateX). */
+.nrl-off-row.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+  transition: none;
+}
+/* Let go far enough, or press Done: the row slides off to the right; then it leaves the list and the rows
+   below glide up (FLIP). Short of that it glides back to its place. */
 .nrl-off-row.is-leaving {
   transform: translateX(110%);
   opacity: 0;

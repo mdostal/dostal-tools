@@ -18,7 +18,7 @@ Sources: `new/loading-progress.{json,css,js}` and `new/rows-lists.{json,css,js}`
 | `new-loading-stepped-bar` | Stepped bar | calm | fits | stable | press |
 | `new-loading-skeleton-handoff` | Still skeleton, soft handoff | calm | fits | stable | load, press |
 | `new-loading-shimmer-capped` | Shimmer, three passes | calm | no-keyframes, max-travel, max-duration | stable | load, press |
-| `new-loading-breathing-status` | Breathing status, no spinner | calm | fits | stable | press, change |
+| `new-loading-breathing-status` | Breathing status, no spinner | calm | max-duration | stable | press, change |
 | `new-loading-button-progress` | Button becomes the bar | lively | fits | stable | press |
 | `new-loading-panel-line` | Panel loading line | calm | fits | stable | press, change |
 | `new-loading-hop-dots` | Hopping dots | playful | no-keyframes, max-travel, max-duration | stable | press |
@@ -30,7 +30,7 @@ Sources: `new/loading-progress.{json,css,js}` and `new/rows-lists.{json,css,js}`
 | `new-rows-undo-strip` | Delete leaves an undo strip | calm | fits | stable | press |
 | `new-rows-swipe-off` | Swipe off, then close up | lively | max-travel | changes | press |
 | `new-rows-move-buttons` | Move up and down, rows trade places | calm | max-travel | changes | press |
-| `new-rows-first-stagger` | First paint only, short stagger | calm | fits | stable | load |
+| `new-rows-first-stagger` | First paint only, short stagger (also fits search) | calm | fits | stable | load |
 | `new-rows-hover-edge` | Edge line on hover | calm | fits | stable | hover, focus |
 | `new-rows-hover-actions` | Actions appear on hover | calm | fits | stable | hover, focus |
 | `new-rows-select-glide` | A highlight glides to the chosen row | lively | max-travel | stable | press, change |
@@ -38,7 +38,7 @@ Sources: `new/loading-progress.{json,css,js}` and `new/rows-lists.{json,css,js}`
 
 The spread, per kind:
 
-- **loading-progress:** six calm, two lively, two playful. Seven fit the house budget.
+- **loading-progress:** six calm, two lively, two playful. Six fit the house budget.
 - **rows-lists (new):** six calm, three lively, one playful. Five fit the house budget.
 
 The story's ideas list was a starting point:
@@ -49,19 +49,34 @@ The story's ideas list was a starting point:
 - **Navigation line:** the in-panel loading line. It is scoped to the panel, unlike the kit's window-wide line.
 - **Pulse without a spinner:** the breathing status.
 - **Row insert:** two feels, an instant tint and a glide.
-- **Delete collapse:** two new takes, the undo strip and swipe off.
+- **Delete collapse:** two new takes. The undo strip keeps the row's place. Swipe off is driven by a real swipe: the row
+  follows the finger, with a Done button as the same action for keyboards.
 - **Drag lift:** the move buttons, a keyboard and button path. The seed already has the drag.
 - **First-paint stagger only.**
 - **Swipe reveal:** the seed has it. The hover-actions option is its pointer and keyboard cousin.
 
+Near neighbours, so a person can tell them apart:
+
+- `new-rows-swipe-off` and the seed's `kit-delete-collapse` both slide a row aside and close the gap. Swipe off
+  follows a finger or the mouse and leaves the list fully (about 340 px). The seed's collapse is a button and a
+  20 px nudge.
+- `new-rows-first-stagger` and `new-search-results-rise` are the same motion (fade plus a 4 px rise, about 40 ms
+  apart). They differ in the trigger: the first paint of a list, against typing. That is why the stagger also
+  fits search.
+- `new-loading-panel-line` and the kit's `kit-navigation-line` are the same delayed line with a trickle. One is
+  scoped to a panel, the other to the window.
+
 ## Why they look like this
 
-- **Nothing moves at rest, and every loader stops within five seconds (WCAG 2.2.2).** Every loader is started
-  by a person, through its button or Play, and is finite:
+- **Nothing moves at rest, and every loader stops within five seconds (WCAG 2.2.2).** Every demo is started by
+  a person, through its button or Play. Every loader is finite, whatever starts it (in an app the skeletons
+  start on load):
   - the shimmer runs three passes (3.3 s);
   - the hopping dots run two waves (about 2 s);
   - the spinner runs six turns at most (4.8 s), then holds still even if the wait goes on;
-  - the breathing status breathes only while its save runs, and for 4.4 s at most even if the save goes on.
+  - the breathing status breathes only while its save runs, and stops by 4 s even if the save goes on. The cap is
+    measured by elapsed time, not by a count of timer ticks, because a busy page delays timers. Its last change
+    lands at about 3.7 s.
 
   The copyable `use.js` holds to the same caps, not only the demos.
 
@@ -71,7 +86,11 @@ The story's ideas list was a starting point:
   `<html data-motion="reduce">`:
   - the CSS sets `transition: none` and `animation: none`, at the same specificity as the moving rule;
   - each script skips its made-up wait, so the demo shows its finished state at once and nothing changes after
-    that.
+    that;
+  - each copyable `use.js` whose script makes motion checks both switches with one `still()` helper, the same
+    test as `reducedMotion()` in `motion-kit.js`. This matters because `element.animate()` (the FLIP glides and
+    the drop) ignores the CSS `transition: none`. The breathing status's CSS also holds its dim state at full
+    opacity under both switches, so it can never blink.
 
   In a real app the wait is real. The loader then stands still and swaps to the content with no fade, as each
   `reducedMotion` sentence says.
@@ -83,15 +102,17 @@ The story's ideas list was a starting point:
 - **Rows that insert, delete or reorder say `layout: "changes"`, and move only their own list.** They animate
   with FLIP: measure, change, then play each row back from where it was with `transform`.
   - The row the person used keeps focus. The script moves its neighbours in the DOM, not the row itself.
-  - Every change is announced in a polite live region.
+  - Every change is announced in a polite live region, by the demo and by the copyable code.
+  - The copyable code guards against a second start, and uses `try`/`finally` so a failed load never leaves a
+    panel busy or a button disabled.
 - **Labels are honest.** `budget.trips` is exactly what Ariadne's guard finds in the option's CSS plus what
   its spec breaks, as `validate.mjs` checks.
   - Motion a script drives (FLIP glides, the drop) is in the spec, so it trips `max-travel` or `max-duration`
     there.
   - A line that draws from 0 to 1 is in the budget (`scale-range` allows it), so its `spec.scale` is `null`, as
     in the seed.
-- **Colours are neutral.** Every option uses `currentColor` and `color-mix()` only, so it works on light and
-  dark surfaces.
+- **Colours are neutral.** The options use `currentColor`, `color-mix()`, the `Canvas` system colour and one
+  neutral black shadow (the done-drop pop), so they work on light and dark surfaces.
   - Rows that pass over each other sit on `var(--nrl-row-bg, Canvas)`.
   - The catalogue page is `color-scheme: light`, so `Canvas` stays white on its dark stage. The demos therefore
     set `--nrl-row-bg` to the page's panel colour (found in visual QA).
@@ -130,6 +151,13 @@ Ideas, timing and rules only. No code was copied from anywhere, and nothing came
 - Visual QA: the built `catalogue.html`, both kinds, at rest, mid-play and at the end, on desktop and phone, in
   light and on the dark stage. That pass found and fixed the white rows on the dark stage and the ink word's
   faint last letter.
+- The copyable code was checked on its own after the second review. Each option's CSS, its `use.js` and its markup
+  ran on a blank page in Chromium, under both reduced-motion switches, with loads longer than five seconds:
+  - the reviewer's `copy-check.mjs` reports 0 problems;
+  - extra probes confirmed:
+    - the swipe: a long drag, a flick and a finger swipe remove the row; a short drag springs back; a vertical
+      drag does nothing;
+    - failed loads leave nothing busy, dimmed or disabled.
 
 ## Review fixes (hive review, 2026-12-28)
 
@@ -150,9 +178,48 @@ and those were fixed:
   labels do not change.
 - **Spring:** the rows demos read the spring from `--mk-spring` instead of a copy of its value.
 
-The reviewer also noted that the label rules cannot express a script that pulses CSS transitions in a loop. The
-breathing status is labelled as fitting the budget, because each transition is 320 ms. That is a gap in the
-rules, not in this story.
+## Second review fixes (PR #26, 2026-12-29)
+
+An independent review ran each option's copyable code on a blank page (`copy-check.mjs`). It found that several
+snippets did less than their card said. Fixed:
+
+- **Shimmer:** the copy clears `inert` and `aria-busy` after the load, inside `try`/`finally`.
+- **Both reduced-motion switches:** see "Reduced motion goes to the end state" above. Before this fix, the FLIP
+  options still glided under `<html data-motion="reduce">`, and the breathing status blinked.
+- **Breathing status label:**
+  - Its spec is now one breath (680 ms), so it is labelled `max-duration` and `fits: false`.
+  - `sees` says the breath repeats.
+  - The loop stops by elapsed time, by 4 s.
+- **Announcements the cards promise** are now written by the copied code: the undo strip, swipe off, move
+  buttons, done drop, breathing status, spinner, steps and both skeletons.
+- **Select glide:** the copy wires its own listbox. Click, the arrow keys, Home and End move the choice and the
+  focus. At setup it puts the mark under the chosen option, with no glide.
+- **Guards and error paths:**
+  - a second press while busy does nothing (button, panel line, breathing status);
+  - `try`/`finally` around every load;
+  - the spinner snaps back before a second payment;
+  - the panel line is reset at the next refresh, so it no longer shrinks as it fades;
+  - swipe off moves focus at once to a row that stays, so two quick Dones never leave focus on `<body>`.
+- **Skeletons:** at rest they are not busy and the bones are hidden from screen readers. They are busy only
+  while a load runs, and announce "Loading…" and "Loaded".
+- **Smaller fixes:**
+  - the ink word's copy pops when full;
+  - insert tint's copy keeps the tint under reduced motion, as its sentence says;
+  - the stepped bar ignores progress with an unknown total;
+  - the spinner no longer lists `opacity`;
+  - the copied spring read is trimmed, with a fallback.
+- **Travel and scale figures** now count the easing's overshoot everywhere, as the hop dots already did:
+
+  | Option | Figure |
+  |---|---|
+  | insert glide | 47 px |
+  | move buttons | 46 px (one row plus the gap) |
+  | select glide | 148 px |
+  | done drop | 145 px, scale 0.997 to 1.033 |
+  | ink word | scale 0.996 to 1.044 |
+
+  No other label changed. Only the breathing status's did.
+- **Swipe off is now a real swipe:** the row follows a finger or the mouse, and Done is the keyboard path.
 
 ## Left for later
 

@@ -28,12 +28,14 @@
       "use": {
         "js": [
           "// <div class=\"nlp-meter-track\" role=\"progressbar\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"0\"></div>",
+          "// `upload` is your XMLHttpRequest's upload (or any progress source), `track` the bar, `pct` the label beside it.",
           "function setProgress(track, label, p) {",
+          "  if (!Number.isFinite(p)) return; // an unknown total leaves the bar where it is",
           "  track.style.backgroundSize = `${p}% 100%`; // the CSS eases each step in 240 ms",
           "  track.setAttribute('aria-valuenow', String(p));",
           "  label.textContent = `${p}%`;",
           "}",
-          "upload.addEventListener('progress', (e) => setProgress(track, pct, Math.round((e.loaded / e.total) * 100)));"
+          "upload.addEventListener('progress', (e) => e.lengthComputable && setProgress(track, pct, Math.round((e.loaded / e.total) * 100)));"
         ]
       },
       "demo": "demo-new-loading-stepped-bar",
@@ -90,29 +92,42 @@
         "trips": []
       },
       "reducedMotion": "The blocks are swapped for the content with no fade; in the demo the made-up wait is skipped.",
-      "touch": "Nothing changes for touch: the blocks and the content sit in one grid cell, so the card never changes size.",
+      "touch": "Nothing changes for touch: the blocks and the content sit in one grid cell, so the card never changes size. At rest the box is not busy and the blocks are hidden from screen readers; it is aria-busy only while a load runs, and \"Loading…\" and \"Loaded\" are announced politely.",
       "layout": "stable",
       "use": {
         "js": [
           "// Skeleton and content share one grid cell (.nlp-still-face), so nothing shifts when the content arrives.",
+          "// At rest the bones show (aria-hidden) and the box is aria-busy=\"false\"; it is busy only while a load runs.",
           "async function load(box) {",
-          "  box.setAttribute('aria-busy', 'true');",
+          "  if (box.getAttribute('aria-busy') === 'true') return; // already loading",
           "  const real = box.querySelector('.nlp-still-real');",
+          "  const say = box.querySelector('[data-say]'); // a polite live region",
+          "  box.dataset.state = 'loading';",
+          "  box.setAttribute('aria-busy', 'true');",
           "  real.inert = true;",
-          "  await fillCard(real); // your fetch and render",
-          "  real.inert = false;",
-          "  box.dataset.state = 'loaded'; // crossfade in 200 ms",
-          "  box.setAttribute('aria-busy', 'false');",
+          "  say.textContent = 'Loading…';",
+          "  try {",
+          "    await fillCard(real); // your fetch and render",
+          "    box.dataset.state = 'loaded'; // crossfade in 200 ms",
+          "    real.inert = false;",
+          "    say.textContent = 'Loaded';",
+          "  } catch (err) {",
+          "    say.textContent = 'The card did not load';",
+          "    throw err;",
+          "  } finally {",
+          "    box.setAttribute('aria-busy', 'false');",
+          "  }",
           "}"
         ]
       },
       "demo": "demo-new-loading-skeleton-handoff",
       "demoHtml": [
-        "<div class=\"nlp-still\" data-state=\"loading\" aria-busy=\"true\">",
+        "<div class=\"nlp-still\" data-state=\"loading\" aria-busy=\"false\">",
         "  <div class=\"nlp-still-card\">",
         "    <div class=\"nlp-still-face nlp-still-bones\" aria-hidden=\"true\"><span class=\"nlp-still-dot\"></span><span class=\"nlp-still-bone is-short\"></span><span class=\"nlp-still-bone\"></span><span class=\"nlp-still-bone is-mid\"></span></div>",
         "    <div class=\"nlp-still-face nlp-still-real\" inert><span class=\"nlp-still-dot\" aria-hidden=\"true\">AK</span><strong>Ada Kim</strong><span>Left two notes on the March report.</span><small>2 min ago</small></div>",
         "  </div>",
+        "  <span class=\"cat-sr\" aria-live=\"polite\" data-say></span>",
         "  <button class=\"cat-btn\" type=\"button\" data-cat-target>Load the card</button>",
         "</div>"
       ],
@@ -166,23 +181,37 @@
         ]
       },
       "reducedMotion": "No band at all: the blocks stay still and the content replaces them with no fade; in the demo the made-up wait is skipped.",
-      "touch": "Nothing changes for touch. The band stops after three passes (3.3 s), so it never moves for more than five seconds.",
+      "touch": "Nothing changes for touch. The band stops after three passes (3.3 s), so it never moves for more than five seconds. The box is aria-busy only while a load runs, and \"Loading…\" and \"Loaded\" are announced politely.",
       "layout": "stable",
       "use": {
         "js": [
-          "// data-state=\"loading\" runs the sheen (three passes at most); \"loaded\" crossfades to the content.",
+          "// At rest: data-state=\"idle\", aria-busy=\"false\", the content inert. \"loading\" runs the sheen (three passes",
+          "// at most); \"loaded\" crossfades to the content and gives it back to screen readers.",
+          "const real = box.querySelector('.nlp-sheen-real');",
+          "const say = box.querySelector('[data-say]'); // a polite live region",
           "box.dataset.state = 'loading';",
-          "await fillCard(box.querySelector('.nlp-sheen-real'));",
-          "box.dataset.state = 'loaded';"
+          "box.setAttribute('aria-busy', 'true');",
+          "real.inert = true;",
+          "say.textContent = 'Loading…';",
+          "try {",
+          "  await fillCard(real); // your fetch and render",
+          "  box.dataset.state = 'loaded';",
+          "  real.inert = false;",
+          "  say.textContent = 'Loaded';",
+          "} finally {",
+          "  if (box.dataset.state !== 'loaded') { box.dataset.state = 'idle'; say.textContent = 'The card did not load'; }",
+          "  box.setAttribute('aria-busy', 'false');",
+          "}"
         ]
       },
       "demo": "demo-new-loading-shimmer-capped",
       "demoHtml": [
-        "<div class=\"nlp-sheen\" data-state=\"idle\" aria-busy=\"true\">",
+        "<div class=\"nlp-sheen\" data-state=\"idle\" aria-busy=\"false\">",
         "  <div class=\"nlp-sheen-card\">",
         "    <div class=\"nlp-sheen-face nlp-sheen-bones\" aria-hidden=\"true\"><span class=\"nlp-sheen-dot\"></span><span class=\"nlp-sheen-bone is-short\"></span><span class=\"nlp-sheen-bone\"></span><span class=\"nlp-sheen-bone is-mid\"></span></div>",
         "    <div class=\"nlp-sheen-face nlp-sheen-real\" inert><span class=\"nlp-sheen-dot\" aria-hidden=\"true\">JM</span><strong>Jun Mori</strong><span>Shared the onboarding checklist.</span><small>5 min ago</small></div>",
         "  </div>",
+        "  <span class=\"cat-sr\" aria-live=\"polite\" data-say></span>",
         "  <button class=\"cat-btn\" type=\"button\" data-cat-target>Load the card</button>",
         "</div>"
       ],
@@ -217,13 +246,13 @@
       "id": "new-loading-breathing-status",
       "kind": "loading-progress",
       "name": "Breathing status, no spinner",
-      "sees": "While the document saves, a small dot and the word Saving… gently fade down and up a few times; when the save ends they settle on Saved.",
+      "sees": "While the document saves, a small dot and the word Saving… fade down and back up, a slow breath that repeats for up to four seconds; when the save ends they settle on Saved.",
       "trigger": [
         "press",
         "change"
       ],
       "spec": {
-        "durationMs": 320,
+        "durationMs": 680,
         "easing": "ease-in-out",
         "travelPx": 0,
         "scale": null,
@@ -234,22 +263,41 @@
       },
       "liveliness": "calm",
       "budget": {
-        "fits": true,
-        "trips": []
+        "fits": false,
+        "trips": [
+          "max-duration"
+        ]
       },
-      "reducedMotion": "The words change with no fade and the dot does not breathe; in the demo the save finishes at once.",
-      "touch": "Nothing changes for touch: Save is a real button, and the status is announced politely. The breath stops after 4.4 s even if the save goes on.",
+      "reducedMotion": "The words change with no fade and the dot does not breathe (the script skips the breath and the CSS holds the dim state at full opacity); in the demo the save finishes at once.",
+      "touch": "Nothing changes for touch: Save is a real button, and \"Saving…\" and \"Saved\" are announced politely. The breath stops by 4 s even if the save goes on.",
       "layout": "stable",
       "use": {
         "js": [
-          "// The breath is CSS transitions (320 ms) the script toggles while the save runs. It ends with the save,",
-          "// and after 13 breaths (4.4 s) at most, so it never moves for more than five seconds (WCAG 2.2.2).",
+          "// One breath is two 320 ms CSS transitions (dim, then back): 680 ms, and it repeats while the save runs.",
+          "// It ends with the save and stops by 4 s at the latest (WCAG 2.2.2). Under reduced motion it does not breathe.",
+          "const still = () => { const m = document.documentElement.dataset.motion; return m === 'reduce' || (m !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches); };",
           "async function save(box, doSave) {",
+          "  if (box.dataset.state === 'saving') return; // one save at a time",
+          "  const say = box.querySelector('[data-say]'); // a polite live region; the visible words are aria-hidden",
           "  box.dataset.state = 'saving';",
-          "  let left = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 13;",
-          "  const breathe = setInterval(() => { if (left-- > 0) box.classList.toggle('is-dim'); else box.classList.remove('is-dim'); }, 340);",
-          "  try { await doSave(); box.dataset.state = 'saved'; }",
-          "  finally { clearInterval(breathe); box.classList.remove('is-dim'); }",
+          "  say.textContent = 'Saving…';",
+          "  const t0 = performance.now();",
+          "  const breathe = still() ? 0 : setInterval(() => {",
+          "    if (performance.now() - t0 < 3300) box.classList.toggle('is-dim');",
+          "    else { box.classList.remove('is-dim'); clearInterval(breathe); } // last change by about 3.7 s",
+          "  }, 340);",
+          "  try {",
+          "    await doSave();",
+          "    box.dataset.state = 'saved';",
+          "    say.textContent = 'Saved';",
+          "  } catch (err) {",
+          "    box.dataset.state = 'idle';",
+          "    say.textContent = 'Not saved';",
+          "    throw err;",
+          "  } finally {",
+          "    clearInterval(breathe);",
+          "    box.classList.remove('is-dim');",
+          "  }",
           "}"
         ]
       },
@@ -309,18 +357,30 @@
         "trips": []
       },
       "reducedMotion": "No dip and no sweep: the fill and the label jump to each value; in the demo the export finishes at once.",
-      "touch": "A tap dips it the same way (:active, no hover involved); the button keeps its width while the label changes, and it is marked aria-disabled while it works.",
+      "touch": "A tap dips it the same way (:active, no hover involved); the button keeps its width while the label changes, it is marked aria-disabled while it works (a second press does nothing), and the start and the end are announced.",
       "layout": "stable",
       "use": {
         "js": [
           "async function exportWithProgress(btn, run) {",
+          "  if (btn.getAttribute('aria-disabled') === 'true') return; // already exporting",
+          "  const say = btn.parentElement.querySelector('[data-say]'); // a polite live region beside the button",
           "  btn.setAttribute('aria-disabled', 'true');",
-          "  await run((p) => {",
-          "    btn.style.backgroundSize = `${p}% 100%`; // eased by the CSS, 240 ms a step",
-          "    btn.textContent = `Exporting… ${p}%`;",
-          "  });",
-          "  btn.textContent = 'Exported ✓';",
-          "  btn.removeAttribute('aria-disabled');",
+          "  say.textContent = 'Exporting';",
+          "  try {",
+          "    await run((p) => {",
+          "      btn.style.backgroundSize = `${p}% 100%`; // eased by the CSS, 240 ms a step",
+          "      btn.textContent = `Exporting… ${p}%`;",
+          "    });",
+          "    btn.textContent = 'Exported ✓';",
+          "    say.textContent = 'Export finished';",
+          "  } catch (err) {",
+          "    btn.style.backgroundSize = '0% 100%';",
+          "    btn.textContent = 'Export failed';",
+          "    say.textContent = 'Export failed';",
+          "    throw err;",
+          "  } finally {",
+          "    btn.removeAttribute('aria-disabled');",
+          "  }",
           "}"
         ]
       },
@@ -377,24 +437,36 @@
         "trips": []
       },
       "reducedMotion": "No line at all (the CSS hides it): the list dims with no fade while it loads and comes back when it is done; in the demo the refresh finishes at once.",
-      "touch": "Nothing changes for touch: Refresh is a real button and the panel is marked aria-busy while it loads.",
+      "touch": "Nothing changes for touch: Refresh is a real button, the panel is marked aria-busy while it loads, and a second press during a refresh does nothing.",
       "layout": "stable",
       "use": {
         "js": [
+          "const hideLine = new WeakMap(); // each panel's fade-out timer",
           "async function refresh(panel, load) {",
+          "  if (panel.getAttribute('aria-busy') === 'true') return; // one refresh at a time",
           "  const bar = panel.querySelector('.nlp-pline-bar');",
+          "  clearTimeout(hideLine.get(panel));",
+          "  bar.classList.add('is-reset'); // start empty, with no transition",
+          "  bar.classList.remove('is-on');",
+          "  bar.style.backgroundSize = '0% 100%';",
+          "  void bar.offsetWidth;",
+          "  bar.classList.remove('is-reset');",
           "  panel.classList.add('is-stale'); // dims the list; under reduced motion this is the only cue",
           "  panel.setAttribute('aria-busy', 'true');",
           "  let p = 0;",
           "  const steps = [28, 52, 68, 79, 86, 90];",
           "  const show = setTimeout(() => bar.classList.add('is-on'), 150); // fast loads show nothing",
           "  const trickle = setInterval(() => { bar.style.backgroundSize = `${steps[p] ?? 90}% 100%`; p++; }, 240);",
-          "  await load();",
-          "  clearTimeout(show); clearInterval(trickle);",
-          "  panel.classList.remove('is-stale');",
-          "  panel.setAttribute('aria-busy', 'false');",
-          "  bar.style.backgroundSize = '100% 100%';",
-          "  setTimeout(() => { bar.classList.remove('is-on'); bar.style.backgroundSize = '0% 100%'; }, 260);",
+          "  try {",
+          "    await load();",
+          "    bar.style.backgroundSize = '100% 100%'; // completes, then fades; the next refresh resets it",
+          "  } finally {",
+          "    clearTimeout(show);",
+          "    clearInterval(trickle);",
+          "    panel.classList.remove('is-stale');",
+          "    panel.setAttribute('aria-busy', 'false');",
+          "    hideLine.set(panel, setTimeout(() => bar.classList.remove('is-on'), 260));",
+          "  }",
           "}"
         ]
       },
@@ -456,15 +528,21 @@
         ]
       },
       "reducedMotion": "The dots do not hop; the answer replaces them with no fade, and in the demo it shows at once.",
-      "touch": "Nothing changes for touch: Ask is a real button. The wave runs twice (about 2 s) and stops, so it never moves for more than five seconds.",
+      "touch": "Nothing changes for touch: Ask is a real button, and the answer bubble is a polite live region, so the answer is announced. The wave runs twice (about 2 s) and stops, so it never moves for more than five seconds.",
       "layout": "stable",
       "use": {
         "js": [
+          "// The answer bubble is a polite live region; aria-busy holds the announcement until the answer is in.",
           "box.classList.add('is-thinking'); // two waves, then the dots hold still",
           "box.setAttribute('aria-busy', 'true');",
-          "text.textContent = await ask(question);",
-          "box.classList.remove('is-thinking');",
-          "box.setAttribute('aria-busy', 'false');"
+          "try {",
+          "  text.textContent = await ask(question);",
+          "} catch {",
+          "  text.textContent = 'No answer this time. Ask again?';",
+          "} finally {",
+          "  box.classList.remove('is-thinking');",
+          "  box.setAttribute('aria-busy', 'false');",
+          "}"
         ]
       },
       "demo": "demo-new-loading-hop-dots",
@@ -512,8 +590,7 @@
         "properties": [
           "transform",
           "stroke-dasharray",
-          "stroke-dashoffset",
-          "opacity"
+          "stroke-dashoffset"
         ]
       },
       "liveliness": "lively",
@@ -527,13 +604,28 @@
         ]
       },
       "reducedMotion": "No spin and no drawing: the ring and the tick appear complete; in the demo the payment goes through at once.",
-      "touch": "Nothing changes for touch: Send payment is a real button, and the result is announced. The arc spins six turns at most (4.8 s), then holds still.",
+      "touch": "Nothing changes for touch: Send payment is a real button, and \"Sending…\" and the result are announced in a polite live region. The arc spins six turns at most (4.8 s), then holds still.",
       "layout": "stable",
       "use": {
         "js": [
+          "const say = box.querySelector('.nlp-orbit-say'); // a polite live region",
+          "if (box.dataset.state === 'done') { // back to the start with no transition, so the ring does not un-close",
+          "  box.classList.add('is-reset');",
+          "  box.dataset.state = 'idle';",
+          "  void box.offsetWidth;",
+          "  box.classList.remove('is-reset');",
+          "}",
           "box.dataset.state = 'busy';",
-          "await sendPayment();",
-          "box.dataset.state = 'done'; // the arc closes and the tick draws"
+          "say.textContent = 'Sending…';",
+          "try {",
+          "  await sendPayment();",
+          "  box.dataset.state = 'done'; // the arc closes and the tick draws",
+          "  say.textContent = 'Payment sent.';",
+          "} catch (err) {",
+          "  box.dataset.state = 'idle';",
+          "  say.textContent = 'The payment did not go through.';",
+          "  throw err;",
+          "}"
         ]
       },
       "demo": "demo-new-loading-spinner-tick",
@@ -591,15 +683,17 @@
         "trips": []
       },
       "reducedMotion": "Lines and dots appear complete with no drawing; in the demo every step finishes at once.",
-      "touch": "Nothing changes for touch: Publish is a real button, the current step is aria-current and each step is announced.",
+      "touch": "Nothing changes for touch: Publish is a real button, the current step is aria-current and each step is announced in a polite live region.",
       "layout": "stable",
       "use": {
         "js": [
           "// For each step: data-reached draws the line to it (scaleX 0 to 1), data-done fills its dot.",
-          "function markStep(steps, i, done) {",
+          "// `say` is a polite live region: <span class=\"visually-hidden\" aria-live=\"polite\"></span>.",
+          "function markStep(steps, i, done, say) {",
           "  steps[i].dataset.reached = '';",
           "  steps.forEach((s, j) => (j === i ? s.setAttribute('aria-current', 'step') : s.removeAttribute('aria-current')));",
           "  if (done) steps[i].dataset.done = '';",
+          "  say.textContent = `Step ${i + 1} of ${steps.length}: ${steps[i].textContent.trim()}${done ? ', done' : ''}`;",
           "}"
         ]
       },
@@ -649,8 +743,8 @@
         "easing": "linear",
         "travelPx": 0,
         "scale": [
-          1,
-          1.04
+          0.996,
+          1.044
         ],
         "properties": [
           "background-size",
@@ -670,6 +764,12 @@
           "function setInk(word, p) {",
           "  word.querySelector('.nlp-ink-fill').style.backgroundSize = `${p}% 100%`;",
           "  word.setAttribute('aria-valuenow', String(p));",
+          "  if (p !== 100) return;",
+          "  const box = word.closest('.nlp-ink'); // once the fill lands, a small pop (the CSS skips it under reduced motion)",
+          "  setTimeout(() => {",
+          "    box.classList.add('is-full');",
+          "    setTimeout(() => box.classList.remove('is-full'), 180);",
+          "  }, 240);",
           "}"
         ]
       },

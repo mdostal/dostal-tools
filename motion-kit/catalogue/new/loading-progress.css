@@ -1,6 +1,6 @@
 /* Loading and progress options made for the catalogue (story motion-catalogue-new-b1). MIT.
-   Nothing here moves at rest: each loader starts when a person starts a load and has ended within
-   five seconds (WCAG 2.2.2). Colours come from currentColor, so each one sits on a light or dark surface. */
+   Nothing here moves at rest: every demo is started by a person, and every loader is finite: whatever starts
+   it, its motion has ended within five seconds (WCAG 2.2.2). Colours come from currentColor, so each one sits on a light or dark surface. */
 
 /* @option new-loading-stepped-bar */
 .nlp-meter {
@@ -267,20 +267,30 @@ html[data-motion="reduce"] .nlp-sheen[data-state="loading"] .nlp-sheen-bones .nl
 .nlp-breath[data-state="saved"] .nlp-breath-dot {
   background-color: currentColor;
 }
-/* The breath: the script toggles .is-dim every 340 ms while a save runs, and stops when it ends. */
+/* The breath: the script toggles .is-dim every 340 ms while a save runs, and stops when it ends (by 4 s). */
 .nlp-breath.is-dim .nlp-breath-dot,
 .nlp-breath.is-dim .nlp-breath-saving {
   opacity: 0.35;
 }
+/* Reduced motion: no fades, and a dim state left on (or set by a script that skips the check) holds at full
+   opacity, so it can never blink. */
 @media (prefers-reduced-motion: reduce) {
   .nlp-breath-dot,
   .nlp-breath-words > span {
     transition: none;
   }
+  .nlp-breath.is-dim .nlp-breath-dot,
+  .nlp-breath[data-state="saving"].is-dim .nlp-breath-saving {
+    opacity: 1;
+  }
 }
 html[data-motion="reduce"] .nlp-breath-dot,
 html[data-motion="reduce"] .nlp-breath-words > span {
   transition: none;
+}
+html[data-motion="reduce"] .nlp-breath.is-dim .nlp-breath-dot,
+html[data-motion="reduce"] .nlp-breath[data-state="saving"].is-dim .nlp-breath-saving {
+  opacity: 1;
 }
 
 /* @option new-loading-button-progress */
