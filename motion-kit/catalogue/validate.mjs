@@ -4,7 +4,8 @@
 //   node catalogue/validate.mjs [--min-per-kind N] [--kinds a,b,c] [--source DIR]
 //
 // Reads every <tier>/<kind>.json (+ <kind>.css, <kind>.js) under the source directory (default: this
-// folder), and every history-*.json beside them, and prints each problem as "<file>: option "<id>": <what>".
+// folder), and every history-*.json in it and in each tier folder, and prints each problem as
+// "<file>: option "<id>": <what>". A lane's handoff-*.json and *.md notes beside them are not read.
 // Exit code 0 when the sources are good, 1 when not. The format is in README.md.
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -198,15 +199,22 @@ function scan(css, budget, resolveValue) {
 }
 
 /**
- * Every way `css` breaks the budget, as { rule, line, what }. It runs Ariadne's guard twice: on the CSS as
- * written (what Ariadne sees) and with var() resolved from the CSS's own :root tokens (what the browser
- * sees), and keeps both, so a label true here is true in Ariadne too.
+ * What Ariadne's guard (motionBudget in test/ui-motion-guard.test.ts, no preferences) finds in `css` alone,
+ * as written, as { rule, line, what }. This is the guard a label is held to.
+ */
+export function guardFindings(css, budget = loadBudget()) {
+  return scan(css, budget, (v) => v);
+}
+
+/**
+ * Every way `css` breaks the budget, as { rule, line, what }: the guard on the CSS as written (what Ariadne
+ * sees) and again with var() resolved from the CSS's own :root tokens (what the browser sees).
  */
 export function budgetFindings(css, budget = loadBudget()) {
   const tokens = rootTokens(css);
   const seen = new Set();
   const out = [];
-  for (const f of [...scan(css, budget, (v) => v), ...scan(css, budget, (v) => resolveVars(v, tokens))]) {
+  for (const f of [...guardFindings(css, budget), ...scan(css, budget, (v) => resolveVars(v, tokens))]) {
     const key = `${f.rule}|${f.line}|${f.what}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -214,6 +222,12 @@ export function budgetFindings(css, budget = loadBudget()) {
   }
   return out;
 }
+
+/**
+ * Spec properties that are motion a script drives and CSS cannot show: a smooth scroll (scrollBy or
+ * scrollTo with behavior 'smooth') and a View Transition. Either breaks no-view-transitions.
+ */
+export const SCRIPT_MOTION = { 'scroll-position': 'no-view-transitions', 'view-transition': 'no-view-transitions' };
 
 /** The rule ids an option's declared spec breaks. */
 export function specTrips(spec, budget = loadBudget()) {
@@ -225,7 +239,32 @@ export function specTrips(spec, budget = loadBudget()) {
   if (Array.isArray(spec.scale) && (spec.scale[0] < min || spec.scale[1] > max)) trips.add('scale-range');
   const allowed = new Set(lim('properties').allowed);
   if (Array.isArray(spec.properties) && spec.properties.some((p) => !allowed.has(p))) trips.add('properties');
+  for (const p of Array.isArray(spec.properties) ? spec.properties : []) if (SCRIPT_MOTION[p]) trips.add(SCRIPT_MOTION[p]);
   return trips;
+}
+
+/**
+ * Whether an option's budget label is true (owner decision, 2026-12-28): every rule Ariadne's guard finds in
+ * its CSS is in budget.trips, every rule its spec breaks is in budget.trips (motion a script drives, which the
+ * CSS cannot show), and budget.trips names nothing else. Its CSS is judged alone, as written: there is no
+ * shared stylesheet, so an option without its own reduced-motion block trips reduced-motion. A break that
+ * shows only once its own :root tokens are filled in must be in its spec. Returns the problems as strings.
+ */
+export function labelProblems(o, budget = loadBudget()) {
+  const out = [];
+  const trips = new Set(o.budget.trips);
+  const css = o.use?.css ?? '';
+  const guard = new Map();
+  for (const f of guardFindings(css, budget)) if (!guard.has(f.rule)) guard.set(f.rule, f);
+  const spec = o.spec && typeof o.spec === 'object' ? specTrips(o.spec, budget) : new Set();
+  for (const [rule, f] of guard) if (!trips.has(rule)) out.push(`budget.trips leaves out "${rule}", which Ariadne's guard finds in its CSS (line ${f.line}: ${f.what})`);
+  for (const rule of spec) if (!trips.has(rule) && !guard.has(rule)) out.push(`budget.trips leaves out "${rule}", which its spec breaks`);
+  for (const rule of trips) if (budget.ids.has(rule) && !guard.has(rule) && !spec.has(rule)) out.push(`budget.trips names "${rule}", which neither Ariadne's guard finds in its CSS nor its spec breaks`);
+  const tokens = rootTokens(css);
+  const hidden = new Map();
+  for (const f of scan(css, budget, (v) => resolveVars(v, tokens))) if (!guard.has(f.rule) && !spec.has(f.rule) && !hidden.has(f.rule)) hidden.set(f.rule, f);
+  for (const [rule, f] of hidden) out.push(`its CSS breaks "${rule}" once its :root tokens are filled in (line ${f.line}: ${f.what}); say so in its spec`);
+  return out;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -248,6 +287,10 @@ export function splitBlocks(text, file) {
 
 const joinLines = (v) => (Array.isArray(v) ? v.join('\n') : v);
 const FILE_RE = /^(.+)\.(json|css|js)$/;
+/** Files a lane keeps beside its sources that are not a kind: history (read by loadHistory) and handoff notes. */
+const LANE_FILE_RE = /^(?:history|handoff)-.+\.json$/;
+const HISTORY_RE = /^history-.+\.json$/;
+const privateName = (p) => p.source.replace(/\\/g, '');
 
 /**
  * Read the option sources under `dir`: <tier>/<kind>.json with <kind>.css (an "@option <id>" block per
@@ -264,9 +307,13 @@ export async function loadSources(dir = HERE) {
     const names = readdirSync(tdir).sort();
     for (const name of names) {
       const m = name.match(FILE_RE);
-      if (!m) continue;
+      if (!m || LANE_FILE_RE.test(name)) continue;
       const kind = m[1];
       const rel = relative(dir, join(tdir, name));
+      if (m[2] !== 'json' && KIND_IDS.has(kind)) {
+        const text = readFileSync(join(tdir, name), 'utf8');
+        for (const p of PRIVATE) if (p.test(text)) errors.push(`${rel}: names ${privateName(p)}: the private transitions are merged at runtime, never written here (D24)`);
+      }
       if (!KIND_IDS.has(kind)) {
         errors.push(`${rel}: "${kind}" is not a kind (${[...KIND_IDS].join(', ')})`);
         continue;
@@ -372,7 +419,8 @@ export function classesOf(prelude) {
 
 /**
  * Check loaded options against the format and the budget. `minPerKind` counts options by their own kind
- * (not alsoFits) for each kind in `kinds` (default: every kind). Returns a list of problems.
+ * (not alsoFits) for each kind in `kinds` (default: the core kinds; extra kinds have no minimum). Returns a
+ * list of problems.
  */
 export function validateOptions(options, budget = loadBudget(), { minPerKind = 0, kinds = null } = {}) {
   const errors = [];
@@ -436,11 +484,7 @@ export function validateOptions(options, budget = loadBudget(), { minPerKind = 0
         for (const t of b.trips) if (!budget.ids.has(t)) bad(`budget.trips "${t}" is not a rule in budget.json (${[...budget.ids].join(', ')})`);
         if (new Set(b.trips).size !== b.trips.length) bad('budget.trips names a rule twice');
         if (b.fits !== (b.trips.length === 0)) bad('budget.fits must be true exactly when budget.trips is empty');
-        const trips = new Set(b.trips);
-        if (o.spec && typeof o.spec === 'object') for (const t of specTrips(o.spec, budget)) if (!trips.has(t)) bad(`budget.trips leaves out "${t}", which its spec breaks`);
-        const missed = new Map();
-        for (const f of budgetFindings(o.use?.css ?? '', budget)) if (!trips.has(f.rule) && !missed.has(f.rule)) missed.set(f.rule, f);
-        for (const [rule, f] of missed) bad(`budget.trips leaves out "${rule}", which its CSS breaks (line ${f.line}: ${f.what})`);
+        for (const p of labelProblems(o, budget)) bad(p);
       }
     }
     if (o.use !== undefined) {
@@ -469,7 +513,7 @@ export function validateOptions(options, budget = loadBudget(), { minPerKind = 0
       });
     }
     const text = JSON.stringify({ ...o, _file: undefined });
-    for (const p of PRIVATE) if (p.test(text)) bad(`names ${p.source.replace(/\\/g, '')}: the private transitions are merged at runtime, never written here (D24)`);
+    for (const p of PRIVATE) if (p.test(text)) bad(`names ${privateName(p)}: the private transitions are merged at runtime, never written here (D24)`);
   }
 
   // Options share one page: a class belongs to one option unless every rule styling it is the same in
@@ -504,7 +548,7 @@ export function validateOptions(options, budget = loadBudget(), { minPerKind = 0
     }
   }
 
-  const want = kinds ?? KINDS.map((k) => k.id);
+  const want = kinds ?? KINDS.filter((k) => k.core).map((k) => k.id);
   for (const k of want) {
     if (!KIND_IDS.has(k)) {
       errors.push(`--kinds: "${k}" is not a kind`);
@@ -516,10 +560,18 @@ export function validateOptions(options, budget = loadBudget(), { minPerKind = 0
   return errors;
 }
 
-/** Read every history-*.json in `dir`: { "<option id>": [history entry, ...] }. */
+/**
+ * Read every history-*.json in `dir` and in each tier folder under it (seed/, harvest/, new/), each
+ * { "<option id>": [history entry, ...] }. Files are named by their path from `dir` ("harvest/history-a.json").
+ */
 export function loadHistory(dir = HERE) {
   const errors = [];
-  const files = existsSync(dir) ? readdirSync(dir).filter((n) => /^history-.+\.json$/.test(n)).sort() : [];
+  const files = [];
+  for (const sub of ['', ...TIERS]) {
+    const d = join(dir, sub);
+    if (!existsSync(d)) continue;
+    for (const n of readdirSync(d).filter((x) => HISTORY_RE.test(x)).sort()) files.push(sub ? `${sub}/${n}` : n);
+  }
   const entries = [];
   for (const n of files) {
     let doc;

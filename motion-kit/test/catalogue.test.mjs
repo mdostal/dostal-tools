@@ -3,13 +3,14 @@
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import {
-  KINDS, KIT, SOURCE_DIR, budgetFindings, classesOf, cssRules, decls, loadBudget, loadSources, validateCatalogue,
+  KINDS, KIT, SOURCE_DIR, budgetFindings, classesOf, cssRules, decls, guardFindings, labelProblems, loadBudget, loadSources, specTrips,
+  validateCatalogue,
 } from '../catalogue/validate.mjs';
 import { build } from '../catalogue/build.mjs';
 
@@ -46,6 +47,46 @@ function source(root, tier, kind, options, css = options.map((o) => fitCss(o.id)
   mkdirSync(join(root, tier), { recursive: true });
   writeFileSync(join(root, tier, `${kind}.json`), JSON.stringify({ options }, null, 2));
   if (css) writeFileSync(join(root, tier, `${kind}.css`), css);
+}
+
+/** Distinctive colours of Ariadne's brand system (.pHive/brand/brand-system.yaml: primary, primary_soft,
+ * secondary, brass, brass_text; light and dark). None may appear in a built file. */
+const SITE_COLOURS = ['#932c66', '#e48dbf', '#f5e2ec', '#2d1c27', '#3c665f', '#6fa89d', '#a8783a', '#c99a5c', '#7d5622'];
+
+/**
+ * The seed's coverage of the kit: each function motion-kit.js exports for a piece is in exactly one seed
+ * option's use.js, and each class-only piece in exactly one seed option's CSS, filed as the story says.
+ * Only the seed tier counts: a harvest or new option may call the same function.
+ */
+function seedPieceProblems(options) {
+  const seed = options.filter((o) => o._tier === 'seed');
+  const problems = [];
+  const kit = readFileSync(join(KIT, 'motion-kit.js'), 'utf8');
+  const exported = [...kit.matchAll(/^export (?:async )?function (\w+)/gm)].map((m) => m[1]);
+  const HELPERS = ['reducedMotion', 'whenVisible']; // used by pieces, not pieces themselves
+  const KIND_OF = {
+    themeWipe: 'theme-switch', odometer: 'counters', textDecode: 'text-effects', checkmark: 'form-feedback', drawCheck: 'form-feedback',
+    toastStack: 'toasts-notices', dragLift: 'rows-lists', swipeActions: 'rows-lists', deleteCollapse: 'rows-lists', avatarFan: 'avatars-groups',
+    carouselDepth: 'carousels', imageViewer: 'images-viewer', titleMorph: 'page-changes', navProgress: 'page-changes',
+  };
+  const pieces = exported.filter((f) => !HELPERS.includes(f));
+  if (pieces.slice().sort().join() !== Object.keys(KIND_OF).sort().join()) problems.push(`the story's pieces are ${Object.keys(KIND_OF).sort()}, motion-kit.js exports ${pieces.sort()}`);
+  const filed = (o, kind) => [o.kind, ...(o.alsoFits ?? [])].includes(kind);
+  for (const f of pieces) {
+    const users = seed.filter((o) => new RegExp(`\\b${f}\\b`).test(o.use?.js ?? ''));
+    if (users.length !== 1) problems.push(`${f} is in ${users.map((o) => o.id).join(', ') || 'no seed option'}`);
+    else if (!filed(users[0], KIND_OF[f])) problems.push(`${f} is filed under ${users[0].kind}, not ${KIND_OF[f]}`);
+  }
+  // The pieces that are classes only: each in exactly one seed option's CSS.
+  const CLASS_OF = { 'mk-bounce': 'solid-buttons', 'mk-press': 'solid-buttons', 'mk-sweep': 'outline-buttons', 'mk-thread-edge': 'cards', 'mk-door': 'thumbnails', 'mk-peek': 'thumbnails', 'mk-link-thread': 'text-links' };
+  for (const [cls, kind] of Object.entries(CLASS_OF)) {
+    const users = seed.filter((o) => cssRules(o.use?.css ?? '').some((r) => classesOf(r.prelude).has(cls)));
+    if (users.length !== 1) problems.push(`.${cls} is in ${users.map((o) => o.id).join(', ') || 'no seed option'}`);
+    else if (!filed(users[0], kind)) problems.push(`.${cls} is filed under ${users[0].kind}, not ${kind}`);
+  }
+  const underline = seed.find((o) => o.id === 'kit-thread-underline');
+  if (JSON.stringify(underline?.alsoFits) !== '["outline-buttons"]') problems.push('kit-thread-underline also fits outline-buttons');
+  return { problems, count: { functions: pieces.length, classes: Object.keys(CLASS_OF).length } };
 }
 
 describe('budget.json', () => {
@@ -157,13 +198,40 @@ describe('validate', () => {
     assert.ok((await validateCatalogue(fits)).errors.some((e) => e.includes('budget.fits must be true exactly when budget.trips is empty')));
   });
 
+  test('a label is true when trips is exactly what Ariadne\'s guard finds in its CSS plus what its spec breaks (owner, 2026-12-28)', () => {
+    const css = (id, more = '') => `.t-${id} { transition: opacity 120ms ease-out; }\n@media (prefers-reduced-motion: reduce) { .t-${id} { transition: none; } }\n${more}`;
+    const opt = (id, trips, spec = {}, more = '') => ({ ...option(id, 'cards', { spec: { ...option(id).spec, ...spec }, budget: { fits: !trips.length, trips } }), use: { css: css(id, more) } });
+    assert.deepEqual(labelProblems(opt('l-fit', []), budget), []);
+    // The guard over the CSS alone, as written.
+    assert.deepEqual(labelProblems(opt('l-css', ['max-travel'], {}, '@media (hover: hover) { .t-l-css:hover { transform: translateY(-8px); } }'), budget), []);
+    assert.match(labelProblems(opt('l-css2', [], {}, '@media (hover: hover) { .t-l-css2:hover { transform: translateY(-8px); } }'), budget).join(), /leaves out "max-travel", which Ariadne's guard finds in its CSS \(line 3/);
+    // A rule from the spec: motion a script drives, which the CSS cannot show.
+    assert.deepEqual(labelProblems(opt('l-spec', ['max-duration'], { durationMs: 520 }), budget), []);
+    assert.match(labelProblems(opt('l-spec2', [], { durationMs: 520 }), budget).join(), /leaves out "max-duration", which its spec breaks/);
+    // Nothing else: a trip neither the guard nor the spec explains is a false label.
+    assert.deepEqual(labelProblems(opt('l-extra', ['max-duration']), budget), ['budget.trips names "max-duration", which neither Ariadne\'s guard finds in its CSS nor its spec breaks']);
+    // A smooth scroll or a View Transition a script runs: spec.properties names scroll-position or view-transition.
+    assert.deepEqual([...specTrips({ durationMs: 0, travelPx: 0, scale: null, properties: ['transform', 'scroll-position'] }, budget)].sort(), ['no-view-transitions', 'properties']);
+    assert.deepEqual(labelProblems(opt('l-scroll', ['no-view-transitions', 'properties'], { properties: ['opacity', 'scroll-position'] }), budget), []);
+    // Each option's CSS is judged alone: no reduced-motion block of its own trips reduced-motion.
+    const bare = { ...opt('l-bare', []), use: { css: '.t-l-bare { transition: opacity 120ms; }' } };
+    assert.match(labelProblems(bare, budget).join(), /leaves out "reduced-motion"/);
+    assert.deepEqual(guardFindings('', budget).map((f) => f.rule), ['reduced-motion'], 'an option with no CSS has no reduced-motion block');
+    // A break hidden in a :root token must be in the spec (the guard reads the CSS as written).
+    const token = { ...opt('l-token', []), use: { css: `:root { --slow: 520ms; }\n.t-l-token { transition: opacity var(--slow); }\n@media (prefers-reduced-motion: reduce) { .t-l-token { transition: none; } }` } };
+    assert.match(labelProblems(token, budget).join(), /breaks "max-duration" once its :root tokens are filled in .*say so in its spec/);
+    assert.deepEqual(labelProblems({ ...token, spec: { ...token.spec, durationMs: 520 }, budget: { fits: false, trips: ['max-duration'] } }, budget), []);
+  });
+
   test('--min-per-kind counts each kind in --kinds; the default 0 passes', async () => {
     const root = dir('min');
     source(root, 'new', 'cards', [option('g-one')]);
     await run(process.execPath, [VALIDATE, '--source', root]);
     await assert.rejects(run(process.execPath, [VALIDATE, '--source', root, '--min-per-kind', '2', '--kinds', 'cards']), (e) => e.code === 1 && /kind "cards" has 1 option\(s\), fewer than --min-per-kind 2/.test(e.stderr));
     await run(process.execPath, [VALIDATE, '--source', root, '--min-per-kind', '1', '--kinds', 'cards']);
-    await assert.rejects(run(process.execPath, [VALIDATE, '--source', root, '--min-per-kind', '1']), (e) => /kind "search" has 0 option/.test(e.stderr));
+    // By default only the core kinds have a minimum; the extra kinds have none.
+    await assert.rejects(run(process.execPath, [VALIDATE, '--source', root, '--min-per-kind', '1']), (e) => /kind "scroll-reveals" has 0 option/.test(e.stderr) && !/kind "search"/.test(e.stderr) && !/kind "cards"/.test(e.stderr));
+    await run(process.execPath, [VALIDATE, '--source', root, '--min-per-kind', '1', '--kinds', 'cards']);
     await assert.rejects(run(process.execPath, [VALIDATE, '--source', root, '--kinds', 'cardz']), (e) => /"cardz" is not a kind/.test(e.stderr));
   });
 
@@ -176,6 +244,9 @@ describe('validate', () => {
       option('h-four', 'cards', { use: { js: "import { reelWipe } from '@dostal/motion-transitions';" } }),
     ]);
     writeFileSync(join(root, 'new', 'sliders.json'), '{ "options": [] }');
+    // The private name in a kind's demo module or stylesheet (outside any option block) fails too.
+    writeFileSync(join(root, 'new', 'cards.js'), "// adapted from @dostal/motion-transitions\nexport default {};\n");
+    writeFileSync(join(root, 'new', 'cards.css'), `/* from dostal-tools-internal */\n${['h-one', 'h-two', 'h-three', 'h-four'].map(fitCss).join('\n')}`);
     const { errors } = await validateCatalogue(root);
     const has = (re) => assert.ok(errors.some((e) => re.test(e)), `${re} in ${errors.join(' | ')}`);
     has(/option "h-one": field "rating" is not in the format/);
@@ -184,6 +255,8 @@ describe('validate', () => {
     has(/option "h-three": alsoFits "nope" is not a kind/);
     has(/option "h-four": names @dostal\/motion-transitions/);
     has(/new\/sliders\.json: "sliders" is not a kind/);
+    has(/^new\/cards\.js: names @dostal\/motion-transitions/);
+    has(/^new\/cards\.css: names dostal-tools-internal/);
   });
 
   test('two options cannot style the same class differently, or set a :root token to two values', async () => {
@@ -227,6 +300,21 @@ describe('build', () => {
     assert.ok(bad.errors.some((e) => e === 'history-z.json: "no-such-option" is not an option id in the catalogue'), bad.errors.join(' | '));
   });
 
+  test('history-*.json in a tier folder is read too; handoff-*.json and *.md notes beside it are not', async () => {
+    const root = dir('lane-history');
+    source(root, 'harvest', 'cards', [option('h-site-one'), option('h-site-two')]);
+    writeFileSync(join(root, 'harvest', 'history-x.json'), JSON.stringify({ 'h-site-one': [{ site: 'audit', date: '2026-12-28', offeredAs: 'B', picked: true, pickedBy: 'owner' }] }));
+    writeFileSync(join(root, 'harvest', 'handoff-x.json'), JSON.stringify({ lane: 'harvest-a', notes: 'not a kind and not history' }));
+    writeFileSync(join(root, 'harvest', 'report-x.md'), '# What the lane did\n');
+    writeFileSync(join(root, 'history-root.json'), JSON.stringify({ 'h-site-one': [{ site: 'tools hub', date: '2026-12-22', offeredAs: 'A', picked: false }] }));
+    const { errors, catalogue } = await build({ out: join(scratch, 'lane-history-out'), source: root });
+    assert.deepEqual(errors, []);
+    assert.deepEqual(catalogue.options.find((o) => o.id === 'h-site-one').history.map((h) => h.site), ['tools hub', 'audit']);
+    writeFileSync(join(root, 'harvest', 'history-y.json'), JSON.stringify({ nope: [{ site: 'x', date: '2026-12-28', offeredAs: 'A', picked: false }] }));
+    const bad = await build({ out: join(scratch, 'lane-history-bad'), source: root });
+    assert.deepEqual(bad.errors, ['harvest/history-y.json: "nope" is not an option id in the catalogue']);
+  });
+
   test('a history entry with a note, a rating or a person for pickedBy fails: those stay private', async () => {
     const root = dir('history-private');
     source(root, 'new', 'cards', [option('k-one')]);
@@ -265,41 +353,51 @@ describe('the seed', () => {
     }
   });
 
-  test('every function motion-kit.js exports for a piece is in exactly one option\'s use, filed where the story puts it', async () => {
-    const { catalogue } = await ensure();
-    const kit = readFileSync(join(KIT, 'motion-kit.js'), 'utf8');
-    const exported = [...kit.matchAll(/^export (?:async )?function (\w+)/gm)].map((m) => m[1]);
-    const HELPERS = ['reducedMotion', 'whenVisible']; // used by pieces, not pieces themselves
-    const KIND_OF = {
-      themeWipe: 'theme-switch', odometer: 'counters', textDecode: 'text-effects', checkmark: 'form-feedback', drawCheck: 'form-feedback',
-      toastStack: 'toasts-notices', dragLift: 'rows-lists', swipeActions: 'rows-lists', deleteCollapse: 'rows-lists', avatarFan: 'avatars-groups',
-      carouselDepth: 'carousels', imageViewer: 'images-viewer', titleMorph: 'page-changes', navProgress: 'page-changes',
-    };
-    const pieces = exported.filter((f) => !HELPERS.includes(f));
-    assert.deepEqual(pieces.sort(), Object.keys(KIND_OF).sort(), 'the story names every exported piece');
-    for (const f of pieces) {
-      const users = catalogue.options.filter((o) => new RegExp(`\\b${f}\\b`).test(o.use.js ?? ''));
-      assert.equal(users.length, 1, `${f} is in ${users.map((o) => o.id).join(', ') || 'no option'}`);
-      assert.ok([users[0].kind, ...users[0].alsoFits].includes(KIND_OF[f]), `${f} is filed under ${KIND_OF[f]}`);
-    }
-    // The pieces that are classes only: each in exactly one option's CSS.
-    const CLASS_OF = { 'mk-bounce': 'solid-buttons', 'mk-press': 'solid-buttons', 'mk-sweep': 'outline-buttons', 'mk-thread-edge': 'cards', 'mk-door': 'thumbnails', 'mk-peek': 'thumbnails', 'mk-link-thread': 'text-links' };
-    for (const [cls, kind] of Object.entries(CLASS_OF)) {
-      const users = catalogue.options.filter((o) => cssRules(o.use.css).some((r) => classesOf(r.prelude).has(cls)));
-      assert.equal(users.length, 1, `.${cls} is in ${users.map((o) => o.id).join(', ') || 'no option'}`);
-      assert.ok([users[0].kind, ...users[0].alsoFits].includes(kind), `.${cls} is filed under ${kind}`);
-    }
-    const alsoFits = Object.fromEntries(catalogue.options.filter((o) => o.alsoFits.length).map((o) => [o.id, o.alsoFits]));
-    assert.deepEqual(alsoFits['kit-thread-underline'], ['outline-buttons']);
-    console.log(`# motion.catalogue.seeded_exports = ${pieces.length + Object.keys(CLASS_OF).length} (${pieces.length} functions, ${Object.keys(CLASS_OF).length} class-only pieces) in ${catalogue.options.length} options`);
+  test('every function motion-kit.js exports for a piece is in exactly one seed option\'s use, filed where the story puts it', async () => {
+    const { options } = await loadSources(SOURCE_DIR);
+    const { problems, count } = seedPieceProblems(options);
+    assert.deepEqual(problems, []);
+    console.log(`# motion.catalogue.seeded_exports = ${count.functions + count.classes} (${count.functions} functions, ${count.classes} class-only pieces) in ${options.filter((o) => o._tier === 'seed').length} seed options`);
   });
 
-  test('has no entry for the private @dostal/motion-transitions transitions, and no brand colour of the kit\'s demo', async () => {
+  test('the seed has no entry for the private @dostal/motion-transitions transitions, and no history of its own', async () => {
     const { catalogue } = await ensure();
-    const text = JSON.stringify(catalogue);
-    assert.doesNotMatch(text, /motion-transitions|dostal-tools-internal/i);
-    assert.doesNotMatch(text, /#932c66/i);
-    assert.ok(catalogue.options.every((o) => o.history.length === 0), 'the seed carries no history; harvest adds it');
+    assert.doesNotMatch(JSON.stringify(catalogue), /motion-transitions|dostal-tools-internal/i);
+    const { options } = await loadSources(SOURCE_DIR);
+    const seed = options.filter((o) => o._tier === 'seed');
+    assert.ok(seed.length >= 20);
+    assert.deepEqual(seed.filter((o) => o.history !== undefined).map((o) => o.id), [], 'seed/*.json carries no history; history-*.json files add it');
+  });
+
+  test('no built file carries a site colour (Ariadne\'s brand system), the demo pictures included', async () => {
+    await ensure();
+    const files = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? files(join(d, f)) : [join(d, f)]));
+    const built = files(seedOut);
+    for (const f of ['catalogue.json', 'catalogue.html', 'catalogue-next.html', 'options.css', 'motion-kit.js', 'demo/tower.svg', 'demo/harbour.svg']) assert.ok(built.includes(join(seedOut, f)), f);
+    const site = new RegExp(SITE_COLOURS.join('|'), 'i');
+    for (const f of built) assert.doesNotMatch(readFileSync(f, 'utf8'), site, f.slice(seedOut.length + 1));
+    // The planted case: the kit demo's own tower picture has Ariadne's thread colour, so the catalogue keeps a neutral copy.
+    assert.match(readFileSync(join(KIT, 'demo', 'tower.svg'), 'utf8'), site);
+  });
+
+  test('later lanes may reuse a kit function in a new option and name a seed option in history-*.json (seed checks look at the seed only)', async () => {
+    const root = dir('lanes');
+    cpSync(SOURCE_DIR, root, { recursive: true, filter: (s) => !/\.(mjs|md)$/.test(s) && !s.includes(`${join(SOURCE_DIR, 'specs')}`) });
+    const toast = option('new-toast-top', 'toasts-notices', {
+      name: 'Toasts from the top', use: { js: "import { toastStack } from './motion-kit.js';\nconst toasts = toastStack(document.querySelector('#toasts'), { from: 'top' });" },
+    });
+    source(root, 'new', 'toasts-notices', [toast], fitCss('new-toast-top'));
+    writeFileSync(join(root, 'new', 'toasts-notices.js'), "export default { 'new-toast-top': { setup(stage, kit) { return { play() {} }; } } };\n");
+    mkdirSync(join(root, 'harvest'), { recursive: true });
+    writeFileSync(join(root, 'harvest', 'history-tools.json'), JSON.stringify({ 'kit-toast-stack': [{ site: 'tools hub', date: '2026-12-28', offeredAs: 'C', picked: true, pickedBy: 'owner' }] }));
+    writeFileSync(join(root, 'harvest', 'handoff-tools.json'), JSON.stringify({ lane: 'harvest-a' }));
+    const { errors, catalogue } = await build({ out: join(scratch, 'lanes-out'), source: root });
+    assert.deepEqual(errors, []);
+    assert.equal(catalogue.options.find((o) => o.id === 'kit-toast-stack').history.length, 1);
+    assert.equal(catalogue.options.filter((o) => /\btoastStack\b/.test(o.use.js ?? '')).length, 2, 'two options use toastStack');
+    const { options } = await loadSources(root);
+    assert.deepEqual(seedPieceProblems(options).problems, []);
+    assert.deepEqual(options.filter((o) => o._tier === 'seed' && o.history !== undefined), []);
   });
 
   test('its CSS is the kit\'s CSS: a rule motion-kit.css also styles has the same declarations', async () => {

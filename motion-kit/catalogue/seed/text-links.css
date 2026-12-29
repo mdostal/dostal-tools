@@ -15,11 +15,19 @@
     box-decoration-break: clone;
     transition: background-size 220ms var(--mk-ease-out);
   }
-  /* :focus-visible is the keyboard twin, added in the catalogue. */
-  .mk-link-thread:hover,
-  .mk-link-thread:focus-visible {
+  .mk-link-thread:hover {
     background-size: 100% 2px, 100% 1px;
   }
+}
+/* The keyboard twin, added in the catalogue. It sits outside (hover: hover) so a keyboard on a touch
+   screen sees it too: the thread is drawn in full under the focused link. */
+.mk-link-thread:focus-visible {
+  text-decoration: none;
+  background:
+    linear-gradient(var(--mk-thread, currentColor), var(--mk-thread, currentColor)) 0 100% / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 @media (prefers-reduced-motion: reduce) {
   .mk-link-thread {

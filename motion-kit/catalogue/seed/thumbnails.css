@@ -80,12 +80,16 @@ html[data-motion="reduce"] .mk-door:hover {
     object-position: top;
     transition: object-position 500ms var(--mk-ease-out);
   }
-  /* :focus-visible is the keyboard twin, added in the catalogue. */
-  .mk-peek:hover img,
-  .mk-peek:focus-visible img {
+  .mk-peek:hover img {
     object-position: bottom;
     transition: object-position var(--mk-peek-duration, 2.2s) ease-in-out 150ms;
   }
+}
+/* The keyboard twin, added in the catalogue. It sits outside (hover: hover) so a keyboard on a touch
+   screen sees it too. */
+.mk-peek:focus-visible img {
+  object-position: bottom;
+  transition: object-position var(--mk-peek-duration, 2.2s) ease-in-out 150ms;
 }
 @media (prefers-reduced-motion: reduce) {
   .mk-peek img {

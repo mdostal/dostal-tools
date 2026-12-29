@@ -6,7 +6,7 @@
       "name": "Carousel depth",
       "sees": "A scroll-snapping row of cards where the centred card is sharp and the ones beside it shrink, fade and blur as they move away.",
       "trigger": ["scroll", "press"],
-      "spec": { "durationMs": 0, "easing": "linear", "travelPx": 0, "scale": [0.76, 1], "properties": ["transform", "opacity", "filter"] },
+      "spec": { "durationMs": 0, "easing": "linear", "travelPx": 0, "scale": [0.76, 1], "properties": ["transform", "opacity", "filter", "scroll-position"] },
       "liveliness": "lively",
       "budget": { "fits": false, "trips": ["scale-range", "properties", "no-view-transitions", "reduced-motion"] },
       "reducedMotion": "Every card is shown flat and sharp, and the arrow keys and buttons jump instead of gliding. The depth follows the scroll position, so there is no transition for a reduced-motion block to turn off.",

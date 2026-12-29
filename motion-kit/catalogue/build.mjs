@@ -9,13 +9,14 @@
 //   catalogue.html       every option's demo, with its budget label, code and floor notes
 //   catalogue-next.html  the page the navigation demos go to
 //   options.css          every option's use.css, as the two pages load it
-//   motion-kit.js, demo/*.svg, js/<tier>-<kind>.js   what the demos run
+//   motion-kit.js, js/<tier>-<kind>.js   what the demos run
+//   demo/*                the demo pictures, from <source>/<tier>/demo/ (the catalogue's own, neutral copies)
 // Nothing built is committed until a release (tag motion-catalogue-v<N>). The format is in README.md.
 
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KINDS, KIT, parseArgs, validateCatalogue } from './validate.mjs';
+import { KINDS, KIT, TIERS, parseArgs, validateCatalogue } from './validate.mjs';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const OPTION_ORDER = ['id', 'kind', 'alsoFits', 'name', 'sees', 'trigger', 'spec', 'liveliness', 'budget', 'reducedMotion', 'hoverTwin', 'touch', 'layout', 'use', 'demo', 'history', 'sources'];
@@ -278,6 +279,17 @@ for (const d of [${list}]) for (const demo of Object.values(d)) demo.head?.(kit)
 /** Build the catalogue from `source` into `out`. Returns { catalogue, errors }; writes nothing when there are errors. */
 export async function build({ out, source, version = '0.0.0-dev', minPerKind = 0, kinds = null }) {
   const { options, demos, budget, errors } = await validateCatalogue(source, { minPerKind, kinds });
+  // Demo pictures: each tier's demo/ folder. The catalogue keeps its own neutral copies, never the kit
+  // demo's pictures (which carry a site's colour).
+  const pictures = new Map();
+  for (const tier of TIERS) {
+    const d = join(source, tier, 'demo');
+    if (!existsSync(d)) continue;
+    for (const f of readdirSync(d).sort()) {
+      if (pictures.has(f)) errors.push(`${tier}/demo/${f}: is also ${pictures.get(f).rel}; give it another name`);
+      else pictures.set(f, { file: join(d, f), rel: `${tier}/demo/${f}` });
+    }
+  }
   if (errors.length) return { errors };
   const list = ordered(options);
   const catalogue = {
@@ -296,7 +308,7 @@ export async function build({ out, source, version = '0.0.0-dev', minPerKind = 0
     return name;
   });
   copyFileSync(join(KIT, 'motion-kit.js'), join(out, 'motion-kit.js'));
-  for (const f of readdirSync(join(KIT, 'demo'))) if (f.endsWith('.svg')) copyFileSync(join(KIT, 'demo', f), join(out, 'demo', f));
+  for (const [f, p] of pictures) copyFileSync(p.file, join(out, 'demo', f));
   const css = list.filter((o) => o.use?.css).map((o) => `/* ${o.id} (${o.kind}) */\n${o.use.css}\n`).join('\n');
   writeFileSync(join(out, 'options.css'), `/* Every option's use.css, as catalogue.html loads it. Built by motion-kit/catalogue/build.mjs. */\n\n${css}`);
   writeFileSync(join(out, 'catalogue.json'), `${JSON.stringify(catalogue, null, 2)}\n`);
