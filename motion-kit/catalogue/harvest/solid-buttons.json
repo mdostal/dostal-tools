@@ -1,64 +1,6 @@
 {
   "options": [
     {
-      "id": "h-solid-tint",
-      "kind": "solid-buttons",
-      "name": "Tint only",
-      "sees": "Pointing at the button darkens its fill a little; nothing moves.",
-      "trigger": [
-        "hover",
-        "focus"
-      ],
-      "spec": {
-        "durationMs": 120,
-        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "travelPx": 0,
-        "scale": null,
-        "properties": [
-          "box-shadow"
-        ]
-      },
-      "liveliness": "calm",
-      "budget": {
-        "fits": true,
-        "trips": []
-      },
-      "reducedMotion": "The fill darkens at once.",
-      "hoverTwin": "Keyboard focus darkens the fill the same way.",
-      "touch": "No hover on touch, so a tap never leaves the button darkened.",
-      "layout": "stable",
-      "use": {
-        "js": [
-          "// CSS only: add the class to a solid button. The tint is an inset shadow, so it works on any fill.",
-          "// <button class=\"hs-tint\">Save</button>"
-        ]
-      },
-      "demo": "demo-h-solid-tint",
-      "demoHtml": [
-        "<button class=\"cat-btn-solid hs-tint\" type=\"button\" data-cat-target>Save changes</button>"
-      ],
-      "sources": [
-        {
-          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
-          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
-          "licence": "MIT",
-          "took": "the idea, as offered and judged on the options pages listed in its history"
-        },
-        {
-          "title": "Emil Kowalski, skills (emil-design-eng)",
-          "url": "https://github.com/emilkowalski/skills",
-          "licence": "MIT",
-          "took": "rule: gate hover motion behind (hover: hover) and (pointer: fine), and keep press feedback short and ease-out"
-        },
-        {
-          "title": "Vercel, Web Interface Guidelines",
-          "url": "https://github.com/vercel-labs/web-interface-guidelines",
-          "licence": "MIT",
-          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
-        }
-      ]
-    },
-    {
       "id": "h-solid-tint-press",
       "kind": "solid-buttons",
       "name": "Tint and press",

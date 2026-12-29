@@ -373,7 +373,7 @@
       "id": "ha-new-thumbs-frame-ring",
       "kind": "thumbnails",
       "name": "Frame closes in",
-      "sees": "A thin white frame closes in on the picture from just outside its edge and settles 6 px inside it.",
+      "sees": "A thin white frame closes in on the picture from near its edge and settles 6 px inside it.",
       "trigger": [
         "hover",
         "focus"

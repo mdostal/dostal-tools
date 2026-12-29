@@ -2,30 +2,6 @@
    motion-catalogue-harvest-a). Re-expressed in kit tokens and neutral colours: an inset shadow tints any
    fill, so no option needs to know the button's colour. */
 
-/* @option h-solid-tint */
-:root {
-  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.hs-tint {
-  transition: box-shadow 120ms var(--mk-ease-out);
-}
-.hs-tint:focus-visible {
-  box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.14);
-}
-@media (hover: hover) and (pointer: fine) {
-  .hs-tint:hover {
-    box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.14);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hs-tint {
-    transition: none;
-  }
-}
-html[data-motion="reduce"] .hs-tint {
-  transition: none;
-}
-
 /* @option h-solid-tint-press */
 :root {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);

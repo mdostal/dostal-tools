@@ -248,6 +248,10 @@ html[data-motion="reduce"] .hc-ring {
   transition: opacity 180ms var(--mk-ease-out), transform 180ms var(--mk-ease-out);
   pointer-events: none;
 }
+.hc-corner:dir(rtl)::after {
+  content: "←" / "";
+  transform: translateX(4px);
+}
 .hc-corner:focus-visible::after {
   opacity: 1;
   transform: none;

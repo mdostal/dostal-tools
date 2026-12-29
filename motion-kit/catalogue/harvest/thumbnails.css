@@ -70,8 +70,8 @@ html[data-motion="reduce"] .ht-zoom:focus-visible img {
   opacity: 1;
   box-shadow: 0 0 0 2px #fff;
 }
-/* No hover on touch screens: the label is always there, so a tap is known to open the picture. */
-@media (hover: none) {
+/* No fine hovering pointer (touch screens): the label is always there, so a tap is known to open the picture. */
+@media not ((hover: hover) and (pointer: fine)) {
   .ht-label::after {
     opacity: 1;
   }
@@ -242,7 +242,7 @@ html[data-motion="reduce"] .ht-dim::after {
   background-color: rgb(0 0 0 / 0.88);
 }
 /* No hover on touch screens: the caption is always shown. */
-@media (hover: none) {
+@media not ((hover: hover) and (pointer: fine)) {
   .ht-caption-bar {
     transform: none;
   }
@@ -312,7 +312,7 @@ html[data-motion="reduce"] .ht-frame::after {
   filter: grayscale(0) saturate(1.2);
 }
 /* No hover on touch screens: the pictures are always in colour (focus still adds a little saturation). */
-@media (hover: none) {
+@media not ((hover: hover) and (pointer: fine)) {
   .ht-colour-in img {
     filter: grayscale(0) saturate(1);
   }

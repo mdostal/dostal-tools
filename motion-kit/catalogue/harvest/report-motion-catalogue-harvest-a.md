@@ -9,7 +9,7 @@ the harvest; they are not public. Only `picked: true, pickedBy: "owner"` and the
 
 | Kind | Seed | Harvested | Made for the catalogue | Total | Calm | Lively | Playful |
 |---|---|---|---|---|---|---|---|
-| solid-buttons | 2 | 9 | 0 | 11 | 6 | 3 | 2 |
+| solid-buttons | 2 | 8 | 0 | 10 | 5 | 3 | 2 |
 | outline-buttons | 1 | 8 | 1 | 10 | 5 | 4 | 1 |
 | cards | 1 | 12 | 0 | 13 | 8 | 2 | 3 |
 | thumbnails | 2 | 6 | 2 | 10 | 5 | 4 | 1 |
@@ -27,7 +27,7 @@ Every radio of the four kinds is in exactly one bucket:
   several pages is one entry; each radio that offered it is one history sighting.
 - **merged**: a sighting of an idea the seed already holds (bounce, press, fill sweep, thread edge, thread underline, door, scroll peek);
   its history is in `history-a.json` keyed by the seed id.
-- **baseline**: what the site had, with no motion of its own, and the page says so (`*-live`, `*-none`, or "what the site does now").
+- **baseline**: what the site had, with no motion of its own, and the page says so (`*-live`, `*-none`, or a "Live today" mark).
   Two baselines describe real motion and so became options named for what they do: tools.mdostal.com `c2` (a 2 px lift, in
   `h-cards-lift`) and `c6` (a card's screenshot zooming inside its frame, in `h-thumbs-zoom`, which also fits cards).
 - **handed-off**: an option of a kind this lane does not own. None: the two such radios (Ariadne `b5`, tools `o5`, a thread underline
@@ -38,12 +38,12 @@ The 2026-12-19 page had vote sets, not radios: each of its options counts as one
 | Page | Date | Radios on the page | This lane's kinds | option | merged | baseline | handed-off | Sum | Other kinds on the page |
 |---|---|---|---|---|---|---|---|---|---|
 | Ariadne options page | 2026-12-19 | 25 | 15 | 8 | 7 | 0 | 0 | 15 | 10: nav 5 and viewer 5 (harvest-b: page-changes, images-viewer) |
-| tools.mdostal.com options page | 2026-12-22 | 34 | 21 | 12 | 7 | 2 | 0 | 21 | 13: pages 7, viewer 3 and theme 3 (harvest-b) |
+| tools.mdostal.com options page | 2026-12-22 | 34 | 21 | 11 | 7 | 3 | 0 | 21 | 13: pages 7, viewer 3 and theme 3 (harvest-b) |
 | audit.mdostal.com options page | 2026-12-22 | 39 | 31 | 17 | 10 | 4 | 0 | 31 | 8: page 8 (harvest-b) |
 | mdostal.com options page | 2026-12-22 | 60 | 36 | 25 | 8 | 3 | 0 | 36 | 24: menu structure 8 (not motion: ia-menus.md), reveals 6 and page transitions 10 (harvest-b) |
-| **All** | | 158 | 103 | 62 | 32 | 9 | 0 | 103 | |
+| **All** | | 158 | 103 | 61 | 32 | 10 | 0 | 103 | |
 
-94 sightings land on 42 entries (35 harvested, 7 seed); the 9 baselines carry no history.
+93 sightings land on 41 entries (34 harvested, 7 seed); the 10 baselines carry no history.
 
 ## Every radio
 
@@ -54,7 +54,7 @@ owner's pick, by role.
 |---|---|---|---|---|---|---|---|---|
 | Ariadne | buttons | `b1` | Press | merged | `kit-press` | 6.73 | none | no |
 | Ariadne | buttons | `b2` | Arrow nudge | option | `h-solid-arrow-nudge` | 6.03 | too subtle 30/30 | no |
-| Ariadne | buttons | `b3` | Fill sweep | merged | `kit-fill-sweep` | 4.83 | too much 6/30 | no |
+| Ariadne | buttons | `b3` | Fill sweep | merged | `kit-fill-sweep` | 4.83 | too much 6/30 | owner |
 | Ariadne | buttons | `b4` | Bounce | merged | `kit-bounce` | 3.13 | too much 30/30 | owner |
 | Ariadne | buttons | `b5` | Thread underline | merged | `kit-thread-underline` | 7.13 | too subtle 11/30 | no |
 | Ariadne | cards | `c1` | Lift | option | `h-cards-lift` | 7.57 | none | no |
@@ -63,17 +63,17 @@ owner's pick, by role.
 | Ariadne | cards | `c4` | Thread edge | merged | `kit-thread-edge` | 8.07 | none | owner |
 | Ariadne | cards | `c5` | Magnetic | option | `h-cards-magnetic` | 3 | too much 28/30 | no |
 | Ariadne | shots | `s1` | Zoom inside the frame | option | `h-thumbs-zoom` | 5.23 | too subtle 30/30 | no |
-| Ariadne | shots | `s2` | Scroll peek | merged | `kit-scroll-peek` | 3.47 | too much 15/30, too slow 30/30 | no |
+| Ariadne | shots | `s2` | Scroll peek | merged | `kit-scroll-peek` | 3.47 | too much 15/30, too slow 30/30 | owner |
 | Ariadne | shots | `s3` | Lift and label | merged | `kit-door` | 8.4 | none | owner |
 | Ariadne | shots | `s4` | Spotlight | option | `h-thumbs-spotlight` | 5.17 | too much 11/30 | no |
 | Ariadne | shots | `s5` | Loupe | option | `h-thumbs-loupe` | 4.9 | too much 13/30 | no |
-| tools.mdostal.com | pick-solid | `s1` | Colour only | option | `h-solid-tint` | 5.53 | too subtle 21/30 | no |
+| tools.mdostal.com | pick-solid | `s1` | Colour only | baseline | colour only, nothing moves; the page marks it "Live today" | 5.53 | too subtle 21/30 | no |
 | tools.mdostal.com | pick-solid | `s2` | Press | merged | `kit-press` | 6.4 | too subtle 12/30 | no |
 | tools.mdostal.com | pick-solid | `s3` | Bounce | merged | `kit-bounce` | 4.6 | too much 26/30, too slow 20/30 | owner |
 | tools.mdostal.com | pick-solid | `s4` | Shadow lift | option | `h-solid-lift` | 6.33 | none | no |
 | tools.mdostal.com | pick-solid | `s5` | Arrow nudge | option | `h-solid-arrow-nudge` | 5.2 | too subtle 28/30 | no |
 | tools.mdostal.com | pick-solid | `s6` | Glow ring | option | `h-solid-glow-ring` | 5.77 | none | no |
-| tools.mdostal.com | pick-outline | `o1` | Border only | baseline | border colour only; the page says "What the site does now" | 5.8 | too subtle 17/30 | no |
+| tools.mdostal.com | pick-outline | `o1` | Border only | baseline | border colour only, nothing moves; the page marks it "Live today" | 5.8 | too subtle 17/30 | no |
 | tools.mdostal.com | pick-outline | `o2` | Press | merged | `kit-press` | 6.43 | too subtle 4/30 | no |
 | tools.mdostal.com | pick-outline | `o3` | Fill sweep with a light press | merged | `kit-fill-sweep` | 5.53 | too much 14/30, too slow 5/30 | owner |
 | tools.mdostal.com | pick-outline | `o4` | Tint fade | option | `h-outline-tint` | 6.5 | too subtle 5/30 | no |
@@ -85,7 +85,7 @@ owner's pick, by role.
 | tools.mdostal.com | pick-cards | `c4` | Spring lift | option | `h-cards-spring-lift` | 4.33 | too much 26/30, too slow 21/30 | no |
 | tools.mdostal.com | pick-cards | `c5` | Shadow bloom | option | `h-cards-shadow` | 5.4 | too subtle 23/30 | no |
 | tools.mdostal.com | pick-cards | `c6` | Zoom inside the frame | option | `h-thumbs-zoom` | 4.7 | too slow 25/30, too subtle 28/30 | no |
-| tools.mdostal.com | pick-thumbs | `t1` | Still | baseline | no hover state; the page says "Live today: no hover state" | 3.13 | too subtle 30/30 | no |
+| tools.mdostal.com | pick-thumbs | `t1` | Still | baseline | no hover state; the page marks it "Live today" | 3.13 | too subtle 30/30 | no |
 | tools.mdostal.com | pick-thumbs | `t2` | Zoom inside the frame | option | `h-thumbs-zoom` | 4.83 | too subtle 29/30 | no |
 | tools.mdostal.com | pick-thumbs | `t3` | Lift and label | merged | `kit-door` | 7.9 | none | owner |
 | audit.mdostal.com | pick-solid | `solid-live` | Colour tint | baseline | fill darkens 10 %, nothing moves (live today) | 6.73 | too subtle 9/30 | no |
@@ -104,11 +104,11 @@ owner's pick, by role.
 | audit.mdostal.com | pick-outline | `outline-underline` | Underline draw | merged | `kit-thread-underline` | 5.53 | too much 5/30, too subtle 8/30 | no |
 | audit.mdostal.com | pick-outline | `outline-lift` | Lift | option | `h-outline-lift` | 5.97 | none | no |
 | audit.mdostal.com | pick-outline | `outline-sweep-muted` | Neutral sweep | merged | `kit-fill-sweep` | 5.67 | too slow 5/30, too subtle 10/30 | no |
-| audit.mdostal.com | pick-card | `card-live` | Border tint | baseline | border turns brand colour, nothing moves (live today) | 6.37 | too subtle 18/30 | no |
+| audit.mdostal.com | pick-card | `card-live` | Border tint | baseline | border turns the accent colour, nothing moves (live today) | 6.37 | too subtle 18/30 | no |
 | audit.mdostal.com | pick-card | `card-thread` | Thread edge | merged | `kit-thread-edge` | 6.33 | too much 6/30 | owner |
 | audit.mdostal.com | pick-card | `card-thread-still` | Thread edge, no rise | merged | `kit-thread-edge` | 7.07 | too subtle 1/30 | no |
 | audit.mdostal.com | pick-card | `card-lift` | Lift 4 px | option | `h-cards-lift` | 5.83 | too much 11/30 | no |
-| audit.mdostal.com | pick-card | `card-ring` | Orange ring | option | `h-cards-ring` | 6.83 | none | no |
+| audit.mdostal.com | pick-card | `card-ring` | Accent ring | option | `h-cards-ring` | 6.83 | none | no |
 | audit.mdostal.com | pick-card | `card-corner` | Corner arrow | option | `h-cards-corner-arrow` | 6.87 | too subtle 5/30 | no |
 | audit.mdostal.com | pick-card | `card-tint` | Surface tint | option | `h-cards-tint` | 5.57 | too subtle 28/30 | no |
 | audit.mdostal.com | pick-card | `card-topbar` | Top bar sweep | option | `h-cards-top-bar` | 5.73 | too much 1/30, too slow 5/30 | no |
@@ -139,7 +139,7 @@ owner's pick, by role.
 | mdostal.com | pick-outline | `o-arrow` | Tint and arrow | option | `h-outline-tint-arrow` | 6.9 | too subtle 6/30 | no |
 | mdostal.com | pick-outline | `o-fade` | Fade to solid | option | `h-outline-fade-fill` | 7.3 | too much 2/30 | no |
 | mdostal.com | pick-outline | `o-press` | Press only | merged | `kit-press` | 3.6 | too subtle 26/30 | no |
-| mdostal.com | pick-card | `c-none` | Border only | baseline | border turns brand colour, nothing moves (what the site had) | 6.3 | too subtle 5/30 | no |
+| mdostal.com | pick-card | `c-none` | Border only | baseline | border turns the accent colour, nothing moves (what the site had) | 6.3 | too subtle 5/30 | no |
 | mdostal.com | pick-card | `c-thread` | Thread edge | merged | `kit-thread-edge` | 7.9 | too much 2/30, too slow 1/30, too subtle 3/30 | owner |
 | mdostal.com | pick-card | `c-lift` | Lift | option | `h-cards-lift` | 6.9 | too much 3/30, too subtle 2/30 | no |
 | mdostal.com | pick-card | `c-shadow` | Shadow | option | `h-cards-shadow` | 5.4 | too subtle 14/30 | no |
@@ -156,12 +156,16 @@ owner's pick, by role.
 | mdostal.com | pick-thumb | `t-dim` | Dim and icon | option | `h-thumbs-dim-icon` | 6.0 | too much 8/30, too subtle 3/30 | no |
 | mdostal.com | pick-thumb | `t-peek` | Scroll peek | merged | `kit-scroll-peek` | 4.9 | too much 12/30, too slow 24/30, too subtle 1/30 | no |
 
-## The owner's picks for these kinds (15)
+## The owner's picks for these kinds (17)
 
-From the picks snapshot (2026-12-28): Ariadne 2026-12-19 (buttons `b4`, cards `c4`, screenshots `s3`); mdostal.com 2026-12-23 (solid
+From the picks snapshot (2026-12-28): Ariadne 2026-12-19 (buttons `b4` bounce and `b3` fill sweep, cards `c4`, screenshots `s3` lift and
+label and `s2` scroll peek on long ones: the second pick of the buttons and screenshots sets is in the owner's words, was built in pass 4
+and is recorded in the design discussion, section 3.10); mdostal.com 2026-12-23 (solid
 `b-bounce`, outline `o-sweep`, card `c-thread`, thumbnail `t-door`); tools.mdostal.com and audit.mdostal.com 2026-12-23, where the owner
 kept each set's house pick (tools `s3`, `o3`, `c3`, `t3`; audit `solid-bounce`, `outline-sweep`, `card-thread`, `thumb-door`). Each is a
-history entry with `picked: true`, `pickedBy: "owner"` and that date, on `kit-bounce`, `kit-fill-sweep`, `kit-thread-edge` and `kit-door`.
+history entry with `picked: true`, `pickedBy: "owner"` and that date, on `kit-bounce`, `kit-fill-sweep`, `kit-thread-edge`, `kit-door` and
+`kit-scroll-peek`. A sighting's date is the day its page was offered (2026-12-19 or 2026-12-22), except a picked one, which carries the
+day of the pick (the 2026-12-22 pages were picked on 2026-12-23).
 The picks of the other sets on these pages (navigation, viewer, page transitions, theme, reveals, menus) belong to harvest-b or to
 `ia-menus.md`.
 
@@ -182,13 +186,15 @@ The picks of the other sets on these pages (navigation, viewer, page transitions
   something there too (an outlined label, a deeper caption, a little extra saturation): a keyboard on a touch screen still sees a twin.
   The tilt, magnetic and loupe scripts run only where `(hover: hover) and (pointer: fine)` matches.
 - **New options.** `ha-new-outline-squish` (playful, outside the budget on purpose), `ha-new-thumbs-frame-ring` (calm) and
-  `ha-new-thumbs-colour-in` (lively) fill the gaps the harvest left.
+  `ha-new-thumbs-colour-in` (lively) fill the gaps the harvest left. They sit in `harvest/` because this lane may write only there.
+- **Colour-only baselines.** The fill that only darkens was live on all three 2026-12-22 sites (tools `s1`, audit `solid-live`,
+  mdostal.com `b-none`) and moves nothing, so it is a baseline everywhere and not an entry; `h-solid-tint-press` keeps the tint with a press.
+- **Names.** One offer's name named a site's accent colour; its history calls it "Accent ring".
 
 ## Labels against the budget
 
 | Entry | Liveliness | Fits | Trips |
 |---|---|---|---|
-| `h-solid-tint` | calm | yes | - |
 | `h-solid-tint-press` | calm | yes | - |
 | `h-solid-lift` | calm | yes | - |
 | `h-solid-arrow-nudge` | calm | yes | - |
@@ -235,8 +241,8 @@ breaks. The tilt's lean is in its CSS (`perspective`, `rotateX`, `rotateY`), so 
 
 `SITE_COLOURS` in `motion-kit/test/catalogue.test.mjs` now also lists the three source sites' brand colours, light and dark, each with
 the file and commit it came from: tools.mdostal.com (`src/app/globals.css` at 1c97d4d: `#ff6b00`, `#ff8a3d`, `#b34a00`),
-audit.mdostal.com (its `app/globals.css` at b90e3fb5: `#ff6b00`, `#c25100`) and mdostal.com (its `app/globals.css` at 40ea196: HSL
-channels `25 100% 38%` and `24 100% 50%`, listed as written and as hex, `#c25100` and `#ff6600`). Plain greys
+audit.mdostal.com (its `apps/web/app/globals.css` at b90e3fb5: `#ff6b00`, `#c25100`) and mdostal.com (its `app/globals.css` at
+40ea196: HSL channels `25 100% 35%`, `25 100% 38%` and `24 100% 50%`, listed as written and as hex, `#b34a00`, `#c25100`, `#ff6600`). Plain greys
 stay allowed. No built file may carry one; harvest-b's options are checked against them once both lanes merge.
 
 ## Sources cited by the options

@@ -109,7 +109,7 @@
     {
       "site": "audit.mdostal.com",
       "date": "2026-12-22",
-      "offeredAs": "card-ring: Orange ring",
+      "offeredAs": "card-ring: Accent ring",
       "panelMean": 6.83,
       "picked": false
     },
@@ -546,18 +546,6 @@
       "picked": false
     }
   ],
-  "h-solid-tint": [
-    {
-      "site": "tools.mdostal.com",
-      "date": "2026-12-22",
-      "offeredAs": "s1: Colour only",
-      "panelMean": 5.53,
-      "flags": [
-        "too subtle 21/30"
-      ],
-      "picked": false
-    }
-  ],
   "h-solid-tint-press": [
     {
       "site": "audit.mdostal.com",
@@ -793,7 +781,8 @@
       "flags": [
         "too much 6/30"
       ],
-      "picked": false
+      "picked": true,
+      "pickedBy": "owner"
     },
     {
       "site": "tools.mdostal.com",
@@ -922,7 +911,8 @@
         "too much 15/30",
         "too slow 30/30"
       ],
-      "picked": false
+      "picked": true,
+      "pickedBy": "owner"
     },
     {
       "site": "audit.mdostal.com",

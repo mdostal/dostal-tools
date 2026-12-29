@@ -57,12 +57,12 @@ const SITE_COLOURS = [
   // tools.mdostal.com (mdostal/mdostal-tools-hub src/app/globals.css at 1c97d4d): --accent and --accent-text,
   // dark (#ff6b00, #ff8a3d) and light (#b34a00).
   '#ff6b00', '#ff8a3d', '#b34a00',
-  // audit.mdostal.com (the site's app/globals.css at b90e3fb5): --primary #ff6b00 (both themes, above), --brand and --ring
-  // #c25100 light (#ff6b00 dark).
+  // audit.mdostal.com (the site's apps/web/app/globals.css at b90e3fb5): --primary #ff6b00 (both themes, above), --brand
+  // and --ring #c25100 light (#ff6b00 dark).
   '#c25100',
-  // mdostal.com (the site's app/globals.css at 40ea196): --primary and --ring are HSL channels, light 25 100% 38% (#c25100,
-  // above) and dark 24 100% 50% (#ff6600); listed as hex and as written.
-  '#ff6600', '25 100% 38%', '24 100% 50%',
+  // mdostal.com (the site's app/globals.css at 40ea196): HSL channels. Light --primary 25 100% 35% (#b34a00, above) and
+  // --ring 25 100% 38% (#c25100, above); dark --primary and --ring 24 100% 50% (#ff6600). Listed as hex and as written.
+  '#ff6600', '25 100% 35%', '25 100% 38%', '24 100% 50%',
 ];
 
 /**
