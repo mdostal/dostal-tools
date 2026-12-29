@@ -1,0 +1,397 @@
+{
+  "options": [
+    {
+      "id": "new-search-quiet-focus",
+      "kind": "search",
+      "name": "Quiet focus",
+      "sees": "When the field takes focus its border darkens, a faint 4 px halo appears around it and the magnifier comes to full strength, in 160 ms.",
+      "trigger": [
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "border-color",
+          "box-shadow",
+          "outline-color",
+          "opacity"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The border, halo and icon change at once.",
+      "touch": "Nothing to hover; a tap focuses the field and shows the same halo.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only. Markup:",
+          "// <div class=\"ns-quiet\" role=\"search\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"m16 16 4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg><input type=\"search\" aria-label=\"Search the notes\" placeholder=\"Search the notes\"></div>"
+        ]
+      },
+      "demo": "demo-new-search-quiet-focus",
+      "demoHtml": [
+        "<div class=\"ns-quiet\" role=\"search\">",
+        "  <svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"m16 16 4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+        "  <input type=\"search\" aria-label=\"Search the notes\" placeholder=\"Search the notes\" data-cat-target>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "budget: 100 to 160 ms for feedback; colour, border and shadow for tints"
+        },
+        {
+          "title": "Vercel's Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "idea: a visible focus state on the field itself, never removed without a replacement"
+        }
+      ]
+    },
+    {
+      "id": "new-search-expand",
+      "kind": "search",
+      "name": "Icon that opens a field",
+      "sees": "A round magnifier button widens into a search field and the cursor lands in it; Escape, or leaving it empty, folds it back to the icon.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "inline-size",
+          "opacity",
+          "border-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties"
+        ]
+      },
+      "reducedMotion": "The field opens and closes at once.",
+      "touch": "Nothing to hover; a tap opens the field and the keyboard comes up; tapping elsewhere with it empty closes it.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// <div class=\"ns-expand\" role=\"search\"><button type=\"button\" aria-expanded=\"false\" aria-label=\"Search\"><svg>…</svg></button>",
+          "//   <input type=\"search\" aria-label=\"Search the notes\" tabindex=\"-1\"></div>",
+          "const root = document.querySelector('.ns-expand');",
+          "const [open, input] = root.querySelectorAll('button, input');",
+          "const set = (on) => {",
+          "  root.classList.toggle('is-open', on);",
+          "  open.setAttribute('aria-expanded', String(on));",
+          "  input.tabIndex = on ? 0 : -1;",
+          "  if (on) input.focus({ preventScroll: true });",
+          "};",
+          "open.addEventListener('click', () => set(!root.classList.contains('is-open')));",
+          "input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); open.focus(); } });",
+          "root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget) && !input.value) set(false); });"
+        ]
+      },
+      "demo": "demo-new-search-expand",
+      "demoHtml": [
+        "<div class=\"cat-stack\">",
+        "  <div class=\"ns-expand\" role=\"search\">",
+        "    <button type=\"button\" aria-expanded=\"false\" aria-label=\"Search\" data-cat-target><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"m16 16 4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></button>",
+        "    <input type=\"search\" aria-label=\"Search the notes\" placeholder=\"Search the notes\" tabindex=\"-1\">",
+        "  </div>",
+        "  <p class=\"cat-copy\">Notes, reports and drafts.</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "rules: width changes only inside the piece that owns them; the label says width is outside the house properties"
+        },
+        {
+          "title": "Vercel's Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "idea: Escape closes what it opened and focus returns to the control"
+        }
+      ]
+    },
+    {
+      "id": "new-search-results-rise",
+      "kind": "search",
+      "name": "Results rise",
+      "sees": "As you type, new matches fade in and rise 4 px, one after another 40 ms apart; results that stay do not move again.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 280,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "Matches appear at once, all together.",
+      "touch": "Nothing to hover; the count of matches is announced as you type.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// <div class=\"ns-rise\" role=\"search\"><div data-field><svg>…</svg><input type=\"search\" aria-label=\"Search\"></div>",
+          "//   <p role=\"status\"></p><ul><li hidden>…</li></ul></div>",
+          "const root = document.querySelector('.ns-rise');",
+          "const input = root.querySelector('input');",
+          "const rows = [...root.querySelectorAll('li')];",
+          "const status = root.querySelector('[role=\"status\"]');",
+          "",
+          "input.addEventListener('input', () => {",
+          "  const q = input.value.trim().toLowerCase();",
+          "  let n = 0;",
+          "  let fresh = 0;",
+          "  for (const li of rows) {",
+          "    const hit = q !== '' && li.textContent.toLowerCase().includes(q);",
+          "    if (hit && li.hidden) {",
+          "      li.style.transitionDelay = `${Math.min(fresh++, 3) * 40}ms`; // only new matches, a short stagger, capped",
+          "      li.classList.add('is-entering');",
+          "    }",
+          "    li.hidden = !hit;",
+          "    n += hit;",
+          "  }",
+          "  void root.offsetWidth;",
+          "  rows.forEach((li) => li.classList.remove('is-entering'));",
+          "  status.textContent = q ? `${n} place${n === 1 ? '' : 's'} match \"${input.value.trim()}\"` : 'Type to search';",
+          "});"
+        ]
+      },
+      "demo": "demo-new-search-results-rise",
+      "demoHtml": [
+        "<div class=\"ns-rise\" role=\"search\">",
+        "  <div data-field><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"m16 16 4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg><input type=\"search\" aria-label=\"Search the places\" placeholder=\"Search the places\" data-cat-target></div>",
+        "  <p role=\"status\">Type to search 6 places</p>",
+        "  <ul>",
+        "    <li hidden>Harbour at dawn</li>",
+        "    <li hidden>Harbour wall</li>",
+        "    <li hidden>Tower stairs</li>",
+        "    <li hidden>Tower roof</li>",
+        "    <li hidden>Market hall</li>",
+        "    <li hidden>Lighthouse path</li>",
+        "  </ul>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "budget: 160 ms each, a stagger capped so the last starts by 120 ms (280 ms in all), lift 4 px"
+        },
+        {
+          "title": "Emil Kowalski's skills",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea: stagger short and only what is new; never re-animate what is already there"
+        }
+      ]
+    },
+    {
+      "id": "new-search-highlight",
+      "kind": "search",
+      "name": "Highlighter on matches",
+      "sees": "All places stay listed; as you type, the matching letters in each one get a highlighter stroke that sweeps in from the left, and the places that do not match fade back.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 220,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "background-size",
+          "opacity"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The highlights and the faded places show at once.",
+      "touch": "Nothing to hover; the count of matches is announced as you type.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// <div class=\"ns-mark\" role=\"search\"><div data-field><svg>…</svg><input type=\"search\" aria-label=\"Search\"></div>",
+          "//   <p role=\"status\"></p><ul><li>…</li></ul></div>",
+          "const root = document.querySelector('.ns-mark');",
+          "const input = root.querySelector('input');",
+          "const rows = [...root.querySelectorAll('li')].map((li) => ({ li, text: li.textContent }));",
+          "const status = root.querySelector('[role=\"status\"]');",
+          "",
+          "input.addEventListener('input', () => {",
+          "  const q = input.value.trim().toLowerCase();",
+          "  let n = 0;",
+          "  for (const { li, text } of rows) {",
+          "    const at = q ? text.toLowerCase().indexOf(q) : -1;",
+          "    li.classList.toggle('is-miss', q !== '' && at < 0);",
+          "    if (at < 0) {",
+          "      li.textContent = text;",
+          "      continue;",
+          "    }",
+          "    const mark = document.createElement('mark');",
+          "    mark.textContent = text.slice(at, at + q.length);",
+          "    li.replaceChildren(text.slice(0, at), mark, text.slice(at + q.length));",
+          "    n += 1;",
+          "  }",
+          "  void root.offsetWidth; // start each new mark from no stroke",
+          "  root.querySelectorAll('mark').forEach((m) => m.classList.add('is-lit'));",
+          "  status.textContent = q ? `${n} place${n === 1 ? '' : 's'} match \"${input.value.trim()}\"` : 'Type to search';",
+          "});"
+        ]
+      },
+      "demo": "demo-new-search-highlight",
+      "demoHtml": [
+        "<div class=\"ns-mark\" role=\"search\">",
+        "  <div data-field><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"m16 16 4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg><input type=\"search\" aria-label=\"Search the places\" placeholder=\"Search the places\" data-cat-target></div>",
+        "  <p role=\"status\">Type to search 4 places</p>",
+        "  <ul>",
+        "    <li>Harbour at dawn</li>",
+        "    <li>Harbour wall</li>",
+        "    <li>Tower stairs</li>",
+        "    <li>Tower roof</li>",
+        "  </ul>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "idea: the fill sweep (background-size) as a highlighter stroke"
+        },
+        {
+          "title": "Vercel's Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "idea: show why a result matched; announce the count politely"
+        }
+      ]
+    },
+    {
+      "id": "new-search-pop",
+      "kind": "search",
+      "name": "Results drop in",
+      "sees": "Matches drop into place from 8 px above with a small bounce, one after another, and the clear button pops in once there is something to clear.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 360,
+        "easing": "linear(0, 0.3 10%, 0.85 24%, 1.1 38%, 1.04 52%, 0.99 70%, 1)",
+        "travelPx": 8,
+        "scale": [
+          0.6,
+          1.04
+        ],
+        "properties": [
+          "transform",
+          "opacity"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel",
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "Matches and the clear button appear at once.",
+      "touch": "Nothing to hover; the clear button is a 32 px target and puts the cursor back in the field.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// <div class=\"ns-pop\" role=\"search\"><div data-field><svg>…</svg><input type=\"search\" aria-label=\"Search\"><button type=\"button\" data-clear aria-label=\"Clear the search\" inert>×</button></div>",
+          "//   <p role=\"status\"></p><ul><li hidden>…</li></ul></div>",
+          "const root = document.querySelector('.ns-pop');",
+          "const input = root.querySelector('input');",
+          "const rows = [...root.querySelectorAll('li')];",
+          "const status = root.querySelector('[role=\"status\"]');",
+          "",
+          "input.addEventListener('input', () => {",
+          "  const q = input.value.trim().toLowerCase();",
+          "  let n = 0;",
+          "  let fresh = 0;",
+          "  for (const li of rows) {",
+          "    const hit = q !== '' && li.textContent.toLowerCase().includes(q);",
+          "    if (hit && li.hidden) {",
+          "      li.style.transitionDelay = `${Math.min(fresh++, 3) * 40}ms`; // only new matches, a short stagger, capped",
+          "      li.classList.add('is-entering');",
+          "    }",
+          "    li.hidden = !hit;",
+          "    n += hit;",
+          "  }",
+          "  void root.offsetWidth;",
+          "  rows.forEach((li) => li.classList.remove('is-entering'));",
+          "  root.classList.toggle('has-text', q !== '');",
+          "  root.querySelector('[data-clear]').inert = q === '';",
+          "  status.textContent = q ? `${n} place${n === 1 ? '' : 's'} match \"${input.value.trim()}\"` : 'Type to search';",
+          "});",
+          "root.querySelector('[data-clear]').addEventListener('click', () => {",
+          "  input.value = '';",
+          "  input.dispatchEvent(new Event('input'));",
+          "  input.focus();",
+          "});"
+        ]
+      },
+      "demo": "demo-new-search-pop",
+      "demoHtml": [
+        "<div class=\"ns-pop\" role=\"search\">",
+        "  <div data-field><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"m16 16 4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg><input type=\"search\" aria-label=\"Search the places\" placeholder=\"Search the places\" data-cat-target><button type=\"button\" data-clear aria-label=\"Clear the search\" inert>×</button></div>",
+        "  <p role=\"status\">Type to search 6 places</p>",
+        "  <ul>",
+        "    <li hidden>Harbour at dawn</li>",
+        "    <li hidden>Harbour wall</li>",
+        "    <li hidden>Tower stairs</li>",
+        "    <li hidden>Tower roof</li>",
+        "    <li hidden>Market hall</li>",
+        "    <li hidden>Lighthouse path</li>",
+        "  </ul>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "idea: a springy linear() easing; outside the house budget, labelled playful"
+        },
+        {
+          "title": "Emil Kowalski's skills",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea: never scale from 0, and keep a stagger short"
+        }
+      ]
+    }
+  ]
+}
