@@ -11,6 +11,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { Script } from 'node:vm';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -59,6 +60,33 @@ describe('the new options of story motion-catalogue-new-a2', () => {
         for (const s of o.sources) {
           assert.equal(s.licence, 'MIT', `${o.id}: ${s.title}`);
           assert.match(s.url, allowed, `${o.id}: ${s.url}`);
+        }
+      }
+    });
+
+    test(`${kind}: every var() a block uses without a fallback is set in that block, is a kit token, or is set inline`, () => {
+      for (const o of mine.filter((x) => x.kind === kind)) {
+        const css = o.use.css;
+        const set = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+        const styles = [...[].concat(o.demoHtml ?? [], o.use.js ?? []).join('\n').matchAll(/style="([^"]*)"/g)].map((m) => m[1]).join(';');
+        const inline = new Set([...styles.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+        for (const m of css.matchAll(/var\(\s*(--[\w-]+)\s*(,)?/g)) {
+          const [, name, fallback] = m;
+          if (fallback) continue;
+          assert.ok(set.has(name) || name in KIT_TOKENS || inline.has(name), `${o.id}: var(${name}) is used but its block never sets it`);
+        }
+      }
+    });
+
+    test(`${kind}: each copyable script can be pasted twice on one page, honours data-motion, and never hands focus to <body>`, () => {
+      for (const o of mine.filter((x) => x.kind === kind && x.use?.js)) {
+        const code = [].concat(o.use.js).join('\n');
+        assert.doesNotThrow(() => new Script(`${code}\n${code}`), `${o.id}: two copies of its use.js parse as one classic script`);
+        assert.doesNotMatch(code, /^(const|let|var|function)\s/m, `${o.id}: nothing is declared at the top level`);
+        if (/prefers-reduced-motion/.test(code)) assert.match(code, /dataset\.motion === 'reduce'/, `${o.id}: reduced motion also reads html[data-motion="reduce"]`);
+        if (/showModal\(\)/.test(code)) {
+          assert.match(code, /!== document\.body/, `${o.id}: the focus to return to is never <body>`);
+          assert.match(code, /getAttribute\('aria-controls'\)/, `${o.id}: the dialog is found from its opener, not by class`);
         }
       }
     });

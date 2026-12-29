@@ -425,7 +425,7 @@ html[data-motion="reduce"] .dm-pop-panel {
 .dm-stagger-menu[data-open] [role="menuitem"] {
   opacity: 1;
   transform: none;
-  transition: opacity 160ms var(--mk-ease-out) calc(var(--dm-i, 0) * 30ms), transform 160ms var(--mk-ease-out) calc(var(--dm-i, 0) * 30ms), background-color 100ms var(--mk-ease-out);
+  transition: opacity 160ms var(--mk-ease-out) calc(min(var(--dm-i, 0), 5) * 30ms), transform 160ms var(--mk-ease-out) calc(min(var(--dm-i, 0), 5) * 30ms), background-color 100ms var(--mk-ease-out);
 }
 .dm-stagger-menu [role="menuitem"]:focus { background-color: color-mix(in srgb, currentColor 10%, transparent); }
 @media (hover: hover) {

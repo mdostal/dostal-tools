@@ -19,8 +19,8 @@ options to suggest. This story adds twelve options to each of two core kinds, `d
 | `new-dm-dialog-rise` Dialog rise with scrim | calm | fits | The dialog rises 4 px as it fades in, and the scrim darkens with it. |
 | `new-dm-menu-origin` Menu from its button | calm | fits | The menu fades in and grows from 96 % to full size, out of the corner it is anchored to. |
 | `new-dm-popover-fade` Fade-only popover | calm | fits | A small panel fades in over 140 ms and out over 100 ms, without moving. |
-| `new-dm-menu-stagger` Menu with item stagger | lively | fits | The items follow one another 30 ms apart, on open only. The whole sequence stays under 320 ms. |
-| `new-dm-dialog-zoom` Grows from its button | lively | scale-range | The dialog grows out of the button that opened it, from 60 % of its size. |
+| `new-dm-menu-stagger` Menu with item stagger | lively | fits | The items follow one another 30 ms apart, on open only. The delay stops growing at the sixth item, so even a long menu finishes in 310 ms. |
+| `new-dm-dialog-zoom` Grows from its button | lively | max-travel, scale-range | The dialog grows out of the button that opened it, from 60 % of its size; its centre travels about 205 px. |
 | `new-dm-drawer-side` Side drawer | lively | max-duration, max-travel | A panel slides in from the right on a drawer curve. |
 | `new-dm-sheet-bottom` Bottom sheet | lively | max-duration, max-travel | A sheet with a grip slides up from the bottom edge. |
 | `new-dm-menu-unfold` Menu unfolds downward | lively | properties | The menu is uncovered top-down with `clip-path`. |
@@ -94,10 +94,23 @@ and 2 playful. Thirteen of the 24 fit the house budget. The rest are labelled wi
 - **Each reduced-motion block matches the open state's specificity.** It lists selectors like
   `.dm-drawer[data-open]`, so a `transition` set on the open state cannot outrank it. The first browser
   run caught four options where this was missing.
+- **The copyable code works on its own page, not only in the catalogue.** An independent review ran
+  each option's `use.css` and `use.js` alone, in a blank page, and found eight faults. All are fixed:
+  - Each script is in a `{ }` block with `const` functions, so two copies can share a page, and none of
+    them replaces `window.open` or `window.close`.
+  - Every `reduce()` also reads `html[data-motion="reduce"]`.
+  - A dialog returns focus to its opener even when a click left focus on `<body>`, as Safari does.
+  - A dialog is found from its opener's `aria-controls`, so two dialogs of one option each open their own.
+  - Each menu's markup comment includes the wrapper that places it under its button.
+  - Form fields are `background: transparent`, so typed text keeps its contrast on a dark page.
+  - The success burst sets its own `--ff-bad`, and the story test checks every block sets the variables it uses.
+  - The error summary keeps its title's line even while it is empty, so filling it moves nothing.
+- **Limits, on purpose.** A menu opens below its button and does not flip at the viewport edge, so leave
+  room under it. A dialog does not lock the page's scroll. Each copy says so in its comment.
 - **Colours keep their contrast on light and dark.** Red, green, amber and blue are each mixed with
   `currentColor` (`--ff-bad`, `--ff-good`, `--ff-warn`, `--ff-focus`). The same token reads dark on a
   light page and light on a dark one. Field borders are `currentColor` at 55 %, which is 3:1 or more
-  against the field.
+  against the page.
 - **Colour is never the only signal.** The validity tint adds a tick or a cross, the strength meter adds
   a word, and errors set `aria-invalid` and point the field's `aria-describedby` at the message. The
   counter and the valid tick announce only when their state changes, not on every key.
@@ -143,9 +156,9 @@ The commands are listed in the PR. In short:
 
 ## For the orchestrator
 
-- `motion-kit/package.json` gains `test/catalogue-new-a2.test.mjs` in its `test` script. That is one line
-  outside the story's `files_to_modify`, done because the common brief asks for it. If another lane edits
-  the same line, the conflict is trivial.
+- `motion-kit/package.json`: the `test` script is now `node --test "test/*.test.mjs"`, as the orchestrator
+  asked. It runs the same four files as before, and a later lane's test file is picked up without editing
+  this line again. That one line is outside the story's `files_to_modify`.
 - The test file and `specs/motion-catalogue-new-a2.feature` are new files with this story's name, outside
   `files_to_modify`. The common brief puts the feature file there.
 - The README's "state classes such as `.is-open` after it are fine" holds for the validator. It does not

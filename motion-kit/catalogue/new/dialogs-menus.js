@@ -69,7 +69,7 @@ function dialogDemo(stage, kit, { openMs, closeMs, fromOpener = false }) {
 function anchoredDemo(stage, kit, { openMs, closeMs, menu = true, onFocusItem, onClose }) {
   const button = stage.querySelector('[data-dm-open]');
   const surface = stage.querySelector('[data-dm-surface]');
-  const items = () => [...surface.querySelectorAll(menu ? '[role="menuitem"]' : 'button, a[href], input')];
+  const items = () => [...surface.querySelectorAll(menu ? '[role="menuitem"]' : 'button, a[href], input, select, textarea')];
   const isOpen = () => button.getAttribute('aria-expanded') === 'true';
   let hide = 0;
   const outside = (e) => {
