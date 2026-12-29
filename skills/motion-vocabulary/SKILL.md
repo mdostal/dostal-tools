@@ -154,6 +154,11 @@ with a cheap still fallback.
 | Particle portrait | A picture assembles from particles | A launch or brand moment | Canvas 2D or WebGL points sampled from the image | The picture |
 | Spiral gallery | Cards arranged on a 3D helix that turns with scroll | A gallery of many items | CSS 3D transforms driven by scroll progress | A grid |
 | ASCII art | An image or video rendered as characters, live | A playful developer-tool hero | Canvas sampling brightness to a character ramp | A static ASCII render in `<pre>` |
+| Shader background (to build next) | A slow animated field behind a hero: gradient or aurora, grain or dither, halftone | A marketing hero or section background, never behind working UI | One small WebGL fragment shader per family on a single canvas, no dependencies | A still frame of the same shader (reuse it as the Open Graph image); pause when off screen (IntersectionObserver) and when the tab is hidden; under reduced motion show only the still |
+
+Shader backgrounds: keep the text over them at full contrast in both themes (measure with Ariadne), cap the
+frame rate, and keep the shader under a few kilobytes. Paid shader libraries are a menu of named looks only;
+write our own, never copy their code or prompts.
 
 ## People choose; the panel advises
 
