@@ -8,6 +8,8 @@
     "Page-change options built here are labelled trigger 'change' because the floor's navigate path requires a real navigation to catalogue-next.html, which has none of their elements. A typed cross-document run on the next page (types added in pageswap/pagereveal, the option's class on catalogue-next.html's main) would let them be labelled 'navigate' and tested that way.",
     "New options of these four kinds live in harvest/<kind>.json with new-\u2026 ids (the story's files_to_modify); the release may move them to new/ without changing ids.",
     "Picks on the tools hub and audit pages are the house picks those pages mark, dated 2026-12-23 (the owner kept them that day); the tools hub's theme set has no house pick.",
-    "kit-title-morph and kit-image-viewer each carry two sightings from one page (that page offered both of their modes)."
+    "kit-title-morph and kit-image-viewer each carry two sightings from one page (that page offered both of their modes).",
+    "spec.durationMs here is the time from the trigger until the last thing stops, delays and stagger included (h-reveal-stagger 480, h-reveal-rise-20 800, new-theme-dip 300, the 280 ms staggers). The README says 'as the option really behaves' but not that delays count, and the guard does not read delays; the release may write that rule into the README and check the other tiers' staggers against it.",
+    "A typed View Transition's ::view-transition-group(root) and old/new(root) keep the browser's 250 ms default; only the option's own named groups are timed. The root pair is identical outside the stage, so nothing visible runs longer, but a probe that reads every view-transition animation will see 250 ms."
   ]
 }

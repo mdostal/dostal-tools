@@ -105,7 +105,7 @@ The tools hub's 320 ms wipe (W2) is its own entry, **Circle wipe, 320 ms** (`h-t
 | page-changes | 11 | 2 | 8 | 1 | 5 | 5 | 1 | 0 |
 | images-viewer | 10 | 1 | 3 | 6 | 4 | 4 | 2 | 3 |
 | theme-switch | 10 | 1 | 1 | 8 | 4 | 4 | 2 | 4 |
-| scroll-reveals | 11 | 0 | 5 | 6 | 6 | 3 | 2 | 6 |
+| scroll-reveals | 11 | 0 | 5 | 6 | 6 | 3 | 2 | 5 |
 
 Options built here (`new-…` ids) sit in `harvest/` because the story's files are `harvest/<kind>.*`; their ids say they are new.
 
@@ -142,7 +142,7 @@ Options built here (`new-…` ids) sit in `harvest/` because the story's files a
 - `h-theme-wipe-320` **Circle wipe, 320 ms** (lively; 320 ms; budget: properties, no-keyframes, no-view-transitions, reduced-motion).
 - `new-theme-crossfade` **Colour crossfade** (calm; 200 ms; budget: fits).
 - `new-theme-stagger` **Surfaces, then text** (calm; 280 ms; budget: fits).
-- `new-theme-dip` **Dip and change** (calm; 240 ms; budget: fits).
+- `new-theme-dip` **Dip and change** (calm; 300 ms; budget: fits).
 - `new-theme-dissolve` **Dissolve** (calm; 240 ms; budget: properties, no-keyframes, no-view-transitions).
 - `new-theme-top-wipe` **Wipe down** (lively; 320 ms; budget: properties, no-keyframes, no-view-transitions).
 - `new-theme-sweep` **Sweep from the side** (lively; 280 ms; budget: fits).
@@ -153,8 +153,8 @@ Options built here (`new-…` ids) sit in `harvest/` because the story's files a
 
 - `h-reveal-fade` **Fade in** (calm; 200 ms; budget: fits).
 - `h-reveal-rise-8` **Rise 8 px** (calm; 320 ms; budget: max-travel).
-- `h-reveal-rise-20` **Rise 20 px** (lively; 500 ms; budget: max-duration, max-travel).
-- `h-reveal-stagger` **Stagger** (lively; 240 ms; budget: fits).
+- `h-reveal-rise-20` **Rise 20 px** (lively; 800 ms; budget: max-duration, max-travel).
+- `h-reveal-stagger` **Stagger** (lively; 480 ms; budget: max-duration).
 - `h-reveal-settle` **Settle, never hidden** (calm; 240 ms; budget: fits).
 - `new-reveal-scale-in` **Scale in** (calm; 240 ms; budget: fits).
 - `new-reveal-blur-in` **Blur in** (lively; 300 ms; budget: properties).

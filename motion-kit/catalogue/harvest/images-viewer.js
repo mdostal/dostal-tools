@@ -6,13 +6,15 @@
 
 /** Wait until the dialog's transitions (and its picture's) have ended, or `ms`, whichever is first. */
 const settled = (dlg, ms) => new Promise((done) => {
-  const t = setTimeout(done, ms);
-  const end = () => {
-    if (dlg.getAnimations({ subtree: true }).some((a) => a.playState === 'running')) return;
+  const finish = () => {
     clearTimeout(t);
     dlg.removeEventListener('transitionend', end);
     done();
   };
+  const end = () => {
+    if (!dlg.getAnimations({ subtree: true }).some((a) => a.playState === 'running')) finish();
+  };
+  const t = setTimeout(finish, ms);
   dlg.addEventListener('transitionend', end);
 });
 
@@ -41,18 +43,23 @@ function viewer(stage, cls, kit, { ms = 400, before, grip = false } = {}) {
     img.width = Number(pic.getAttribute('width')) || pic.naturalWidth;
     img.height = Number(pic.getAttribute('height')) || pic.naturalHeight;
     before?.(dlg, link);
-    dlg.showModal();
+    if (!dlg.open) dlg.showModal(); // reopened while closing: it is still open
     getComputedStyle(dlg).opacity; // the closed look applies first, so the transition runs from it
     dlg.classList.add('is-open');
     close.focus();
   };
   const shut = async () => {
-    if (!dlg.open) return;
+    if (!dlg.open || !dlg.classList.contains('is-open')) return; // closed, or already closing
     dlg.classList.remove('is-open');
     if (!kit.reducedMotion()) await settled(dlg, ms);
-    if (!dlg.classList.contains('is-open')) dlg.close();
-    from?.focus();
+    if (dlg.open && !dlg.classList.contains('is-open')) dlg.close(); // unless it was reopened meanwhile
   };
+  // However it closes (Close, Esc, the backdrop, or the browser on its own), it ends closed and focus goes back.
+  dlg.addEventListener('close', () => {
+    dlg.classList.remove('is-open', 'is-dragging');
+    dlg.style.transform = '';
+    from?.focus();
+  });
   for (const link of links) {
     link.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -125,10 +132,16 @@ function stepper(stage) {
     const next = ((to % n) + n) % n;
     if (next === at) return;
     // The picture leaving goes the way of the step: left ("before") going forward, right ("after") going
-    // back. A picture that left to the left comes back from the left. The state is an attribute, not a
-    // class: the layout stays the same.
-    pics[at].dataset.imvStep = to > at ? 'before' : 'after';
-    pics[next].dataset.imvStep = 'current';
+    // back. The state is an attribute, not a class: the layout stays the same.
+    const forward = to > at;
+    // The new picture starts on the side it comes from (the right going forward), placed there at once.
+    const pic = pics[next];
+    pic.style.transition = 'none';
+    pic.dataset.imvStep = forward ? 'after' : 'before';
+    pic.offsetWidth;
+    pic.style.transition = '';
+    pics[at].dataset.imvStep = forward ? 'before' : 'after';
+    pic.dataset.imvStep = 'current';
     pics.forEach((p, i) => p.toggleAttribute('aria-hidden', i !== next));
     at = next;
     if (status) status.textContent = `Picture ${at + 1} of ${n}`;

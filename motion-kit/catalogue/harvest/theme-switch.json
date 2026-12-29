@@ -187,12 +187,12 @@
       "id": "new-theme-dip",
       "kind": "theme-switch",
       "name": "Dip and change",
-      "sees": "The content dims for 100 ms while the colours change, then comes back in 140 ms, which hides the moment the colours swap.",
+      "sees": "The content dims for 100 ms; then the colours change (200 ms) while it comes back (140 ms), so the swap happens behind the dim: 300 ms in all.",
       "trigger": [
         "press"
       ],
       "spec": {
-        "durationMs": 240,
+        "durationMs": 300,
         "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
         "travelPx": 0,
         "scale": null,

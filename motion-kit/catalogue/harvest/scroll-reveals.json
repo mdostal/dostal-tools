@@ -161,12 +161,12 @@
       "id": "h-reveal-rise-20",
       "kind": "scroll-reveals",
       "name": "Rise 20 px",
-      "sees": "Blocks below the fold rise 20 px while fading in, over 500 ms; the second and third of a batch wait 150 and 300 ms, so a row arrives one after another.",
+      "sees": "Blocks below the fold rise 20 px while fading in, over 500 ms; the second and third of a batch wait 150 and 300 ms, so a row arrives one after another in 800 ms.",
       "trigger": [
         "scroll"
       ],
       "spec": {
-        "durationMs": 500,
+        "durationMs": 800,
         "easing": "ease",
         "travelPx": 20,
         "scale": null,
@@ -236,12 +236,12 @@
       "id": "h-reveal-stagger",
       "kind": "scroll-reveals",
       "name": "Stagger",
-      "sees": "Blocks that scroll in together fade in one after another, 60 ms apart (no block waits more than 240 ms), 240 ms each.",
+      "sees": "Blocks that scroll in together fade in one after another, 60 ms apart (no block waits more than 240 ms), 240 ms each: a batch takes up to 480 ms.",
       "trigger": [
         "scroll"
       ],
       "spec": {
-        "durationMs": 240,
+        "durationMs": 480,
         "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
         "travelPx": 0,
         "scale": null,
@@ -251,8 +251,10 @@
       },
       "liveliness": "lively",
       "budget": {
-        "fits": true,
-        "trips": []
+        "fits": false,
+        "trips": [
+          "max-duration"
+        ]
       },
       "reducedMotion": "Nothing is hidden: every block shows at once, and the CSS turns the transition off.",
       "touch": "Scrolling by touch reveals the blocks the same way; there is no hover.",
