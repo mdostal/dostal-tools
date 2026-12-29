@@ -104,8 +104,8 @@ html[data-motion="reduce"] .hc-spring-lift:focus-visible {
   transform: perspective(700px) rotateX(var(--hc-tilt-x, 0deg)) rotateY(var(--hc-tilt-y, 0deg));
   transition: transform 320ms var(--mk-ease-out), box-shadow 200ms var(--mk-ease-out);
 }
-/* While the pointer moves, the card follows it closely; on leave it eases back over 320 ms. */
-.hc-tilt.hc-is-tilting {
+/* While the pointer moves, the card (data-hc-tilting) follows it closely; on leave it eases back over 320 ms. */
+.hc-tilt[data-hc-tilting] {
   transition: transform 80ms linear, box-shadow 200ms var(--mk-ease-out);
 }
 .hc-tilt::after {
@@ -136,7 +136,7 @@ html[data-motion="reduce"] .hc-spring-lift:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
   .hc-tilt,
-  .hc-tilt.hc-is-tilting,
+  .hc-tilt[data-hc-tilting],
   .hc-tilt::after {
     transition: none;
   }
@@ -146,7 +146,7 @@ html[data-motion="reduce"] .hc-spring-lift:focus-visible {
   }
 }
 html[data-motion="reduce"] .hc-tilt,
-html[data-motion="reduce"] .hc-tilt.hc-is-tilting,
+html[data-motion="reduce"] .hc-tilt[data-hc-tilting],
 html[data-motion="reduce"] .hc-tilt::after {
   transition: none;
 }

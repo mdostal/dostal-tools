@@ -13,14 +13,14 @@ function tilt(card, max = 6) {
     const r = card.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
-    card.classList.add('hc-is-tilting');
+    card.dataset.hcTilting = '';
     card.style.setProperty('--hc-tilt-y', `${(x * 2 * max).toFixed(2)}deg`);
     card.style.setProperty('--hc-tilt-x', `${(-y * 2 * max).toFixed(2)}deg`);
     card.style.setProperty('--hc-glare-x', `${((x + 0.5) * 100).toFixed(1)}%`);
     card.style.setProperty('--hc-glare-y', `${((y + 0.5) * 100).toFixed(1)}%`);
   };
   const leave = () => {
-    card.classList.remove('hc-is-tilting');
+    delete card.dataset.hcTilting;
     for (const p of props) card.style.removeProperty(p);
   };
   card.addEventListener('pointermove', move);
