@@ -41,8 +41,8 @@
           "took": "rules"
         },
         {
-          "title": "Emil Kowalski, design engineering skill (100 to 160 ms for feedback)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (100 to 160 ms for feedback)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "timing"
         },
@@ -116,8 +116,8 @@
           "took": "rules"
         },
         {
-          "title": "Emil Kowalski, design engineering skill (motion that tells, not decorates; no shake)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (motion that tells, not decorates; no shake)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "idea"
         },
@@ -190,8 +190,8 @@
           "took": "rules"
         },
         {
-          "title": "Emil Kowalski, design engineering skill (small, quick confirmation; transform and opacity only)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (small, quick confirmation; transform and opacity only)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "idea"
         },
@@ -416,12 +416,17 @@
       "layout": "changes",
       "use": {
         "js": [
-          "// <div class=\"ff-sum-box\" id=\"problems\" tabindex=\"-1\"><p class=\"ff-sum-title\"></p><ul class=\"ff-sum-list\"><li><a href=\"#first\">…</a></li>…</ul></div>",
+          "// <div class=\"ff-sum-box\" role=\"group\" tabindex=\"-1\" aria-labelledby=\"problems-title\"><p class=\"ff-sum-title\" id=\"problems-title\"></p>",
+          "//   <ul class=\"ff-sum-list\"><li id=\"first-problem\"><a href=\"#first\">…</a></li>…</ul></div>",
           "// The box keeps its space; a fixed problem's line is hidden, so the list inside it can get shorter.",
           "form.addEventListener('submit', (e) => {",
           "  e.preventDefault();",
           "  const bad = fields.filter((f) => !f.value.trim());",
-          "  fields.forEach((f) => (bad.includes(f) ? f.setAttribute('aria-invalid', 'true') : f.removeAttribute('aria-invalid')));",
+          "  fields.forEach((f, i) => {",
+          "    if (!bad.includes(f)) { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); return; }",
+          "    f.setAttribute('aria-invalid', 'true');",
+          "    f.setAttribute('aria-describedby', links[i].parentElement.id); // its own line in the summary",
+          "  });",
           "  if (!bad.length) return save();",
           "  links.forEach((a, i) => { a.parentElement.hidden = !bad.includes(fields[i]); });",
           "  title.textContent = bad.length === 1 ? '1 thing to fix' : `${bad.length} things to fix`;",
@@ -434,11 +439,11 @@
       "demo": "demo-new-ff-error-summary",
       "demoHtml": [
         "<form class=\"ff-sum\" novalidate>",
-        "  <div class=\"ff-sum-box\" id=\"ff-sum-box\" tabindex=\"-1\" aria-labelledby=\"ff-sum-t\">",
+        "  <div class=\"ff-sum-box\" id=\"ff-sum-box\" role=\"group\" tabindex=\"-1\" aria-labelledby=\"ff-sum-t\">",
         "    <p class=\"ff-sum-title\" id=\"ff-sum-t\">2 things to fix</p>",
         "    <ul class=\"ff-sum-list\">",
-        "      <li><a href=\"#ff-sum-a\">Enter a first name</a></li>",
-        "      <li><a href=\"#ff-sum-b\">Enter a last name</a></li>",
+        "      <li id=\"ff-sum-a-e\"><a href=\"#ff-sum-a\">Enter a first name</a></li>",
+        "      <li id=\"ff-sum-b-e\"><a href=\"#ff-sum-b\">Enter a last name</a></li>",
         "    </ul>",
         "  </div>",
         "  <div class=\"ff-sum-row\">",
@@ -579,8 +584,8 @@
           "took": "rules"
         },
         {
-          "title": "Emil Kowalski, design engineering skill (under 300 ms for UI)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (under 300 ms for UI)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "timing"
         },
@@ -666,8 +671,8 @@
           "took": "rules"
         },
         {
-          "title": "Emil Kowalski, design engineering skill (the button itself confirms; label swap)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (the button itself confirms; label swap)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "idea"
         },
@@ -693,7 +698,7 @@
         "travelPx": 0,
         "scale": [
           0.3,
-          1.04
+          1.09
         ],
         "properties": [
           "transform",
@@ -736,8 +741,8 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (a spring for a moment the person caused)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (a spring for a moment the person caused)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "idea"
         },
@@ -769,11 +774,13 @@
         "travelPx": 16,
         "scale": [
           0.4,
-          1.05
+          1.08
         ],
         "properties": [
           "transform",
-          "opacity"
+          "opacity",
+          "border-color",
+          "box-shadow"
         ]
       },
       "liveliness": "playful",
@@ -791,7 +798,14 @@
       "use": {
         "js": [
           "// <span class=\"ff-burst-badge\" aria-hidden=\"true\"><svg>…</svg><i class=\"ff-burst-dot\" style=\"--ff-dx: 0px; --ff-dy: -16px\"></i>×6</span>",
+          "// <p class=\"ff-burst-msg\" id=\"email-error\">Enter an email like name@example.com.</p> (shown by .ff-burst:has(input[aria-invalid=\"true\"]))",
+          "// on a bad email, no burst: the field turns red, names its message and takes focus",
+          "input.setAttribute('aria-invalid', 'true');",
+          "input.setAttribute('aria-describedby', 'email-error');",
+          "input.focus();",
           "// on success:",
+          "input.removeAttribute('aria-invalid');",
+          "input.removeAttribute('aria-describedby');",
           "status.textContent = 'Subscribed.';",
           "if (matchMedia('(prefers-reduced-motion: reduce)').matches) badge.dataset.phase = 'done';",
           "else {",
@@ -818,13 +832,14 @@
         "      <i class=\"ff-burst-dot\" style=\"--ff-dx: -14px; --ff-dy: -8px\"></i>",
         "    </span>",
         "  </div>",
+        "  <p class=\"ff-burst-msg\" id=\"ff-burst-m\">Enter an email like name@example.com.</p>",
         "  <p class=\"ff-burst-status\" role=\"status\"></p>",
         "</form>"
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (celebrate a moment the person caused, once, briefly)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (celebrate a moment the person caused, once, briefly)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "idea"
         },

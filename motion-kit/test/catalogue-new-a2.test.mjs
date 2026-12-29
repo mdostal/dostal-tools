@@ -53,7 +53,7 @@ describe('the new options of story motion-catalogue-new-a2', () => {
     });
 
     test(`${kind}: each option says where it came from, MIT only, citing the story's sources`, () => {
-      const allowed = /github\.com\/mdostal\/dostal-tools\/tree\/main\/skills\/motion-vocabulary$|aiforui\.dev\/skills\/emil-design-eng|github\.com\/vercel-labs\/web-interface-guidelines/;
+      const allowed = /github\.com\/mdostal\/dostal-tools\/tree\/main\/skills\/motion-vocabulary$|github\.com\/emilkowalski\/skills$|github\.com\/vercel-labs\/web-interface-guidelines/;
       for (const o of mine.filter((x) => x.kind === kind)) {
         assert.ok(o.sources.length >= 1, o.id);
         for (const s of o.sources) {
@@ -256,3 +256,64 @@ for (const o of SURFACES) {
     }
   });
 }
+
+describe('new-dm-dialog-zoom grows out of its button every time, not only the first', () => {
+  test('the transform origin is the same on the second open as on the first', async () => {
+    const id = 'new-dm-dialog-zoom';
+    const demo = catalogue.options.find((o) => o.id === id).demo;
+    const { page, errs, close } = await open('no-preference');
+    await inPage(page, (id) => document.getElementById(`opt-${id}`).scrollIntoView({ block: 'start' }), id);
+    const origins = [];
+    for (let i = 0; i < 2; i++) {
+      await page.click(`#${demo} [data-dm-open]`);
+      const s = await until(page, demo, (x) => x.open && x.focusInside);
+      assert.ok(s.open, `open number ${i + 1}`);
+      await page.waitForTimeout(400); // let the grow finish, so a stale origin would show
+      origins.push(await inPage(page, (demo) => document.querySelector(`#${demo} dialog`).style.transformOrigin, demo));
+      await page.keyboard.press('Escape');
+      await until(page, demo, (x) => !x.open && !x.shown);
+    }
+    assert.match(origins[0], /^calc\(50% [+-] /, `an origin was set (${origins[0]})`);
+    assert.equal(origins[1], origins[0], 'the second open measured the dialog afresh');
+    assert.deepEqual(errs, []);
+    await close();
+  });
+});
+
+const FAILING = ['new-ff-error-calm', 'new-ff-error-glow', 'new-ff-error-summary', 'new-ff-success-burst'];
+describe('a failed submit names a message a person can see', () => {
+  for (const id of FAILING) {
+    test(`${id}: each red field's aria-describedby points at visible text`, async () => {
+      const demo = catalogue.options.find((o) => o.id === id).demo;
+      const { page, errs, close } = await open('reduce');
+      await inPage(page, (id) => document.getElementById(`opt-${id}`).scrollIntoView({ block: 'start' }), id);
+      await inPage(page, (demo) => {
+        const form = document.querySelector(`#${demo} form`);
+        for (const input of form.querySelectorAll('input')) input.value = '';
+        form.requestSubmit();
+      }, demo);
+      await page.waitForTimeout(100);
+      const bad = await inPage(page, (demo) => [...document.querySelectorAll(`#${demo} input[aria-invalid="true"]`)].map((input) => {
+        const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        return {
+          name: input.id || input.name,
+          described: ids.map((ref) => {
+            const el = document.getElementById(ref);
+            return { ref, there: !!el, seen: !!el?.checkVisibility({ opacityProperty: true, visibilityProperty: true }), text: el?.textContent.trim() ?? '' };
+          }),
+        };
+      }), demo);
+      assert.ok(bad.length > 0, 'an empty submit marks at least one field aria-invalid="true"');
+      for (const f of bad) {
+        assert.ok(f.described.length > 0, `${f.name} names its message with aria-describedby`);
+        for (const d of f.described) {
+          assert.ok(d.there, `${f.name}: #${d.ref} exists`);
+          assert.ok(d.seen, `${f.name}: #${d.ref} is visible`);
+          assert.ok(d.text, `${f.name}: #${d.ref} has words in it`);
+        }
+      }
+      assert.deepEqual(errs, []);
+      await close();
+    });
+  }
+});

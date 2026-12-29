@@ -48,6 +48,11 @@ catches real faults, I planted three: the menu's focus return removed, the Escap
 dialog code was not caught, because Chromium itself puts focus back when a modal dialog closes. The demo
 still does it explicitly.
 
+Two more checks came from the code review. The zoom dialog must grow from its button on every open, not
+only the first: it clears its last transform origin before it measures. On the old code the test saw a
+different origin on the second open. A failed submit must name, with `aria-describedby`, text a person
+can see. On the old code the success burst named a hidden status line, and the test failed.
+
 ### Form feedback (12)
 
 | Option | Liveliness | Budget | What a person sees |
@@ -106,7 +111,7 @@ and 2 playful. Thirteen of the 24 fit the house budget. The rest are labelled wi
   - line 17: a still end state under reduced motion;
   - line 103: the budget;
   - line 179: accessibility is not a preference.
-- **Emil Kowalski's design engineering skill** (https://aiforui.dev/skills/emil-design-eng):
+- **Emil Kowalski's skills** (https://github.com/emilkowalski/skills, MIT):
   - the transform origin at the trigger for popovers and menus;
   - modal and drawer timing (200 to 500 ms) and the drawer curve `cubic-bezier(0.32, 0.72, 0, 1)`;
   - "never scale(0)", and a 30 to 80 ms stagger.

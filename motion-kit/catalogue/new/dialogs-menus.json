@@ -69,8 +69,8 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (modal recipe: opacity with the backdrop as one surface)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (modal recipe: opacity with the backdrop as one surface)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "timing"
         },
@@ -158,8 +158,8 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (modal recipe: 250 ms, ease-out, backdrop with it)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (modal recipe: 250 ms, ease-out, backdrop with it)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "timing"
         },
@@ -213,6 +213,7 @@
           "opener.addEventListener('click', () => {",
           "  back = document.activeElement;",
           "  dialog.showModal();             // focus moves to the [autofocus] control",
+          "  dialog.style.transformOrigin = '';  // measure the dialog as laid out, not as last grown",
           "  const d = dialog.getBoundingClientRect();",
           "  const b = opener.getBoundingClientRect();",
           "  const x = b.left + b.width / 2 - (d.left + d.width / 2);",
@@ -252,8 +253,8 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (transform-origin at the trigger; it says modals stay centred, and this option chooses otherwise)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (transform-origin at the trigger; it says modals stay centred, and this option chooses otherwise)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "idea"
         },
@@ -342,8 +343,8 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (drawer recipe and the iOS-like drawer curve; modals and drawers may run 200 to 500 ms)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (drawer recipe and the iOS-like drawer curve; modals and drawers may run 200 to 500 ms)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "timing"
         },
@@ -372,7 +373,7 @@
       "spec": {
         "durationMs": 420,
         "easing": "cubic-bezier(0.32, 0.72, 0, 1)",
-        "travelPx": 260,
+        "travelPx": 226,
         "scale": null,
         "properties": [
           "transform",
@@ -435,8 +436,8 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (drawer and sheet recipe, drawer curve)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (drawer and sheet recipe, drawer curve)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "timing"
         },
@@ -531,8 +532,8 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (springs for moments the user caused; never scale(0))",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (springs for moments the user caused; never scale(0))",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "idea"
         },
@@ -578,7 +579,7 @@
       "use": {
         "js": [
           "// <button type=\"button\" id=\"menu-button\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"menu\">…</button>",
-          "// <ul class=\"dm-origin-menu\" id=\"menu\" role=\"menu\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
+          "// <ul class=\"dm-origin-menu\" id=\"menu\" role=\"menu\" aria-labelledby=\"menu-button\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
           "const button = document.querySelector('#menu-button');",
           "const menu = document.querySelector('#menu');",
           "const items = [...menu.querySelectorAll('[role=\"menuitem\"]')];",
@@ -608,11 +609,16 @@
           "  if (e.key === 'Escape') { e.preventDefault(); close(); }",
           "  else if (e.key === 'Tab') close(false);",
           "  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }",
-          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items.at(i - 1).focus(); }",
+          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }",
+          "  else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }",
+          "  else if (e.key === 'End') { e.preventDefault(); items.at(-1).focus(); }",
           "});",
           "items.forEach((item) => item.addEventListener('click', () => close()));",
           "document.addEventListener('pointerdown', (e) => {",
           "  if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) close(false);",
+          "});",
+          "menu.addEventListener('focusout', (e) => {                // focus left it some other way",
+          "  if (isOpen() && !menu.contains(e.relatedTarget) && e.relatedTarget !== button) close(false);",
           "});"
         ]
       },
@@ -630,10 +636,10 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (dropdown recipe: scale 0.95 to 1 with opacity, transform-origin at the trigger)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (dropdown recipe: scale 0.95 to 1 with opacity, transform-origin at the trigger)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
-          "took": "code"
+          "took": "timing"
         },
         {
           "title": "Vercel Web Interface Guidelines (set the right transform-origin)",
@@ -676,10 +682,10 @@
       "layout": "stable",
       "use": {
         "js": [
-          "// <button type=\"button\" id=\"menu-button\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"menu\">…</button>",
-          "// <div class=\"dm-pop-panel\" id=\"menu\" role=\"dialog\" aria-labelledby=\"…\">… <button type=\"button\" data-close>…</button></div>",
-          "const button = document.querySelector('#menu-button');",
-          "const menu = document.querySelector('#menu');",
+          "// <button type=\"button\" id=\"popover-button\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"popover\">…</button>",
+          "// <div class=\"dm-pop-panel\" id=\"popover\" role=\"dialog\" aria-labelledby=\"…\">… <button type=\"button\" data-close>…</button></div>",
+          "const button = document.querySelector('#popover-button');",
+          "const menu = document.querySelector('#popover');",
           "const items = [...menu.querySelectorAll('button, a[href]')];",
           "const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
           "const isOpen = () => button.getAttribute('aria-expanded') === 'true';",
@@ -703,6 +709,9 @@
           "menu.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => close()));",
           "document.addEventListener('pointerdown', (e) => {",
           "  if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) close(false);",
+          "});",
+          "menu.addEventListener('focusout', (e) => {                // focus left it some other way",
+          "  if (isOpen() && !menu.contains(e.relatedTarget) && e.relatedTarget !== button) close(false);",
           "});"
         ]
       },
@@ -722,8 +731,8 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (tooltips and small popovers 125 to 200 ms)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (tooltips and small popovers 125 to 200 ms)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "timing"
         },
@@ -766,7 +775,7 @@
       "use": {
         "js": [
           "// <button type=\"button\" id=\"menu-button\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"menu\">…</button>",
-          "// <ul class=\"dm-stagger-menu\" id=\"menu\" role=\"menu\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
+          "// <ul class=\"dm-stagger-menu\" id=\"menu\" role=\"menu\" aria-labelledby=\"menu-button\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
           "const button = document.querySelector('#menu-button');",
           "const menu = document.querySelector('#menu');",
           "const items = [...menu.querySelectorAll('[role=\"menuitem\"]')];",
@@ -796,11 +805,16 @@
           "  if (e.key === 'Escape') { e.preventDefault(); close(); }",
           "  else if (e.key === 'Tab') close(false);",
           "  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }",
-          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items.at(i - 1).focus(); }",
+          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }",
+          "  else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }",
+          "  else if (e.key === 'End') { e.preventDefault(); items.at(-1).focus(); }",
           "});",
           "items.forEach((item) => item.addEventListener('click', () => close()));",
           "document.addEventListener('pointerdown', (e) => {",
           "  if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) close(false);",
+          "});",
+          "menu.addEventListener('focusout', (e) => {                // focus left it some other way",
+          "  if (isOpen() && !menu.contains(e.relatedTarget) && e.relatedTarget !== button) close(false);",
           "});",
           "// Each item sets its place in the stagger: <button role=\"menuitem\" style=\"--dm-i: 2\">…"
         ]
@@ -819,8 +833,8 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (30 to 80 ms stagger; stagger never blocks interaction)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (30 to 80 ms stagger; stagger never blocks interaction)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "timing"
         },
@@ -864,7 +878,7 @@
       "use": {
         "js": [
           "// <button type=\"button\" id=\"menu-button\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"menu\">…</button>",
-          "// <ul class=\"dm-unfold-menu\" id=\"menu\" role=\"menu\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
+          "// <ul class=\"dm-unfold-menu\" id=\"menu\" role=\"menu\" aria-labelledby=\"menu-button\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
           "const button = document.querySelector('#menu-button');",
           "const menu = document.querySelector('#menu');",
           "const items = [...menu.querySelectorAll('[role=\"menuitem\"]')];",
@@ -894,11 +908,16 @@
           "  if (e.key === 'Escape') { e.preventDefault(); close(); }",
           "  else if (e.key === 'Tab') close(false);",
           "  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }",
-          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items.at(i - 1).focus(); }",
+          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }",
+          "  else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }",
+          "  else if (e.key === 'End') { e.preventDefault(); items.at(-1).focus(); }",
           "});",
           "items.forEach((item) => item.addEventListener('click', () => close()));",
           "document.addEventListener('pointerdown', (e) => {",
           "  if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) close(false);",
+          "});",
+          "menu.addEventListener('focusout', (e) => {                // focus left it some other way",
+          "  if (isOpen() && !menu.contains(e.relatedTarget) && e.relatedTarget !== button) close(false);",
           "});"
         ]
       },
@@ -916,8 +935,8 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (clip-path reveals are one of the documented exceptions to transform and opacity)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (clip-path reveals are one of the documented exceptions to transform and opacity)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "idea"
         },
@@ -962,7 +981,7 @@
       "use": {
         "js": [
           "// <button type=\"button\" id=\"menu-button\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"menu\">…</button>",
-          "// <ul class=\"dm-glide-menu\" id=\"menu\" role=\"menu\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
+          "// <div class=\"dm-glide-menu\" id=\"menu\"><span class=\"dm-glide-pill\" aria-hidden=\"true\"></span><ul role=\"menu\" aria-labelledby=\"menu-button\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul></div>",
           "const button = document.querySelector('#menu-button');",
           "const menu = document.querySelector('#menu');",
           "const items = [...menu.querySelectorAll('[role=\"menuitem\"]')];",
@@ -992,21 +1011,30 @@
           "  if (e.key === 'Escape') { e.preventDefault(); close(); }",
           "  else if (e.key === 'Tab') close(false);",
           "  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }",
-          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items.at(i - 1).focus(); }",
+          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }",
+          "  else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }",
+          "  else if (e.key === 'End') { e.preventDefault(); items.at(-1).focus(); }",
           "});",
           "items.forEach((item) => item.addEventListener('click', () => close()));",
           "document.addEventListener('pointerdown', (e) => {",
           "  if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) close(false);",
           "});",
-          "// The pill: <div class=\"dm-glide-menu\" id=\"menu\"><span class=\"dm-glide-pill\"></span><ul role=\"menu\">…</ul></div>",
-          "// (with role=\"menu\" on the <ul>, query the items from it).",
+          "menu.addEventListener('focusout', (e) => {                // focus left it some other way",
+          "  if (isOpen() && !menu.contains(e.relatedTarget) && e.relatedTarget !== button) close(false);",
+          "});",
+          "// The pill sits behind the items and moves to the focused one.",
           "const pill = menu.querySelector('.dm-glide-pill');",
+          "let placed = false;                       // the first place after opening is a jump, then it glides",
           "menu.addEventListener('focusin', (e) => {",
           "  const item = e.target.closest('[role=\"menuitem\"]');",
           "  if (!item) return;",
+          "  if (!placed) pill.style.transition = 'none';",
           "  pill.style.transform = `translateY(${item.offsetTop}px)`;",
           "  pill.toggleAttribute('data-on', true);",
+          "  if (!placed) { pill.getBoundingClientRect(); pill.style.transition = ''; }",
+          "  placed = true;",
           "});",
+          "menu.addEventListener('focusout', (e) => { if (!menu.contains(e.relatedTarget)) placed = false; });",
           "menu.addEventListener('pointermove', (e) => {",
           "  const item = e.target.closest('[role=\"menuitem\"]');",
           "  if (e.pointerType === 'mouse' && item && item !== document.activeElement) item.focus();",
@@ -1030,8 +1058,8 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (one shared highlight that moves, interruptible)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (one shared highlight that moves, interruptible)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "idea"
         },
@@ -1087,7 +1115,7 @@
       "use": {
         "js": [
           "// <button type=\"button\" id=\"menu-button\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"menu\">…</button>",
-          "// <ul class=\"dm-bounce-menu\" id=\"menu\" role=\"menu\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
+          "// <ul class=\"dm-bounce-menu\" id=\"menu\" role=\"menu\" aria-labelledby=\"menu-button\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
           "const button = document.querySelector('#menu-button');",
           "const menu = document.querySelector('#menu');",
           "const items = [...menu.querySelectorAll('[role=\"menuitem\"]')];",
@@ -1117,11 +1145,16 @@
           "  if (e.key === 'Escape') { e.preventDefault(); close(); }",
           "  else if (e.key === 'Tab') close(false);",
           "  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }",
-          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items.at(i - 1).focus(); }",
+          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }",
+          "  else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }",
+          "  else if (e.key === 'End') { e.preventDefault(); items.at(-1).focus(); }",
           "});",
           "items.forEach((item) => item.addEventListener('click', () => close()));",
           "document.addEventListener('pointerdown', (e) => {",
           "  if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) close(false);",
+          "});",
+          "menu.addEventListener('focusout', (e) => {                // focus left it some other way",
+          "  if (isOpen() && !menu.contains(e.relatedTarget) && e.relatedTarget !== button) close(false);",
           "});"
         ]
       },
@@ -1139,8 +1172,8 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski, design engineering skill (transform-origin at the trigger; a spring for a light, playful surface)",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "title": "Emil Kowalski, skills (transform-origin at the trigger; a spring for a light, playful surface)",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "idea"
         },

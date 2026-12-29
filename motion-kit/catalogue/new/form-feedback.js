@@ -154,7 +154,7 @@ export default {
         }
         for (const f of bad) {
           f.setAttribute('aria-invalid', 'true');
-          f.setAttribute('aria-describedby', box.id);
+          f.setAttribute('aria-describedby', links[fields.indexOf(f)].parentElement.id); // its own line in the summary
         }
         links.forEach((a, i) => { a.parentElement.hidden = !bad.includes(fields[i]); });
         title.textContent = bad.length === 1 ? '1 thing to fix' : `${bad.length} things to fix`;
@@ -266,7 +266,8 @@ export default {
       const input = form.querySelector('input');
       const badge = form.querySelector('.ff-burst-badge');
       const status = form.querySelector('.ff-burst-status');
-      failOnSubmit(form, input, status, { check: (v) => EMAIL.test(v), onFail: () => { status.textContent = 'Enter an email like name@example.com.'; } });
+      // A bad email gets the same visible message and red outline as the calm error; no burst.
+      failOnSubmit(form, input, form.querySelector('.ff-burst-msg'), { check: (v) => EMAIL.test(v) });
       form.addEventListener('submit', () => {
         if (!EMAIL.test(input.value)) return;
         status.textContent = 'Subscribed.';

@@ -21,6 +21,8 @@ function dialogDemo(stage, kit, { openMs, closeMs, fromOpener = false }) {
       dialog.showModal(); // focus moves to the [autofocus] control inside
       if (fromOpener) {
         // Grow out of the button that opened it: put the transform origin on the button's centre.
+        // Clear the last origin first, so the dialog is measured as laid out and not as it was last grown.
+        dialog.style.transformOrigin = '';
         const d = dialog.getBoundingClientRect();
         const b = opener.getBoundingClientRect();
         const x = Math.round(b.left + b.width / 2 - (d.left + d.width / 2));

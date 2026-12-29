@@ -536,14 +536,30 @@ html[data-motion="reduce"] .ff-meter-bars span[data-on] {
   transform: translate(var(--ff-dx), var(--ff-dy));
   transition: transform 520ms var(--mk-ease-out), opacity 520ms ease-in;
 }
+.ff-burst input { transition: border-color 200ms var(--mk-ease-out), box-shadow 200ms var(--mk-ease-out); }
+.ff-burst input[aria-invalid="true"] { border-color: var(--ff-bad); box-shadow: inset 0 0 0 1px var(--ff-bad); }
+.ff-burst-msg {
+  min-block-size: 1.4em;
+  margin: 0;
+  color: var(--ff-bad);
+  font-size: 0.9rem;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 160ms var(--mk-ease-out);
+}
+.ff-burst:has(input[aria-invalid="true"]) .ff-burst-msg { visibility: visible; opacity: 1; }
 .ff-burst-status { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
+  .ff-burst input,
+  .ff-burst-msg,
   .ff-burst-badge svg,
   .ff-burst-badge[data-phase="done"] svg,
   .ff-burst-badge[data-phase="done"] .ff-burst-dot {
     transition: none;
   }
 }
+html[data-motion="reduce"] .ff-burst input,
+html[data-motion="reduce"] .ff-burst-msg,
 html[data-motion="reduce"] .ff-burst-badge svg,
 html[data-motion="reduce"] .ff-burst-badge[data-phase="done"] svg,
 html[data-motion="reduce"] .ff-burst-badge[data-phase="done"] .ff-burst-dot {
