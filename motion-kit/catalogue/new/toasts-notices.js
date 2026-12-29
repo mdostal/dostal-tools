@@ -109,15 +109,15 @@ export default {
       const say = (text, quiet = false) => {
         const next = current === a ? b : a;
         next.style.transition = 'none';
-        next.classList.remove('is-gone');
+        next.dataset.at = 'below';
         void next.offsetWidth;
         next.style.transition = '';
         next.textContent = text;
         next.removeAttribute('aria-hidden');
-        current.classList.replace('is-current', 'is-gone');
+        current.dataset.at = 'gone';
         current.setAttribute('aria-hidden', 'true');
-        next.classList.add('is-current');
-        root.classList.toggle('is-quiet', quiet);
+        next.dataset.at = 'current';
+        root.toggleAttribute('data-quiet', quiet);
         current = next;
       };
       root.querySelector('button').addEventListener('click', () => say('All caught up', true));
@@ -325,6 +325,7 @@ export default {
       const count = bell.querySelector('[data-count]');
       const { play } = stackDemo(stage, {
         leaveMs: 160,
+        max: 2,
         onEnter: () => {
           replay(bell, 'is-ringing');
           replay(count, 'is-popping');
