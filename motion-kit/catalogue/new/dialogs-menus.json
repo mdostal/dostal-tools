@@ -1,0 +1,1156 @@
+{
+  "options": [
+    {
+      "id": "new-dm-dialog-fade",
+      "kind": "dialogs-menus",
+      "name": "Quiet fade dialog",
+      "sees": "The dialog and its dim scrim fade in together over 200 ms, and nothing moves.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The dialog and its scrim appear and go at once; focus still moves in and back.",
+      "touch": "A tap opens it and a tap on the scrim or a button closes it; there is no hover, so nothing is left behind.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// <button type=\"button\" id=\"delete-draft\" aria-haspopup=\"dialog\">…</button>",
+          "// <dialog class=\"dm-fade\" aria-labelledby=\"…\">… <button type=\"button\" data-close autofocus>…</button></dialog>",
+          "const opener = document.querySelector('#delete-draft');",
+          "const dialog = document.querySelector('dialog.dm-fade');",
+          "const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "let back = null;",
+          "opener.addEventListener('click', () => {",
+          "  back = document.activeElement;",
+          "  dialog.showModal();             // focus moves to the [autofocus] control",
+          "  dialog.getBoundingClientRect(); // start from the closed style",
+          "  dialog.toggleAttribute('data-open', true);",
+          "});",
+          "function close() {",
+          "  dialog.removeAttribute('data-open');",
+          "  setTimeout(() => dialog.close(), reduce() ? 0 : 150);",
+          "}",
+          "dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Escape",
+          "dialog.addEventListener('close', () => (back ?? opener).focus());          // focus goes back",
+          "dialog.addEventListener('click', (e) => {                                  // a click on the scrim",
+          "  const r = dialog.getBoundingClientRect();",
+          "  if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) close();",
+          "});",
+          "dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));"
+        ]
+      },
+      "demo": "demo-new-dm-dialog-fade",
+      "demoHtml": [
+        "<div class=\"cat-stack\">",
+        "  <p class=\"cat-copy\">A draft you no longer need.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" data-dm-open aria-haspopup=\"dialog\" data-cat-target>Delete draft…</button>",
+        "  <dialog class=\"dm-fade\" data-dm-surface aria-labelledby=\"dm-fade-t\">",
+        "    <h4 class=\"dm-fade-title\" id=\"dm-fade-t\">Delete this draft?</h4>",
+        "    <p class=\"dm-fade-copy\">It goes to the bin, where it stays for 30 days.</p>",
+        "    <div class=\"dm-fade-actions\">",
+        "      <button class=\"cat-btn\" type=\"button\" data-dm-close autofocus>Keep it</button>",
+        "      <button class=\"cat-btn-solid\" type=\"button\" data-dm-close>Delete</button>",
+        "    </div>",
+        "  </dialog>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, design engineering skill (modal recipe: opacity with the backdrop as one surface)",
+          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "timing"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (honour reduced motion; destructive actions need a confirmation)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-dm-dialog-rise",
+      "kind": "dialogs-menus",
+      "name": "Dialog rise with scrim",
+      "sees": "The dialog rises 4 px into place as it fades in, while the scrim behind it darkens; it sinks back the same way when it closes.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "transform",
+          "opacity"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The dialog and its scrim appear in place at once, with no rise.",
+      "touch": "A tap opens it and a tap on the scrim or a button closes it; there is no hover, so nothing is left behind.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// <button type=\"button\" id=\"leave-page\" aria-haspopup=\"dialog\">…</button>",
+          "// <dialog class=\"dm-rise\" aria-labelledby=\"…\">… <button type=\"button\" data-close autofocus>…</button></dialog>",
+          "const opener = document.querySelector('#leave-page');",
+          "const dialog = document.querySelector('dialog.dm-rise');",
+          "const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "let back = null;",
+          "opener.addEventListener('click', () => {",
+          "  back = document.activeElement;",
+          "  dialog.showModal();             // focus moves to the [autofocus] control",
+          "  dialog.getBoundingClientRect(); // start from the closed style",
+          "  dialog.toggleAttribute('data-open', true);",
+          "});",
+          "function close() {",
+          "  dialog.removeAttribute('data-open');",
+          "  setTimeout(() => dialog.close(), reduce() ? 0 : 160);",
+          "}",
+          "dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Escape",
+          "dialog.addEventListener('close', () => (back ?? opener).focus());          // focus goes back",
+          "dialog.addEventListener('click', (e) => {                                  // a click on the scrim",
+          "  const r = dialog.getBoundingClientRect();",
+          "  if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) close();",
+          "});",
+          "dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));"
+        ]
+      },
+      "demo": "demo-new-dm-dialog-rise",
+      "demoHtml": [
+        "<div class=\"cat-stack\">",
+        "  <p class=\"cat-copy\">You have changes that are not saved yet.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" data-dm-open aria-haspopup=\"dialog\" data-cat-target>Leave this page…</button>",
+        "  <dialog class=\"dm-rise\" data-dm-surface aria-labelledby=\"dm-rise-t\">",
+        "    <h4 class=\"dm-rise-title\" id=\"dm-rise-t\">Leave without saving?</h4>",
+        "    <p class=\"dm-rise-copy\">Your edits to this report will be lost.</p>",
+        "    <div class=\"dm-rise-actions\">",
+        "      <button class=\"cat-btn\" type=\"button\" data-dm-close autofocus>Stay</button>",
+        "      <button class=\"cat-btn-solid\" type=\"button\" data-dm-close>Leave</button>",
+        "    </div>",
+        "  </dialog>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, design engineering skill (modal recipe: 250 ms, ease-out, backdrop with it)",
+          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "timing"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-dm-dialog-zoom",
+      "kind": "dialogs-menus",
+      "name": "Grows from its button",
+      "sees": "The dialog grows out of the button that opened it, from 60 % of its size to full, and shrinks back into the button when it closes.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 280,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": [
+          0.6,
+          1
+        ],
+        "properties": [
+          "transform",
+          "opacity"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "The dialog appears centred at full size at once; focus still moves in and back.",
+      "touch": "A tap opens it and a tap on the scrim or a button closes it; there is no hover, so nothing is left behind.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// <button type=\"button\" id=\"rename-report\" aria-haspopup=\"dialog\">…</button>",
+          "// <dialog class=\"dm-zoom\" aria-labelledby=\"…\">… <button type=\"button\" data-close autofocus>…</button></dialog>",
+          "const opener = document.querySelector('#rename-report');",
+          "const dialog = document.querySelector('dialog.dm-zoom');",
+          "const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "let back = null;",
+          "opener.addEventListener('click', () => {",
+          "  back = document.activeElement;",
+          "  dialog.showModal();             // focus moves to the [autofocus] control",
+          "  const d = dialog.getBoundingClientRect();",
+          "  const b = opener.getBoundingClientRect();",
+          "  const x = b.left + b.width / 2 - (d.left + d.width / 2);",
+          "  const y = b.top + b.height / 2 - (d.top + d.height / 2);",
+          "  dialog.style.transformOrigin = `calc(50% + ${x}px) calc(50% + ${y}px)`; // grow out of the button",
+          "  dialog.getBoundingClientRect(); // start from the closed style",
+          "  dialog.toggleAttribute('data-open', true);",
+          "});",
+          "function close() {",
+          "  dialog.removeAttribute('data-open');",
+          "  setTimeout(() => dialog.close(), reduce() ? 0 : 180);",
+          "}",
+          "dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Escape",
+          "dialog.addEventListener('close', () => (back ?? opener).focus());          // focus goes back",
+          "dialog.addEventListener('click', (e) => {                                  // a click on the scrim",
+          "  const r = dialog.getBoundingClientRect();",
+          "  if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) close();",
+          "});",
+          "dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));"
+        ]
+      },
+      "demo": "demo-new-dm-dialog-zoom",
+      "demoHtml": [
+        "<div class=\"cat-stack\">",
+        "  <p class=\"cat-copy\">Quarterly crawl, 42 screens.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" data-dm-open aria-haspopup=\"dialog\" data-cat-target>Rename…</button>",
+        "  <dialog class=\"dm-zoom\" data-dm-surface aria-labelledby=\"dm-zoom-t\">",
+        "    <h4 class=\"dm-zoom-title\" id=\"dm-zoom-t\">Rename the report</h4>",
+        "    <p class=\"dm-zoom-copy\">The new name shows everywhere the report is shared.</p>",
+        "    <label class=\"dm-zoom-field\">Name <input type=\"text\" value=\"Quarterly crawl\" autofocus></label>",
+        "    <div class=\"dm-zoom-actions\">",
+        "      <button class=\"cat-btn\" type=\"button\" data-dm-close>Cancel</button>",
+        "      <button class=\"cat-btn-solid\" type=\"button\" data-dm-close>Save</button>",
+        "    </div>",
+        "  </dialog>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, design engineering skill (transform-origin at the trigger; it says modals stay centred, and this option chooses otherwise)",
+          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "idea"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-dm-drawer-side",
+      "kind": "dialogs-menus",
+      "name": "Side drawer",
+      "sees": "A panel slides in from the right edge of the window on a drawer curve that starts fast and settles softly, over a dimming scrim; it slides back out faster than it came.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 380,
+        "easing": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "travelPx": 320,
+        "scale": null,
+        "properties": [
+          "transform",
+          "opacity"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The drawer is simply there at the right edge, and gone on close; focus still moves in and back.",
+      "touch": "A tap opens it and a tap on the scrim or a button closes it; there is no hover, so nothing is left behind.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// <button type=\"button\" id=\"open-filters\" aria-haspopup=\"dialog\">…</button>",
+          "// <dialog class=\"dm-drawer\" aria-labelledby=\"…\">… <button type=\"button\" data-close autofocus>…</button></dialog>",
+          "const opener = document.querySelector('#open-filters');",
+          "const dialog = document.querySelector('dialog.dm-drawer');",
+          "const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "let back = null;",
+          "opener.addEventListener('click', () => {",
+          "  back = document.activeElement;",
+          "  dialog.showModal();             // focus moves to the [autofocus] control",
+          "  dialog.getBoundingClientRect(); // start from the closed style",
+          "  dialog.toggleAttribute('data-open', true);",
+          "});",
+          "function close() {",
+          "  dialog.removeAttribute('data-open');",
+          "  setTimeout(() => dialog.close(), reduce() ? 0 : 220);",
+          "}",
+          "dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Escape",
+          "dialog.addEventListener('close', () => (back ?? opener).focus());          // focus goes back",
+          "dialog.addEventListener('click', (e) => {                                  // a click on the scrim",
+          "  const r = dialog.getBoundingClientRect();",
+          "  if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) close();",
+          "});",
+          "dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));"
+        ]
+      },
+      "demo": "demo-new-dm-drawer-side",
+      "demoHtml": [
+        "<div class=\"cat-stack\">",
+        "  <p class=\"cat-copy\">128 screens, 3 filters available.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" data-dm-open aria-haspopup=\"dialog\" data-cat-target>Filters…</button>",
+        "  <dialog class=\"dm-drawer\" data-dm-surface aria-labelledby=\"dm-drawer-t\">",
+        "    <h4 class=\"dm-drawer-title\" id=\"dm-drawer-t\">Filters</h4>",
+        "    <ul class=\"dm-drawer-list\">",
+        "      <li><label><input type=\"checkbox\" checked> Only failures</label></li>",
+        "      <li><label><input type=\"checkbox\"> Signed-in screens</label></li>",
+        "      <li><label><input type=\"checkbox\"> Changed this week</label></li>",
+        "    </ul>",
+        "    <div class=\"cat-controls\">",
+        "      <button class=\"cat-btn-solid\" type=\"button\" data-dm-close autofocus>Apply</button>",
+        "      <button class=\"cat-btn\" type=\"button\" data-dm-close>Close</button>",
+        "    </div>",
+        "  </dialog>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, design engineering skill (drawer recipe and the iOS-like drawer curve; modals and drawers may run 200 to 500 ms)",
+          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "timing"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (overscroll-behavior: contain in drawers)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-dm-sheet-bottom",
+      "kind": "dialogs-menus",
+      "name": "Bottom sheet",
+      "sees": "A sheet with a grip slides up from the bottom edge and settles softly, the way a phone's share sheet does, and drops back down when dismissed.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 420,
+        "easing": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "travelPx": 260,
+        "scale": null,
+        "properties": [
+          "transform",
+          "opacity"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The sheet is at the bottom edge at once, and gone on close; focus still moves in and back.",
+      "touch": "A tap opens it and a tap on the scrim or a button closes it; there is no hover, so nothing is left behind. The grip is a picture only: there is no drag to dismiss, so every way to close is a button, Escape or the scrim.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// <button type=\"button\" id=\"share-report\" aria-haspopup=\"dialog\">…</button>",
+          "// <dialog class=\"dm-sheet\" aria-labelledby=\"…\">… <button type=\"button\" data-close autofocus>…</button></dialog>",
+          "const opener = document.querySelector('#share-report');",
+          "const dialog = document.querySelector('dialog.dm-sheet');",
+          "const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "let back = null;",
+          "opener.addEventListener('click', () => {",
+          "  back = document.activeElement;",
+          "  dialog.showModal();             // focus moves to the [autofocus] control",
+          "  dialog.getBoundingClientRect(); // start from the closed style",
+          "  dialog.toggleAttribute('data-open', true);",
+          "});",
+          "function close() {",
+          "  dialog.removeAttribute('data-open');",
+          "  setTimeout(() => dialog.close(), reduce() ? 0 : 240);",
+          "}",
+          "dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Escape",
+          "dialog.addEventListener('close', () => (back ?? opener).focus());          // focus goes back",
+          "dialog.addEventListener('click', (e) => {                                  // a click on the scrim",
+          "  const r = dialog.getBoundingClientRect();",
+          "  if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) close();",
+          "});",
+          "dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));"
+        ]
+      },
+      "demo": "demo-new-dm-sheet-bottom",
+      "demoHtml": [
+        "<div class=\"cat-stack\">",
+        "  <p class=\"cat-copy\">Send the report to someone.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" data-dm-open aria-haspopup=\"dialog\" data-cat-target>Share…</button>",
+        "  <dialog class=\"dm-sheet\" data-dm-surface aria-labelledby=\"dm-sheet-t\">",
+        "    <span class=\"dm-sheet-grip\" aria-hidden=\"true\"></span>",
+        "    <h4 class=\"dm-sheet-title\" id=\"dm-sheet-t\">Share the report</h4>",
+        "    <div class=\"dm-sheet-actions\">",
+        "      <button class=\"cat-btn\" type=\"button\" data-dm-close autofocus>Copy the link</button>",
+        "      <button class=\"cat-btn\" type=\"button\" data-dm-close>Send by email</button>",
+        "      <button class=\"cat-btn\" type=\"button\" data-dm-close>Cancel</button>",
+        "    </div>",
+        "  </dialog>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, design engineering skill (drawer and sheet recipe, drawer curve)",
+          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "timing"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (overscroll-behavior: contain in sheets)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-dm-dialog-spring",
+      "kind": "dialogs-menus",
+      "name": "Springy pop dialog",
+      "sees": "The dialog pops up from below on a spring, overshoots its size a little and settles, for a moment worth celebrating; it closes with a quick fade.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 480,
+        "easing": "linear(0, 0.3 8%, 0.78 18%, 1.08 28%, 1.13 34%, 1.08 42%, 0.99 56%, 1.01 70%, 1)",
+        "travelPx": 16,
+        "scale": [
+          0.8,
+          1.03
+        ],
+        "properties": [
+          "transform",
+          "opacity"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel",
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "The dialog appears in place at full size at once, with no spring.",
+      "touch": "A tap opens it and a tap on the scrim or a button closes it; there is no hover, so nothing is left behind.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// <button type=\"button\" id=\"publish-report\" aria-haspopup=\"dialog\">…</button>",
+          "// <dialog class=\"dm-spring\" aria-labelledby=\"…\">… <button type=\"button\" data-close autofocus>…</button></dialog>",
+          "const opener = document.querySelector('#publish-report');",
+          "const dialog = document.querySelector('dialog.dm-spring');",
+          "const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "let back = null;",
+          "opener.addEventListener('click', () => {",
+          "  back = document.activeElement;",
+          "  dialog.showModal();             // focus moves to the [autofocus] control",
+          "  dialog.getBoundingClientRect(); // start from the closed style",
+          "  dialog.toggleAttribute('data-open', true);",
+          "});",
+          "function close() {",
+          "  dialog.removeAttribute('data-open');",
+          "  setTimeout(() => dialog.close(), reduce() ? 0 : 140);",
+          "}",
+          "dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Escape",
+          "dialog.addEventListener('close', () => (back ?? opener).focus());          // focus goes back",
+          "dialog.addEventListener('click', (e) => {                                  // a click on the scrim",
+          "  const r = dialog.getBoundingClientRect();",
+          "  if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) close();",
+          "});",
+          "dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));"
+        ]
+      },
+      "demo": "demo-new-dm-dialog-spring",
+      "demoHtml": [
+        "<div class=\"cat-stack\">",
+        "  <p class=\"cat-copy\">The report is ready to share.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" data-dm-open aria-haspopup=\"dialog\" data-cat-target>Publish</button>",
+        "  <dialog class=\"dm-spring\" data-dm-surface aria-labelledby=\"dm-spring-t\">",
+        "    <span class=\"dm-spring-badge\" aria-hidden=\"true\">✓</span>",
+        "    <h4 class=\"dm-spring-title\" id=\"dm-spring-t\">Report published</h4>",
+        "    <p class=\"dm-spring-copy\">Everyone on the team can open it now.</p>",
+        "    <div class=\"dm-spring-actions\">",
+        "      <button class=\"cat-btn-solid\" type=\"button\" data-dm-close autofocus>Nice</button>",
+        "    </div>",
+        "  </dialog>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, design engineering skill (springs for moments the user caused; never scale(0))",
+          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "idea"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-dm-menu-origin",
+      "kind": "dialogs-menus",
+      "name": "Menu from its button",
+      "sees": "The menu fades in and scales from 96 % to full out of the corner it is anchored to, so it seems to come out of its button.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": [
+          0.96,
+          1
+        ],
+        "properties": [
+          "transform",
+          "opacity",
+          "background-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The menu appears and goes at once; focus still moves to the first item and back to the button.",
+      "hoverTwin": "The arrow keys, Home and End focus each item with the same tint the mouse gives it; Escape closes the menu and focus goes back to the button.",
+      "touch": "A tap opens it, a tap on an item or anywhere outside closes it; the item tint is a hover only where there is a mouse, so a tap leaves nothing stuck.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <button type=\"button\" id=\"menu-button\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"menu\">…</button>",
+          "// <ul class=\"dm-origin-menu\" id=\"menu\" role=\"menu\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
+          "const button = document.querySelector('#menu-button');",
+          "const menu = document.querySelector('#menu');",
+          "const items = [...menu.querySelectorAll('[role=\"menuitem\"]')];",
+          "const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "const isOpen = () => button.getAttribute('aria-expanded') === 'true';",
+          "let hide;",
+          "function open(at = 0) {",
+          "  clearTimeout(hide);",
+          "  button.setAttribute('aria-expanded', 'true');",
+          "  menu.toggleAttribute('data-shown', true); // visible and focusable",
+          "  menu.getBoundingClientRect();         // start from the closed style",
+          "  menu.toggleAttribute('data-open', true);  // run the motion",
+          "  items.at(at).focus();                 // focus moves in",
+          "}",
+          "function close(refocus = true) {",
+          "  button.setAttribute('aria-expanded', 'false');",
+          "  menu.removeAttribute('data-open');",
+          "  if (refocus) button.focus();          // focus goes back",
+          "  hide = setTimeout(() => menu.removeAttribute('data-shown'), reduce() ? 0 : 120);",
+          "}",
+          "button.addEventListener('click', () => (isOpen() ? close() : open()));",
+          "button.addEventListener('keydown', (e) => {",
+          "  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(e.key === 'ArrowDown' ? 0 : -1); }",
+          "});",
+          "menu.addEventListener('keydown', (e) => {",
+          "  const i = items.indexOf(document.activeElement);",
+          "  if (e.key === 'Escape') { e.preventDefault(); close(); }",
+          "  else if (e.key === 'Tab') close(false);",
+          "  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }",
+          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items.at(i - 1).focus(); }",
+          "});",
+          "items.forEach((item) => item.addEventListener('click', () => close()));",
+          "document.addEventListener('pointerdown', (e) => {",
+          "  if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) close(false);",
+          "});"
+        ]
+      },
+      "demo": "demo-new-dm-menu-origin",
+      "demoHtml": [
+        "<div class=\"dm-origin\">",
+        "  <button class=\"cat-btn\" type=\"button\" id=\"dm-origin-b\" data-dm-open aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"dm-origin-m\" data-cat-target>Actions <span aria-hidden=\"true\">▾</span></button>",
+        "  <ul class=\"dm-origin-menu\" id=\"dm-origin-m\" role=\"menu\" aria-labelledby=\"dm-origin-b\" data-dm-surface>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Rename</button></li>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Duplicate</button></li>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Move to folder</button></li>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Delete</button></li>",
+        "  </ul>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, design engineering skill (dropdown recipe: scale 0.95 to 1 with opacity, transform-origin at the trigger)",
+          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "code"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (set the right transform-origin)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-dm-popover-fade",
+      "kind": "dialogs-menus",
+      "name": "Fade-only popover",
+      "sees": "A small panel under its button fades in over 140 ms and out over 100 ms, without moving at all.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 140,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The popover appears and goes at once; focus still moves in and back.",
+      "touch": "A tap opens it, a tap outside or on its buttons closes it; there is no hover, so nothing is left behind.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <button type=\"button\" id=\"menu-button\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"menu\">…</button>",
+          "// <div class=\"dm-pop-panel\" id=\"menu\" role=\"dialog\" aria-labelledby=\"…\">… <button type=\"button\" data-close>…</button></div>",
+          "const button = document.querySelector('#menu-button');",
+          "const menu = document.querySelector('#menu');",
+          "const items = [...menu.querySelectorAll('button, a[href]')];",
+          "const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "const isOpen = () => button.getAttribute('aria-expanded') === 'true';",
+          "let hide;",
+          "function open(at = 0) {",
+          "  clearTimeout(hide);",
+          "  button.setAttribute('aria-expanded', 'true');",
+          "  menu.toggleAttribute('data-shown', true); // visible and focusable",
+          "  menu.getBoundingClientRect();         // start from the closed style",
+          "  menu.toggleAttribute('data-open', true);  // run the motion",
+          "  items.at(at).focus();                 // focus moves in",
+          "}",
+          "function close(refocus = true) {",
+          "  button.setAttribute('aria-expanded', 'false');",
+          "  menu.removeAttribute('data-open');",
+          "  if (refocus) button.focus();          // focus goes back",
+          "  hide = setTimeout(() => menu.removeAttribute('data-shown'), reduce() ? 0 : 100);",
+          "}",
+          "button.addEventListener('click', () => (isOpen() ? close() : open()));",
+          "menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } });",
+          "menu.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => close()));",
+          "document.addEventListener('pointerdown', (e) => {",
+          "  if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) close(false);",
+          "});"
+        ]
+      },
+      "demo": "demo-new-dm-popover-fade",
+      "demoHtml": [
+        "<div class=\"dm-pop\">",
+        "  <button class=\"cat-btn\" type=\"button\" id=\"dm-pop-b\" data-dm-open aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"dm-pop-p\" data-cat-target>Who can see this?</button>",
+        "  <div class=\"dm-pop-panel\" id=\"dm-pop-p\" role=\"dialog\" aria-labelledby=\"dm-pop-t\" data-dm-surface>",
+        "    <h4 class=\"dm-pop-title\" id=\"dm-pop-t\">Shared with 3 people</h4>",
+        "    <p class=\"dm-pop-copy\">Anyone on the team with the link can open it.</p>",
+        "    <div class=\"dm-pop-actions\">",
+        "      <button class=\"cat-btn\" type=\"button\" data-dm-close>Manage access</button>",
+        "      <button class=\"cat-btn\" type=\"button\" data-dm-close>Done</button>",
+        "    </div>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, design engineering skill (tooltips and small popovers 125 to 200 ms)",
+          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "timing"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-dm-menu-stagger",
+      "kind": "dialogs-menus",
+      "name": "Menu with item stagger",
+      "sees": "The menu fades in and its items follow one after another, 30 ms apart, each rising 4 px; it closes all at once with no stagger.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 250,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "transform",
+          "opacity",
+          "background-color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The menu and all its items appear together at once.",
+      "hoverTwin": "The arrow keys, Home and End focus each item with the same tint the mouse gives it; Escape closes the menu and focus goes back to the button.",
+      "touch": "A tap opens it, a tap on an item or anywhere outside closes it; the item tint is a hover only where there is a mouse, so a tap leaves nothing stuck. Items can be chosen while the stagger plays.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <button type=\"button\" id=\"menu-button\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"menu\">…</button>",
+          "// <ul class=\"dm-stagger-menu\" id=\"menu\" role=\"menu\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
+          "const button = document.querySelector('#menu-button');",
+          "const menu = document.querySelector('#menu');",
+          "const items = [...menu.querySelectorAll('[role=\"menuitem\"]')];",
+          "const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "const isOpen = () => button.getAttribute('aria-expanded') === 'true';",
+          "let hide;",
+          "function open(at = 0) {",
+          "  clearTimeout(hide);",
+          "  button.setAttribute('aria-expanded', 'true');",
+          "  menu.toggleAttribute('data-shown', true); // visible and focusable",
+          "  menu.getBoundingClientRect();         // start from the closed style",
+          "  menu.toggleAttribute('data-open', true);  // run the motion",
+          "  items.at(at).focus();                 // focus moves in",
+          "}",
+          "function close(refocus = true) {",
+          "  button.setAttribute('aria-expanded', 'false');",
+          "  menu.removeAttribute('data-open');",
+          "  if (refocus) button.focus();          // focus goes back",
+          "  hide = setTimeout(() => menu.removeAttribute('data-shown'), reduce() ? 0 : 120);",
+          "}",
+          "button.addEventListener('click', () => (isOpen() ? close() : open()));",
+          "button.addEventListener('keydown', (e) => {",
+          "  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(e.key === 'ArrowDown' ? 0 : -1); }",
+          "});",
+          "menu.addEventListener('keydown', (e) => {",
+          "  const i = items.indexOf(document.activeElement);",
+          "  if (e.key === 'Escape') { e.preventDefault(); close(); }",
+          "  else if (e.key === 'Tab') close(false);",
+          "  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }",
+          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items.at(i - 1).focus(); }",
+          "});",
+          "items.forEach((item) => item.addEventListener('click', () => close()));",
+          "document.addEventListener('pointerdown', (e) => {",
+          "  if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) close(false);",
+          "});",
+          "// Each item sets its place in the stagger: <button role=\"menuitem\" style=\"--dm-i: 2\">…"
+        ]
+      },
+      "demo": "demo-new-dm-menu-stagger",
+      "demoHtml": [
+        "<div class=\"dm-stagger\">",
+        "  <button class=\"cat-btn\" type=\"button\" id=\"dm-stagger-b\" data-dm-open aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"dm-stagger-m\" data-cat-target>Actions <span aria-hidden=\"true\">▾</span></button>",
+        "  <ul class=\"dm-stagger-menu\" id=\"dm-stagger-m\" role=\"menu\" aria-labelledby=\"dm-stagger-b\" data-dm-surface>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\" style=\"--dm-i: 0\">Rename</button></li>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\" style=\"--dm-i: 1\">Duplicate</button></li>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\" style=\"--dm-i: 2\">Move to folder</button></li>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\" style=\"--dm-i: 3\">Delete</button></li>",
+        "  </ul>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, design engineering skill (30 to 80 ms stagger; stagger never blocks interaction)",
+          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "timing"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-dm-menu-unfold",
+      "kind": "dialogs-menus",
+      "name": "Menu unfolds downward",
+      "sees": "The menu is uncovered from its top edge down, like a blind being drawn, and rolls back up when it closes.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "clip-path",
+          "background-color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties"
+        ]
+      },
+      "reducedMotion": "The whole menu shows at once; focus still moves to the first item and back to the button.",
+      "hoverTwin": "The arrow keys, Home and End focus each item with the same tint the mouse gives it; Escape closes the menu and focus goes back to the button.",
+      "touch": "A tap opens it, a tap on an item or anywhere outside closes it; the item tint is a hover only where there is a mouse, so a tap leaves nothing stuck.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <button type=\"button\" id=\"menu-button\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"menu\">…</button>",
+          "// <ul class=\"dm-unfold-menu\" id=\"menu\" role=\"menu\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
+          "const button = document.querySelector('#menu-button');",
+          "const menu = document.querySelector('#menu');",
+          "const items = [...menu.querySelectorAll('[role=\"menuitem\"]')];",
+          "const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "const isOpen = () => button.getAttribute('aria-expanded') === 'true';",
+          "let hide;",
+          "function open(at = 0) {",
+          "  clearTimeout(hide);",
+          "  button.setAttribute('aria-expanded', 'true');",
+          "  menu.toggleAttribute('data-shown', true); // visible and focusable",
+          "  menu.getBoundingClientRect();         // start from the closed style",
+          "  menu.toggleAttribute('data-open', true);  // run the motion",
+          "  items.at(at).focus();                 // focus moves in",
+          "}",
+          "function close(refocus = true) {",
+          "  button.setAttribute('aria-expanded', 'false');",
+          "  menu.removeAttribute('data-open');",
+          "  if (refocus) button.focus();          // focus goes back",
+          "  hide = setTimeout(() => menu.removeAttribute('data-shown'), reduce() ? 0 : 140);",
+          "}",
+          "button.addEventListener('click', () => (isOpen() ? close() : open()));",
+          "button.addEventListener('keydown', (e) => {",
+          "  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(e.key === 'ArrowDown' ? 0 : -1); }",
+          "});",
+          "menu.addEventListener('keydown', (e) => {",
+          "  const i = items.indexOf(document.activeElement);",
+          "  if (e.key === 'Escape') { e.preventDefault(); close(); }",
+          "  else if (e.key === 'Tab') close(false);",
+          "  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }",
+          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items.at(i - 1).focus(); }",
+          "});",
+          "items.forEach((item) => item.addEventListener('click', () => close()));",
+          "document.addEventListener('pointerdown', (e) => {",
+          "  if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) close(false);",
+          "});"
+        ]
+      },
+      "demo": "demo-new-dm-menu-unfold",
+      "demoHtml": [
+        "<div class=\"dm-unfold\">",
+        "  <button class=\"cat-btn\" type=\"button\" id=\"dm-unfold-b\" data-dm-open aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"dm-unfold-m\" data-cat-target>Actions <span aria-hidden=\"true\">▾</span></button>",
+        "  <ul class=\"dm-unfold-menu\" id=\"dm-unfold-m\" role=\"menu\" aria-labelledby=\"dm-unfold-b\" data-dm-surface>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Rename</button></li>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Duplicate</button></li>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Move to folder</button></li>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Delete</button></li>",
+        "  </ul>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, design engineering skill (clip-path reveals are one of the documented exceptions to transform and opacity)",
+          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "idea"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-dm-menu-glide",
+      "kind": "dialogs-menus",
+      "name": "Gliding highlight",
+      "sees": "Inside the open menu a soft tinted pill glides from item to item as the arrow keys or the mouse move, instead of each item lighting up on its own.",
+      "trigger": [
+        "press",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 108,
+        "scale": null,
+        "properties": [
+          "transform",
+          "opacity"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The pill jumps straight to the focused item, and the menu appears at once.",
+      "hoverTwin": "The arrow keys, Home and End move the pill the same way the mouse does; Escape closes the menu and focus goes back to the button.",
+      "touch": "A tap opens it, a tap on an item or anywhere outside closes it; the pill follows a mouse only, so a tap leaves nothing behind.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <button type=\"button\" id=\"menu-button\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"menu\">…</button>",
+          "// <ul class=\"dm-glide-menu\" id=\"menu\" role=\"menu\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
+          "const button = document.querySelector('#menu-button');",
+          "const menu = document.querySelector('#menu');",
+          "const items = [...menu.querySelectorAll('[role=\"menuitem\"]')];",
+          "const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "const isOpen = () => button.getAttribute('aria-expanded') === 'true';",
+          "let hide;",
+          "function open(at = 0) {",
+          "  clearTimeout(hide);",
+          "  button.setAttribute('aria-expanded', 'true');",
+          "  menu.toggleAttribute('data-shown', true); // visible and focusable",
+          "  menu.getBoundingClientRect();         // start from the closed style",
+          "  menu.toggleAttribute('data-open', true);  // run the motion",
+          "  items.at(at).focus();                 // focus moves in",
+          "}",
+          "function close(refocus = true) {",
+          "  button.setAttribute('aria-expanded', 'false');",
+          "  menu.removeAttribute('data-open');",
+          "  if (refocus) button.focus();          // focus goes back",
+          "  hide = setTimeout(() => menu.removeAttribute('data-shown'), reduce() ? 0 : 120);",
+          "}",
+          "button.addEventListener('click', () => (isOpen() ? close() : open()));",
+          "button.addEventListener('keydown', (e) => {",
+          "  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(e.key === 'ArrowDown' ? 0 : -1); }",
+          "});",
+          "menu.addEventListener('keydown', (e) => {",
+          "  const i = items.indexOf(document.activeElement);",
+          "  if (e.key === 'Escape') { e.preventDefault(); close(); }",
+          "  else if (e.key === 'Tab') close(false);",
+          "  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }",
+          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items.at(i - 1).focus(); }",
+          "});",
+          "items.forEach((item) => item.addEventListener('click', () => close()));",
+          "document.addEventListener('pointerdown', (e) => {",
+          "  if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) close(false);",
+          "});",
+          "// The pill: <div class=\"dm-glide-menu\" id=\"menu\"><span class=\"dm-glide-pill\"></span><ul role=\"menu\">…</ul></div>",
+          "// (with role=\"menu\" on the <ul>, query the items from it).",
+          "const pill = menu.querySelector('.dm-glide-pill');",
+          "menu.addEventListener('focusin', (e) => {",
+          "  const item = e.target.closest('[role=\"menuitem\"]');",
+          "  if (!item) return;",
+          "  pill.style.transform = `translateY(${item.offsetTop}px)`;",
+          "  pill.toggleAttribute('data-on', true);",
+          "});",
+          "menu.addEventListener('pointermove', (e) => {",
+          "  const item = e.target.closest('[role=\"menuitem\"]');",
+          "  if (e.pointerType === 'mouse' && item && item !== document.activeElement) item.focus();",
+          "});"
+        ]
+      },
+      "demo": "demo-new-dm-menu-glide",
+      "demoHtml": [
+        "<div class=\"dm-glide\">",
+        "  <button class=\"cat-btn\" type=\"button\" id=\"dm-glide-b\" data-dm-open aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"dm-glide-m\" data-cat-target>Actions <span aria-hidden=\"true\">▾</span></button>",
+        "  <div class=\"dm-glide-menu\" data-dm-surface>",
+        "    <span class=\"dm-glide-pill\" aria-hidden=\"true\"></span>",
+        "    <ul id=\"dm-glide-m\" role=\"menu\" aria-labelledby=\"dm-glide-b\">",
+        "      <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Rename</button></li>",
+        "      <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Duplicate</button></li>",
+        "      <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Move to folder</button></li>",
+        "      <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Delete</button></li>",
+        "    </ul>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, design engineering skill (one shared highlight that moves, interruptible)",
+          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "idea"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (animations interruptible; animate transform and opacity)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-dm-menu-bounce",
+      "kind": "dialogs-menus",
+      "name": "Bouncy menu",
+      "sees": "The menu springs out of its button from 70 % of its size, overshoots a touch and settles, which feels toy-like and friendly.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 440,
+        "easing": "linear(0, 0.3 8%, 0.78 18%, 1.08 28%, 1.13 34%, 1.08 42%, 0.99 56%, 1.01 70%, 1)",
+        "travelPx": 8,
+        "scale": [
+          0.7,
+          1.04
+        ],
+        "properties": [
+          "transform",
+          "opacity",
+          "background-color"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel",
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "The menu appears in place at full size at once, with no spring.",
+      "hoverTwin": "The arrow keys, Home and End focus each item with the same tint the mouse gives it; Escape closes the menu and focus goes back to the button.",
+      "touch": "A tap opens it, a tap on an item or anywhere outside closes it; the item tint is a hover only where there is a mouse, so a tap leaves nothing stuck.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <button type=\"button\" id=\"menu-button\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"menu\">…</button>",
+          "// <ul class=\"dm-bounce-menu\" id=\"menu\" role=\"menu\"><li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">…</button></li>…</ul>",
+          "const button = document.querySelector('#menu-button');",
+          "const menu = document.querySelector('#menu');",
+          "const items = [...menu.querySelectorAll('[role=\"menuitem\"]')];",
+          "const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;",
+          "const isOpen = () => button.getAttribute('aria-expanded') === 'true';",
+          "let hide;",
+          "function open(at = 0) {",
+          "  clearTimeout(hide);",
+          "  button.setAttribute('aria-expanded', 'true');",
+          "  menu.toggleAttribute('data-shown', true); // visible and focusable",
+          "  menu.getBoundingClientRect();         // start from the closed style",
+          "  menu.toggleAttribute('data-open', true);  // run the motion",
+          "  items.at(at).focus();                 // focus moves in",
+          "}",
+          "function close(refocus = true) {",
+          "  button.setAttribute('aria-expanded', 'false');",
+          "  menu.removeAttribute('data-open');",
+          "  if (refocus) button.focus();          // focus goes back",
+          "  hide = setTimeout(() => menu.removeAttribute('data-shown'), reduce() ? 0 : 140);",
+          "}",
+          "button.addEventListener('click', () => (isOpen() ? close() : open()));",
+          "button.addEventListener('keydown', (e) => {",
+          "  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(e.key === 'ArrowDown' ? 0 : -1); }",
+          "});",
+          "menu.addEventListener('keydown', (e) => {",
+          "  const i = items.indexOf(document.activeElement);",
+          "  if (e.key === 'Escape') { e.preventDefault(); close(); }",
+          "  else if (e.key === 'Tab') close(false);",
+          "  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }",
+          "  else if (e.key === 'ArrowUp') { e.preventDefault(); items.at(i - 1).focus(); }",
+          "});",
+          "items.forEach((item) => item.addEventListener('click', () => close()));",
+          "document.addEventListener('pointerdown', (e) => {",
+          "  if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) close(false);",
+          "});"
+        ]
+      },
+      "demo": "demo-new-dm-menu-bounce",
+      "demoHtml": [
+        "<div class=\"dm-bounce\">",
+        "  <button class=\"cat-btn\" type=\"button\" id=\"dm-bounce-b\" data-dm-open aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"dm-bounce-m\" data-cat-target>Add <span aria-hidden=\"true\">▾</span></button>",
+        "  <ul class=\"dm-bounce-menu\" id=\"dm-bounce-m\" role=\"menu\" aria-labelledby=\"dm-bounce-b\" data-dm-surface>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Photo</button></li>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Note</button></li>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Checklist</button></li>",
+        "    <li role=\"none\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\">Link</button></li>",
+        "  </ul>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, design engineering skill (transform-origin at the trigger; a spring for a light, playful surface)",
+          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "idea"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    }
+  ]
+}
