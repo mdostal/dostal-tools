@@ -1,0 +1,310 @@
+/* Scroll reveal options: harvested from the 2026-12-22 options pages and built for the catalogue (story motion-catalogue-harvest-b).
+   Content is visible without the script; the script hides only what starts below the fold (class is-out) and
+   reveals it as it scrolls in. Under reduced motion nothing is hidden. */
+
+/* @option h-reveal-fade */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rvl-fade {
+  transition: opacity 200ms var(--mk-ease-out);
+}
+.rvl-fade.is-out {
+  opacity: 0;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rvl-fade,
+  .rvl-fade.is-out {
+    transition: none;
+    opacity: 1;
+  }
+}
+html[data-motion="reduce"] .rvl-fade,
+html[data-motion="reduce"] .rvl-fade.is-out {
+  transition: none;
+  opacity: 1;
+}
+
+/* @option h-reveal-rise-8 */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rvl-rise8 {
+  transition: opacity 320ms var(--mk-ease-out), transform 320ms var(--mk-ease-out);
+}
+.rvl-rise8.is-out {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rvl-rise8,
+  .rvl-rise8.is-out {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .rvl-rise8,
+html[data-motion="reduce"] .rvl-rise8.is-out {
+  transition: none;
+  opacity: 1;
+  transform: none;
+}
+
+/* @option h-reveal-rise-20 */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rvl-rise20 {
+  transition: opacity 500ms ease, transform 500ms ease;
+  transition-delay: min(calc(var(--rvl-i, 0) * 150ms), 300ms);
+}
+.rvl-rise20.is-out {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rvl-rise20,
+  .rvl-rise20.is-out {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .rvl-rise20,
+html[data-motion="reduce"] .rvl-rise20.is-out {
+  transition: none;
+  opacity: 1;
+  transform: none;
+}
+
+/* @option h-reveal-stagger */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rvl-stagger {
+  transition: opacity 240ms var(--mk-ease-out);
+  transition-delay: calc(var(--rvl-i, 0) * 60ms);
+}
+.rvl-stagger.is-out {
+  opacity: 0;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rvl-stagger,
+  .rvl-stagger.is-out {
+    transition: none;
+    opacity: 1;
+  }
+}
+html[data-motion="reduce"] .rvl-stagger,
+html[data-motion="reduce"] .rvl-stagger.is-out {
+  transition: none;
+  opacity: 1;
+}
+
+/* @option h-reveal-settle */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rvl-settle {
+  transition: opacity 240ms var(--mk-ease-out), transform 240ms var(--mk-ease-out);
+}
+.rvl-settle.is-out {
+  opacity: 0.6;
+  transform: translateY(4px);
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rvl-settle,
+  .rvl-settle.is-out {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .rvl-settle,
+html[data-motion="reduce"] .rvl-settle.is-out {
+  transition: none;
+  opacity: 1;
+  transform: none;
+}
+
+/* @option new-reveal-scale-in */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rvl-scale {
+  transition: opacity 240ms var(--mk-ease-out), transform 240ms var(--mk-ease-out);
+}
+.rvl-scale.is-out {
+  opacity: 0;
+  transform: scale(0.96);
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rvl-scale,
+  .rvl-scale.is-out {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .rvl-scale,
+html[data-motion="reduce"] .rvl-scale.is-out {
+  transition: none;
+  opacity: 1;
+  transform: none;
+}
+
+/* @option new-reveal-blur-in */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rvl-blur {
+  transition: opacity 300ms var(--mk-ease-out), filter 300ms var(--mk-ease-out);
+}
+.rvl-blur.is-out {
+  opacity: 0;
+  filter: blur(6px);
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rvl-blur,
+  .rvl-blur.is-out {
+    transition: none;
+    opacity: 1;
+    filter: none;
+  }
+}
+html[data-motion="reduce"] .rvl-blur,
+html[data-motion="reduce"] .rvl-blur.is-out {
+  transition: none;
+  opacity: 1;
+  filter: none;
+}
+
+/* @option new-reveal-spring-pop */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rvl-spring: linear(0, 0.44 9%, 0.88 20%, 1.08 32%, 1.12 40%, 1.06 52%, 0.99 66%, 0.99 78%, 1);
+}
+.rvl-pop {
+  transition: opacity 200ms var(--mk-ease-out), transform 600ms var(--rvl-spring);
+}
+.rvl-pop.is-out {
+  opacity: 0;
+  transform: scale(0.8);
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rvl-pop,
+  .rvl-pop.is-out {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .rvl-pop,
+html[data-motion="reduce"] .rvl-pop.is-out {
+  transition: none;
+  opacity: 1;
+  transform: none;
+}
+
+/* @option new-reveal-tilt-up */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rvl-tilt {
+  transition: opacity 480ms var(--mk-ease-out), transform 480ms var(--mk-ease-out);
+  transform-origin: 50% 100%;
+}
+.rvl-tilt.is-out {
+  opacity: 0;
+  transform: perspective(600px) rotateX(24deg);
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rvl-tilt,
+  .rvl-tilt.is-out {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .rvl-tilt,
+html[data-motion="reduce"] .rvl-tilt.is-out {
+  transition: none;
+  opacity: 1;
+  transform: none;
+}
+
+/* @option new-reveal-line-draw */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rvl-line {
+  position: relative;
+  padding-block-end: 6px;
+}
+.rvl-line::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background-color: currentColor;
+  opacity: 0.55;
+  transform-origin: left;
+  transition: transform 320ms var(--mk-ease-out);
+}
+.rvl-line.is-out::after {
+  transform: scaleX(0);
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rvl-line::after,
+  .rvl-line.is-out::after {
+    transition: none;
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .rvl-line::after,
+html[data-motion="reduce"] .rvl-line.is-out::after {
+  transition: none;
+  transform: none;
+}
+
+/* @option new-reveal-highlight */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rvl-mark {
+  background-image: linear-gradient(color-mix(in srgb, currentColor 16%, transparent), color-mix(in srgb, currentColor 16%, transparent));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 100%;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 320ms var(--mk-ease-out);
+}
+.rvl-mark.is-out {
+  background-size: 0% 100%;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rvl-mark,
+  .rvl-mark.is-out {
+    transition: none;
+    background-size: 100% 100%;
+  }
+}
+html[data-motion="reduce"] .rvl-mark,
+html[data-motion="reduce"] .rvl-mark.is-out {
+  transition: none;
+  background-size: 100% 100%;
+}
