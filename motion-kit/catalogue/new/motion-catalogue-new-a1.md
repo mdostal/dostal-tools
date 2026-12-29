@@ -57,8 +57,12 @@ Spread (acceptance criterion 2): text links 5 calm, 3 lively, 3 playful; tabs an
   213 px for the slide and the dot, about 222 px for the spring pill with its overshoot, 264 px across the 22 rem
   navigation bar). The springy options carry their overshoot in the spec (`scale: [0, 1.07]` for the elastic line,
   3.2 px for the brackets).
-- **Calm options sit inside the budget.** Line draws use `background-size` or a one-axis `scaleX(0)` to `1`; tints use
-  colour and `box-shadow`; nothing reflows.
+- **Calm options sit inside the budget, with one exception.** Line draws use `background-size` or a one-axis
+  `scaleX(0)` to `1`; tints use colour and `box-shadow`; nothing reflows. Indicator slide reads calm but its line
+  travels across the tabs, so it is labelled outside (`max-travel`).
+- **A clip or a background-size draw is not travel.** Clip reveal and Stretchy line declare `travelPx: 0` although
+  their visible edge sweeps about 213 px: nothing is translated, which is how the catalogue counts travel. Both are
+  labelled outside the budget anyway (`properties`, for the `clip-path` transition).
 - **Tabs follow the ARIA tabs pattern.** The selected tab is the only one in the Tab order; Left, Right, Home and End
   select and focus; panels that are not selected are `inert` (so they cannot be reached and are hidden from
   assistive tech). Panels sit in one grid cell, so a switch never changes the size of anything.
@@ -80,7 +84,8 @@ Spread (acceptance criterion 2): text links 5 calm, 3 lively, 3 playful; tabs an
   the light spring, the thread underline as the base line, the dark-theme note on shadows.
 - Emil Kowalski's skills, design engineering (https://github.com/emilkowalski/skills, MIT): the frequency table, easing
   choice (ease-out to enter, ease-in-out to move on screen), exits faster than entries, and the clipped copy for a tab
-  indicator (Clip reveal: its idea and timing, 250 ms ease-in-out; the code is written anew here).
+  indicator (Clip reveal: its idea and timing, 250 ms ease-in-out, from `skills/emil-design-eng/RECIPES.md`; the code is
+  written anew here).
 - Vercel Web Interface Guidelines (https://github.com/vercel-labs/web-interface-guidelines): hover gated to fine
   pointers, `:focus-visible` over `:focus`, honour reduced motion, list transition properties, set
   `transform-origin`, sticky headers must not cover focus, `overscroll-behavior: contain` on inner scrollers.

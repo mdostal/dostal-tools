@@ -88,7 +88,7 @@ html[data-motion="reduce"] .ntn-slide .ntn-bar {
   min-block-size: 2.5rem;
   padding: 0 0.5rem;
   border: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   background: none;
   font: inherit;
   font-weight: 550;
@@ -96,7 +96,6 @@ html[data-motion="reduce"] .ntn-slide .ntn-bar {
   cursor: pointer;
   position: relative;
   z-index: 1;
-  border-radius: 999px;
   transition: color 160ms ease;
 }
 .ntn-pill .ntn-tab[aria-selected="true"] {
@@ -423,13 +422,12 @@ html[data-motion="reduce"] .ntn-dir .ntn-panel {
   min-block-size: 2.5rem;
   padding: 0 0.5rem;
   border: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   background: none;
   font: inherit;
   font-weight: 550;
   color: color-mix(in srgb, currentColor 66%, transparent);
   cursor: pointer;
-  border-radius: 999px;
 }
 .ntn-clip .ntn-tab[aria-selected="true"] {
   color: inherit;
@@ -790,6 +788,10 @@ html[data-motion="reduce"] .ntn-spy .ntn-toc a {
 }
 .ntn-follow[data-ntn-on] .ntn-hl {
   opacity: 1;
+}
+/* The keyboard twin without the script: the focused link takes the tint in place. */
+.ntn-follow:not([data-ntn-on]) a:focus-visible {
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
   .ntn-follow .ntn-hl {

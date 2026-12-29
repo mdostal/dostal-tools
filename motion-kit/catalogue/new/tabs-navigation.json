@@ -58,7 +58,7 @@
           "  return { select };",
           "}",
           "",
-          "tabs(document.querySelector('.ntn-slide'));"
+          "document.querySelectorAll('.ntn-slide').forEach((root) => tabs(root));"
         ]
       },
       "demo": "demo-new-tn-indicator-slide",
@@ -159,7 +159,7 @@
           "  return { select };",
           "}",
           "",
-          "tabs(document.querySelector('.ntn-pill'));"
+          "document.querySelectorAll('.ntn-pill').forEach((root) => tabs(root));"
         ]
       },
       "demo": "demo-new-tn-pill-glide",
@@ -255,7 +255,7 @@
           "  return { select };",
           "}",
           "",
-          "tabs(document.querySelector('.ntn-fade'));"
+          "document.querySelectorAll('.ntn-fade').forEach((root) => tabs(root));"
         ]
       },
       "demo": "demo-new-tn-fade-swap",
@@ -350,7 +350,7 @@
           "  return { select };",
           "}",
           "",
-          "tabs(document.querySelector('.ntn-grow'));"
+          "document.querySelectorAll('.ntn-grow').forEach((root) => tabs(root));"
         ]
       },
       "demo": "demo-new-tn-underline-grow",
@@ -447,7 +447,7 @@
           "  return { select };",
           "}",
           "",
-          "tabs(document.querySelector('.ntn-rise'));"
+          "document.querySelectorAll('.ntn-rise').forEach((root) => tabs(root));"
         ]
       },
       "demo": "demo-new-tn-panel-rise",
@@ -550,14 +550,14 @@
           "}",
           "",
           "// The new panel comes in from the side of the chosen tab; the old one leaves the other way.",
-          "tabs(document.querySelector('.ntn-dir'), (i, from, panels) => {",
+          "document.querySelectorAll('.ntn-dir').forEach((root) => tabs(root, (i, from, panels) => {",
           "  const d = i > from ? 1 : -1;",
           "  panels[i].style.transition = 'none';",
           "  panels[i].style.setProperty('--ntn-x', `${d * 24}px`);",
           "  void panels[i].offsetWidth;",
           "  panels[i].style.transition = '';",
           "  panels[from].style.setProperty('--ntn-x', `${-d * 24}px`);",
-          "});"
+          "}));"
         ]
       },
       "demo": "demo-new-tn-direction-slide",
@@ -657,7 +657,7 @@
           "}",
           "",
           "// The tab list holds an aria-hidden copy of the labels: <div class=\"ntn-copy\" aria-hidden=\"true\"><span>Monthly</span>...</div>",
-          "tabs(document.querySelector('.ntn-clip'));"
+          "document.querySelectorAll('.ntn-clip').forEach((root) => tabs(root));"
         ]
       },
       "demo": "demo-new-tn-clip-reveal",
@@ -678,8 +678,8 @@
       ],
       "sources": [
         {
-          "title": "Emil Kowalski's design engineering skill",
-          "url": "https://github.com/emilkowalski/skills",
+          "title": "Emil Kowalski's skills: emil-design-eng RECIPES.md, tab indicator",
+          "url": "https://github.com/emilkowalski/skills/blob/main/skills/emil-design-eng/RECIPES.md",
           "licence": "MIT",
           "took": "the tab indicator recipe: clip a styled copy of the tab row so fill and text change in sync (idea and timing, 250 ms ease-in-out; code written anew here)"
         },
@@ -760,9 +760,10 @@
           "  return { select };",
           "}",
           "",
-          "const nav = document.querySelector('.ntn-hop');",
-          "const dot = nav.querySelector('.ntn-dot');",
-          "tabs(nav, () => { dot.removeAttribute('data-ntn-hop'); void dot.offsetWidth; dot.setAttribute('data-ntn-hop', ''); });"
+          "for (const nav of document.querySelectorAll('.ntn-hop')) {",
+          "  const dot = nav.querySelector('.ntn-dot');",
+          "  tabs(nav, () => { dot.removeAttribute('data-ntn-hop'); void dot.offsetWidth; dot.setAttribute('data-ntn-hop', ''); });",
+          "}"
         ]
       },
       "demo": "demo-new-tn-hop-dot",
@@ -861,8 +862,7 @@
           "}",
           "",
           "// The leading edge moves first, so the line needs to know the direction.",
-          "const nav = document.querySelector('.ntn-stretch');",
-          "tabs(nav, (i, from) => nav.setAttribute('data-ntn-dir', i > from ? 'right' : 'left'));"
+          "document.querySelectorAll('.ntn-stretch').forEach((nav) => tabs(nav, (i, from) => nav.setAttribute('data-ntn-dir', i > from ? 'right' : 'left')));"
         ]
       },
       "demo": "demo-new-tn-stretch",
@@ -976,7 +976,7 @@
       "id": "new-tn-scroll-spy",
       "kind": "tabs-navigation",
       "name": "Section marker",
-      "sees": "As the article scrolls, the side list marks the section you are reading: its name darkens and a 2 px bar fades in beside it.",
+      "sees": "As the article scrolls, the side list marks the section you are reading: its name turns to the full text colour and a 2 px bar fades in beside it.",
       "trigger": [
         "scroll"
       ],
@@ -1070,7 +1070,7 @@
         ]
       },
       "reducedMotion": "The highlight appears behind the pointed or focused link at once and jumps between links.",
-      "hoverTwin": "Keyboard focus moves the same highlight to the focused link.",
+      "hoverTwin": "Keyboard focus moves the same highlight to the focused link; without the script, the focused link still takes the same tint in place (a CSS rule).",
       "touch": "On a touch screen the script does nothing (it answers fine mouse pointers only), so a tap leaves no highlight behind.",
       "layout": "stable",
       "use": {
