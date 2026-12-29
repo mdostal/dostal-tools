@@ -322,12 +322,15 @@ describe('build', () => {
       { site: 'a', date: '2026-12-22', offeredAs: 'A', picked: true, pickedBy: 'owner', note: 'loved it' },
       { site: 'a', date: '2026-12-22', offeredAs: 'A', picked: true, pickedBy: 'Sam' },
       { site: 'a', date: '22/12/2026', offeredAs: 'A', picked: false, rating: 5 },
+      { site: 'dostal-tools-internal demo', date: '2026-12-22', offeredAs: '@dostal/motion-transitions reel', picked: false },
     ] }));
     const { errors } = await build({ out: join(scratch, 'private-out'), source: root });
     assert.ok(errors.some((e) => /history field "note" is not in the format/.test(e)), errors.join(' | '));
     assert.ok(errors.some((e) => /pickedBy must be a role/.test(e)), errors.join(' | '));
     assert.ok(errors.some((e) => /history field "rating" is not in the format/.test(e)), errors.join(' | '));
     assert.ok(errors.some((e) => /date must be YYYY-MM-DD/.test(e)), errors.join(' | '));
+    assert.ok(errors.some((e) => /history-site\.json: option "k-one" \[3\]: names @dostal\/motion-transitions/.test(e)), errors.join(' | '));
+    assert.ok(errors.some((e) => /\[3\]: names dostal-tools-internal/.test(e)), errors.join(' | '));
   });
 });
 

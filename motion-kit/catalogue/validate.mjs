@@ -398,6 +398,8 @@ export function historyProblems(h, where) {
   if (h.picked !== undefined && typeof h.picked !== 'boolean') out.push(`${where}: history picked must be true or false`);
   if (h.picked === true && !ROLES.includes(h.pickedBy)) out.push(`${where}: history pickedBy must be a role (${ROLES.join(', ')}) when picked is true`);
   if (h.picked === false && h.pickedBy !== undefined) out.push(`${where}: history pickedBy is only set when picked is true`);
+  const text = JSON.stringify(h);
+  for (const p of PRIVATE) if (p.test(text)) out.push(`${where}: names ${privateName(p)}: the private transitions are merged at runtime, never written here (D24)`);
   return out;
 }
 
