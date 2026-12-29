@@ -1,0 +1,40 @@
+{
+  "options": [
+    {
+      "id": "kit-bounce",
+      "kind": "solid-buttons",
+      "name": "Bounce",
+      "sees": "Pointing at the button hops it up 2 px on a light spring with a soft shadow; pressing squashes it a little.",
+      "trigger": ["hover", "focus", "press"],
+      "spec": { "durationMs": 380, "easing": "linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1)", "travelPx": 2, "scale": [0.94, 1], "properties": ["transform", "box-shadow"] },
+      "liveliness": "playful",
+      "budget": { "fits": false, "trips": ["max-duration", "scale-range"] },
+      "reducedMotion": "No hop and no squash; the shadow still shows on hover and focus.",
+      "hoverTwin": "Keyboard focus lifts the button and shows the shadow, as a hover does. The twin is added in the catalogue; motion-kit.css does not have it yet.",
+      "touch": "No hover on touch; a press still squashes the button.",
+      "layout": "stable",
+      "use": { "js": ["// CSS only: add the class to a solid button.", "// <button class=\"mk-bounce\">Save</button>"] },
+      "demo": "demo-kit-bounce",
+      "demoHtml": ["<button class=\"cat-btn-solid mk-bounce\" type=\"button\" data-cat-target>Save changes</button>"],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    },
+    {
+      "id": "kit-press",
+      "kind": "solid-buttons",
+      "alsoFits": ["outline-buttons"],
+      "name": "Press",
+      "sees": "The button shrinks by 3 % while it is held down, so the click lands, on touch too.",
+      "trigger": ["press"],
+      "spec": { "durationMs": 80, "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)", "travelPx": 0, "scale": [0.97, 1], "properties": ["transform"] },
+      "liveliness": "calm",
+      "budget": { "fits": true, "trips": [] },
+      "reducedMotion": "The button does not shrink.",
+      "touch": "Works the same with a finger: :active holds while the finger is down.",
+      "layout": "stable",
+      "use": { "js": ["// CSS only: add the class to any button.", "// <button class=\"mk-press\">Send</button>"] },
+      "demo": "demo-kit-press",
+      "demoHtml": ["<button class=\"cat-btn mk-press\" type=\"button\" data-cat-target>Press me</button>"],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    }
+  ]
+}

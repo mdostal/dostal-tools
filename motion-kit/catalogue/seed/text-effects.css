@@ -1,0 +1,24 @@
+/* Text effect options from the motion kit. */
+
+/* @option kit-text-decode */
+.mk-decode-ch {
+  position: relative;
+}
+.mk-decode-ch.is-scrambled {
+  color: transparent;
+}
+.mk-decode-ch.is-scrambled::after {
+  content: attr(data-g);
+  /* Empty alt text: screen readers read the real letter underneath, not the scramble. */
+  content: attr(data-g) / '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  line-height: 1;
+  transform: translateY(-50%);
+  /* The letter's own glyph is transparent, so the ink is passed in from the script (--mk-decode-ink). */
+  color: var(--mk-decode-color, var(--mk-decode-ink));
+  text-align: center;
+  opacity: 0.85;
+}

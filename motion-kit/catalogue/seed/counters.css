@@ -1,0 +1,52 @@
+/* Counter options from the motion kit. */
+
+/* @option kit-odometer */
+:root {
+  --mk-slow: 520ms;
+  --mk-spring: linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1);
+}
+/* Text kept for screen readers while a decorative copy moves. */
+.mk-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.mk-odo {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  vertical-align: baseline;
+}
+.mk-odo-digit {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+.mk-odo-strip {
+  display: flex;
+  flex-direction: column;
+  /* Cell 0 is blank; digit d sits in cell d + 1. */
+  transform: translateY(calc((var(--mk-d, 0) + 1) * -1em));
+  transition: transform var(--mk-slow) var(--mk-spring);
+  transition-delay: calc(var(--mk-i, 0) * 40ms);
+}
+.mk-odo-strip > span {
+  height: 1em;
+  line-height: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-odo-strip {
+    transition: none;
+  }
+}
+html[data-motion='reduce'] .mk-odo-strip {
+  transition: none;
+}

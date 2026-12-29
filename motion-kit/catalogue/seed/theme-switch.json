@@ -1,0 +1,35 @@
+{
+  "options": [
+    {
+      "id": "kit-theme-wipe",
+      "kind": "theme-switch",
+      "name": "Dark-mode wipe",
+      "sees": "The new theme spreads out from the toggle in a growing circle, like ink.",
+      "trigger": ["press"],
+      "spec": { "durationMs": 560, "easing": "cubic-bezier(0.65, 0, 0.35, 1)", "travelPx": 0, "scale": null, "properties": ["clip-path"] },
+      "liveliness": "lively",
+      "budget": { "fits": false, "trips": ["max-duration", "properties", "no-keyframes", "no-view-transitions", "reduced-motion"] },
+      "reducedMotion": "The theme changes at once, with no reveal; the same happens where View Transitions are missing. The script checks the setting, so the CSS has no reduced-motion block.",
+      "touch": "A tap starts the reveal from the toggle; there is no hover state.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "import { themeWipe } from './motion-kit.js';",
+          "",
+          "toggle.addEventListener('click', (e) => themeWipe(() => {",
+          "  const root = document.documentElement;",
+          "  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';",
+          "}, { from: e }));"
+        ]
+      },
+      "demo": "demo-kit-theme-wipe",
+      "demoHtml": [
+        "<div class=\"cat-panel\">",
+        "  <p>This panel follows its own theme.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-cat-target style=\"min-inline-size: 8.5rem\">Dark theme</button>",
+        "</div>"
+      ],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+/* Theme switch options from the motion kit. */
+
+/* @option kit-theme-wipe */
+/* While a wipe runs, the new theme shows through a growing circle (the clip is set from the script). */
+html.mk-wiping::view-transition-old(root),
+html.mk-wiping::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.mk-wiping::view-transition-old(root) {
+  z-index: 0;
+}
+html.mk-wiping::view-transition-new(root) {
+  z-index: 1;
+}

@@ -1,0 +1,63 @@
+{
+  "options": [
+    {
+      "id": "kit-toast-stack",
+      "kind": "toasts-notices",
+      "name": "Toast stack",
+      "sees": "New notices slide up into a compact pile, newest in front; pointing at the pile or tabbing into it fans the notices out so each can be read and dismissed.",
+      "trigger": [
+        "enter",
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 260,
+        "easing": "linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1)",
+        "travelPx": 180,
+        "scale": [
+          0.85,
+          1
+        ],
+        "properties": [
+          "transform",
+          "opacity"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel",
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "Notices appear, fan out and leave at once.",
+      "hoverTwin": "Focus inside the pile (Tab to a notice’s dismiss button) fans it out the same way, and the timers pause while it is open.",
+      "touch": "No hover on touch, so a tap never leaves the pile fanned out (the catalogue’s copy keeps the kit’s hover inside (hover: hover)); each notice has a real dismiss button, and notices are announced politely.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "import { toastStack } from './motion-kit.js';",
+          "",
+          "const toasts = toastStack(document.querySelector('#toasts'));",
+          "toasts.push('Story published');"
+        ]
+      },
+      "demo": "demo-kit-toast-stack",
+      "demoHtml": [
+        "<div class=\"cat-stack\">",
+        "  <div class=\"is-inline cat-toasts\" data-toasts aria-label=\"Demo notices\" data-cat-target></div>",
+        "  <button class=\"cat-btn\" type=\"button\">Send a notice</button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-kit",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit",
+          "licence": "MIT",
+          "took": "code"
+        }
+      ]
+    }
+  ]
+}

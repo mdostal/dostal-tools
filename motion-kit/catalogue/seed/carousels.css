@@ -1,0 +1,44 @@
+/* Carousel options from the motion kit. */
+
+/* @option kit-carousel-depth */
+.mk-depth {
+  /* Its cards must not widen whatever holds it: size it from outside, scroll inside. */
+  contain: inline-size;
+  display: flex;
+  gap: var(--mk-depth-gap, 1rem);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-block: 1rem;
+  padding-inline: calc(50% - var(--mk-depth-card, 16rem) / 2);
+  scrollbar-width: none;
+}
+.mk-depth::-webkit-scrollbar {
+  display: none;
+}
+.mk-depth > * {
+  flex: 0 0 var(--mk-depth-card, 16rem);
+  scroll-snap-align: center;
+  /* --mk-dist: 0 at the centre, 1 one card away; set from the script on scroll. */
+  transform: scale(calc(1 - min(var(--mk-dist, 0), 2) * 0.12));
+  filter: blur(calc(min(var(--mk-dist, 0), 2) * 1.5px));
+  opacity: calc(1 - min(var(--mk-dist, 0), 2) * 0.25);
+}
+.mk-depth > *:focus-visible,
+.mk-depth > *:focus-within {
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-depth > * {
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
+  .mk-depth {
+    scroll-behavior: auto;
+  }
+}
+html[data-motion='reduce'] .mk-depth > * {
+  transform: none;
+  filter: none;
+  opacity: 1;
+}

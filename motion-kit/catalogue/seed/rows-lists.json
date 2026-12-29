@@ -1,0 +1,99 @@
+{
+  "options": [
+    {
+      "id": "kit-drag-lift",
+      "kind": "rows-lists",
+      "name": "Drag lift",
+      "sees": "A grabbed row lifts with a deeper shadow and follows the pointer while the others part to make room; it settles into its new place on drop.",
+      "trigger": ["press"],
+      "spec": { "durationMs": 260, "easing": "linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1)", "travelPx": 52, "scale": [1, 1.03], "properties": ["transform", "box-shadow"] },
+      "liveliness": "lively",
+      "budget": { "fits": false, "trips": ["max-travel"] },
+      "reducedMotion": "Rows still lift (shadow) and change places, at once, with no sliding.",
+      "touch": "Drag by the handle; the handle sets touch-action: none so the page does not scroll under the finger. Space or Enter picks a row up from the keyboard, the arrow keys move it, Escape puts it back, and every move is announced.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "import { dragLift } from './motion-kit.js';",
+          "",
+          "// Each <li> has a <button data-mk-handle> to drag it by.",
+          "dragLift(document.querySelector('#tasks'));",
+          "document.querySelector('#tasks').addEventListener('mk-reorder', (e) => save(e.detail.from, e.detail.to));"
+        ]
+      },
+      "demo": "demo-kit-drag-lift",
+      "demoHtml": [
+        "<ul class=\"cat-list\" data-drag>",
+        "  <li><button class=\"cat-grip\" type=\"button\" data-mk-handle data-cat-target>&#8597;</button><span>Write the brief</span></li>",
+        "  <li><button class=\"cat-grip\" type=\"button\" data-mk-handle>&#8597;</button><span>Crawl the site</span></li>",
+        "  <li><button class=\"cat-grip\" type=\"button\" data-mk-handle>&#8597;</button><span>Read the report</span></li>",
+        "</ul>"
+      ],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    },
+    {
+      "id": "kit-swipe-actions",
+      "kind": "rows-lists",
+      "name": "Swipe actions",
+      "sees": "Swiping a row sideways slides it over to reveal its actions underneath, with a little give past the end.",
+      "trigger": ["press", "focus"],
+      "spec": { "durationMs": 260, "easing": "linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1)", "travelPx": 152, "scale": null, "properties": ["transform"] },
+      "liveliness": "lively",
+      "budget": { "fits": false, "trips": ["max-travel"] },
+      "reducedMotion": "The row opens and closes at once.",
+      "touch": "Swipe left with a finger, pen or mouse; a vertical move scrolls the page instead. Tabbing to an action opens the row, Escape closes it.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "import { swipeActions } from './motion-kit.js';",
+          "",
+          "// <div class=\"row\"><div class=\"mk-swipe-content\">…</div><div class=\"mk-swipe-actions\"><button>Archive</button></div></div>",
+          "const row = swipeActions(document.querySelector('.row'));",
+          "row.close();"
+        ]
+      },
+      "demo": "demo-kit-swipe-actions",
+      "demoHtml": [
+        "<div class=\"cat-swipes\">",
+        "  <div class=\"cat-swipe\" data-swipe><div class=\"mk-swipe-content\"><span>Invoice 1042</span><span class=\"cat-hint\" aria-hidden=\"true\">&#8249; swipe</span></div><div class=\"mk-swipe-actions\"><button class=\"cat-act\" type=\"button\">Archive</button><button class=\"cat-act is-danger\" type=\"button\">Delete</button></div></div>",
+        "  <div class=\"cat-swipe\" data-swipe><div class=\"mk-swipe-content\"><span>Invoice 1043</span><span class=\"cat-hint\" aria-hidden=\"true\">&#8249; swipe</span></div><div class=\"mk-swipe-actions\"><button class=\"cat-act\" type=\"button\">Archive</button><button class=\"cat-act is-danger\" type=\"button\">Delete</button></div></div>",
+        "</div>"
+      ],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    },
+    {
+      "id": "kit-delete-collapse",
+      "kind": "rows-lists",
+      "name": "Delete collapse",
+      "sees": "A deleted row fades and slides a little to the side, then the space it left closes up.",
+      "trigger": ["press"],
+      "spec": { "durationMs": 340, "easing": "cubic-bezier(0.65, 0, 0.35, 1)", "travelPx": 20, "scale": [0.98, 1], "properties": ["opacity", "transform", "height", "margin", "padding"] },
+      "liveliness": "calm",
+      "budget": { "fits": false, "trips": ["max-duration", "max-travel", "properties", "reduced-motion"] },
+      "reducedMotion": "The row is removed at once. The script checks the setting; there is no CSS to carry a reduced-motion block.",
+      "touch": "Nothing changes for touch: the delete control is a real button.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "import { deleteCollapse } from './motion-kit.js';",
+          "",
+          "button.addEventListener('click', async () => {",
+          "  const row = button.closest('li');",
+          "  const next = row.nextElementSibling?.querySelector('button');",
+          "  await deleteCollapse(row);",
+          "  next?.focus();",
+          "});"
+        ]
+      },
+      "demo": "demo-kit-delete-collapse",
+      "demoHtml": [
+        "<ul class=\"cat-list\" data-del>",
+        "  <li><span>draft-01.png</span><button class=\"cat-del\" type=\"button\" data-cat-target>Delete</button></li>",
+        "  <li><span>draft-02.png</span><button class=\"cat-del\" type=\"button\">Delete</button></li>",
+        "  <li><span>draft-03.png</span><button class=\"cat-del\" type=\"button\">Delete</button></li>",
+        "</ul>"
+      ],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    }
+  ]
+}

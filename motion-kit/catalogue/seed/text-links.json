@@ -1,0 +1,23 @@
+{
+  "options": [
+    {
+      "id": "kit-thread-underline",
+      "kind": "text-links",
+      "alsoFits": ["outline-buttons"],
+      "name": "Thread underline",
+      "sees": "The link's 1 px underline stays, and a 2 px thread draws over it from the start of the link.",
+      "trigger": ["hover", "focus"],
+      "spec": { "durationMs": 220, "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)", "travelPx": 0, "scale": null, "properties": ["background-size"] },
+      "liveliness": "calm",
+      "budget": { "fits": true, "trips": [] },
+      "reducedMotion": "The thread appears at once.",
+      "hoverTwin": "Keyboard focus draws the thread the same way. The twin is added in the catalogue; motion-kit.css does not have it yet.",
+      "touch": "On touch screens the link keeps its plain underline: the thread is only set up where a pointer can hover.",
+      "layout": "stable",
+      "use": { "js": ["// CSS only: add the class to a text link; --mk-thread sets the thread colour.", "// <a class=\"mk-link-thread\" href=\"/about\">about us</a>"] },
+      "demo": "demo-kit-thread-underline",
+      "demoHtml": ["<p class=\"cat-copy\">Read the <a class=\"mk-link-thread\" href=\"#demo-kit-thread-underline\" data-cat-target>full write-up</a> before you start.</p>"],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    }
+  ]
+}

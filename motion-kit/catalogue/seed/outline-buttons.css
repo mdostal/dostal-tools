@@ -1,0 +1,60 @@
+/* Outline button options from the motion kit. */
+
+/* @option kit-fill-sweep */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mk-sweep {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 240ms var(--mk-ease-out), border-color 240ms var(--mk-ease-out), transform 80ms var(--mk-ease-out);
+}
+.mk-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--mk-sweep-fill, currentColor);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms var(--mk-ease-out);
+  pointer-events: none;
+}
+.mk-sweep:dir(rtl)::before {
+  transform-origin: right;
+}
+.mk-sweep:active {
+  transform: scale(0.98);
+}
+.mk-sweep:focus-visible {
+  color: var(--mk-sweep-ink, #fff);
+}
+.mk-sweep:focus-visible::before {
+  transform: scaleX(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mk-sweep:hover {
+    color: var(--mk-sweep-ink, #fff);
+    border-color: var(--mk-sweep-fill, currentColor);
+  }
+  .mk-sweep:hover::before {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-sweep,
+  .mk-sweep::before {
+    transition: none;
+  }
+  .mk-sweep:active {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .mk-sweep,
+html[data-motion="reduce"] .mk-sweep::before {
+  transition: none;
+}
+html[data-motion="reduce"] .mk-sweep:active {
+  transform: none;
+}

@@ -1,0 +1,22 @@
+{
+  "options": [
+    {
+      "id": "kit-thread-edge",
+      "kind": "cards",
+      "name": "Thread edge and lift",
+      "sees": "On a card that is a link, a 3 px thread draws down its leading edge and the card rises 2 px.",
+      "trigger": ["hover", "focus"],
+      "spec": { "durationMs": 220, "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)", "travelPx": 2, "scale": null, "properties": ["transform", "border-color"] },
+      "liveliness": "calm",
+      "budget": { "fits": true, "trips": [] },
+      "reducedMotion": "The thread appears at once and the card does not rise.",
+      "hoverTwin": "Keyboard focus draws the thread too (without the rise).",
+      "touch": "Hover parts run only where a real pointer can hover, so a tap never leaves a card raised.",
+      "layout": "stable",
+      "use": { "js": ["// CSS only: add the class to a card that is a link; --mk-thread sets the thread colour.", "// <a class=\"mk-thread-edge\" href=\"/cases/harbour\">…</a>"] },
+      "demo": "demo-kit-thread-edge",
+      "demoHtml": ["<a class=\"cat-card mk-thread-edge\" href=\"#demo-kit-thread-edge\" data-cat-target><strong>A case study</strong><span>The thread draws down its edge and the card rises 2 px.</span></a>"],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+/* Toast and notice options from the motion kit. */
+
+/* @option kit-toast-stack */
+:root {
+  --mk-base: 260ms;
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --mk-spring: linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1);
+  --mk-lift-shadow: 0 14px 32px -10px rgb(0 0 0 / 0.35), 0 4px 10px -4px rgb(0 0 0 / 0.2);
+}
+.mk-toasts {
+  position: fixed;
+  z-index: 50;
+  inset: auto 1rem 1rem auto;
+  width: min(22rem, calc(100vw - 2rem));
+  display: grid;
+  pointer-events: none;
+}
+.mk-toasts.is-inline {
+  position: relative;
+  inset: auto;
+}
+.mk-toast {
+  grid-area: 1 / 1;
+  align-self: end;
+  pointer-events: auto;
+  display: flex;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.75rem 0.875rem;
+  border-radius: 10px;
+  background: var(--mk-toast-bg, Canvas);
+  color: var(--mk-toast-fg, CanvasText);
+  border: 1px solid var(--mk-toast-border, color-mix(in srgb, CanvasText 14%, transparent));
+  box-shadow: var(--mk-lift-shadow);
+  transform-origin: bottom center;
+  /* Collapsed: a pile, newest in front. --mk-n is the position from the front (0 = newest). */
+  transform: translateY(calc(var(--mk-n, 0) * -10px)) scale(calc(1 - var(--mk-n, 0) * 0.05));
+  opacity: calc(1 - var(--mk-n, 0) * 0.25);
+  z-index: calc(10 - var(--mk-n, 0));
+  transition: transform var(--mk-base) var(--mk-spring), opacity var(--mk-base) var(--mk-ease-out);
+}
+.mk-toast > p {
+  margin: 0;
+  flex: 1;
+}
+.mk-toast > button {
+  flex: none;
+  min-width: 2rem;
+  min-height: 2rem;
+  margin: -0.375rem -0.375rem -0.375rem 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.mk-toast > button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.mk-toast > button:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 1px;
+}
+.mk-toast.is-hidden-in-pile {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Fanned out: each toast sits above the one in front of it (--mk-y is set from the script). The
+   catalogue's copy fans out on :hover only where a pointer can hover, so a tap never leaves the pile
+   open; focus inside it fans it out anywhere. */
+.mk-toasts:is(:focus-within, .is-open) .mk-toast {
+  transform: translateY(calc(var(--mk-y, 0px) * -1));
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: hover) {
+  .mk-toasts:hover .mk-toast {
+    transform: translateY(calc(var(--mk-y, 0px) * -1));
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.mk-toast.is-entering {
+  transform: translateY(120%) scale(0.96);
+  opacity: 0;
+}
+.mk-toast.is-leaving {
+  transform: translateX(110%);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-toast {
+    transition: none;
+  }
+}
+html[data-motion='reduce'] .mk-toast {
+  transition: none;
+}
