@@ -29,10 +29,13 @@ Feature: New text-link and tabs-and-navigation options
 
     Scenario: Names never clash with another lane
       Given every new text-link option's id starts with "new-tl-" and its classes with "ntl-"
-      And every new tabs-navigation option's id starts with "new-tn-" and its classes with "ntn-"
+      And every new tabs-navigation option's id starts with "new-tn-" and its classes with "ntn-<option>"
+      And every part of an option is styled only under a child selector of that option's own root
       And every :root token the options set is a kit token with the kit's value, or starts with "--ntl-" or "--ntn-"
       When the whole catalogue validates
       Then no class, token, id or demo picture is shared with another option
+      And two options copied onto one page (one inside the other) do not change each other's look
+      And no copied rule styles a person's own content inside the option (demo spacing lives in the demo markup)
 
   Rule: Liveliness is spread from calm to playful
 
@@ -80,6 +83,20 @@ Feature: New text-link and tabs-and-navigation options
       And Left, Right, Home and End select and focus a tab
       And only the selected panel can be reached; the others are inert
 
+    Scenario Outline: The copied tabs work with any tab count and any starting tab
+      Given a tab option's use.css and use.js, with the markup sketched at the top of its use.js
+      And <tabs> tabs, of which tab <start> is marked aria-selected="true" in the markup
+      When the page loads
+      Then the tabs sit in one row and the indicator and panel are on tab <start>, with nothing animating
+      And they look as they do after clicking tab <start> on a page that starts on the first tab
+      And after End the indicator is under the last tab
+
+      Examples:
+        | tabs | start |
+        | 3    | 2     |
+        | 4    | 3     |
+        | 4    | 4     |
+
     Scenario: Nothing outside the demo moves
       When an option plays
       Then the boxes of every element outside its demo container are the same before and after
@@ -92,6 +109,8 @@ Feature: New text-link and tabs-and-navigation options
   Rule: Labels are true and sources are honest
 
     Scenario: The budget label is true
+      Given travel is how far a visible thing moves: an indicator that crosses the tabs travels whether it is
+        translated or clipped, and a line that grows in place does not
       Then an option's budget.trips holds every rule Ariadne's guard finds in its CSS
       And every rule its spec breaks (motion a script drives)
       And nothing else

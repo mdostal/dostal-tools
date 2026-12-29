@@ -1,40 +1,6 @@
 /* New text link options (story motion-catalogue-new-a1). Classes start with "ntl-". Every link keeps a
    visible underline (or a clear arrow) at rest, so it reads as a link without any motion. */
 
-/* @option new-tl-sweep-through */
-:root {
-  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.ntl-sweep {
-  text-decoration: none;
-  padding-bottom: 2px;
-  background:
-    linear-gradient(currentColor, currentColor) 100% 100% / 0 2px no-repeat,
-    linear-gradient(color-mix(in srgb, currentColor 40%, transparent), color-mix(in srgb, currentColor 40%, transparent)) 0 100% / 100% 1px no-repeat;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  transition: background-size 240ms var(--mk-ease-out);
-}
-/* Drawn from the start edge on the way in; on the way out it leaves through the far edge. */
-@media (hover: hover) and (pointer: fine) {
-  .ntl-sweep:hover {
-    background-position: 0 100%, 0 100%;
-    background-size: 100% 2px, 100% 1px;
-  }
-}
-.ntl-sweep:focus-visible {
-  background-position: 0 100%, 0 100%;
-  background-size: 100% 2px, 100% 1px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ntl-sweep {
-    transition: none;
-  }
-}
-html[data-motion="reduce"] .ntl-sweep {
-  transition: none;
-}
-
 /* @option new-tl-centre-grow */
 :root {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -192,9 +158,15 @@ html[data-motion="reduce"] .ntl-rise::after {
   .ntl-arrow:hover .ntl-arrow-mark {
     transform: translateX(4px);
   }
+  .ntl-arrow:dir(rtl):hover .ntl-arrow-mark {
+    transform: translateX(-4px);
+  }
 }
 .ntl-arrow:focus-visible .ntl-arrow-mark {
   transform: translateX(4px);
+}
+.ntl-arrow:dir(rtl):focus-visible .ntl-arrow-mark {
+  transform: translateX(-4px);
 }
 @media (prefers-reduced-motion: reduce) {
   .ntl-arrow .ntl-arrow-mark {
@@ -221,6 +193,10 @@ html[data-motion="reduce"] .ntl-arrow .ntl-arrow-mark {
   box-decoration-break: clone;
   transition: background-size 280ms var(--mk-ease-out);
 }
+/* Right-to-left text: the sweep starts at the right. */
+.ntl-marker:dir(rtl) {
+  background-position: 100% 0, 0 100%;
+}
 @media (hover: hover) and (pointer: fine) {
   .ntl-marker:hover {
     background-size: 100% 100%, 100% 1px;
@@ -235,36 +211,6 @@ html[data-motion="reduce"] .ntl-arrow .ntl-arrow-mark {
   }
 }
 html[data-motion="reduce"] .ntl-marker {
-  transition: none;
-}
-
-/* @option new-tl-underline-swell */
-:root {
-  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.ntl-swell {
-  text-decoration: none;
-  background:
-    linear-gradient(color-mix(in srgb, currentColor 16%, transparent), color-mix(in srgb, currentColor 16%, transparent)) 0 100% / 100% 0 no-repeat,
-    linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  transition: background-size 240ms var(--mk-ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .ntl-swell:hover {
-    background-size: 100% 45%, 100% 1px;
-  }
-}
-.ntl-swell:focus-visible {
-  background-size: 100% 45%, 100% 1px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ntl-swell {
-    transition: none;
-  }
-}
-html[data-motion="reduce"] .ntl-swell {
   transition: none;
 }
 
@@ -393,6 +339,7 @@ html[data-motion="reduce"] .ntl-hug::after {
 
 /* @option new-tl-elastic */
 :root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --mk-spring: linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1);
 }
 .ntl-elastic {
@@ -410,21 +357,32 @@ html[data-motion="reduce"] .ntl-hug::after {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 460ms var(--mk-spring);
+  /* Out: a plain ease-out, so the spring never overshoots past zero into a mirrored stub. */
+  transition: transform 160ms var(--mk-ease-out);
 }
+.ntl-elastic:dir(rtl)::after {
+  transform-origin: right center;
+}
+/* In: the spring. */
 @media (hover: hover) and (pointer: fine) {
   .ntl-elastic:hover::after {
     transform: scaleX(1);
+    transition: transform 460ms var(--mk-spring);
   }
 }
 .ntl-elastic:focus-visible::after {
   transform: scaleX(1);
+  transition: transform 460ms var(--mk-spring);
 }
 @media (prefers-reduced-motion: reduce) {
-  .ntl-elastic::after {
+  .ntl-elastic::after,
+  .ntl-elastic:hover::after,
+  .ntl-elastic:focus-visible::after {
     transition: none;
   }
 }
-html[data-motion="reduce"] .ntl-elastic::after {
+html[data-motion="reduce"] .ntl-elastic::after,
+html[data-motion="reduce"] .ntl-elastic:hover::after,
+html[data-motion="reduce"] .ntl-elastic:focus-visible::after {
   transition: none;
 }

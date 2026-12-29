@@ -1,67 +1,6 @@
 {
   "options": [
     {
-      "id": "new-tl-sweep-through",
-      "kind": "text-links",
-      "alsoFits": [
-        "outline-buttons"
-      ],
-      "name": "Sweep through",
-      "sees": "A 2 px line draws in from the start of the link and, when the pointer leaves, carries on out through the far end instead of drawing back.",
-      "trigger": [
-        "hover",
-        "focus"
-      ],
-      "spec": {
-        "durationMs": 240,
-        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "travelPx": 0,
-        "scale": null,
-        "properties": [
-          "background-size"
-        ]
-      },
-      "liveliness": "calm",
-      "budget": {
-        "fits": true,
-        "trips": []
-      },
-      "reducedMotion": "The line shows at once on hover or focus and goes at once when they end.",
-      "hoverTwin": "Keyboard focus draws the same line from the start of the link.",
-      "touch": "On a touch screen the link keeps its resting underline: the motion is set up only where a pointer can hover, so a tap follows the link and leaves nothing drawn.",
-      "layout": "stable",
-      "use": {
-        "js": [
-          "// CSS only: add the class to a text link.",
-          "// <a class=\"ntl-sweep\" href=\"/pricing\">see the prices</a>"
-        ]
-      },
-      "demo": "demo-new-tl-sweep-through",
-      "demoHtml": [
-        "<p class=\"cat-copy\">Before you sign up, <a class=\"ntl-sweep\" href=\"#demo-new-tl-sweep-through\" data-cat-target>see the prices</a> for teams.</p>"
-      ],
-      "sources": [
-        {
-          "title": "motion-vocabulary skill (dostal-tools)",
-          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
-          "licence": "MIT",
-          "took": "the thread underline (a line over a faint underline, background-size only) as the base"
-        },
-        {
-          "title": "Emil Kowalski's design engineering skill",
-          "url": "https://github.com/emilkowalski/skills",
-          "licence": "MIT",
-          "took": "the idea that an exit can differ from its entry: the line leaves forward instead of rewinding"
-        },
-        {
-          "title": "Vercel Web Interface Guidelines",
-          "url": "https://github.com/vercel-labs/web-interface-guidelines",
-          "licence": "MIT",
-          "took": "rules: transition only listed properties, honour prefers-reduced-motion"
-        }
-      ]
-    },
-    {
       "id": "new-tl-centre-grow",
       "kind": "text-links",
       "name": "Grow from the centre",
@@ -131,7 +70,7 @@
           "background-size"
         ]
       },
-      "liveliness": "lively",
+      "liveliness": "calm",
       "budget": {
         "fits": true,
         "trips": []
@@ -327,7 +266,8 @@
       "use": {
         "js": [
           "// CSS only: the arrow is an inline-block span inside the link, hidden from screen readers.",
-          "// <a class=\"ntl-arrow\" href=\"/work/harbour\">Read the case study<span class=\"ntl-arrow-mark\" aria-hidden=\"true\">→</span></a>"
+          "// <a class=\"ntl-arrow\" href=\"/work/harbour\">Read the case study<span class=\"ntl-arrow-mark\" aria-hidden=\"true\">→</span></a>",
+          "// In right-to-left text use ← and the CSS moves it the other way (:dir(rtl))."
         ]
       },
       "demo": "demo-new-tl-arrow-nudge",
@@ -359,7 +299,7 @@
       "id": "new-tl-highlighter",
       "kind": "text-links",
       "name": "Highlighter sweep",
-      "sees": "A soft highlight of the link colour sweeps across the words from the start, like a marker pen.",
+      "sees": "A soft highlight of the link colour sweeps across the words from their start (the left, in left-to-right text), like a marker pen.",
       "trigger": [
         "hover",
         "focus"
@@ -385,7 +325,8 @@
       "use": {
         "js": [
           "// CSS only: add the class to a text link.",
-          "// <a class=\"ntl-marker\" href=\"/guides/first-week\">your first week</a>"
+          "// <a class=\"ntl-marker\" href=\"/guides/first-week\">your first week</a>",
+          "// The sweep starts at the inline start: the left in left-to-right text, the right in right-to-left (:dir(rtl))."
         ]
       },
       "demo": "demo-new-tl-highlighter",
@@ -398,58 +339,6 @@
           "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
           "licence": "MIT",
           "took": "background-size sweeps as the budget-safe way to fill (the fill sweep button)"
-        },
-        {
-          "title": "Vercel Web Interface Guidelines",
-          "url": "https://github.com/vercel-labs/web-interface-guidelines",
-          "licence": "MIT",
-          "took": "rules: transition only listed properties, honour prefers-reduced-motion"
-        }
-      ]
-    },
-    {
-      "id": "new-tl-underline-swell",
-      "kind": "text-links",
-      "name": "Underline swells",
-      "sees": "The thin underline swells upward into a soft band behind the lower half of the words.",
-      "trigger": [
-        "hover",
-        "focus"
-      ],
-      "spec": {
-        "durationMs": 240,
-        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "travelPx": 0,
-        "scale": null,
-        "properties": [
-          "background-size"
-        ]
-      },
-      "liveliness": "calm",
-      "budget": {
-        "fits": true,
-        "trips": []
-      },
-      "reducedMotion": "The band shows at once.",
-      "hoverTwin": "Keyboard focus swells the underline the same way.",
-      "touch": "On a touch screen the link keeps its resting underline: the motion is set up only where a pointer can hover, so a tap follows the link and leaves nothing drawn.",
-      "layout": "stable",
-      "use": {
-        "js": [
-          "// CSS only: add the class to a text link.",
-          "// <a class=\"ntl-swell\" href=\"/notes\">the field notes</a>"
-        ]
-      },
-      "demo": "demo-new-tl-underline-swell",
-      "demoHtml": [
-        "<p class=\"cat-copy\">We keep <a class=\"ntl-swell\" href=\"#demo-new-tl-underline-swell\" data-cat-target>the field notes</a> open to everyone.</p>"
-      ],
-      "sources": [
-        {
-          "title": "motion-vocabulary skill (dostal-tools)",
-          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
-          "licence": "MIT",
-          "took": "background-size as the budget-safe way to grow a line"
         },
         {
           "title": "Vercel Web Interface Guidelines",
@@ -584,7 +473,7 @@
       "id": "new-tl-elastic",
       "kind": "text-links",
       "name": "Elastic underline",
-      "sees": "A solid line shoots out from the start of the link, overshoots its end a little and settles back.",
+      "sees": "A solid line shoots out from the start of the link (the left, in left-to-right text), overshoots its end a little and settles back; on the way out it simply shrinks back.",
       "trigger": [
         "hover",
         "focus"
@@ -616,7 +505,8 @@
       "use": {
         "js": [
           "// CSS only: add the class to a text link.",
-          "// <a class=\"ntl-elastic\" href=\"/launch\">the launch notes</a> (links that fit on one line)"
+          "// <a class=\"ntl-elastic\" href=\"/launch\">the launch notes</a> (links that fit on one line)",
+          "// The line starts at the inline start: the left in left-to-right text, the right in right-to-left (:dir(rtl))."
         ]
       },
       "demo": "demo-new-tl-elastic",
