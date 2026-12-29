@@ -317,3 +317,39 @@ describe('a failed submit names a message a person can see', () => {
     });
   }
 });
+
+describe('new-ff-success-burst: a success after a failure leaves no error behind', () => {
+  for (const reduced of ['no-preference', 'reduce']) {
+    test(`Play after a bad email clears the red field and its message (${reduced === 'reduce' ? 'reduced motion' : 'normal motion'})`, async () => {
+      const id = 'new-ff-success-burst';
+      const demo = catalogue.options.find((o) => o.id === id).demo;
+      const { page, errs, close } = await open(reduced);
+      await inPage(page, (id) => document.getElementById(`opt-${id}`).scrollIntoView({ block: 'start' }), id);
+      await inPage(page, (demo) => {
+        const form = document.querySelector(`#${demo} form`);
+        form.querySelector('input').value = 'ana@';
+        form.requestSubmit();
+      }, demo);
+      const failed = await inPage(page, (demo) => document.querySelector(`#${demo} input`).getAttribute('aria-invalid'), demo);
+      assert.equal(failed, 'true', 'the bad email failed first');
+      await page.click(`[data-cat-play="${id}"]`);
+      await page.waitForTimeout(reduced === 'reduce' ? 100 : 700);
+      const after = await inPage(page, (demo) => {
+        const stage = document.getElementById(demo);
+        const input = stage.querySelector('input');
+        return {
+          invalid: input.getAttribute('aria-invalid'),
+          described: input.getAttribute('aria-describedby'),
+          msgSeen: stage.querySelector('.ff-burst-msg').checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+          phase: stage.querySelector('.ff-burst-badge').dataset.phase,
+        };
+      }, demo);
+      assert.equal(after.phase, 'done', 'the tick showed');
+      assert.equal(after.invalid, null, 'the field is no longer aria-invalid');
+      assert.equal(after.described, null, 'the field no longer names the error message');
+      assert.equal(after.msgSeen, false, 'the error message is hidden');
+      assert.deepEqual(errs, []);
+      await close();
+    });
+  }
+});

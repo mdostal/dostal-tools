@@ -51,7 +51,9 @@ still does it explicitly.
 Two more checks came from the code review. The zoom dialog must grow from its button on every open, not
 only the first: it clears its last transform origin before it measures. On the old code the test saw a
 different origin on the second open. A failed submit must name, with `aria-describedby`, text a person
-can see. On the old code the success burst named a hidden status line, and the test failed.
+can see. On the old code the success burst named a hidden status line, and the test failed. A success
+after a failure must leave no error behind; on the old code Play left the red field and its message
+next to the tick, and the test failed.
 
 ### Form feedback (12)
 

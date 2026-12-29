@@ -268,8 +268,13 @@ export default {
       const status = form.querySelector('.ff-burst-status');
       // A bad email gets the same visible message and red outline as the calm error; no burst.
       failOnSubmit(form, input, form.querySelector('.ff-burst-msg'), { check: (v) => EMAIL.test(v) });
+      const clear = () => {
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+      };
       form.addEventListener('submit', () => {
         if (!EMAIL.test(input.value)) return;
+        clear(); // a success leaves no error behind
         status.textContent = 'Subscribed.';
         if (kit.reducedMotion()) {
           badge.dataset.phase = 'done';
@@ -288,6 +293,7 @@ export default {
         play() {
           delete badge.dataset.phase;
           status.textContent = '';
+          clear();
           input.value = 'ana@example.com';
           if (!kit.reducedMotion()) badge.getBoundingClientRect();
           form.requestSubmit();

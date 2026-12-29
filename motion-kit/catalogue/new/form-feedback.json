@@ -646,8 +646,12 @@
           "  e.preventDefault();",
           "  if (button.dataset.state === 'busy') return;",
           "  to('busy');",
-          "  await save();      // your request",
-          "  to('done');",
+          "  try {",
+          "    await save();    // your request",
+          "    to('done');",
+          "  } catch {",
+          "    to('');          // back to Save, so it can be tried again; show the error your way",
+          "  }",
           "});"
         ]
       },
@@ -764,7 +768,7 @@
       "id": "new-ff-success-burst",
       "kind": "form-feedback",
       "name": "Success burst",
-      "sees": "On a successful subscribe a green tick pops in beside the button on a spring while six small dots burst out of it and fade, like a tiny firework.",
+      "sees": "On a successful subscribe a green tick pops in beside the button on a spring while six small dots burst out of it and fade, like a tiny firework; a bad email gets a plain red message instead.",
       "trigger": [
         "press"
       ],
@@ -792,7 +796,7 @@
           "scale-range"
         ]
       },
-      "reducedMotion": "The tick is simply there; the dots never show.",
+      "reducedMotion": "The tick is simply there and the dots never show; a bad email's message appears at once.",
       "touch": "A tap on Subscribe does the same; there is no hover, and the result is announced.",
       "layout": "stable",
       "use": {
