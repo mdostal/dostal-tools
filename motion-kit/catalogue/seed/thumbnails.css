@@ -88,14 +88,18 @@ html[data-motion="reduce"] .mk-door:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mk-peek img,
+  .mk-peek img {
+    transition: none;
+  }
   .mk-peek:hover img,
   .mk-peek:focus-visible img {
     transition: none;
     object-position: top;
   }
 }
-html[data-motion="reduce"] .mk-peek img,
+html[data-motion="reduce"] .mk-peek img {
+  transition: none;
+}
 html[data-motion="reduce"] .mk-peek:hover img,
 html[data-motion="reduce"] .mk-peek:focus-visible img {
   transition: none;

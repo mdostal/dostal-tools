@@ -87,9 +87,9 @@ Feature: The motion option catalogue
 
     Scenario Outline: Each seed demo on catalogue.html
       Given the built catalogue.html in Chromium
-      Then under reduced motion the <option> demo shows its end state within 200 ms, with nothing running
+      Then under reduced motion the <option> demo shows its end state at once (50 ms after its trigger), with nothing running
       And Tab from the option's heading lands inside its demo with :focus-visible, and a hover option shows its twin
-      And after a tap and a tap elsewhere, under touch emulation, a hover option is back at rest
+      And under touch emulation a hover option looks the same with and without the :hover a tap leaves behind, and is back at rest after a tap elsewhere
       And the boxes of every element outside the demo's container are the same before and after it plays
 
       Examples:

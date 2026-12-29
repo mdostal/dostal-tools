@@ -21,8 +21,15 @@
 .mk-fan > * + * {
   margin-inline-start: var(--mk-fan-gap, 6px);
 }
-.mk-fan:is(:hover, :focus-within, .is-open) > * {
+/* The catalogue's copy opens on :hover only where a pointer can hover, so a tap never leaves the group
+   open; focus inside it opens it anywhere. */
+.mk-fan:is(:focus-within, .is-open) > * {
   transform: none;
+}
+@media (hover: hover) {
+  .mk-fan:hover > * {
+    transform: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .mk-fan > * {

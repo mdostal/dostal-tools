@@ -66,11 +66,20 @@
   opacity: 0;
   pointer-events: none;
 }
-/* Fanned out: each toast sits above the one in front of it (--mk-y is set from the script). */
-.mk-toasts:is(:hover, :focus-within, .is-open) .mk-toast {
+/* Fanned out: each toast sits above the one in front of it (--mk-y is set from the script). The
+   catalogue's copy fans out on :hover only where a pointer can hover, so a tap never leaves the pile
+   open; focus inside it fans it out anywhere. */
+.mk-toasts:is(:focus-within, .is-open) .mk-toast {
   transform: translateY(calc(var(--mk-y, 0px) * -1));
   opacity: 1;
   pointer-events: auto;
+}
+@media (hover: hover) {
+  .mk-toasts:hover .mk-toast {
+    transform: translateY(calc(var(--mk-y, 0px) * -1));
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 .mk-toast.is-entering {
   transform: translateY(120%) scale(0.96);
