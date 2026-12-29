@@ -1,0 +1,305 @@
+{
+  "options": [
+    {
+      "id": "new-toggles-crossfade",
+      "kind": "toggles-switches",
+      "name": "Cross-fade switch",
+      "sees": "The knob does not travel: it fades out on one side while a knob fades in on the other, and the track darkens, all in 160 ms.",
+      "trigger": [
+        "press",
+        "change"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "background-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The knob and the track change at once.",
+      "touch": "Nothing to hover; the whole row, label included, is the target, at least 44 px tall.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <button class=\"ntg-fade\" type=\"button\" role=\"switch\" aria-checked=\"false\"><span>Email alerts</span><span data-track aria-hidden=\"true\"><span data-off></span><span data-on></span></span></button>",
+          "for (const sw of document.querySelectorAll('.ntg-fade[role=\"switch\"]')) {",
+          "  sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "}"
+        ]
+      },
+      "demo": "demo-new-toggles-crossfade",
+      "demoHtml": [
+        "<div class=\"cat-panel\">",
+        "  <button class=\"ntg-fade\" type=\"button\" role=\"switch\" aria-checked=\"false\" data-cat-target><span>Email alerts</span><span data-track aria-hidden=\"true\"><span data-off></span><span data-on></span></span></button>",
+        "  <button class=\"ntg-fade\" type=\"button\" role=\"switch\" aria-checked=\"true\"><span>Weekly digest</span><span data-track aria-hidden=\"true\"><span data-off></span><span data-on></span></span></button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "budget: feedback in 100 to 160 ms; transform and opacity, colours for tints"
+        },
+        {
+          "title": "Vercel's Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "idea: a switch is a real control with its state exposed (role=\"switch\", aria-checked) and a generous hit target"
+        }
+      ]
+    },
+    {
+      "id": "new-toggles-glide",
+      "kind": "toggles-switches",
+      "name": "Glide",
+      "sees": "The classic switch: the knob glides 18 px across the track and the track darkens, in 180 ms with a quick ease-out.",
+      "trigger": [
+        "press",
+        "change"
+      ],
+      "spec": {
+        "durationMs": 180,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 18,
+        "scale": null,
+        "properties": [
+          "transform",
+          "background-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The knob jumps to its side and the track changes at once.",
+      "touch": "Nothing to hover; the whole row, label included, is the target, at least 44 px tall.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <button class=\"ntg-glide\" type=\"button\" role=\"switch\" aria-checked=\"false\"><span>Email alerts</span><span data-track aria-hidden=\"true\"><span data-thumb></span></span></button>",
+          "for (const sw of document.querySelectorAll('.ntg-glide[role=\"switch\"]')) {",
+          "  sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "}"
+        ]
+      },
+      "demo": "demo-new-toggles-glide",
+      "demoHtml": [
+        "<div class=\"cat-panel\">",
+        "  <button class=\"ntg-glide\" type=\"button\" role=\"switch\" aria-checked=\"false\" data-cat-target><span>Email alerts</span><span data-track aria-hidden=\"true\"><span data-thumb></span></span></button>",
+        "  <button class=\"ntg-glide\" type=\"button\" role=\"switch\" aria-checked=\"true\"><span>Weekly digest</span><span data-track aria-hidden=\"true\"><span data-thumb></span></span></button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "budget: a thing the user moves may travel; the label says it is outside the 4 px house limit"
+        },
+        {
+          "title": "Emil Kowalski's skills",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea: ease-out for anything that responds to a press, and keep it short"
+        }
+      ]
+    },
+    {
+      "id": "new-toggles-squish",
+      "kind": "toggles-switches",
+      "name": "Squish",
+      "sees": "Pressing the switch stretches the knob a quarter wider toward where it will go; letting go springs it across with a soft settle.",
+      "trigger": [
+        "press",
+        "change"
+      ],
+      "spec": {
+        "durationMs": 260,
+        "easing": "linear(0, 0.3 10%, 0.8 25%, 1.05 40%, 1.02 55%, 1)",
+        "travelPx": 19,
+        "scale": [
+          1,
+          1.25
+        ],
+        "properties": [
+          "transform",
+          "background-color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel",
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "No stretch and no glide: the knob jumps to its side.",
+      "touch": "Holding a finger on it stretches the knob the same way (it is :active, not hover); nothing is left stretched after the tap.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <button class=\"ntg-squish\" type=\"button\" role=\"switch\" aria-checked=\"false\"><span>Email alerts</span><span data-track aria-hidden=\"true\"><span data-thumb></span></span></button>",
+          "for (const sw of document.querySelectorAll('.ntg-squish[role=\"switch\"]')) {",
+          "  sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "}"
+        ]
+      },
+      "demo": "demo-new-toggles-squish",
+      "demoHtml": [
+        "<div class=\"cat-panel\">",
+        "  <button class=\"ntg-squish\" type=\"button\" role=\"switch\" aria-checked=\"false\" data-cat-target><span>Email alerts</span><span data-track aria-hidden=\"true\"><span data-thumb></span></span></button>",
+        "  <button class=\"ntg-squish\" type=\"button\" role=\"switch\" aria-checked=\"true\"><span>Weekly digest</span><span data-track aria-hidden=\"true\"><span data-thumb></span></span></button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski's skills",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea: respond on press, not on release, so the control feels attached to the finger"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "idea: the soft spring is fine for things the user moves"
+        }
+      ]
+    },
+    {
+      "id": "new-toggles-fill",
+      "kind": "toggles-switches",
+      "name": "Fill and say",
+      "sees": "A pill that says Off or On: turning it on sweeps a fill across it from the left as the word cross-fades; nothing slides.",
+      "trigger": [
+        "press",
+        "change"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "background-size",
+          "opacity"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The fill and the word change at once.",
+      "touch": "Nothing to hover; the whole row, label included, is the target, at least 44 px tall.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <button class=\"ntg-fill\" type=\"button\" role=\"switch\" aria-checked=\"false\"><span>Email alerts</span><span data-pill aria-hidden=\"true\"><span data-off>Off</span><span data-on>On</span></span></button>",
+          "for (const sw of document.querySelectorAll('.ntg-fill[role=\"switch\"]')) {",
+          "  sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "}"
+        ]
+      },
+      "demo": "demo-new-toggles-fill",
+      "demoHtml": [
+        "<div class=\"cat-panel\">",
+        "  <button class=\"ntg-fill\" type=\"button\" role=\"switch\" aria-checked=\"false\" data-cat-target><span>Email alerts</span><span data-pill aria-hidden=\"true\"><span data-off>Off</span><span data-on>On</span></span></button>",
+        "  <button class=\"ntg-fill\" type=\"button\" role=\"switch\" aria-checked=\"true\"><span>Weekly digest</span><span data-pill aria-hidden=\"true\"><span data-off>Off</span><span data-on>On</span></span></button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "idea: the fill sweep (background-size) from the outline buttons, here as a state"
+        },
+        {
+          "title": "Vercel's Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "idea: say the state in words as well as in colour"
+        }
+      ]
+    },
+    {
+      "id": "new-toggles-hop",
+      "kind": "toggles-switches",
+      "name": "Hop and tick",
+      "sees": "The knob springs across, overshooting a couple of pixels before it settles, and a small tick pops up inside it when the switch turns on.",
+      "trigger": [
+        "press",
+        "change"
+      ],
+      "spec": {
+        "durationMs": 380,
+        "easing": "linear(0, 0.3 9%, 0.85 22%, 1.12 36%, 1.08 48%, 0.98 66%, 1)",
+        "travelPx": 20,
+        "scale": [
+          0.5,
+          1.12
+        ],
+        "properties": [
+          "transform",
+          "opacity",
+          "background-color"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel",
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "The knob jumps to its side and the tick shows at once.",
+      "touch": "Nothing to hover; the whole row, label included, is the target, at least 44 px tall.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <button class=\"ntg-hop\" type=\"button\" role=\"switch\" aria-checked=\"false\"><span>Email alerts</span><span data-track aria-hidden=\"true\"><span data-thumb><svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\"><path d=\"M2.5 6.5 5 9l4.5-5.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></span></button>",
+          "for (const sw of document.querySelectorAll('.ntg-hop[role=\"switch\"]')) {",
+          "  sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "}"
+        ]
+      },
+      "demo": "demo-new-toggles-hop",
+      "demoHtml": [
+        "<div class=\"cat-panel\">",
+        "  <button class=\"ntg-hop\" type=\"button\" role=\"switch\" aria-checked=\"false\" data-cat-target><span>Email alerts</span><span data-track aria-hidden=\"true\"><span data-thumb><svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\"><path d=\"M2.5 6.5 5 9l4.5-5.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></span></button>",
+        "  <button class=\"ntg-hop\" type=\"button\" role=\"switch\" aria-checked=\"true\"><span>Weekly digest</span><span data-track aria-hidden=\"true\"><span data-thumb><svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\"><path d=\"M2.5 6.5 5 9l4.5-5.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></span></button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "idea: an overshooting spring as a linear() easing; outside the house budget, labelled playful"
+        },
+        {
+          "title": "Emil Kowalski's skills",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea: never scale from 0; the tick starts at half size"
+        }
+      ]
+    }
+  ]
+}

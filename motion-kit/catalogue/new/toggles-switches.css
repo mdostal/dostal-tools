@@ -1,0 +1,325 @@
+/* Toggle and switch options made for the catalogue (story motion-catalogue-new-b2). MIT. */
+
+/* @option new-toggles-crossfade */
+.ntg-fade {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  inline-size: min(100%, 15rem);
+  min-block-size: 2.75rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ntg-fade:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 2px;
+}
+.ntg-fade > [data-track] {
+  position: relative;
+  flex: none;
+  inline-size: 44px;
+  block-size: 26px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, currentColor 22%, transparent);
+  transition: background-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntg-fade[aria-checked='true'] > [data-track] {
+  background-color: color-mix(in srgb, currentColor 82%, transparent);
+}
+.ntg-fade > [data-track] > span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background-color: var(--mk-toast-bg, Canvas);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition: opacity 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntg-fade > [data-track] > [data-on] {
+  left: 21px;
+  opacity: 0;
+}
+.ntg-fade[aria-checked='true'] > [data-track] > [data-off] {
+  opacity: 0;
+}
+.ntg-fade[aria-checked='true'] > [data-track] > [data-on] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntg-fade > [data-track],
+  .ntg-fade > [data-track] > span {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntg-fade > [data-track],
+html[data-motion="reduce"] .ntg-fade > [data-track] > span {
+  transition: none;
+}
+
+/* @option new-toggles-glide */
+.ntg-glide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  inline-size: min(100%, 15rem);
+  min-block-size: 2.75rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ntg-glide:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 2px;
+}
+.ntg-glide > [data-track] {
+  position: relative;
+  flex: none;
+  inline-size: 44px;
+  block-size: 26px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, currentColor 22%, transparent);
+  transition: background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntg-glide[aria-checked='true'] > [data-track] {
+  background-color: color-mix(in srgb, currentColor 82%, transparent);
+}
+.ntg-glide [data-thumb] {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background-color: var(--mk-toast-bg, Canvas);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntg-glide[aria-checked='true'] [data-thumb] {
+  transform: translateX(18px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntg-glide > [data-track],
+  .ntg-glide [data-thumb] {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntg-glide > [data-track],
+html[data-motion="reduce"] .ntg-glide [data-thumb] {
+  transition: none;
+}
+
+/* @option new-toggles-squish */
+.ntg-squish {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  inline-size: min(100%, 15rem);
+  min-block-size: 2.75rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ntg-squish:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 2px;
+}
+.ntg-squish > [data-track] {
+  position: relative;
+  flex: none;
+  inline-size: 44px;
+  block-size: 26px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, currentColor 22%, transparent);
+  transition: background-color 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntg-squish[aria-checked='true'] > [data-track] {
+  background-color: color-mix(in srgb, currentColor 82%, transparent);
+}
+.ntg-squish [data-thumb] {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background-color: var(--mk-toast-bg, Canvas);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transform-origin: left center;
+  transition: transform 260ms linear(0, 0.3 10%, 0.8 25%, 1.05 40%, 1.02 55%, 1);
+}
+.ntg-squish:active [data-thumb] {
+  transform: scaleX(1.25);
+}
+.ntg-squish[aria-checked='true'] [data-thumb] {
+  transform-origin: right center;
+  transform: translateX(18px);
+}
+.ntg-squish[aria-checked='true']:active [data-thumb] {
+  transform: translateX(18px) scaleX(1.25);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntg-squish > [data-track],
+  .ntg-squish [data-thumb] {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntg-squish > [data-track],
+html[data-motion="reduce"] .ntg-squish [data-thumb] {
+  transition: none;
+}
+
+/* @option new-toggles-fill */
+.ntg-fill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  inline-size: min(100%, 15rem);
+  min-block-size: 2.75rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ntg-fill:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 2px;
+}
+.ntg-fill > [data-pill] {
+  display: grid;
+  flex: none;
+  min-inline-size: 3.25rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 999px;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  font-size: 0.85rem;
+  font-weight: 650;
+  text-align: center;
+  transition: background-size 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntg-fill > [data-pill] > span {
+  grid-area: 1 / 1;
+  transition: opacity 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntg-fill > [data-pill] > [data-on] {
+  color: var(--mk-toast-bg, Canvas);
+  opacity: 0;
+}
+.ntg-fill[aria-checked='true'] > [data-pill] {
+  background-size: 100% 100%;
+}
+.ntg-fill[aria-checked='true'] > [data-pill] > [data-off] {
+  opacity: 0;
+}
+.ntg-fill[aria-checked='true'] > [data-pill] > [data-on] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntg-fill > [data-pill],
+  .ntg-fill > [data-pill] > span {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntg-fill > [data-pill],
+html[data-motion="reduce"] .ntg-fill > [data-pill] > span {
+  transition: none;
+}
+
+/* @option new-toggles-hop */
+.ntg-hop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  inline-size: min(100%, 15rem);
+  min-block-size: 2.75rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ntg-hop:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 2px;
+}
+.ntg-hop > [data-track] {
+  position: relative;
+  flex: none;
+  inline-size: 44px;
+  block-size: 26px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, currentColor 22%, transparent);
+  transition: background-color 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntg-hop[aria-checked='true'] > [data-track] {
+  background-color: color-mix(in srgb, currentColor 82%, transparent);
+}
+.ntg-hop [data-thumb] {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background-color: var(--mk-toast-bg, Canvas);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  display: grid;
+  place-items: center;
+  transition: transform 380ms linear(0, 0.3 9%, 0.85 22%, 1.12 36%, 1.08 48%, 0.98 66%, 1);
+}
+.ntg-hop[aria-checked='true'] [data-thumb] {
+  transform: translateX(18px);
+}
+.ntg-hop [data-thumb] > svg {
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 160ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 380ms linear(0, 0.3 9%, 0.85 22%, 1.12 36%, 1.08 48%, 0.98 66%, 1);
+}
+.ntg-hop[aria-checked='true'] [data-thumb] > svg {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntg-hop > [data-track],
+  .ntg-hop [data-thumb],
+  .ntg-hop [data-thumb] > svg {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntg-hop > [data-track],
+html[data-motion="reduce"] .ntg-hop [data-thumb],
+html[data-motion="reduce"] .ntg-hop [data-thumb] > svg {
+  transition: none;
+}

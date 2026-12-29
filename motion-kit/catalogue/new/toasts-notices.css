@@ -1,0 +1,900 @@
+/* Toast and notice options made for the catalogue (story motion-catalogue-new-b2). MIT. */
+
+/* @option new-toasts-quiet-fade */
+.nt-quiet {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  inline-size: min(100%, 20rem);
+}
+.nt-quiet > li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0.5rem 0.5rem 0.875rem;
+  border-radius: 10px;
+  background: var(--mk-toast-bg, Canvas);
+  color: var(--mk-toast-fg, CanvasText);
+  border: 1px solid var(--mk-toast-border, color-mix(in srgb, currentColor 16%, transparent));
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.28);
+}
+.nt-quiet > li > p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.95rem;
+}
+.nt-quiet > li > button {
+  flex: none;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nt-quiet > li > button:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 1px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) {
+  .nt-quiet > li > button:hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+.nt-quiet > li {
+  transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-quiet > li.is-entering {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.nt-quiet > li.is-leaving {
+  opacity: 0;
+  transition-duration: 160ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-quiet > li {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nt-quiet > li {
+  transition: none;
+}
+
+/* @option new-toasts-status-roll */
+.nt-roll {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  inline-size: min(100%, 20rem);
+  padding: 0.3rem 0.3rem 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: var(--mk-toast-bg, Canvas);
+  color: var(--mk-toast-fg, CanvasText);
+  border: 1px solid var(--mk-toast-border, color-mix(in srgb, currentColor 16%, transparent));
+}
+.nt-roll-dot {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.55;
+  transition: opacity 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-roll.is-quiet .nt-roll-dot {
+  opacity: 0.2;
+}
+.nt-roll-lines {
+  flex: 1;
+  min-inline-size: 0;
+  display: grid;
+  overflow: hidden;
+}
+.nt-roll-lines > p {
+  grid-area: 1 / 1;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.95rem;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 180ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-roll-lines > p.is-current {
+  opacity: 1;
+  transform: none;
+}
+.nt-roll-lines > p.is-gone {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.nt-roll > button {
+  flex: none;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nt-roll > button:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 1px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) {
+  .nt-roll > button:hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+.nt-roll > button {
+  border-radius: 999px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-roll-lines > p,
+  .nt-roll-dot {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nt-roll-lines > p,
+html[data-motion="reduce"] .nt-roll-dot {
+  transition: none;
+}
+
+/* @option new-toasts-saving-morph */
+.nt-morph {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: min(100%, 18rem);
+  padding: 0.4rem 0.4rem 0.4rem 0.9rem;
+  border-radius: 10px;
+  color: var(--mk-toast-fg, CanvasText);
+  background-color: var(--mk-toast-bg, Canvas);
+  background-image: linear-gradient(color-mix(in srgb, currentColor 13%, transparent), color-mix(in srgb, currentColor 13%, transparent));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  border: 1px solid var(--mk-toast-border, color-mix(in srgb, currentColor 16%, transparent));
+  opacity: 0;
+  transition: opacity 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-morph > [data-say] {
+  grid-area: 1 / 1;
+  font-size: 0.95rem;
+  opacity: 0;
+  transition: opacity 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-morph[data-state='saving'],
+.nt-morph[data-state='saved'] {
+  opacity: 1;
+}
+.nt-morph[data-state='saved'] {
+  background-size: 100% 100%;
+  transition: opacity 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background-size 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-morph[data-state='saving'] > [data-say='saving'],
+.nt-morph[data-state='saved'] > [data-say='saved'] {
+  opacity: 1;
+}
+.nt-morph > button {
+  flex: none;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nt-morph > button:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 1px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) {
+  .nt-morph > button:hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-morph,
+  .nt-morph[data-state='saved'],
+  .nt-morph > [data-say] {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nt-morph,
+html[data-motion="reduce"] .nt-morph[data-state='saved'],
+html[data-motion="reduce"] .nt-morph > [data-say] {
+  transition: none;
+}
+
+/* @option new-toasts-dot-pulse */
+.nt-pulse {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  inline-size: min(100%, 21rem);
+}
+.nt-pulse > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.15rem 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--mk-toast-bg, Canvas);
+  color: var(--mk-toast-fg, CanvasText);
+  border: 1px solid var(--mk-toast-border, color-mix(in srgb, currentColor 16%, transparent));
+  font-size: 0.9rem;
+  transition: opacity 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-pulse > li::before {
+  content: '';
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background-color: currentColor;
+  box-shadow: 0 0 0 7px transparent;
+  transition: box-shadow 320ms ease-out;
+}
+.nt-pulse > li.is-ringing::before {
+  box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent);
+  transition: none;
+}
+.nt-pulse > li > p {
+  margin: 0;
+}
+.nt-pulse > li.is-entering,
+.nt-pulse > li.is-leaving {
+  opacity: 0;
+}
+.nt-pulse > li > button {
+  flex: none;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nt-pulse > li > button:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 1px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) {
+  .nt-pulse > li > button:hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+.nt-pulse > li > button {
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+  border-radius: 999px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-pulse > li,
+  .nt-pulse > li::before {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nt-pulse > li,
+html[data-motion="reduce"] .nt-pulse > li::before {
+  transition: none;
+}
+
+/* @option new-toasts-undo-timer */
+.nt-undo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  inline-size: min(100%, 20rem);
+}
+.nt-undo > li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0.5rem 0.5rem 0.875rem;
+  border-radius: 10px;
+  background: var(--mk-toast-bg, Canvas);
+  color: var(--mk-toast-fg, CanvasText);
+  border: 1px solid var(--mk-toast-border, color-mix(in srgb, currentColor 16%, transparent));
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.28);
+  position: relative;
+  overflow: hidden;
+}
+.nt-undo > li > p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.95rem;
+}
+.nt-undo > li > button {
+  flex: none;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nt-undo > li > button:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 1px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) {
+  .nt-undo > li > button:hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+.nt-undo > li {
+  transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-undo > li.is-entering {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.nt-undo > li.is-leaving {
+  opacity: 0;
+  transition-duration: 160ms;
+}
+.nt-undo [data-bar] {
+  position: absolute;
+  inset: auto 0 0 0;
+  block-size: 3px;
+  background-color: currentColor;
+  opacity: 0.4;
+  transform-origin: left center;
+  transform: scaleX(1);
+  transition: transform 6000ms linear;
+}
+.nt-undo [data-still] {
+  display: none;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-undo > li,
+  .nt-undo [data-bar] {
+    transition: none;
+  }
+  .nt-undo [data-bar] {
+    display: none;
+  }
+  .nt-undo [data-still] {
+    display: inline;
+  }
+}
+html[data-motion="reduce"] .nt-undo > li,
+html[data-motion="reduce"] .nt-undo [data-bar] {
+  transition: none;
+}
+html[data-motion="reduce"] .nt-undo [data-bar] {
+  display: none;
+}
+html[data-motion="reduce"] .nt-undo [data-still] {
+  display: inline;
+}
+
+/* @option new-toasts-banner-expand */
+.nt-banner {
+  display: grid;
+  grid-template-rows: 0fr;
+  inline-size: min(100%, 20rem);
+  opacity: 0;
+  transition: grid-template-rows 240ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-banner.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.nt-banner > div {
+  min-block-size: 0;
+  overflow: hidden;
+}
+.nt-banner > div > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.4rem 0.5rem 0.9rem;
+  border-radius: 10px;
+  background-color: color-mix(in srgb, currentColor 9%, var(--mk-toast-bg, Canvas));
+  border-inline-start: 3px solid currentColor;
+}
+.nt-banner p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.95rem;
+}
+.nt-banner button {
+  flex: none;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nt-banner button:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 1px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) {
+  .nt-banner button:hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-banner {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nt-banner {
+  transition: none;
+}
+
+/* @option new-toasts-edge-slide */
+.nt-edge {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  inline-size: min(100%, 20rem);
+}
+.nt-edge > li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0.5rem 0.5rem 0.875rem;
+  border-radius: 10px;
+  background: var(--mk-toast-bg, Canvas);
+  color: var(--mk-toast-fg, CanvasText);
+  border: 1px solid var(--mk-toast-border, color-mix(in srgb, currentColor 16%, transparent));
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.28);
+  touch-action: pan-y;
+  cursor: grab;
+}
+.nt-edge > li > p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.95rem;
+}
+.nt-edge > li > button {
+  flex: none;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nt-edge > li > button:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 1px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) {
+  .nt-edge > li > button:hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+.nt-edge {
+  overflow: hidden;
+  padding: 0.5rem;
+  margin: -0.5rem;
+}
+.nt-edge > li {
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-edge > li.is-entering {
+  opacity: 0;
+  transform: translateX(110%);
+}
+.nt-edge > li.is-leaving {
+  opacity: 0;
+  transform: translateX(110%);
+  transition-duration: 200ms;
+}
+.nt-edge > li.is-dragging {
+  transition: none;
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-edge > li {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nt-edge > li {
+  transition: none;
+}
+
+/* @option new-toasts-soft-focus */
+.nt-soft {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  inline-size: min(100%, 20rem);
+}
+.nt-soft > li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0.5rem 0.5rem 0.875rem;
+  border-radius: 10px;
+  background: var(--mk-toast-bg, Canvas);
+  color: var(--mk-toast-fg, CanvasText);
+  border: 1px solid var(--mk-toast-border, color-mix(in srgb, currentColor 16%, transparent));
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.28);
+}
+.nt-soft > li > p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.95rem;
+}
+.nt-soft > li > button {
+  flex: none;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nt-soft > li > button:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 1px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) {
+  .nt-soft > li > button:hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+.nt-soft > li {
+  transition: opacity 260ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 260ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-soft > li.is-entering {
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(0.98);
+}
+.nt-soft > li.is-leaving {
+  opacity: 0;
+  filter: blur(4px);
+  transition-duration: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-soft > li {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nt-soft > li {
+  transition: none;
+}
+
+/* @option new-toasts-spring-pop */
+.nt-pop {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  inline-size: min(100%, 20rem);
+}
+.nt-pop > li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0.5rem 0.5rem 0.875rem;
+  border-radius: 10px;
+  background: var(--mk-toast-bg, Canvas);
+  color: var(--mk-toast-fg, CanvasText);
+  border: 1px solid var(--mk-toast-border, color-mix(in srgb, currentColor 16%, transparent));
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.28);
+}
+.nt-pop > li > p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.95rem;
+}
+.nt-pop > li > button {
+  flex: none;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nt-pop > li > button:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 1px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) {
+  .nt-pop > li > button:hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+.nt-pop > li {
+  transform-origin: bottom center;
+  transition: transform 420ms linear(0, 0.25 8%, 0.7 18%, 1.06 30%, 1.12 38%, 1.05 50%, 0.99 64%, 1), opacity 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-pop > li.is-entering {
+  opacity: 0;
+  transform: translateY(12px) scale(0.8);
+}
+.nt-pop > li.is-leaving {
+  opacity: 0;
+  transform: scale(0.96);
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-pop > li,
+  .nt-pop > li.is-leaving {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nt-pop > li,
+html[data-motion="reduce"] .nt-pop > li.is-leaving {
+  transition: none;
+}
+
+/* @option new-toasts-error-nudge */
+@keyframes nt-nudge-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+.nt-nudge {
+  display: grid;
+  inline-size: min(100%, 20rem);
+}
+.nt-nudge > div {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.5rem 0.5rem 0.5rem 0.875rem;
+  border-radius: 10px;
+  background: var(--mk-toast-bg, Canvas);
+  color: var(--mk-toast-fg, CanvasText);
+  border: 1px solid var(--mk-toast-border, color-mix(in srgb, currentColor 16%, transparent));
+  border-inline-start: 4px solid #b3261e;
+  transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-nudge > div.is-entering {
+  opacity: 0;
+}
+.nt-nudge > div.is-nudging {
+  animation: nt-nudge-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.nt-nudge p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.95rem;
+}
+.nt-nudge button {
+  flex: none;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nt-nudge button:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 1px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) {
+  .nt-nudge button:hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-nudge > div,
+  .nt-nudge > div.is-nudging {
+    transition: none;
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .nt-nudge > div,
+html[data-motion="reduce"] .nt-nudge > div.is-nudging {
+  transition: none;
+    animation: none;
+}
+
+/* @option new-toasts-bell-ring */
+@keyframes nt-bell-swing {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(14deg);
+  }
+  45% {
+    transform: rotate(-10deg);
+  }
+  70% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes nt-bell-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: none;
+  }
+}
+.nt-bell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+.nt-bell > svg {
+  transform-origin: 50% 12%;
+}
+.nt-bell.is-ringing > svg {
+  animation: nt-bell-swing 600ms ease-out;
+}
+.nt-bell > [data-count] {
+  min-inline-size: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  color: var(--mk-toast-bg, Canvas);
+  background-color: var(--mk-toast-fg, CanvasText);
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.4rem;
+}
+.nt-bell > [data-count].is-popping {
+  animation: nt-bell-pop 360ms ease-out;
+}
+.nt-bell-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  inline-size: min(100%, 20rem);
+}
+.nt-bell-list > li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0.5rem 0.5rem 0.875rem;
+  border-radius: 10px;
+  background: var(--mk-toast-bg, Canvas);
+  color: var(--mk-toast-fg, CanvasText);
+  border: 1px solid var(--mk-toast-border, color-mix(in srgb, currentColor 16%, transparent));
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.28);
+}
+.nt-bell-list > li > p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.95rem;
+}
+.nt-bell-list > li > button {
+  flex: none;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nt-bell-list > li > button:focus-visible {
+  outline: 2px solid var(--mk-focus, Highlight);
+  outline-offset: 1px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) {
+  .nt-bell-list > li > button:hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+.nt-bell-list > li {
+  transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nt-bell-list > li.is-entering {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.nt-bell-list > li.is-leaving {
+  opacity: 0;
+  transition-duration: 160ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-bell.is-ringing > svg,
+  .nt-bell > [data-count].is-popping,
+  .nt-bell-list > li {
+    transition: none;
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .nt-bell.is-ringing > svg,
+html[data-motion="reduce"] .nt-bell > [data-count].is-popping,
+html[data-motion="reduce"] .nt-bell-list > li {
+  transition: none;
+    animation: none;
+}
