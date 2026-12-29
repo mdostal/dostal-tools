@@ -38,8 +38,8 @@ function viewer(stage, cls, kit, { ms = 400, before, grip = false } = {}) {
     const pic = link.querySelector('img');
     img.src = link.href;
     img.alt = pic.alt;
-    img.width = pic.width;
-    img.height = pic.height;
+    img.width = Number(pic.getAttribute('width')) || pic.naturalWidth;
+    img.height = Number(pic.getAttribute('height')) || pic.naturalHeight;
     before?.(dlg, link);
     dlg.showModal();
     getComputedStyle(dlg).opacity; // the closed look applies first, so the transition runs from it

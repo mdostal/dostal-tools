@@ -117,6 +117,7 @@ html[data-motion="reduce"] .thsw-dip > * {
 html:active-view-transition-type(thsw-dissolve) .thsw-dissolve {
   view-transition-name: thsw-dissolve;
 }
+html:active-view-transition-type(thsw-dissolve)::view-transition-group(thsw-dissolve),
 html:active-view-transition-type(thsw-dissolve)::view-transition-old(thsw-dissolve),
 html:active-view-transition-type(thsw-dissolve)::view-transition-new(thsw-dissolve) {
   animation-duration: 240ms;
@@ -126,6 +127,7 @@ html:active-view-transition-type(thsw-dissolve)::view-transition-new(thsw-dissol
   .thsw-dissolve {
     transition: none;
   }
+  html:active-view-transition-type(thsw-dissolve)::view-transition-group(thsw-dissolve),
   html:active-view-transition-type(thsw-dissolve)::view-transition-old(thsw-dissolve),
   html:active-view-transition-type(thsw-dissolve)::view-transition-new(thsw-dissolve) {
     animation: none;

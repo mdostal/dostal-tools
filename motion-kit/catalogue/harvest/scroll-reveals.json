@@ -236,7 +236,7 @@
       "id": "h-reveal-stagger",
       "kind": "scroll-reveals",
       "name": "Stagger",
-      "sees": "Blocks that scroll in together fade in one after another, 60 ms apart, 240 ms each.",
+      "sees": "Blocks that scroll in together fade in one after another, 60 ms apart (no block waits more than 240 ms), 240 ms each.",
       "trigger": [
         "scroll"
       ],

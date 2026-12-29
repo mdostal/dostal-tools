@@ -3,7 +3,7 @@
 // it; play() flips it once. The theme is an attribute, not a class, so the layout around it stays the same.
 // Nothing touches the DOM on import.
 
-/** Flip the panel's theme and say so on its control (a pressed button, or a switch). */
+/** Flip the panel's theme and say so on its control: a switch is checked, a button pressed; its name never changes. */
 function flipper(stage) {
   const scope = stage.querySelector('[data-theme]');
   const control = stage.querySelector('[data-thsw-toggle]');
@@ -11,11 +11,7 @@ function flipper(stage) {
     const dark = scope.dataset.theme !== 'dark';
     scope.dataset.theme = dark ? 'dark' : 'light';
     if (control.getAttribute('role') === 'switch') control.setAttribute('aria-checked', String(dark));
-    else if (control.hasAttribute('aria-label')) control.setAttribute('aria-pressed', String(dark)); // an icon button keeps its name
-    else {
-      control.setAttribute('aria-pressed', String(dark));
-      control.textContent = dark ? 'Light theme' : 'Dark theme';
-    }
+    else control.setAttribute('aria-pressed', String(dark)); // the name stays "Dark theme"; pressed says it is on
   };
 }
 
@@ -49,8 +45,7 @@ export default {
       const flip = (from) => kit.themeWipe(() => {
         const dark = stage.dataset.catTheme !== 'dark';
         stage.dataset.catTheme = dark ? 'dark' : 'light';
-        button.setAttribute('aria-pressed', String(dark));
-        button.textContent = dark ? 'Light theme' : 'Dark theme';
+        button.setAttribute('aria-pressed', String(dark)); // the name stays "Dark theme"
       }, { from, duration: 320 });
       button.addEventListener('click', (e) => flip(e));
       return { play: () => flip(button) };

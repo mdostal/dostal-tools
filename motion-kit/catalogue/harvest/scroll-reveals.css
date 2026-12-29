@@ -87,7 +87,7 @@ html[data-motion="reduce"] .rvl-rise20.is-out {
 }
 .rvl-stagger {
   transition: opacity 240ms var(--mk-ease-out);
-  transition-delay: calc(var(--rvl-i, 0) * 60ms);
+  transition-delay: min(calc(var(--rvl-i, 0) * 60ms), 240ms);
 }
 .rvl-stagger.is-out {
   opacity: 0;
