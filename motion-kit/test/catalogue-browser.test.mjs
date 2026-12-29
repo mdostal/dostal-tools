@@ -116,6 +116,9 @@ const insideLayout = (page, demo) => inPage(page, (demo) => {
       x += e.offsetLeft;
       y += e.offsetTop;
       e = e.offsetParent;
+      // offsetLeft/Top start inside the parent's border; a card that transforms on hover becomes its
+      // children's offsetParent, so add that border or the children seem to move by it.
+      if (e && e !== stage) { x += e.clientLeft; y += e.clientTop; }
     }
     return e === stage ? `${x},${y}` : 'fixed';
   };

@@ -267,7 +267,8 @@ describe('validate', () => {
     const { errors } = await validateCatalogue(root);
     assert.ok(errors.some((e) => /option "i-two": class \.shared is also styled by "i-one"/.test(e)), errors.join(' | '));
     assert.ok(errors.some((e) => /option "i-two": :root --mk-fast is "90ms" here and "160ms" in "i-one"/.test(e)), errors.join(' | '));
-    assert.deepEqual([...classesOf('.mk-toasts:is(:hover, .is-open) .mk-toast.is-leaving')], ['mk-toasts', 'mk-toast']);
+    assert.deepEqual([...classesOf('.mk-toasts:is(:hover, .is-open) .mk-toast.is-leaving')], ['mk-toasts']);
+    assert.deepEqual([...classesOf('.nt-quiet .mk-toast, html[data-motion="reduce"] .mk-bounce')], ['nt-quiet', 'mk-bounce']);
   });
 });
 

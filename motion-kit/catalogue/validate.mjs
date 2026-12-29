@@ -404,17 +404,22 @@ export function historyProblems(h, where) {
 }
 
 /**
- * The classes a selector is built on: the class that leads each compound (".mk-toast" in
- * ".mk-toast.is-leaving"). State classes after it (.is-open) and classes inside :is(), :not() and the
- * like are shared words, not an option's own.
+ * The classes a rule belongs to: in each selector of the list, the class that leads the first compound
+ * starting with a class (".mk-toasts" in ".mk-toasts:is(:hover) .mk-toast.is-leaving", ".nt-quiet" in
+ * ".nt-quiet .mk-toast", ".mk-bounce" in 'html[data-motion="reduce"] .mk-bounce'). Classes further on, state
+ * classes after it (.is-open) and classes inside :is(), :not() and the like are shared words, so an option
+ * may restyle the kit's .mk-toast under its own leading class (README: a class that leads a selector
+ * belongs to one option).
  */
 export function classesOf(prelude) {
   let s = prelude.replace(/"[^"]*"|'[^']*'/g, '');
   for (let k = 0; k < 8 && /\([^()]*\)/.test(s); k++) s = s.replace(/\([^()]*\)/g, '');
   const out = new Set();
-  for (const compound of s.split(/[\s>+~,]+/)) {
-    const m = compound.match(/^\.(-?[_a-zA-Z][\w-]*)/);
-    if (m) out.add(m[1]);
+  for (const selector of s.split(',')) {
+    for (const compound of selector.split(/[\s>+~]+/)) {
+      const m = compound.match(/^\.(-?[_a-zA-Z][\w-]*)/);
+      if (m) { out.add(m[1]); break; }
+    }
   }
   return out;
 }
