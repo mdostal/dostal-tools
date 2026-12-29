@@ -25,6 +25,9 @@ html:active-view-transition-type(pgc-fade)::view-transition-new(pgc-fade-page) {
   .pgc-fade-page {
     transition: none;
   }
+  html:active-view-transition-type(pgc-fade)::view-transition-group(pgc-fade-page),
+  html:active-view-transition-type(pgc-fade)::view-transition-old(pgc-fade-page),
+  html:active-view-transition-type(pgc-fade)::view-transition-new(pgc-fade-page),
   html:active-view-transition-type(pgc-fade)::view-transition-group(*),
   html:active-view-transition-type(pgc-fade)::view-transition-old(*),
   html:active-view-transition-type(pgc-fade)::view-transition-new(*) {
@@ -34,6 +37,9 @@ html:active-view-transition-type(pgc-fade)::view-transition-new(pgc-fade-page) {
 html[data-motion="reduce"] .pgc-fade-page {
   transition: none;
 }
+html[data-motion="reduce"]:active-view-transition-type(pgc-fade)::view-transition-group(pgc-fade-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-fade)::view-transition-old(pgc-fade-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-fade)::view-transition-new(pgc-fade-page),
 html[data-motion="reduce"]:active-view-transition-type(pgc-fade)::view-transition-group(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-fade)::view-transition-old(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-fade)::view-transition-new(*) {
@@ -71,6 +77,9 @@ html:active-view-transition-type(pgc-rise)::view-transition-new(pgc-rise-page) {
   .pgc-rise-page {
     transition: none;
   }
+  html:active-view-transition-type(pgc-rise)::view-transition-group(pgc-rise-page),
+  html:active-view-transition-type(pgc-rise)::view-transition-old(pgc-rise-page),
+  html:active-view-transition-type(pgc-rise)::view-transition-new(pgc-rise-page),
   html:active-view-transition-type(pgc-rise)::view-transition-group(*),
   html:active-view-transition-type(pgc-rise)::view-transition-old(*),
   html:active-view-transition-type(pgc-rise)::view-transition-new(*) {
@@ -80,6 +89,9 @@ html:active-view-transition-type(pgc-rise)::view-transition-new(pgc-rise-page) {
 html[data-motion="reduce"] .pgc-rise-page {
   transition: none;
 }
+html[data-motion="reduce"]:active-view-transition-type(pgc-rise)::view-transition-group(pgc-rise-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-rise)::view-transition-old(pgc-rise-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-rise)::view-transition-new(pgc-rise-page),
 html[data-motion="reduce"]:active-view-transition-type(pgc-rise)::view-transition-group(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-rise)::view-transition-old(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-rise)::view-transition-new(*) {
@@ -129,6 +141,9 @@ html:active-view-transition-type(pgc-slide-back)::view-transition-new(pgc-slide-
   .pgc-slide-page {
     transition: none;
   }
+  html:active-view-transition-type(pgc-slide)::view-transition-group(pgc-slide-page),
+  html:active-view-transition-type(pgc-slide)::view-transition-old(pgc-slide-page),
+  html:active-view-transition-type(pgc-slide)::view-transition-new(pgc-slide-page),
   html:active-view-transition-type(pgc-slide)::view-transition-group(*),
   html:active-view-transition-type(pgc-slide)::view-transition-old(*),
   html:active-view-transition-type(pgc-slide)::view-transition-new(*) {
@@ -138,6 +153,9 @@ html:active-view-transition-type(pgc-slide-back)::view-transition-new(pgc-slide-
 html[data-motion="reduce"] .pgc-slide-page {
   transition: none;
 }
+html[data-motion="reduce"]:active-view-transition-type(pgc-slide)::view-transition-group(pgc-slide-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-slide)::view-transition-old(pgc-slide-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-slide)::view-transition-new(pgc-slide-page),
 html[data-motion="reduce"]:active-view-transition-type(pgc-slide)::view-transition-group(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-slide)::view-transition-old(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-slide)::view-transition-new(*) {
@@ -175,6 +193,9 @@ html:active-view-transition-type(pgc-settle)::view-transition-new(pgc-settle-pag
   .pgc-settle-page {
     transition: none;
   }
+  html:active-view-transition-type(pgc-settle)::view-transition-group(pgc-settle-page),
+  html:active-view-transition-type(pgc-settle)::view-transition-old(pgc-settle-page),
+  html:active-view-transition-type(pgc-settle)::view-transition-new(pgc-settle-page),
   html:active-view-transition-type(pgc-settle)::view-transition-group(*),
   html:active-view-transition-type(pgc-settle)::view-transition-old(*),
   html:active-view-transition-type(pgc-settle)::view-transition-new(*) {
@@ -184,6 +205,9 @@ html:active-view-transition-type(pgc-settle)::view-transition-new(pgc-settle-pag
 html[data-motion="reduce"] .pgc-settle-page {
   transition: none;
 }
+html[data-motion="reduce"]:active-view-transition-type(pgc-settle)::view-transition-group(pgc-settle-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-settle)::view-transition-old(pgc-settle-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-settle)::view-transition-new(pgc-settle-page),
 html[data-motion="reduce"]:active-view-transition-type(pgc-settle)::view-transition-group(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-settle)::view-transition-old(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-settle)::view-transition-new(*) {
@@ -219,6 +243,9 @@ html:active-view-transition-type(pgc-wipe)::view-transition-new(pgc-wipe-page) {
   .pgc-wipe-page {
     transition: none;
   }
+  html:active-view-transition-type(pgc-wipe)::view-transition-group(pgc-wipe-page),
+  html:active-view-transition-type(pgc-wipe)::view-transition-old(pgc-wipe-page),
+  html:active-view-transition-type(pgc-wipe)::view-transition-new(pgc-wipe-page),
   html:active-view-transition-type(pgc-wipe)::view-transition-group(*),
   html:active-view-transition-type(pgc-wipe)::view-transition-old(*),
   html:active-view-transition-type(pgc-wipe)::view-transition-new(*) {
@@ -228,6 +255,9 @@ html:active-view-transition-type(pgc-wipe)::view-transition-new(pgc-wipe-page) {
 html[data-motion="reduce"] .pgc-wipe-page {
   transition: none;
 }
+html[data-motion="reduce"]:active-view-transition-type(pgc-wipe)::view-transition-group(pgc-wipe-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-wipe)::view-transition-old(pgc-wipe-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-wipe)::view-transition-new(pgc-wipe-page),
 html[data-motion="reduce"]:active-view-transition-type(pgc-wipe)::view-transition-group(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-wipe)::view-transition-old(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-wipe)::view-transition-new(*) {
@@ -265,6 +295,9 @@ html:active-view-transition-type(pgc-blur)::view-transition-new(pgc-blur-page) {
   .pgc-blur-page {
     transition: none;
   }
+  html:active-view-transition-type(pgc-blur)::view-transition-group(pgc-blur-page),
+  html:active-view-transition-type(pgc-blur)::view-transition-old(pgc-blur-page),
+  html:active-view-transition-type(pgc-blur)::view-transition-new(pgc-blur-page),
   html:active-view-transition-type(pgc-blur)::view-transition-group(*),
   html:active-view-transition-type(pgc-blur)::view-transition-old(*),
   html:active-view-transition-type(pgc-blur)::view-transition-new(*) {
@@ -274,6 +307,9 @@ html:active-view-transition-type(pgc-blur)::view-transition-new(pgc-blur-page) {
 html[data-motion="reduce"] .pgc-blur-page {
   transition: none;
 }
+html[data-motion="reduce"]:active-view-transition-type(pgc-blur)::view-transition-group(pgc-blur-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-blur)::view-transition-old(pgc-blur-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-blur)::view-transition-new(pgc-blur-page),
 html[data-motion="reduce"]:active-view-transition-type(pgc-blur)::view-transition-group(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-blur)::view-transition-old(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-blur)::view-transition-new(*) {
@@ -331,6 +367,15 @@ html:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-3
   .pgc-stagger-3 {
     transition: none;
   }
+  html:active-view-transition-type(pgc-stagger)::view-transition-group(pgc-stagger-1),
+  html:active-view-transition-type(pgc-stagger)::view-transition-old(pgc-stagger-1),
+  html:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-1),
+  html:active-view-transition-type(pgc-stagger)::view-transition-group(pgc-stagger-2),
+  html:active-view-transition-type(pgc-stagger)::view-transition-old(pgc-stagger-2),
+  html:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-2),
+  html:active-view-transition-type(pgc-stagger)::view-transition-group(pgc-stagger-3),
+  html:active-view-transition-type(pgc-stagger)::view-transition-old(pgc-stagger-3),
+  html:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-3),
   html:active-view-transition-type(pgc-stagger)::view-transition-group(*),
   html:active-view-transition-type(pgc-stagger)::view-transition-old(*),
   html:active-view-transition-type(pgc-stagger)::view-transition-new(*) {
@@ -342,6 +387,15 @@ html[data-motion="reduce"] .pgc-stagger-2,
 html[data-motion="reduce"] .pgc-stagger-3 {
   transition: none;
 }
+html[data-motion="reduce"]:active-view-transition-type(pgc-stagger)::view-transition-group(pgc-stagger-1),
+html[data-motion="reduce"]:active-view-transition-type(pgc-stagger)::view-transition-old(pgc-stagger-1),
+html[data-motion="reduce"]:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-1),
+html[data-motion="reduce"]:active-view-transition-type(pgc-stagger)::view-transition-group(pgc-stagger-2),
+html[data-motion="reduce"]:active-view-transition-type(pgc-stagger)::view-transition-old(pgc-stagger-2),
+html[data-motion="reduce"]:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-2),
+html[data-motion="reduce"]:active-view-transition-type(pgc-stagger)::view-transition-group(pgc-stagger-3),
+html[data-motion="reduce"]:active-view-transition-type(pgc-stagger)::view-transition-old(pgc-stagger-3),
+html[data-motion="reduce"]:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-3),
 html[data-motion="reduce"]:active-view-transition-type(pgc-stagger)::view-transition-group(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-stagger)::view-transition-old(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-stagger)::view-transition-new(*) {
@@ -385,6 +439,12 @@ html:active-view-transition-type(pgc-picture)::view-transition-new(pgc-picture-p
   .pgc-picture-pic {
     transition: none;
   }
+  html:active-view-transition-type(pgc-picture)::view-transition-group(pgc-picture-page),
+  html:active-view-transition-type(pgc-picture)::view-transition-old(pgc-picture-page),
+  html:active-view-transition-type(pgc-picture)::view-transition-new(pgc-picture-page),
+  html:active-view-transition-type(pgc-picture)::view-transition-group(pgc-picture-pic),
+  html:active-view-transition-type(pgc-picture)::view-transition-old(pgc-picture-pic),
+  html:active-view-transition-type(pgc-picture)::view-transition-new(pgc-picture-pic),
   html:active-view-transition-type(pgc-picture)::view-transition-group(*),
   html:active-view-transition-type(pgc-picture)::view-transition-old(*),
   html:active-view-transition-type(pgc-picture)::view-transition-new(*) {
@@ -395,6 +455,12 @@ html[data-motion="reduce"] .pgc-picture-page,
 html[data-motion="reduce"] .pgc-picture-pic {
   transition: none;
 }
+html[data-motion="reduce"]:active-view-transition-type(pgc-picture)::view-transition-group(pgc-picture-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-picture)::view-transition-old(pgc-picture-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-picture)::view-transition-new(pgc-picture-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-picture)::view-transition-group(pgc-picture-pic),
+html[data-motion="reduce"]:active-view-transition-type(pgc-picture)::view-transition-old(pgc-picture-pic),
+html[data-motion="reduce"]:active-view-transition-type(pgc-picture)::view-transition-new(pgc-picture-pic),
 html[data-motion="reduce"]:active-view-transition-type(pgc-picture)::view-transition-group(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-picture)::view-transition-old(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-picture)::view-transition-new(*) {
@@ -437,6 +503,9 @@ html:active-view-transition-type(pgc-turn)::view-transition-new(pgc-turn-page) {
   .pgc-turn-page {
     transition: none;
   }
+  html:active-view-transition-type(pgc-turn)::view-transition-group(pgc-turn-page),
+  html:active-view-transition-type(pgc-turn)::view-transition-old(pgc-turn-page),
+  html:active-view-transition-type(pgc-turn)::view-transition-new(pgc-turn-page),
   html:active-view-transition-type(pgc-turn)::view-transition-group(*),
   html:active-view-transition-type(pgc-turn)::view-transition-old(*),
   html:active-view-transition-type(pgc-turn)::view-transition-new(*) {
@@ -446,6 +515,9 @@ html:active-view-transition-type(pgc-turn)::view-transition-new(pgc-turn-page) {
 html[data-motion="reduce"] .pgc-turn-page {
   transition: none;
 }
+html[data-motion="reduce"]:active-view-transition-type(pgc-turn)::view-transition-group(pgc-turn-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-turn)::view-transition-old(pgc-turn-page),
+html[data-motion="reduce"]:active-view-transition-type(pgc-turn)::view-transition-new(pgc-turn-page),
 html[data-motion="reduce"]:active-view-transition-type(pgc-turn)::view-transition-group(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-turn)::view-transition-old(*),
 html[data-motion="reduce"]:active-view-transition-type(pgc-turn)::view-transition-new(*) {

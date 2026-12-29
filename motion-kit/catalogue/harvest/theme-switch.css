@@ -136,6 +136,9 @@ html:active-view-transition-type(thsw-dissolve)::view-transition-new(thsw-dissol
   .thsw-dissolve {
     transition: none;
   }
+  html:active-view-transition-type(thsw-dissolve)::view-transition-group(thsw-dissolve),
+  html:active-view-transition-type(thsw-dissolve)::view-transition-old(thsw-dissolve),
+  html:active-view-transition-type(thsw-dissolve)::view-transition-new(thsw-dissolve),
   html:active-view-transition-type(thsw-dissolve)::view-transition-group(*),
   html:active-view-transition-type(thsw-dissolve)::view-transition-old(*),
   html:active-view-transition-type(thsw-dissolve)::view-transition-new(*) {
@@ -145,6 +148,9 @@ html:active-view-transition-type(thsw-dissolve)::view-transition-new(thsw-dissol
 html[data-motion="reduce"] .thsw-dissolve {
   transition: none;
 }
+html[data-motion="reduce"]:active-view-transition-type(thsw-dissolve)::view-transition-group(thsw-dissolve),
+html[data-motion="reduce"]:active-view-transition-type(thsw-dissolve)::view-transition-old(thsw-dissolve),
+html[data-motion="reduce"]:active-view-transition-type(thsw-dissolve)::view-transition-new(thsw-dissolve),
 html[data-motion="reduce"]:active-view-transition-type(thsw-dissolve)::view-transition-group(*),
 html[data-motion="reduce"]:active-view-transition-type(thsw-dissolve)::view-transition-old(*),
 html[data-motion="reduce"]:active-view-transition-type(thsw-dissolve)::view-transition-new(*) {
@@ -181,6 +187,9 @@ html:active-view-transition-type(thsw-topwipe)::view-transition-new(thsw-topwipe
   .thsw-topwipe {
     transition: none;
   }
+  html:active-view-transition-type(thsw-topwipe)::view-transition-group(thsw-topwipe),
+  html:active-view-transition-type(thsw-topwipe)::view-transition-old(thsw-topwipe),
+  html:active-view-transition-type(thsw-topwipe)::view-transition-new(thsw-topwipe),
   html:active-view-transition-type(thsw-topwipe)::view-transition-group(*),
   html:active-view-transition-type(thsw-topwipe)::view-transition-old(*),
   html:active-view-transition-type(thsw-topwipe)::view-transition-new(*) {
@@ -190,6 +199,9 @@ html:active-view-transition-type(thsw-topwipe)::view-transition-new(thsw-topwipe
 html[data-motion="reduce"] .thsw-topwipe {
   transition: none;
 }
+html[data-motion="reduce"]:active-view-transition-type(thsw-topwipe)::view-transition-group(thsw-topwipe),
+html[data-motion="reduce"]:active-view-transition-type(thsw-topwipe)::view-transition-old(thsw-topwipe),
+html[data-motion="reduce"]:active-view-transition-type(thsw-topwipe)::view-transition-new(thsw-topwipe),
 html[data-motion="reduce"]:active-view-transition-type(thsw-topwipe)::view-transition-group(*),
 html[data-motion="reduce"]:active-view-transition-type(thsw-topwipe)::view-transition-old(*),
 html[data-motion="reduce"]:active-view-transition-type(thsw-topwipe)::view-transition-new(*) {
