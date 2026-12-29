@@ -1,0 +1,40 @@
+{
+  "options": [
+    {
+      "id": "kit-door",
+      "kind": "thumbnails",
+      "name": "Door: lift and label",
+      "sees": "A thumbnail that opens something rises 3 px and a small label slides up to say what a click does (\"View larger\", default \"Open\").",
+      "trigger": ["hover", "focus"],
+      "spec": { "durationMs": 160, "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)", "travelPx": 4, "scale": null, "properties": ["transform", "box-shadow", "opacity"] },
+      "liveliness": "calm",
+      "budget": { "fits": true, "trips": [] },
+      "reducedMotion": "The label appears at once and the thumbnail does not rise.",
+      "hoverTwin": "Keyboard focus shows the label.",
+      "touch": "Touch screens have no hover, so the label is always shown and a tap is known to open the picture.",
+      "layout": "stable",
+      "use": { "js": ["// CSS only: add the class to a link around a thumbnail; data-mk-label says what a click does.", "// <a class=\"mk-door\" href=\"big.webp\" data-mk-label=\"View larger\"><img src=\"small.webp\" alt=\"…\"></a>"] },
+      "demo": "demo-kit-door",
+      "demoHtml": ["<a class=\"cat-thumb mk-door\" href=\"#demo-kit-door\" data-mk-label=\"View larger\" data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>"],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    },
+    {
+      "id": "kit-scroll-peek",
+      "kind": "thumbnails",
+      "name": "Scroll peek",
+      "sees": "Resting the pointer on a cropped screenshot of a tall page pans the picture slowly from its top to its bottom, so there is clearly more below the fold; leaving pans it back.",
+      "trigger": ["hover", "focus"],
+      "spec": { "durationMs": 2200, "easing": "ease-in-out", "travelPx": 0, "scale": null, "properties": ["object-position"] },
+      "liveliness": "calm",
+      "budget": { "fits": false, "trips": ["max-duration", "properties"] },
+      "reducedMotion": "The picture stays at its top.",
+      "hoverTwin": "Keyboard focus pans the picture the same way. The twin is added in the catalogue; motion-kit.css does not have it yet.",
+      "touch": "No hover on touch: the picture stays at its top and the link still opens it.",
+      "layout": "stable",
+      "use": { "js": ["// CSS only: add the class to a link holding an <img> with object-fit: cover.", "// <a class=\"mk-peek\" href=\"page.webp\"><img src=\"page.webp\" alt=\"…\"></a>  (--mk-peek-duration sets the pan time)"] },
+      "demo": "demo-kit-scroll-peek",
+      "demoHtml": ["<a class=\"cat-thumb mk-peek\" href=\"#demo-kit-scroll-peek\" data-cat-target><img src=\"demo/tower.svg\" width=\"800\" height=\"1400\" alt=\"A tall tower, cropped to its top: rest the pointer to see the rest.\"></a>"],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    }
+  ]
+}

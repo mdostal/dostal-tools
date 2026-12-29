@@ -1,0 +1,35 @@
+{
+  "options": [
+    {
+      "id": "kit-odometer",
+      "kind": "counters",
+      "name": "Number odometer",
+      "sees": "Each digit rolls to its new value on a light spring, units first; new leading digits roll in and unneeded ones roll away.",
+      "trigger": ["change"],
+      "spec": { "durationMs": 520, "easing": "linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1)", "travelPx": 360, "scale": null, "properties": ["transform"] },
+      "liveliness": "lively",
+      "budget": { "fits": false, "trips": ["max-duration", "max-travel"] },
+      "reducedMotion": "The digits show the new value at once.",
+      "touch": "Nothing to touch: it runs when the value changes.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "import { odometer } from './motion-kit.js';",
+          "",
+          "const score = document.querySelector('#score');",
+          "odometer(score, 1284, { format: (v) => v.toLocaleString('en-US') });",
+          "// later, to roll to a new value:",
+          "odometer(score, 2048, { format: (v) => v.toLocaleString('en-US') });"
+        ]
+      },
+      "demo": "demo-kit-odometer",
+      "demoHtml": [
+        "<div class=\"cat-stack\">",
+        "  <span class=\"cat-big\" data-odo>0</span>",
+        "  <button class=\"cat-btn\" type=\"button\" data-cat-target>New score</button>",
+        "</div>"
+      ],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    }
+  ]
+}

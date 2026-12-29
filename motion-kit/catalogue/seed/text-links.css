@@ -1,0 +1,31 @@
+/* Text link options from the motion kit. */
+
+/* @option kit-thread-underline */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mk-link-thread {
+    text-decoration: none;
+    padding-bottom: 1px;
+    background:
+      linear-gradient(var(--mk-thread, currentColor), var(--mk-thread, currentColor)) 0 100% / 0 2px no-repeat,
+      linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-size 220ms var(--mk-ease-out);
+  }
+  /* :focus-visible is the keyboard twin, added in the catalogue. */
+  .mk-link-thread:hover,
+  .mk-link-thread:focus-visible {
+    background-size: 100% 2px, 100% 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-link-thread {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .mk-link-thread {
+  transition: none;
+}

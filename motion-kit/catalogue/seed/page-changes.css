@@ -1,0 +1,60 @@
+/* Page change options from the motion kit. */
+
+/* @option kit-title-morph */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Cross-document transitions, only for people who have not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-group(mk-title) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--mk-ease-out);
+}
+::view-transition-old(mk-title),
+::view-transition-new(mk-title) {
+  height: 100%;
+  width: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+/* @option kit-navigation-line */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mk-navline {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 2147483000;
+  /* The catalogue's copy falls back to the text colour; the kit's own falls back to its thread colour. */
+  background: var(--mk-thread, currentColor);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  pointer-events: none;
+}
+.mk-navline.is-on {
+  animation: mk-navline 1.6s var(--mk-ease-out) var(--mk-navline-delay, 120ms) forwards;
+}
+@keyframes mk-navline {
+  from { opacity: 1; transform: scaleX(0.04); }
+  to { opacity: 1; transform: scaleX(0.86); }
+}
+@keyframes mk-navline-still {
+  from, to { opacity: 1; transform: scaleX(0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-navline.is-on {
+    animation: mk-navline-still 0s var(--mk-navline-delay, 120ms) forwards;
+  }
+}
+html[data-motion="reduce"] .mk-navline.is-on {
+  animation: mk-navline-still 0s var(--mk-navline-delay, 120ms) forwards;
+}

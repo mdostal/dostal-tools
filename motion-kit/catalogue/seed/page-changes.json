@@ -1,0 +1,53 @@
+{
+  "options": [
+    {
+      "id": "kit-title-morph",
+      "kind": "page-changes",
+      "name": "Title morph",
+      "sees": "The title of the card you click flies and grows into the next page's heading while the rest of the page crossfades; going back, the heading turns into the card again.",
+      "trigger": ["navigate"],
+      "spec": { "durationMs": 320, "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)", "travelPx": 300, "scale": [0.5, 2], "properties": ["transform", "width", "height", "opacity"] },
+      "liveliness": "lively",
+      "budget": { "fits": false, "trips": ["max-travel", "scale-range", "properties", "no-keyframes", "no-view-transitions", "reduced-motion"] },
+      "reducedMotion": "The next page loads with no transition: the script skips it, and the CSS turns cross-document transitions on only under prefers-reduced-motion: no-preference.",
+      "touch": "Nothing changes for touch: it runs on any navigation from a card.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "<!-- On both pages, in <head>: the call must run before the first render. -->",
+          "<script type=\"module\" blocking=\"render\">",
+          "  import { titleMorph } from './motion-kit.js';",
+          "  titleMorph(); // cards: a[data-mk-morph] with a <strong>, <h2> or <h3> title; next page: main h1",
+          "</script>"
+        ]
+      },
+      "demo": "demo-kit-title-morph",
+      "demoHtml": ["<a class=\"cat-card\" href=\"catalogue-next.html\" data-mk-morph data-cat-target><strong>A page about harbours</strong><span>Open it and watch this title.</span></a>"],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    },
+    {
+      "id": "kit-navigation-line",
+      "kind": "page-changes",
+      "alsoFits": ["loading-progress"],
+      "name": "Navigation line",
+      "sees": "A thin line grows along the top of the window while the next page loads, only if the load takes longer than 120 ms; a fast page shows nothing.",
+      "trigger": ["navigate"],
+      "spec": { "durationMs": 1600, "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)", "travelPx": 0, "scale": null, "properties": ["transform", "opacity"] },
+      "liveliness": "calm",
+      "budget": { "fits": false, "trips": ["max-duration", "scale-range", "no-keyframes", "reduced-motion"] },
+      "reducedMotion": "The line appears after the same delay, at a fixed length, without growing.",
+      "touch": "Nothing changes for touch: it runs on any same-origin link.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "import { navProgress } from './motion-kit.js';",
+          "",
+          "navProgress(); // same-origin links only; new tabs, downloads, image links and in-page anchors are left alone"
+        ]
+      },
+      "demo": "demo-kit-navigation-line",
+      "demoHtml": ["<p class=\"cat-copy\"><a href=\"catalogue-next.html?via=line\" data-cat-target>Go to the next page</a>: on a slow load a line grows along the top of the window.</p>"],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "options": [
+    {
+      "id": "kit-carousel-depth",
+      "kind": "carousels",
+      "name": "Carousel depth",
+      "sees": "A scroll-snapping row of cards where the centred card is sharp and the ones beside it shrink, fade and blur as they move away.",
+      "trigger": ["scroll", "press"],
+      "spec": { "durationMs": 0, "easing": "linear", "travelPx": 0, "scale": [0.76, 1], "properties": ["transform", "opacity", "filter"] },
+      "liveliness": "lively",
+      "budget": { "fits": false, "trips": ["scale-range", "properties", "no-view-transitions", "reduced-motion"] },
+      "reducedMotion": "Every card is shown flat and sharp, and the arrow keys and buttons jump instead of gliding. The depth follows the scroll position, so there is no transition for a reduced-motion block to turn off.",
+      "touch": "Swipe sideways to scroll; cards snap to the centre. The track takes focus and the arrow keys move it.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "import { carouselDepth } from './motion-kit.js';",
+          "",
+          "const track = carouselDepth(document.querySelector('#cases'));",
+          "nextButton.addEventListener('click', track.next);",
+          "prevButton.addEventListener('click', track.prev);"
+        ]
+      },
+      "demo": "demo-kit-carousel-depth",
+      "demoHtml": [
+        "<div class=\"cat-depth-wrap\">",
+        "  <div data-depth role=\"group\" aria-label=\"Case studies\" data-cat-target>",
+        "    <div class=\"cat-depth-card\" style=\"background:#2f5d8a\">One</div>",
+        "    <div class=\"cat-depth-card\" style=\"background:#3d6b45\">Two</div>",
+        "    <div class=\"cat-depth-card\" style=\"background:#4b5563\">Three</div>",
+        "    <div class=\"cat-depth-card\" style=\"background:#7a4a1f\">Four</div>",
+        "    <div class=\"cat-depth-card\" style=\"background:#5b3f78\">Five</div>",
+        "  </div>",
+        "  <div class=\"cat-controls\"><button class=\"cat-btn\" type=\"button\" data-prev>Previous</button><button class=\"cat-btn\" type=\"button\" data-next>Next</button></div>",
+        "</div>"
+      ],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    }
+  ]
+}

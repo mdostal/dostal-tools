@@ -1,0 +1,22 @@
+{
+  "options": [
+    {
+      "id": "kit-fill-sweep",
+      "kind": "outline-buttons",
+      "name": "Fill sweep",
+      "sees": "Colour sweeps across the outline button from its start edge and the label turns to the fill's ink; a light press makes the click land.",
+      "trigger": ["hover", "focus", "press"],
+      "spec": { "durationMs": 240, "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)", "travelPx": 0, "scale": [0.98, 1], "properties": ["transform", "color", "border-color"] },
+      "liveliness": "lively",
+      "budget": { "fits": true, "trips": [] },
+      "reducedMotion": "The fill and the ink change at once, with no sweep and no press.",
+      "hoverTwin": "Keyboard focus fills the button the same way.",
+      "touch": "No hover on touch, so a tap never leaves the button filled; the press still lands.",
+      "layout": "stable",
+      "use": { "js": ["// CSS only: add the class to an outline button, and set --mk-sweep-fill and --mk-sweep-ink.", "// <button class=\"mk-sweep\" style=\"--mk-sweep-fill: #2f5d8a; --mk-sweep-ink: #fff\">Learn more</button>"] },
+      "demo": "demo-kit-fill-sweep",
+      "demoHtml": ["<button class=\"cat-btn-line mk-sweep\" type=\"button\" data-cat-target>Learn more</button>"],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    }
+  ]
+}

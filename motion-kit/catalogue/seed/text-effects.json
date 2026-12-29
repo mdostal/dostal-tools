@@ -1,0 +1,33 @@
+{
+  "options": [
+    {
+      "id": "kit-text-decode",
+      "kind": "text-effects",
+      "name": "Text decode",
+      "sees": "The letters scramble, then resolve left to right into the real words; the line never reflows.",
+      "trigger": ["enter", "change"],
+      "spec": { "durationMs": 900, "easing": "linear", "travelPx": 0, "scale": null, "properties": ["content", "color"] },
+      "liveliness": "playful",
+      "budget": { "fits": false, "trips": ["max-duration", "max-travel", "properties", "reduced-motion"] },
+      "reducedMotion": "The text is shown as it is, with no scramble. The script checks the setting, so the CSS has no reduced-motion block.",
+      "touch": "Nothing to touch: it runs when the text comes on screen or changes.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "import { textDecode, whenVisible } from './motion-kit.js';",
+          "",
+          "const title = document.querySelector('h1');",
+          "whenVisible(title, () => textDecode(title));"
+        ]
+      },
+      "demo": "demo-kit-text-decode",
+      "demoHtml": [
+        "<div class=\"cat-stack\">",
+        "  <p class=\"cat-lead\" data-decode>Every screen, mapped.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" data-cat-target>Decode again</button>",
+        "</div>"
+      ],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    }
+  ]
+}

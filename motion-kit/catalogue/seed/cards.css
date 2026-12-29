@@ -1,0 +1,53 @@
+/* Card options from the motion kit. */
+
+/* @option kit-thread-edge */
+:root {
+  --mk-fast: 160ms;
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mk-thread-edge {
+  position: relative;
+}
+.mk-thread-edge::before {
+  content: "";
+  position: absolute;
+  inset-block: -1px;
+  inset-inline-start: -1px;
+  width: 3px;
+  background: var(--mk-thread, currentColor);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 220ms var(--mk-ease-out);
+  pointer-events: none;
+  z-index: 1;
+}
+.mk-thread-edge:focus-visible::before {
+  transform: scaleY(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mk-thread-edge {
+    transition: transform var(--mk-fast) var(--mk-ease-out), border-color var(--mk-fast) var(--mk-ease-out);
+  }
+  .mk-thread-edge:hover {
+    transform: translateY(-2px);
+  }
+  .mk-thread-edge:hover::before {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-thread-edge,
+  .mk-thread-edge::before {
+    transition: none;
+  }
+  .mk-thread-edge:hover {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .mk-thread-edge,
+html[data-motion="reduce"] .mk-thread-edge::before {
+  transition: none;
+}
+html[data-motion="reduce"] .mk-thread-edge:hover {
+  transform: none;
+}

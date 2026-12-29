@@ -1,0 +1,39 @@
+{
+  "options": [
+    {
+      "id": "kit-checkmark-draw",
+      "kind": "form-feedback",
+      "name": "Checkmark draw",
+      "sees": "A faint ring settles to full size and a tick draws itself inside it, once per finished item.",
+      "trigger": ["change"],
+      "spec": { "durationMs": 520, "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)", "travelPx": 0, "scale": [0.6, 1], "properties": ["transform", "opacity", "stroke-dashoffset"] },
+      "liveliness": "lively",
+      "budget": { "fits": false, "trips": ["max-duration", "scale-range", "properties"] },
+      "reducedMotion": "The ring and the tick are shown whole at once.",
+      "touch": "Nothing to touch: it runs when an item is done.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "import { checkmark, drawCheck } from './motion-kit.js';",
+          "",
+          "const mark = checkmark({ label: 'Saved' });",
+          "item.prepend(mark);",
+          "// when the item is done:",
+          "drawCheck(mark);"
+        ]
+      },
+      "demo": "demo-kit-checkmark-draw",
+      "demoHtml": [
+        "<div class=\"cat-stack\">",
+        "  <ul class=\"cat-checks\" data-checks>",
+        "    <li>Crawl finished</li>",
+        "    <li>Contrast checked</li>",
+        "    <li>Story published</li>",
+        "  </ul>",
+        "  <button class=\"cat-btn\" type=\"button\" data-cat-target>Run checks</button>",
+        "</div>"
+      ],
+      "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]
+    }
+  ]
+}
