@@ -95,3 +95,51 @@ Feature: The motion option catalogue
       Examples:
         | option          |
         | every seed id   |
+
+  # Added for the review of PR #21 (2026-12-28): lane-ready sources, true labels, the floor that moves.
+
+  Rule: Parallel lanes can add files without breaking the format or the seed's checks
+
+    Scenario: History and handoff files in a tier folder
+      Given harvest/history-x.json naming an option, and harvest/handoff-x.json and harvest/report-x.md beside it
+      When the catalogue is built
+      Then the history is appended to that option
+      And the handoff and report files are not read as kinds
+
+    Scenario: A later option reuses a kit function and history names a seed option
+      Given a new toasts option whose use.js calls toastStack, and a history file naming kit-toast-stack
+      When the seed's checks run
+      Then they still pass, because they look at the seed tier only
+
+  Rule: A label is true by the owner's rule (2026-12-28)
+
+    Scenario: Guard findings and spec breaks, nothing else
+      Given an option whose budget.trips misses a rule Ariadne's guard finds in its CSS, or a rule its spec breaks
+      When validate runs
+      Then it fails and names the rule
+      And an option whose trips name a rule neither the guard nor the spec explains fails too
+
+    Scenario: Reduced motion is judged on each option's own CSS
+      Given an option whose CSS has no reduced-motion block of its own
+      Then it must trip reduced-motion, whatever its script does
+
+  Rule: No site colour reaches a built file
+
+    Scenario: Every built file
+      When the seed is built
+      Then no built file, the demo pictures included, holds a colour of Ariadne's brand system
+
+  Rule: The floor catches demos that do nothing or reflow
+
+    Scenario: A demo that does nothing
+      Given a demo whose Play does nothing
+      Then the floor test fails it at normal motion
+
+    Scenario: A stable option that reflows inside its demo
+      Given a layout: stable option whose press changes its button's size
+      Then the floor test fails it
+
+    Scenario: A focus twin on a touch screen with a keyboard
+      Given a hover option whose focus twin sits inside (hover: hover)
+      When Tab lands on it under touch emulation
+      Then the floor test fails it

@@ -10,7 +10,7 @@
       "liveliness": "calm",
       "budget": { "fits": true, "trips": [] },
       "reducedMotion": "The label appears at once and the thumbnail does not rise.",
-      "hoverTwin": "Keyboard focus shows the label.",
+      "hoverTwin": "Keyboard focus lifts the picture and shows the label, on a touch screen with a keyboard too.",
       "touch": "Touch screens have no hover, so the label is always shown and a tap is known to open the picture.",
       "layout": "stable",
       "use": { "js": ["// CSS only: add the class to a link around a thumbnail; data-mk-label says what a click does.", "// <a class=\"mk-door\" href=\"big.webp\" data-mk-label=\"View larger\"><img src=\"small.webp\" alt=\"…\"></a>"] },

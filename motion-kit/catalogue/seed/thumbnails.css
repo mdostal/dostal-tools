@@ -34,6 +34,12 @@
   opacity: 1;
   transform: none;
 }
+/* The keyboard twin also lifts the picture, as a hover does. Added in the catalogue, outside (hover: hover),
+   so a keyboard on a touch screen sees it too. */
+.mk-door:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.45);
+}
 /* No hover on touch screens: the label is always there, so a tap is known to open the picture. */
 @media (hover: none) {
   .mk-door::after {
@@ -59,7 +65,8 @@
   .mk-door::after {
     transition: none;
   }
-  .mk-door:hover {
+  .mk-door:hover,
+  .mk-door:focus-visible {
     transform: none;
   }
 }
@@ -67,7 +74,8 @@ html[data-motion="reduce"] .mk-door,
 html[data-motion="reduce"] .mk-door::after {
   transition: none;
 }
-html[data-motion="reduce"] .mk-door:hover {
+html[data-motion="reduce"] .mk-door:hover,
+html[data-motion="reduce"] .mk-door:focus-visible {
   transform: none;
 }
 

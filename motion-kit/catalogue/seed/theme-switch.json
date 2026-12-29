@@ -26,7 +26,7 @@
       "demoHtml": [
         "<div class=\"cat-panel\">",
         "  <p>This panel follows its own theme.</p>",
-        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-cat-target>Dark theme</button>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-cat-target style=\"min-inline-size: 8.5rem\">Dark theme</button>",
         "</div>"
       ],
       "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]

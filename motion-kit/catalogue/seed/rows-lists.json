@@ -11,7 +11,7 @@
       "budget": { "fits": false, "trips": ["max-travel"] },
       "reducedMotion": "Rows still lift (shadow) and change places, at once, with no sliding.",
       "touch": "Drag by the handle; the handle sets touch-action: none so the page does not scroll under the finger. Space or Enter picks a row up from the keyboard, the arrow keys move it, Escape puts it back, and every move is announced.",
-      "layout": "stable",
+      "layout": "changes",
       "use": {
         "js": [
           "import { dragLift } from './motion-kit.js';",

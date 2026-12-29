@@ -1,10 +1,14 @@
 // The built catalogue.html in Chromium: every demo is held to the floor.
 //  - Reduced motion: 50 ms after its trigger the demo is at its end state and nothing is running.
-//  - Keyboard: Tab from the option's heading lands inside its demo with :focus-visible; a hover option
-//    shows its twin (the demo looks different from rest, outlines aside).
+//  - Keyboard (on a desktop and on a touch screen with a keyboard): Tab from the option's heading lands
+//    inside its demo with :focus-visible; a hover option shows its twin (the demo looks different from
+//    rest, outlines aside).
+//  - It moves: at normal motion, the demo looks different from rest at some point after it is driven (a
+//    navigation demo runs its motion on the next page). A demo that does nothing fails.
 //  - Touch: a hover option looks the same with and without the :hover a tap leaves behind on a phone,
 //    and is back at rest after a tap elsewhere.
-//  - Layout: the boxes of every element outside the demo's container are the same before and after it plays.
+//  - Layout: the boxes of every element outside the demo's container are the same before and after it plays;
+//    for a layout: stable option the layout boxes (transforms aside) of every element inside it are too.
 // Story motion-option-catalogue; the behaviour is in catalogue/specs/motion-option-catalogue.feature.
 // CATALOGUE_SOURCE=<dir> runs it on another source directory (default: catalogue/).
 import { after, before, describe, test } from 'node:test';
@@ -63,7 +67,7 @@ async function open(ctxOptions) {
   return { page, errs, close: () => ctx.close() };
 }
 
-/** The demo's look: every element in its container (and anything the option adds to the end of <body>). */
+/** The demo's look: every element in its container (and anything the option adds to the end of <body>), its text included. */
 function look(page, demo, { outline = false } = {}) {
   return inPage(page, ({ demo, outline }) => {
     const stage = document.getElementById(demo);
@@ -77,7 +81,7 @@ function look(page, demo, { outline = false } = {}) {
       const o = stage.contains(el) ? at : { x: 0, y: 0 };
       return [el.tagName, el.getAttribute('class') ?? '', Math.round(r.x - o.x), Math.round(r.y - o.y), Math.round(r.width), Math.round(r.height),
         pick(getComputedStyle(el)), pick(getComputedStyle(el, '::before')), pick(getComputedStyle(el, '::after')),
-        Math.round(el.scrollLeft), Math.round(el.scrollTop), el.open ?? ''].join(';');
+        Math.round(el.scrollLeft), Math.round(el.scrollTop), el.open ?? '', el.childElementCount ? '' : el.textContent.trim().slice(0, 60)].join(';');
     });
   }, { demo, outline });
 }
@@ -97,6 +101,27 @@ async function settle(page, demo, max = 7000) {
   }
   return last;
 }
+
+/**
+ * Layout boxes (offsets and sizes, so transforms aside) of every element inside the demo's container,
+ * relative to it. A layout: stable option may transform, fade and recolour, never reflow.
+ */
+const insideLayout = (page, demo) => inPage(page, (demo) => {
+  const stage = document.getElementById(demo);
+  const at = (el) => {
+    let x = 0;
+    let y = 0;
+    let e = el;
+    while (e && e !== stage) {
+      x += e.offsetLeft;
+      y += e.offsetTop;
+      e = e.offsetParent;
+    }
+    return e === stage ? `${x},${y}` : 'fixed';
+  };
+  return [...stage.querySelectorAll('*')].filter((el) => el instanceof HTMLElement)
+    .map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''} at ${at(el)} ${el.offsetWidth}x${el.offsetHeight}`);
+}, demo);
 
 /** Boxes, in page coordinates, of every element outside the demo's container (and outside the end of <body>). */
 const outsideBoxes = (page, demo) => inPage(page, (demo) => {
@@ -121,11 +146,15 @@ async function toView(page, o) {
   await inPage(page, (id) => document.getElementById(`opt-${id}`).scrollIntoView({ block: 'start' }), o.id);
 }
 
-/** Bring the demo to its end state the way a person would. Returns a function that lets go (for a press). */
-async function drive(page, o) {
+/**
+ * Bring the demo to its end state the way a person would. Returns a function that lets go (for a press).
+ * With `wait: false` a Play is started and not waited for, so the motion can be watched as it runs.
+ */
+async function drive(page, o, { wait = true } = {}) {
   const sel = await targetOf(page, o);
   if (await inPage(page, (id) => window.catalogue.hasPlay(id), o.id)) {
-    await inPage(page, (id) => window.catalogue.play(id), o.id);
+    if (wait) await inPage(page, (id) => window.catalogue.play(id), o.id);
+    else await inPage(page, (id) => void window.catalogue.play(id), o.id);
     return async () => {};
   }
   if (o.trigger.includes('navigate')) {
@@ -205,21 +234,44 @@ for (const o of OPTIONS) {
       await close();
     });
 
-    test(`Tab from its heading lands inside the demo with :focus-visible${o.trigger.includes('hover') ? ', and the focus twin shows' : ''}`, async () => {
+    for (const [setup, opts] of [['desktop', DESKTOP], ['touch screen', TOUCH]]) {
+      test(`${setup}: Tab from its heading lands inside the demo with :focus-visible${o.trigger.includes('hover') ? ', and the focus twin shows' : ''}`, async () => {
+        const { page, errs, close } = await open(opts);
+        await toView(page, o);
+        const rest = await settle(page, o.demo);
+        await page.focus(`#h-${o.id}`);
+        await page.keyboard.press('Tab');
+        const where = await inPage(page, (demo) => {
+          const a = document.activeElement;
+          return { inside: document.getElementById(demo).contains(a), visible: a.matches(':focus-visible'), what: a.outerHTML.slice(0, 80) };
+        }, o.demo);
+        assert.ok(where.inside, `focus went to ${where.what}`);
+        assert.ok(where.visible, `${where.what} matches :focus-visible`);
+        if (o.trigger.includes('hover')) {
+          const twin = await settle(page, o.demo);
+          assert.notDeepEqual(twin, rest, 'keyboard focus shows the hover\'s twin (outlines aside)');
+        }
+        assert.deepEqual(errs, []);
+        await close();
+      });
+    }
+
+    test('at normal motion, driving it changes the demo (a demo that does nothing fails)', async () => {
       const { page, errs, close } = await open(DESKTOP);
       await toView(page, o);
-      const rest = await settle(page, o.demo);
-      await page.focus(`#h-${o.id}`);
-      await page.keyboard.press('Tab');
-      const where = await inPage(page, (demo) => {
-        const a = document.activeElement;
-        return { inside: document.getElementById(demo).contains(a), visible: a.matches(':focus-visible'), what: a.outerHTML.slice(0, 80) };
-      }, o.demo);
-      assert.ok(where.inside, `focus went to ${where.what}`);
-      assert.ok(where.visible, `${where.what} matches :focus-visible`);
-      if (o.trigger.includes('hover')) {
-        const twin = await settle(page, o.demo);
-        assert.notDeepEqual(twin, rest, 'keyboard focus shows the hover\'s twin (outlines aside)');
+      const rest = JSON.stringify(await settle(page, o.demo));
+      const release = await drive(page, o, { wait: false });
+      if (o.trigger.includes('navigate')) {
+        const ran = await release();
+        assert.ok(ran > 0, 'the navigation runs its motion on the next page');
+      } else {
+        // Sample while it plays and once it settles: one that ends where it began (a text that decodes
+        // back to itself) still differs from rest on the way.
+        let changed = false;
+        for (let t0 = Date.now(); !changed && Date.now() - t0 < 3000; await page.waitForTimeout(30)) changed = JSON.stringify(await look(page, o.demo)) !== rest;
+        if (!changed) changed = JSON.stringify(await settle(page, o.demo)) !== rest;
+        await release();
+        assert.ok(changed, 'the demo looked the same as at rest all the way through: it does nothing');
       }
       assert.deepEqual(errs, []);
       await close();
@@ -248,18 +300,21 @@ for (const o of OPTIONS) {
       });
     }
 
-    test('the boxes outside its container are the same before and after it plays', async () => {
+    test(`the boxes outside its container${o.layout === 'stable' ? ', and the layout inside it,' : ''} are the same before and after it plays`, async () => {
       const { page, errs, close } = await open(DESKTOP);
       await toView(page, o);
       await settle(page, o.demo);
       const before = await outsideBoxes(page, o.demo);
+      const inBefore = await insideLayout(page, o.demo);
       const release = await drive(page, o);
       await settle(page, o.demo);
       const after = await outsideBoxes(page, o.demo);
+      const inAfter = await insideLayout(page, o.demo);
       await release();
       assert.equal(after.length, before.length, 'no element was added or removed outside the demo');
       const moved = before.filter((b, i) => ['x', 'y', 'w', 'h'].some((k) => Math.abs(b[k] - after[i][k]) > 0.5)).map((b, i) => `${b.el} ${JSON.stringify(b)} -> ${JSON.stringify(after[before.indexOf(b)])}`);
       assert.deepEqual(moved.slice(0, 5), [], 'nothing outside the demo moved');
+      if (o.layout === 'stable') assert.deepEqual(inAfter, inBefore, `layout: stable, yet the layout inside the demo changed:\n${diff(inBefore, inAfter)}`);
       assert.deepEqual(errs, []);
       await close();
     });
