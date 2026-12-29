@@ -87,7 +87,7 @@ dialog.imv-sheet {
   max-block-size: 92dvh;
   background-color: #1b1d1f;
   color: #eceae4;
-  touch-action: none;
+  touch-action: pinch-zoom;
   transform: translateY(100%);
   transition: transform 280ms var(--mk-ease-out);
 }

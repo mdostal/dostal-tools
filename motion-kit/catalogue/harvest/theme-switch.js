@@ -37,18 +37,47 @@ const typed = (type) => (apply, kit) => {
   return t.finished.catch(() => {});
 };
 
+/** Where the wipe starts: the pointer, or (a key press, play()) the middle of the toggle. */
+const origin = (e, el) => {
+  if (e?.detail) return { x: e.clientX, y: e.clientY };
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+};
+
+/** The circle wipe: a View Transition typed thsw-wipe whose new look grows as a circle from `x, y` in 320 ms. */
+function wipe(apply, { x, y }, kit) {
+  if (kit.reducedMotion() || typeof document.startViewTransition !== 'function') return apply();
+  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  let t;
+  try {
+    t = document.startViewTransition({ update: apply, types: ['thsw-wipe'] });
+  } catch {
+    return apply();
+  }
+  t.ready
+    .then(() => document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+      { duration: 320, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },
+    ))
+    .catch(() => {});
+  t.updateCallbackDone.catch(() => {});
+  return t.finished.catch(() => {});
+}
+
 export default {
   'h-theme-wipe-320': {
-    // The kit's wipe at 320 ms, on the demo's stage (the catalogue page's own dark theme for a stage).
+    // The 320 ms circle wipe, on the demo's stage (the catalogue page's own dark theme for a stage) and its panel.
     setup(stage, kit) {
-      const button = stage.querySelector('button');
-      const flip = (from) => kit.themeWipe(() => {
-        const dark = stage.dataset.catTheme !== 'dark';
+      const button = stage.querySelector('[data-thsw-toggle]');
+      const panel = stage.querySelector('[data-theme]');
+      const flip = (e) => wipe(() => {
+        const dark = panel.dataset.theme !== 'dark';
+        panel.dataset.theme = dark ? 'dark' : 'light';
         stage.dataset.catTheme = dark ? 'dark' : 'light';
         button.setAttribute('aria-pressed', String(dark)); // the name stays "Dark theme"
-      }, { from, duration: 320 });
+      }, origin(e, button), kit);
       button.addEventListener('click', (e) => flip(e));
-      return { play: () => flip(button) };
+      return { play: () => flip(null) };
     },
   },
   'new-theme-crossfade': { setup: (stage, kit) => themed(stage, kit) },

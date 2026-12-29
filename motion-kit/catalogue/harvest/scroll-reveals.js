@@ -15,12 +15,14 @@ function reveals(stage, cls, kit) {
   const io = new IntersectionObserver((entries) => {
     let i = 0;
     for (const e of entries) {
-      if (!e.isIntersecting) continue;
+      // A quarter in view, or (a block taller than the stage) as soon as it enters.
+      const tall = e.boundingClientRect.height > (e.rootBounds?.height ?? stage.clientHeight);
+      if (!e.isIntersecting || (e.intersectionRatio < 0.25 && !tall)) continue;
       e.target.style.setProperty('--rvl-i', String(i++));
       e.target.classList.remove('is-out');
       io.unobserve(e.target);
     }
-  }, { root: stage, threshold: 0.25 });
+  }, { root: stage, threshold: [0, 0.25] });
   if (!reduced(kit)) {
     const fold = stage.getBoundingClientRect().bottom;
     for (const el of items) {

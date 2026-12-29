@@ -1,5 +1,5 @@
 // Demos for the images-viewer harvest options (story motion-catalogue-harvest-b).
-// The dialog options share one small viewer: a picture link opens its file in a <dialog> (showModal, then the
+// The dialog options share one small viewer: a picture link marked data-imv opens its file in a <dialog> (showModal, then the
 // class is-open, so the option's CSS transition runs); Close, Esc or a press on the backdrop closes it and gives
 // focus back to the link. The link stays a link: ctrl/cmd-click still opens the file.
 // Nothing touches the DOM on import.
@@ -23,7 +23,7 @@ const settled = (dlg, ms) => new Promise((done) => {
  * transition; `before(dlg, link)` runs before it opens (the iris sets its centre there).
  */
 function viewer(stage, cls, kit, { ms = 400, before, grip = false } = {}) {
-  const links = [...stage.querySelectorAll('a[href]')].filter((a) => a.querySelector('img'));
+  const links = [...stage.querySelectorAll('a[href][data-imv]')].filter((a) => a.querySelector('img'));
   const dlg = document.createElement('dialog');
   dlg.className = cls;
   dlg.setAttribute('aria-label', 'Image viewer');
@@ -155,6 +155,8 @@ function stepper(stage) {
 function expander(stage) {
   const fig = stage.querySelector('.imv-expand');
   const link = fig.querySelector('.imv-expand-thumb');
+  fig.id ||= `${stage.id}-figure`;
+  link.setAttribute('aria-controls', fig.id);
   const toggle = () => {
     const open = fig.classList.toggle('is-open');
     link.setAttribute('aria-expanded', String(open));

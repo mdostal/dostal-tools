@@ -54,9 +54,7 @@ html[data-motion="reduce"] .rvl-rise8.is-out {
 }
 
 /* @option h-reveal-rise-20 */
-:root {
-  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
+/* ease, not the house curve: the harvested original's own timing. */
 .rvl-rise20 {
   transition: opacity 500ms ease, transform 500ms ease;
   transition-delay: min(calc(var(--rvl-i, 0) * 150ms), 300ms);

@@ -2,7 +2,7 @@
 
 Story `motion-catalogue-harvest-b` (Ariadne epic motion-grading rev 4.2, slice S9, decision D24), 2026-12-28.
 
-The options pages of 2026-12-19 (Ariadne's site and review UI) and 2026-12-22 (tools hub, audit, mdostal.com) offered 47 radios of these four kinds. Each is in exactly one bucket below. Panel means (0 to 10) and flags come from each page's 30-persona panel results; the owner's picks are marked as `picked: true, pickedBy: "owner"` with their date, and nothing else of the owner's (no notes, no ratings) is here.
+The options pages of 2026-12-19 (Ariadne's site and review UI) and 2026-12-22 (tools.mdostal.com, audit.mdostal.com, mdostal.com) offered 47 radios of these four kinds. Each is in exactly one bucket below. Panel means (0 to 10) and flags come from each page's 30-persona panel results; the owner's picks are marked as `picked: true, pickedBy: "owner"` with their date, and nothing else of the owner's (no notes, no ratings) is here.
 
 ## Buckets
 
@@ -14,7 +14,7 @@ The options pages of 2026-12-19 (Ariadne's site and review UI) and 2026-12-22 (t
 | handed-off | an option of a kind this story does not own (to `handoff-b.json`) | 0 |
 | **total** | | **47** (17 + 25 + 5 + 0) |
 
-Baselines with real motion are options named for what they do: mdostal.com's `r-live` ("live today") is **Rise 20 px** (`h-reveal-rise-20`); the tools hub's live `P3` rise is **Rise in**; its live 560 ms wipe `W3` is the kit's **Dark-mode wipe**. The no-motion choices (`P1` and `W1` Instant, audit `page-live`, mdostal.com `v-none` and `r-none`) are baselines: the catalogue holds motion, and "no motion" is always available without an entry.
+Baselines with real motion are options named for what they do: mdostal.com's `r-live` ("live today") is **Rise 20 px** (`h-reveal-rise-20`); tools.mdostal.com's live `P3` rise is **Rise in**; its live 560 ms wipe `W3` is the kit's **Dark-mode wipe**. The no-motion choices (`P1` and `W1` Instant, audit.mdostal.com's `page-live`, mdostal.com `v-none` and `r-none`) are baselines: the catalogue holds motion, and "no motion" is always available without an entry.
 
 ### Ariadne (2026-12-19)
 
@@ -31,7 +31,7 @@ Baselines with real motion are options named for what they do: mdostal.com's `r-
 | nav | `n4` | Title morph | merged | `kit-title-morph` | yes (owner) |
 | nav | `n5` | Instant + progress line | merged | `kit-navigation-line` |  |
 
-### tools hub (2026-12-22)
+### tools.mdostal.com (2026-12-22)
 
 | Set | Radio | Name on the page | Bucket | Into | Picked |
 |---|---|---|---|---|---|
@@ -49,7 +49,7 @@ Baselines with real motion are options named for what they do: mdostal.com's `r-
 | theme | `w2` | Wipe, 320 ms | option | `h-theme-wipe-320` |  |
 | theme | `w3` | Wipe, 560 ms | merged | `kit-theme-wipe` |  |
 
-### audit (2026-12-22)
+### audit.mdostal.com (2026-12-22)
 
 | Set | Radio | Name on the page | Bucket | Into | Picked |
 |---|---|---|---|---|---|
@@ -87,16 +87,16 @@ Baselines with real motion are options named for what they do: mdostal.com's `r-
 
 A sighting of an idea the seed already holds is a history entry on the seed option, in `history-b.json`:
 
-- **Title morph** (`kit-title-morph`): Ariadne N4 (picked), tools hub P6 and P7 (P7 picked: the morph with the navigation line as its loader, which is the kit's morph plus `kit-navigation-line`), audit `page-crossfade-morph` (picked), mdostal.com `v-morph` (picked).
-- **Navigation line** (`kit-navigation-line`): Ariadne N5, tools hub P5, audit `page-line`, mdostal.com `v-line`.
-- **Zoom and spring zoom** (`kit-image-viewer`, one option with both modes): Ariadne V1 and V3 (V3 picked), tools hub V1 and V2 (V2 picked).
-- **Dark-mode wipe** (`kit-theme-wipe`, 560 ms): tools hub W3.
+- **Title morph** (`kit-title-morph`): Ariadne N4 (picked), tools.mdostal.com P6 and P7 (P7 picked: the morph with the navigation line as its loader, which is the kit's morph plus `kit-navigation-line`), audit.mdostal.com's `page-crossfade-morph` (picked), mdostal.com `v-morph` (picked).
+- **Navigation line** (`kit-navigation-line`): Ariadne N5, tools.mdostal.com P5, audit.mdostal.com's `page-line`, mdostal.com `v-line`.
+- **Zoom and spring zoom** (`kit-image-viewer`, one option with both modes): Ariadne V1 and V3 (V3 picked), tools.mdostal.com V1 and V2 (V2 picked).
+- **Dark-mode wipe** (`kit-theme-wipe`, 560 ms): tools.mdostal.com W3.
 
 So `kit-title-morph` and `kit-image-viewer` carry two sightings from one page where that page offered both of their modes (morph alone and morph with the line; zoom and spring zoom). Every other idea has one sighting per site.
 
-Harvested ideas seen on several sites: **Crossfade** (Ariadne N1, tools hub P2, audit, mdostal.com), **Rise in** (tools hub P3, Ariadne N3 "header stays, page rises" at 12 px, audit, mdostal.com), **Directional slide** (Ariadne N2, tools hub P4, audit, mdostal.com), **Settle** (audit, mdostal.com), **Fade and settle** (Ariadne V2, tools hub V3).
+Harvested ideas seen on several sites: **Crossfade** (Ariadne N1, tools.mdostal.com P2, audit.mdostal.com, mdostal.com), **Rise in** (tools.mdostal.com P3, Ariadne N3 "header stays, page rises" at 12 px, audit.mdostal.com, mdostal.com), **Directional slide** (Ariadne N2, tools.mdostal.com P4, audit.mdostal.com, mdostal.com), **Settle** (audit.mdostal.com, mdostal.com), **Fade and settle** (Ariadne V2, tools.mdostal.com V3).
 
-The tools hub's 320 ms wipe (W2) is its own entry, **Circle wipe, 320 ms** (`h-theme-wipe-320`), not a sighting of the kit's 560 ms wipe: the panel judged the two apart (7.07 against 4.43) and the shorter one keeps to the house duration, so a person choosing needs both.
+tools.mdostal.com's 320 ms wipe (W2) is its own entry, **Circle wipe, 320 ms** (`h-theme-wipe-320`), not a sighting of the kit's 560 ms wipe: the panel judged the two apart (7.07 against 4.43), and the shorter one keeps to the house duration, so a person choosing needs both. It runs under its own View Transition type (`thsw-wipe`) with its own script, so it shares no class with `kit-theme-wipe`.
 
 ## The kinds, full
 
@@ -134,7 +134,7 @@ Options built here (`new-…` ids) sit in `harvest/` because the story's files a
 - `new-viewer-pop` **Spring pop** (playful; 420 ms; budget: max-duration, scale-range).
 - `new-viewer-flip` **Card flip** (playful; 420 ms; budget: max-duration, no-rotate-skew-3d).
 - `new-viewer-step` **Step between pictures** (calm; 200 ms; budget: fits).
-- `new-viewer-expand` **Expand in place** (lively; 320 ms; budget: properties).
+- `new-viewer-expand` **Expand in place** (lively; 320 ms; budget: max-travel, scale-range, properties).
 
 ### theme-switch
 
@@ -165,10 +165,11 @@ Options built here (`new-…` ids) sit in `harvest/` because the story's files a
 
 ## How the demos work
 
+- **Every `use.js`** is a block (`{ … }`), so several options' scripts can share a page as plain scripts, and each checks reduced motion as the setting or `html[data-motion="reduce"]`.
 - **Page changes.** Each option is a View Transition scoped by its own transition type (`html:active-view-transition-type(<type>)`), so many can share one site, and it names its element only while its type runs. The demo swaps a two-page panel inside the same-document transition; `use.js` shows the same CSS on a page-to-page navigation (the type added in `pageswap` and `pagereveal`). Their `trigger` is `change`, not `navigate`: the floor test's navigate path follows a real link to `catalogue-next.html` and counts animations there, and that page has none of these options' elements, so the floor cannot test them as navigations yet (see `handoff-b.json`).
-- **Images and viewer.** The dialog options share one small viewer in the demo module: the link stays a link, `showModal()` then `is-open` runs the CSS transition, Close, Esc or the backdrop closes it and focus goes back to the link. The stepper and the expand work in the page. The stepper's state is a data attribute, so its layout stays still.
-- **Theme switch.** Each demo panel carries `data-theme` (an attribute, so the layout check holds); on a site it is `<html>`. The neutral greys stand in for a site's theme colours. The 320 ms wipe reuses the kit's `themeWipe` with `duration: 320`.
-- **Scroll reveals.** Content is visible without the script. The script hides only blocks that start below the fold (class `is-out`, which has no transition, so hiding is instant) and reveals them as they scroll in; under reduced motion nothing is hidden. In the demo the stage is the scroll container; Replay re-runs the reveal of the blocks shown.
+- **Images and viewer.** The dialog options share one small viewer in the demo module. Only picture links marked `data-imv` open it (a logo link stays a plain link), and the link stays a link: ctrl/cmd-click opens the file. `showModal()` then `is-open` runs the CSS transition, Close, Esc or the backdrop closes it and focus goes back to the link. The stepper and the expand work in the page. The stepper's state is a data attribute, so its layout stays still.
+- **Theme switch.** Each demo panel carries `data-theme` (an attribute, so the layout check holds). A toggle flips the nearest element with `data-theme`, a panel or `<html>`; its name stays "Dark theme" and `aria-pressed` says whether dark is on. On `<html>` the site's own theme colours apply; on a panel the option's neutral greys do (`--thsw-bg` and the like replace them). The 320 ms wipe has its own script and type, `thsw-wipe`.
+- **Scroll reveals.** Content is visible without the script. The script hides only blocks that start below the fold (class `is-out`, which has no transition, so hiding is instant) and reveals them as they scroll in: when a quarter is in view, or, for a block taller than the window, as soon as it enters. Under reduced motion (the setting or `html[data-motion="reduce"]`) nothing is hidden. In the demo the stage is the scroll container; Replay re-runs the reveal of the blocks shown.
 
 ## Sources
 

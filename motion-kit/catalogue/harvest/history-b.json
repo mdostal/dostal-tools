@@ -22,7 +22,7 @@
       "picked": false
     },
     {
-      "site": "tools hub",
+      "site": "tools.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "P2 Crossfade",
       "panelMean": 6.23,
@@ -32,7 +32,7 @@
       "picked": false
     },
     {
-      "site": "audit",
+      "site": "audit.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "page-crossfade (Crossfade, header held)",
       "panelMean": 7.4,
@@ -77,14 +77,14 @@
       "picked": false
     },
     {
-      "site": "tools hub",
+      "site": "tools.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "P3 Rise in",
       "panelMean": 6.27,
       "picked": false
     },
     {
-      "site": "audit",
+      "site": "audit.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "page-rise (Rise in)",
       "panelMean": 5.87,
@@ -109,7 +109,7 @@
   ],
   "h-pages-settle": [
     {
-      "site": "audit",
+      "site": "audit.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "page-scale (Settle)",
       "panelMean": 5.47,
@@ -141,7 +141,7 @@
       "picked": false
     },
     {
-      "site": "tools hub",
+      "site": "tools.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "P4 Slide",
       "panelMean": 4.43,
@@ -152,7 +152,7 @@
       "picked": false
     },
     {
-      "site": "audit",
+      "site": "audit.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "page-slide (Directional slide)",
       "panelMean": 4.5,
@@ -190,7 +190,7 @@
   ],
   "h-pages-wipe": [
     {
-      "site": "audit",
+      "site": "audit.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "page-wipe (Wipe)",
       "panelMean": 3.77,
@@ -273,7 +273,7 @@
   ],
   "h-theme-wipe-320": [
     {
-      "site": "tools hub",
+      "site": "tools.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "W2 Wipe, 320 ms",
       "panelMean": 7.07,
@@ -301,7 +301,7 @@
       "picked": false
     },
     {
-      "site": "tools hub",
+      "site": "tools.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "V3 Fade and settle",
       "panelMean": 6.87,
@@ -344,7 +344,7 @@
       "pickedBy": "owner"
     },
     {
-      "site": "tools hub",
+      "site": "tools.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "V1 Zoom from the thumbnail",
       "panelMean": 7.2,
@@ -354,7 +354,7 @@
       "picked": false
     },
     {
-      "site": "tools hub",
+      "site": "tools.mdostal.com",
       "date": "2026-12-23",
       "offeredAs": "V2 Spring zoom",
       "panelMean": 5.47,
@@ -378,7 +378,7 @@
       "picked": false
     },
     {
-      "site": "tools hub",
+      "site": "tools.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "P5 Nav line only",
       "panelMean": 6.43,
@@ -388,7 +388,7 @@
       "picked": false
     },
     {
-      "site": "audit",
+      "site": "audit.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "page-line (Navigation line only)",
       "panelMean": 7.5,
@@ -408,7 +408,7 @@
   ],
   "kit-theme-wipe": [
     {
-      "site": "tools hub",
+      "site": "tools.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "W3 Wipe, 560 ms",
       "panelMean": 4.43,
@@ -429,7 +429,7 @@
       "pickedBy": "owner"
     },
     {
-      "site": "tools hub",
+      "site": "tools.mdostal.com",
       "date": "2026-12-22",
       "offeredAs": "P6 Title morph",
       "panelMean": 6.1,
@@ -440,7 +440,7 @@
       "picked": false
     },
     {
-      "site": "tools hub",
+      "site": "tools.mdostal.com",
       "date": "2026-12-23",
       "offeredAs": "P7 Title morph with the nav line",
       "panelMean": 6.7,
@@ -453,7 +453,7 @@
       "pickedBy": "owner"
     },
     {
-      "site": "audit",
+      "site": "audit.mdostal.com",
       "date": "2026-12-23",
       "offeredAs": "page-crossfade-morph (Crossfade, title morph into docs)",
       "panelMean": 6.07,

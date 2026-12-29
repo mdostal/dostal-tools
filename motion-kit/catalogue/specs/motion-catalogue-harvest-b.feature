@@ -10,7 +10,7 @@
 Feature: Harvest B: page changes, images and viewer, theme switch, scroll reveals
 
   Background:
-    Given the options pages of 2026-12-19 (Ariadne) and 2026-12-22 (tools hub, audit, mdostal.com)
+    Given the options pages of 2026-12-19 (Ariadne) and 2026-12-22 (tools.mdostal.com, audit.mdostal.com, mdostal.com)
     And each page's panel results
     And the owner's picks, kept privately
 
@@ -35,13 +35,13 @@ Feature: Harvest B: page changes, images and viewer, theme switch, scroll reveal
   Rule: One idea, one entry, one sighting per site
 
     Scenario: An idea seen on several sites
-      Given the crossfade offered on the Ariadne page, the tools hub, the audit page and mdostal.com
+      Given the crossfade offered on the Ariadne page, tools.mdostal.com, audit.mdostal.com and mdostal.com
       When it is catalogued
       Then there is one crossfade entry
       And its history has one sighting per site, each with its panel mean and picked true or false
 
     Scenario: An idea the seed already holds
-      Given a sighting of the title morph, the navigation line, the zoom or the spring zoom
+      Given a sighting of the title morph, the navigation line, the zoom, the spring zoom or the 560 ms dark-mode wipe (W3)
       When it is catalogued
       Then it is not a new entry
       And it is in harvest/history-b.json under the seed option's id

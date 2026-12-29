@@ -1,18 +1,20 @@
-/* Theme switch options harvested from the 2026-12-22 tools hub options page, and built for the catalogue (story
-   motion-catalogue-harvest-b). The theme is an attribute, data-theme="light|dark", on the element the option
-   styles (on a site, <html>); the neutral greys here stand in for a site's own theme colours. */
+/* Theme switch options harvested from the 2026-12-22 tools.mdostal.com options page, and built for the catalogue
+   (story motion-catalogue-harvest-b). The theme is an attribute, data-theme="light|dark", on the element whose
+   theme changes: <html> for a whole site, or a panel. On <html> the site's own theme colours apply and the option
+   only times the change; on a panel the option brings neutral colours, which --thsw-bg, --thsw-fg, --thsw-dark-bg
+   and --thsw-dark-fg replace. */
 
 /* @option h-theme-wipe-320 */
-/* While a wipe runs, the new theme shows through a growing circle (the clip is set from the script). */
-html.mk-wiping::view-transition-old(root),
-html.mk-wiping::view-transition-new(root) {
+/* While the wipe runs (type thsw-wipe), the new theme shows through a growing circle (the clip is set from the script). */
+html:active-view-transition-type(thsw-wipe)::view-transition-old(root),
+html:active-view-transition-type(thsw-wipe)::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-html.mk-wiping::view-transition-old(root) {
+html:active-view-transition-type(thsw-wipe)::view-transition-old(root) {
   z-index: 0;
 }
-html.mk-wiping::view-transition-new(root) {
+html:active-view-transition-type(thsw-wipe)::view-transition-new(root) {
   z-index: 1;
 }
 
@@ -21,13 +23,15 @@ html.mk-wiping::view-transition-new(root) {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .thsw-fade {
-  background-color: #ffffff;
-  color: #1b1d1f;
   transition: background-color 200ms var(--mk-ease-out), color 200ms var(--mk-ease-out);
 }
-.thsw-fade[data-theme="dark"] {
-  background-color: #212428;
-  color: #eceae4;
+.thsw-fade:not(html) {
+  background-color: var(--thsw-bg, #ffffff);
+  color: var(--thsw-fg, #1b1d1f);
+}
+.thsw-fade:not(html)[data-theme="dark"] {
+  background-color: var(--thsw-dark-bg, #212428);
+  color: var(--thsw-dark-fg, #eceae4);
 }
 @media (prefers-reduced-motion: reduce) {
   .thsw-fade {
@@ -43,13 +47,15 @@ html[data-motion="reduce"] .thsw-fade {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .thsw-stagger {
-  background-color: #ffffff;
-  color: #1b1d1f;
   transition: background-color 160ms var(--mk-ease-out), color 160ms var(--mk-ease-out) 120ms;
 }
-.thsw-stagger[data-theme="dark"] {
-  background-color: #212428;
-  color: #eceae4;
+.thsw-stagger:not(html) {
+  background-color: var(--thsw-bg, #ffffff);
+  color: var(--thsw-fg, #1b1d1f);
+}
+.thsw-stagger:not(html)[data-theme="dark"] {
+  background-color: var(--thsw-dark-bg, #212428);
+  color: var(--thsw-dark-fg, #eceae4);
 }
 .thsw-stagger-card {
   background-color: #f2f1ed;
@@ -76,13 +82,15 @@ html[data-motion="reduce"] .thsw-stagger-card {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .thsw-dip {
-  background-color: #ffffff;
-  color: #1b1d1f;
   transition: background-color 200ms var(--mk-ease-out), color 200ms var(--mk-ease-out);
 }
-.thsw-dip[data-theme="dark"] {
-  background-color: #212428;
-  color: #eceae4;
+.thsw-dip:not(html) {
+  background-color: var(--thsw-bg, #ffffff);
+  color: var(--thsw-fg, #1b1d1f);
+}
+.thsw-dip:not(html)[data-theme="dark"] {
+  background-color: var(--thsw-dark-bg, #212428);
+  color: var(--thsw-dark-fg, #eceae4);
 }
 .thsw-dip > * {
   transition: opacity 140ms var(--mk-ease-out);
@@ -106,14 +114,15 @@ html[data-motion="reduce"] .thsw-dip > * {
 :root {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.thsw-dissolve {
-  background-color: #ffffff;
-  color: #1b1d1f;
+.thsw-dissolve:not(html) {
+  background-color: var(--thsw-bg, #ffffff);
+  color: var(--thsw-fg, #1b1d1f);
 }
-.thsw-dissolve[data-theme="dark"] {
-  background-color: #212428;
-  color: #eceae4;
+.thsw-dissolve:not(html)[data-theme="dark"] {
+  background-color: var(--thsw-dark-bg, #212428);
+  color: var(--thsw-dark-fg, #eceae4);
 }
+html:active-view-transition-type(thsw-dissolve):is(.thsw-dissolve),
 html:active-view-transition-type(thsw-dissolve) .thsw-dissolve {
   view-transition-name: thsw-dissolve;
 }
@@ -127,28 +136,34 @@ html:active-view-transition-type(thsw-dissolve)::view-transition-new(thsw-dissol
   .thsw-dissolve {
     transition: none;
   }
-  html:active-view-transition-type(thsw-dissolve)::view-transition-group(thsw-dissolve),
-  html:active-view-transition-type(thsw-dissolve)::view-transition-old(thsw-dissolve),
-  html:active-view-transition-type(thsw-dissolve)::view-transition-new(thsw-dissolve) {
+  html:active-view-transition-type(thsw-dissolve)::view-transition-group(*),
+  html:active-view-transition-type(thsw-dissolve)::view-transition-old(*),
+  html:active-view-transition-type(thsw-dissolve)::view-transition-new(*) {
     animation: none;
   }
 }
 html[data-motion="reduce"] .thsw-dissolve {
   transition: none;
 }
+html[data-motion="reduce"]:active-view-transition-type(thsw-dissolve)::view-transition-group(*),
+html[data-motion="reduce"]:active-view-transition-type(thsw-dissolve)::view-transition-old(*),
+html[data-motion="reduce"]:active-view-transition-type(thsw-dissolve)::view-transition-new(*) {
+  animation: none;
+}
 
 /* @option new-theme-top-wipe */
 :root {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.thsw-topwipe {
-  background-color: #ffffff;
-  color: #1b1d1f;
+.thsw-topwipe:not(html) {
+  background-color: var(--thsw-bg, #ffffff);
+  color: var(--thsw-fg, #1b1d1f);
 }
-.thsw-topwipe[data-theme="dark"] {
-  background-color: #212428;
-  color: #eceae4;
+.thsw-topwipe:not(html)[data-theme="dark"] {
+  background-color: var(--thsw-dark-bg, #212428);
+  color: var(--thsw-dark-fg, #eceae4);
 }
+html:active-view-transition-type(thsw-topwipe):is(.thsw-topwipe),
 html:active-view-transition-type(thsw-topwipe) .thsw-topwipe {
   view-transition-name: thsw-topwipe;
 }
@@ -166,12 +181,19 @@ html:active-view-transition-type(thsw-topwipe)::view-transition-new(thsw-topwipe
   .thsw-topwipe {
     transition: none;
   }
-  html:active-view-transition-type(thsw-topwipe)::view-transition-new(thsw-topwipe) {
+  html:active-view-transition-type(thsw-topwipe)::view-transition-group(*),
+  html:active-view-transition-type(thsw-topwipe)::view-transition-old(*),
+  html:active-view-transition-type(thsw-topwipe)::view-transition-new(*) {
     animation: none;
   }
 }
 html[data-motion="reduce"] .thsw-topwipe {
   transition: none;
+}
+html[data-motion="reduce"]:active-view-transition-type(thsw-topwipe)::view-transition-group(*),
+html[data-motion="reduce"]:active-view-transition-type(thsw-topwipe)::view-transition-old(*),
+html[data-motion="reduce"]:active-view-transition-type(thsw-topwipe)::view-transition-new(*) {
+  animation: none;
 }
 
 /* @option new-theme-sweep */
@@ -179,16 +201,18 @@ html[data-motion="reduce"] .thsw-topwipe {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .thsw-sweep {
-  background-color: #ffffff;
-  background-image: linear-gradient(#212428, #212428);
-  background-repeat: no-repeat;
-  background-size: 0% 100%;
-  color: #1b1d1f;
   transition: background-size 280ms var(--mk-ease-out), color 200ms var(--mk-ease-out) 80ms;
 }
-.thsw-sweep[data-theme="dark"] {
+.thsw-sweep:not(html) {
+  background-color: var(--thsw-bg, #ffffff);
+  background-image: linear-gradient(var(--thsw-dark-bg, #212428), var(--thsw-dark-bg, #212428));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  color: var(--thsw-fg, #1b1d1f);
+}
+.thsw-sweep:not(html)[data-theme="dark"] {
   background-size: 100% 100%;
-  color: #eceae4;
+  color: var(--thsw-dark-fg, #eceae4);
 }
 @media (prefers-reduced-motion: reduce) {
   .thsw-sweep {
@@ -204,13 +228,15 @@ html[data-motion="reduce"] .thsw-sweep {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .thsw-turn {
-  background-color: #ffffff;
-  color: #1b1d1f;
   transition: background-color 200ms var(--mk-ease-out), color 200ms var(--mk-ease-out);
 }
-.thsw-turn[data-theme="dark"] {
-  background-color: #212428;
-  color: #eceae4;
+.thsw-turn:not(html) {
+  background-color: var(--thsw-bg, #ffffff);
+  color: var(--thsw-fg, #1b1d1f);
+}
+.thsw-turn:not(html)[data-theme="dark"] {
+  background-color: var(--thsw-dark-bg, #212428);
+  color: var(--thsw-dark-fg, #eceae4);
 }
 .thsw-turn-icon {
   display: block;
@@ -253,13 +279,15 @@ html[data-motion="reduce"] .thsw-turn-icon .thsw-turn-moon {
   --thsw-knob-spring: linear(0, 0.5 10%, 0.95 24%, 1.12 36%, 1.15 44%, 1.06 58%, 0.98 72%, 1);
 }
 .thsw-knob {
-  background-color: #ffffff;
-  color: #1b1d1f;
   transition: background-color 200ms var(--mk-ease-out), color 200ms var(--mk-ease-out);
 }
-.thsw-knob[data-theme="dark"] {
-  background-color: #212428;
-  color: #eceae4;
+.thsw-knob:not(html) {
+  background-color: var(--thsw-bg, #ffffff);
+  color: var(--thsw-fg, #1b1d1f);
+}
+.thsw-knob:not(html)[data-theme="dark"] {
+  background-color: var(--thsw-dark-bg, #212428);
+  color: var(--thsw-dark-fg, #eceae4);
 }
 .thsw-knob-switch {
   position: relative;

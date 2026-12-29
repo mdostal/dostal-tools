@@ -4,6 +4,9 @@
 // same CSS runs on a page-to-page navigation when the type is added in pageswap and pagereveal (see use.js).
 // Nothing touches the DOM on import.
 
+/** The picture morph names one picture at a time: the shown page's, then the next page's (data-pgc-picked). */
+const mark = (page, on) => page.querySelector('.pgc-picture-pic')?.toggleAttribute('data-pgc-picked', on);
+
 /** Swap the two [data-pgc-page] children of the demo, in a View Transition typed `type` and `type-forward|back`. */
 function pages(stage, type, kit) {
   const [first, second] = stage.querySelectorAll('[data-pgc-page]');
@@ -11,6 +14,8 @@ function pages(stage, type, kit) {
   const go = ({ focus = false } = {}) => {
     const next = at === first ? second : first;
     const update = () => {
+      mark(at, false);
+      mark(next, true);
       at.hidden = true;
       next.hidden = false;
       at = next;
@@ -18,9 +23,11 @@ function pages(stage, type, kit) {
     };
     if (kit.reducedMotion() || typeof document.startViewTransition !== 'function') {
       update();
+      mark(at, false);
       return Promise.resolve();
     }
     const types = [type, `${type}-${next === second ? 'forward' : 'back'}`];
+    mark(at, true);
     let t;
     try {
       t = document.startViewTransition({ update, types });
@@ -29,7 +36,7 @@ function pages(stage, type, kit) {
     }
     t.ready.catch(() => {});
     t.updateCallbackDone.catch(() => {});
-    return t.finished.catch(() => {});
+    return t.finished.catch(() => {}).finally(() => mark(at, false));
   };
   for (const link of stage.querySelectorAll('[data-pgc-go]')) {
     link.addEventListener('click', (e) => {
