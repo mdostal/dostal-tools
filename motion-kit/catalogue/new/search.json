@@ -165,10 +165,11 @@
           "input.addEventListener('input', () => {",
           "  const q = input.value.trim().toLowerCase();",
           "  let n = 0;",
+          "  let fresh = 0;",
           "  for (const li of rows) {",
           "    const hit = q !== '' && li.textContent.toLowerCase().includes(q);",
           "    if (hit && li.hidden) {",
-          "      li.style.transitionDelay = `${Math.min(n, 3) * 40}ms`; // a short stagger, capped",
+          "      li.style.transitionDelay = `${Math.min(fresh++, 3) * 40}ms`; // only new matches, a short stagger, capped",
           "      li.classList.add('is-entering');",
           "    }",
           "    li.hidden = !hit;",
@@ -308,7 +309,7 @@
         "travelPx": 8,
         "scale": [
           0.6,
-          1.06
+          1.04
         ],
         "properties": [
           "transform",
@@ -325,7 +326,7 @@
         ]
       },
       "reducedMotion": "Matches and the clear button appear at once.",
-      "touch": "Nothing to hover; the clear button is a finger-sized target and puts the cursor back in the field.",
+      "touch": "Nothing to hover; the clear button is a 32 px target and puts the cursor back in the field.",
       "layout": "changes",
       "use": {
         "js": [
@@ -339,10 +340,11 @@
           "input.addEventListener('input', () => {",
           "  const q = input.value.trim().toLowerCase();",
           "  let n = 0;",
+          "  let fresh = 0;",
           "  for (const li of rows) {",
           "    const hit = q !== '' && li.textContent.toLowerCase().includes(q);",
           "    if (hit && li.hidden) {",
-          "      li.style.transitionDelay = `${Math.min(n, 3) * 40}ms`; // a short stagger, capped",
+          "      li.style.transitionDelay = `${Math.min(fresh++, 3) * 40}ms`; // only new matches, a short stagger, capped",
           "      li.classList.add('is-entering');",
           "    }",
           "    li.hidden = !hit;",

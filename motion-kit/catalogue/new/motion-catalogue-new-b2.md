@@ -25,7 +25,7 @@ still a choice, labelled.
 | `new-toasts-edge-slide`: Slide from the edge | lively | outside (travel) | Enters from its edge and can be swiped out the same way. |
 | `new-toasts-error-nudge`: Error nudge | lively | outside (keyframes) | A repeat failure shakes the one error instead of stacking copies. |
 | `new-toasts-spring-pop`: Spring pop | playful | outside (spring, 80 %) | Tossed onto the pile. |
-| `new-toasts-bell-ring`: Bell that rings | playful | outside (rotate, keyframes) | The bell swings and the count pops; the list stays quiet. |
+| `new-toasts-bell-ring`: Bell that rings | playful | outside (rotate, keyframes) | The bell swings and its count pops; the list stays quiet. |
 
 ### Toggles and switches (5: 3 calm, 1 lively, 1 playful)
 
@@ -53,8 +53,10 @@ Each is a real `<button role="switch" aria-checked>` with its label inside it. T
 ## How they keep the floor
 
 - **Announced and dismissable.** Every notice list is an `aria-live="polite"` region. The error is `role="alert"`;
-  the status line and the save state use `role="status"`. Every notice has a real dismiss button. Dismissing moves focus
-  to the next notice, or back to the control that sent it. Search announces the number of matches.
+  the status line and the save state use `role="status"`. Every notice has a real dismiss button (32 px, over the
+  24 px minimum). Dismissing a focused notice moves focus to the next notice's dismiss button, or back to the control
+  that sent it: in the demos and in each option's `use.js`, the code a person copies. Search announces the number of
+  matches.
 - **Two notices at rest** where the stack matters (quiet fade, dot pulse, edge slide, soft focus, spring pop, bell).
 - **Reduced motion.** Each option has its own `prefers-reduced-motion` block and the `html[data-motion="reduce"]` copy
   (the timer bar is replaced by "6 s", the shake by a count of tries in the text).
@@ -81,6 +83,9 @@ Each is a real `<button role="switch" aria-checked>` with its label inside it. T
   regions for notices, Undo instead of a confirmation, visible focus, Escape closes what it opened.
 
 ## Checks
+
+Besides the suite, each toast option's `use.js` was run on its own in Chromium (not the demo): focus after dismiss,
+the undo timer held once by pointer and focus together, and a notice dismissed while saving staying dismissed.
 
 From `motion-kit/`: `node catalogue/validate.mjs --min-per-kind 10 --kinds toasts-notices`, `npm test` (the browser
 floor test covers every option), and `python3 -m pytest tests` from the repo root. The PR lists the results.

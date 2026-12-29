@@ -19,10 +19,11 @@ function filter(stage, { clear = false } = {}) {
   input.addEventListener('input', () => {
     const q = input.value.trim().toLowerCase();
     let n = 0;
+    let fresh = 0;
     for (const li of rows) {
       const hit = q !== '' && li.textContent.toLowerCase().includes(q);
       if (hit && li.hidden) {
-        li.style.transitionDelay = `${Math.min(n, 3) * 40}ms`;
+        li.style.transitionDelay = `${Math.min(fresh++, 3) * 40}ms`;
         li.classList.add('is-entering');
       }
       li.hidden = !hit;

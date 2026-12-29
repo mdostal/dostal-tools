@@ -29,7 +29,7 @@ function notices(list, { max = 3, leaveMs = 200, home, build = notice, onEnter, 
     const hadFocus = li.contains(document.activeElement);
     li.classList.add('is-leaving');
     li.inert = true;
-    if (hadFocus) (shown().at(-1)?.querySelector('button') ?? home)?.focus();
+    if (hadFocus) (shown().at(-1)?.querySelector('button[aria-label^="Dismiss"]') ?? home)?.focus();
     if (still()) li.remove();
     else setTimeout(() => li.remove(), leaveMs);
     onChange?.(shown().length);
@@ -138,7 +138,7 @@ export default {
         note.dataset.state = 'saving';
         live.textContent = 'Saving changes…';
         await wait(700); // the save itself, which takes as long with reduced motion
-        note.dataset.state = 'saved';
+        if (note.dataset.state !== 'idle') note.dataset.state = 'saved'; // dismissed while saving: only announce it
         live.textContent = 'Changes saved';
         busy = null;
       })());
@@ -184,7 +184,7 @@ export default {
       const build = (text) => {
         const undo = make('button', 'Undo', { type: 'button' });
         const li = notice(text, [undo]);
-        li.append(make('span', '6 s', { 'data-still': '' }), make('span', '', { 'data-bar': '', 'aria-hidden': 'true' }));
+        li.append(make('span', '6 s to undo', { 'data-still': '' }), make('span', '', { 'data-bar': '', 'aria-hidden': 'true' }));
         return li;
       };
       const n = notices(stage.querySelector('ul'), { home, max: 2, leaveMs: 160, build });
@@ -325,7 +325,6 @@ export default {
       const count = bell.querySelector('[data-count]');
       const { play } = stackDemo(stage, {
         leaveMs: 160,
-        max: 2,
         onEnter: () => {
           replay(bell, 'is-ringing');
           replay(count, 'is-popping');

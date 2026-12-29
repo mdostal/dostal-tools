@@ -28,7 +28,7 @@
   block-size: 26px;
   border-radius: 999px;
   background-color: color-mix(in srgb, currentColor 22%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 62%, transparent);
   transition: background-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ntg-fade[aria-checked='true'] > [data-track] {
@@ -42,7 +42,7 @@
   block-size: 20px;
   border-radius: 50%;
   background-color: var(--mk-toast-bg, Canvas);
-  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent), 0 1px 3px rgb(0 0 0 / 0.3);
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 62%, transparent), 0 1px 3px rgb(0 0 0 / 0.3);
   transition: opacity 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ntg-fade > [data-track] > [data-on] {
@@ -94,7 +94,7 @@ html[data-motion="reduce"] .ntg-fade > [data-track] > span {
   block-size: 26px;
   border-radius: 999px;
   background-color: color-mix(in srgb, currentColor 22%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 62%, transparent);
   transition: background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ntg-glide[aria-checked='true'] > [data-track] {
@@ -108,7 +108,7 @@ html[data-motion="reduce"] .ntg-fade > [data-track] > span {
   block-size: 20px;
   border-radius: 50%;
   background-color: var(--mk-toast-bg, Canvas);
-  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent), 0 1px 3px rgb(0 0 0 / 0.3);
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 62%, transparent), 0 1px 3px rgb(0 0 0 / 0.3);
   transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ntg-glide[aria-checked='true'] [data-thumb] {
@@ -153,7 +153,7 @@ html[data-motion="reduce"] .ntg-glide [data-thumb] {
   block-size: 26px;
   border-radius: 999px;
   background-color: color-mix(in srgb, currentColor 22%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 62%, transparent);
   transition: background-color 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ntg-squish[aria-checked='true'] > [data-track] {
@@ -167,7 +167,7 @@ html[data-motion="reduce"] .ntg-glide [data-thumb] {
   block-size: 20px;
   border-radius: 50%;
   background-color: var(--mk-toast-bg, Canvas);
-  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent), 0 1px 3px rgb(0 0 0 / 0.3);
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 62%, transparent), 0 1px 3px rgb(0 0 0 / 0.3);
   transform-origin: left center;
   transition: transform 260ms linear(0, 0.3 10%, 0.8 25%, 1.05 40%, 1.02 55%, 1);
 }
@@ -190,6 +190,20 @@ html[data-motion="reduce"] .ntg-glide [data-thumb] {
 html[data-motion="reduce"] .ntg-squish > [data-track],
 html[data-motion="reduce"] .ntg-squish [data-thumb] {
   transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntg-squish:active [data-thumb] {
+    transform: none;
+  }
+  .ntg-squish[aria-checked='true']:active [data-thumb] {
+    transform: translateX(18px);
+  }
+}
+html[data-motion="reduce"] .ntg-squish:active [data-thumb] {
+  transform: none;
+}
+html[data-motion="reduce"] .ntg-squish[aria-checked='true']:active [data-thumb] {
+  transform: translateX(18px);
 }
 
 /* @option new-toggles-fill */
@@ -284,7 +298,7 @@ html[data-motion="reduce"] .ntg-fill > [data-pill] > span {
   block-size: 26px;
   border-radius: 999px;
   background-color: color-mix(in srgb, currentColor 22%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 62%, transparent);
   transition: background-color 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ntg-hop[aria-checked='true'] > [data-track] {
@@ -298,7 +312,7 @@ html[data-motion="reduce"] .ntg-fill > [data-pill] > span {
   block-size: 20px;
   border-radius: 50%;
   background-color: var(--mk-toast-bg, Canvas);
-  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent), 0 1px 3px rgb(0 0 0 / 0.3);
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 62%, transparent), 0 1px 3px rgb(0 0 0 / 0.3);
   display: grid;
   place-items: center;
   transition: transform 380ms linear(0, 0.3 9%, 0.85 22%, 1.12 36%, 1.08 48%, 0.98 66%, 1);

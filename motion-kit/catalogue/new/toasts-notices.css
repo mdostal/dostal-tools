@@ -771,7 +771,7 @@ html[data-motion="reduce"] .nt-pop > li.is-leaving {
 html[data-motion="reduce"] .nt-nudge > div,
 html[data-motion="reduce"] .nt-nudge > div.is-nudging {
   transition: none;
-    animation: none;
+  animation: none;
 }
 
 /* @option new-toasts-bell-ring */
@@ -805,7 +805,11 @@ html[data-motion="reduce"] .nt-nudge > div.is-nudging {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  inline-size: min(100%, 20rem);
   font-weight: 600;
+}
+.nt-bell > span:not([data-count]) {
+  flex: 1;
 }
 .nt-bell > svg {
   transform-origin: 50% 12%;
@@ -896,5 +900,5 @@ html[data-motion="reduce"] .nt-bell.is-ringing > svg,
 html[data-motion="reduce"] .nt-bell > [data-count].is-popping,
 html[data-motion="reduce"] .nt-bell-list > li {
   transition: none;
-    animation: none;
+  animation: none;
 }
