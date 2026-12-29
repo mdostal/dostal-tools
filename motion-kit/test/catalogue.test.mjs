@@ -49,9 +49,21 @@ function source(root, tier, kind, options, css = options.map((o) => fitCss(o.id)
   if (css) writeFileSync(join(root, tier, `${kind}.css`), css);
 }
 
-/** Distinctive colours of Ariadne's brand system (.pHive/brand/brand-system.yaml: primary, primary_soft,
- * secondary, brass, brass_text; light and dark). None may appear in a built file. */
-const SITE_COLOURS = ['#932c66', '#e48dbf', '#f5e2ec', '#2d1c27', '#3c665f', '#6fa89d', '#a8783a', '#c99a5c', '#7d5622'];
+/** Distinctive colours of the sites whose options pages fed the catalogue. None may appear in a built file;
+ * plain greys stay allowed. */
+const SITE_COLOURS = [
+  // Ariadne's brand system (.pHive/brand/brand-system.yaml: primary, primary_soft, secondary, brass, brass_text; light and dark).
+  '#932c66', '#e48dbf', '#f5e2ec', '#2d1c27', '#3c665f', '#6fa89d', '#a8783a', '#c99a5c', '#7d5622',
+  // tools.mdostal.com (mdostal/mdostal-tools-hub src/app/globals.css at 1c97d4d): --accent and --accent-text,
+  // dark (#ff6b00, #ff8a3d) and light (#b34a00).
+  '#ff6b00', '#ff8a3d', '#b34a00',
+  // audit.mdostal.com (the site's app/globals.css at b90e3fb5): --primary #ff6b00 (both themes, above), --brand and --ring
+  // #c25100 light (#ff6b00 dark).
+  '#c25100',
+  // mdostal.com (the site's app/globals.css at 40ea196): --primary and --ring are HSL channels, light 25 100% 38% (#c25100,
+  // above) and dark 24 100% 50% (#ff6600); listed as hex and as written.
+  '#ff6600', '25 100% 38%', '24 100% 50%',
+];
 
 /**
  * The seed's coverage of the kit: each function motion-kit.js exports for a piece is in exactly one seed
