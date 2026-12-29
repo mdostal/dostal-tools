@@ -10,7 +10,7 @@
     "./motion-kit.css": "./motion-kit.css"
   },
   "scripts": {
-    "test": "node --test test/motion-kit.test.mjs test/catalogue.test.mjs test/catalogue-browser.test.mjs",
+    "test": "node --test test/motion-kit.test.mjs test/catalogue.test.mjs test/catalogue-browser.test.mjs test/catalogue-new-a2.test.mjs",
     "demo": "node test/serve.mjs",
     "catalogue:validate": "node catalogue/validate.mjs",
     "catalogue:build": "node catalogue/build.mjs"
