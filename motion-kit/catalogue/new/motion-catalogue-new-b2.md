@@ -84,8 +84,10 @@ Each is a real `<button role="switch" aria-checked>` with its label inside it. T
 
 ## Checks
 
-Besides the suite, each toast option's `use.js` was run on its own in Chromium (not the demo): focus after dismiss,
-the undo timer held once by pointer and focus together, and a notice dismissed while saving staying dismissed.
+The suite runs the demos, not the `use.js` a person copies. The author also ran each toast option's `use.js` by hand,
+once, in Chromium: focus after dismiss (including a notice sent while focus was in another), the undo timer held once
+by pointer and focus together, and a notice dismissed while saving staying dismissed. That check is not in the suite;
+a test of `use.js` for every option belongs in `test/` in a later change.
 
 From `motion-kit/`: `node catalogue/validate.mjs --min-per-kind 10 --kinds toasts-notices`, `npm test` (the browser
 floor test covers every option), and `python3 -m pytest tests` from the repo root. The PR lists the results.
