@@ -315,12 +315,12 @@ html[data-motion="reduce"] .ff-sum-row input {
   font: inherit;
   letter-spacing: 0.08em;
   box-shadow: 0 0 0 0 transparent;
-  transition: box-shadow 220ms var(--mk-ease-out), border-color 160ms var(--mk-ease-out);
+  transition: box-shadow 180ms var(--mk-ease-out), border-color 120ms var(--mk-ease-out);
 }
 .ff-glow input[aria-invalid="true"] { border-color: var(--ff-bad); box-shadow: 0 0 0 1px var(--ff-bad); }
 .ff-glow input[aria-invalid="true"][data-flare] {
   box-shadow: 0 0 0 7px color-mix(in srgb, var(--ff-bad) 30%, transparent);
-  transition-duration: 160ms;
+  transition-duration: 120ms;
 }
 .ff-glow-msg {
   min-block-size: 2.6em;
@@ -329,7 +329,7 @@ html[data-motion="reduce"] .ff-sum-row input {
   font-size: 0.9rem;
   visibility: hidden;
   opacity: 0;
-  transition: opacity 200ms var(--mk-ease-out);
+  transition: opacity 180ms var(--mk-ease-out);
 }
 .ff-glow input[aria-invalid="true"] ~ .ff-glow-msg { visibility: visible; opacity: 1; }
 @media (prefers-reduced-motion: reduce) {

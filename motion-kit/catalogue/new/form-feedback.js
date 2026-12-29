@@ -190,7 +190,7 @@ export default {
           if (kit.reducedMotion()) return;
           // Flare wide, then settle to a firm outline.
           input.toggleAttribute('data-flare', true);
-          settle = setTimeout(() => input.removeAttribute('data-flare'), 170);
+          settle = setTimeout(() => input.removeAttribute('data-flare'), 120);
         },
       });
       return {
@@ -200,7 +200,7 @@ export default {
           input.removeAttribute('data-flare');
           if (!kit.reducedMotion()) input.getBoundingClientRect();
           form.requestSubmit();
-          return kit.reducedMotion() ? Promise.resolve() : wait(420);
+          return kit.reducedMotion() ? Promise.resolve() : wait(340);
         },
       };
     },

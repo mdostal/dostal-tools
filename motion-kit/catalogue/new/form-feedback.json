@@ -467,12 +467,12 @@
       "id": "new-ff-error-glow",
       "kind": "form-feedback",
       "name": "Error glow",
-      "sees": "On a failed submit the field's ring flares out wide in red for a moment, then settles to a firm red outline, and the message fades in under it.",
+      "sees": "On a failed submit the field's ring flares out wide in red for 120 ms, then settles to a firm red outline over 180 ms, and the message fades in under it.",
       "trigger": [
         "press"
       ],
       "spec": {
-        "durationMs": 220,
+        "durationMs": 300,
         "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
         "travelPx": 0,
         "scale": null,
@@ -496,7 +496,7 @@
           "input.setAttribute('aria-invalid', 'true');",
           "if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {",
           "  input.toggleAttribute('data-flare', true);                      // flare wide",
-          "  setTimeout(() => input.removeAttribute('data-flare'), 170);     // then settle",
+          "  setTimeout(() => input.removeAttribute('data-flare'), 120);     // then settle",
           "}",
           "input.focus();"
         ]
