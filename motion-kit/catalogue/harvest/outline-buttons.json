@@ -1,0 +1,513 @@
+{
+  "options": [
+    {
+      "id": "h-outline-tint",
+      "kind": "outline-buttons",
+      "name": "Tint",
+      "sees": "Pointing at the button fills it with a faint tint of its own colour; nothing moves.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 180,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "background-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The tint shows at once.",
+      "hoverTwin": "Keyboard focus tints the button the same way.",
+      "touch": "No hover on touch, so a tap never leaves the button tinted.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to an outline button; the tint is 12 % of its text colour.",
+          "// <button class=\"ho-tint\">See how we work</button>"
+        ]
+      },
+      "demo": "demo-h-outline-tint",
+      "demoHtml": [
+        "<button class=\"cat-btn-line ho-tint\" type=\"button\" data-cat-target>See how we work</button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "rule: gate hover motion behind (hover: hover) and (pointer: fine), and keep press feedback short and ease-out"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "h-outline-border-thicken",
+      "kind": "outline-buttons",
+      "name": "Thicker border",
+      "sees": "The 1 px outline doubles to 2 px (an inset ring, so nothing shifts); nothing moves.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 140,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "box-shadow"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The thicker border shows at once.",
+      "hoverTwin": "Keyboard focus thickens the border the same way.",
+      "touch": "No hover on touch, so a tap never leaves the border thick.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to an outline button. An inset shadow doubles the border without changing its size.",
+          "// <button class=\"ho-border\">Decline</button>"
+        ]
+      },
+      "demo": "demo-h-outline-border-thicken",
+      "demoHtml": [
+        "<button class=\"cat-btn-line ho-border\" type=\"button\" data-cat-target>Decline</button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "h-outline-ring",
+      "kind": "outline-buttons",
+      "name": "Outer ring",
+      "sees": "A soft 3 px ring in the button's colour appears outside its border; nothing moves.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "box-shadow"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The ring shows at once.",
+      "hoverTwin": "Keyboard focus shows the ring the same way (the focus outline stays on top).",
+      "touch": "No hover on touch, so a tap never leaves the ring.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to an outline button; the ring is 28 % of its text colour.",
+          "// <button class=\"ho-ring\">Read the case</button>"
+        ]
+      },
+      "demo": "demo-h-outline-ring",
+      "demoHtml": [
+        "<button class=\"cat-btn-line ho-ring\" type=\"button\" data-cat-target>Read the case</button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "h-outline-lift",
+      "kind": "outline-buttons",
+      "name": "Lift",
+      "sees": "Pointing at the button lifts it 2 px with a light shadow.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 180,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 2,
+        "scale": null,
+        "properties": [
+          "transform",
+          "box-shadow"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The shadow shows at once and the button does not rise.",
+      "hoverTwin": "Keyboard focus lifts the button the same way.",
+      "touch": "No hover on touch, so a tap never leaves the button raised.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to an outline button.",
+          "// <button class=\"ho-lift\">View plans</button>"
+        ]
+      },
+      "demo": "demo-h-outline-lift",
+      "demoHtml": [
+        "<button class=\"cat-btn-line ho-lift\" type=\"button\" data-cat-target>View plans</button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "rule: gate hover motion behind (hover: hover) and (pointer: fine), and keep press feedback short and ease-out"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "h-outline-fade-fill",
+      "kind": "outline-buttons",
+      "name": "Fade to solid",
+      "sees": "A solid fill fades in behind the label and the label turns to the fill's ink; nothing moves.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The fill and the ink change at once.",
+      "hoverTwin": "Keyboard focus fills the button the same way.",
+      "touch": "No hover on touch, so a tap never leaves the button filled.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to an outline button; --ho-fill and --ho-ink set the fill and the label on it (a neutral dark grey and white by default).",
+          "// <button class=\"ho-fade\">See pricing</button>"
+        ]
+      },
+      "demo": "demo-h-outline-fade-fill",
+      "demoHtml": [
+        "<button class=\"cat-btn-line ho-fade\" type=\"button\" data-cat-target>See pricing</button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "h-outline-fill-up",
+      "kind": "outline-buttons",
+      "name": "Fill from below",
+      "sees": "Colour rises through the button from its bottom edge and the label turns to the fill's ink.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "transform",
+          "color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The fill and the ink change at once, with no rise.",
+      "hoverTwin": "Keyboard focus fills the button the same way.",
+      "touch": "No hover on touch, so a tap never leaves the button filled.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to an outline button (it clips its own fill); --ho-fill and --ho-ink set the fill and the label on it (a neutral dark grey and white by default).",
+          "// <button class=\"ho-fill-up\">Get in touch</button>"
+        ]
+      },
+      "demo": "demo-h-outline-fill-up",
+      "demoHtml": [
+        "<button class=\"cat-btn-line ho-fill-up\" type=\"button\" data-cat-target>Get in touch</button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: set transform-origin where the motion starts"
+        }
+      ]
+    },
+    {
+      "id": "h-outline-fill-center",
+      "kind": "outline-buttons",
+      "name": "Fill from centre",
+      "sees": "Colour opens from the middle of the button outward to both edges and the label turns to the fill's ink.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "transform",
+          "color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The fill and the ink change at once, with no opening.",
+      "hoverTwin": "Keyboard focus fills the button the same way.",
+      "touch": "No hover on touch, so a tap never leaves the button filled.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to an outline button (it clips its own fill); --ho-fill and --ho-ink set the fill and the label on it (a neutral dark grey and white by default).",
+          "// <button class=\"ho-fill-center\">Compare</button>"
+        ]
+      },
+      "demo": "demo-h-outline-fill-center",
+      "demoHtml": [
+        "<button class=\"cat-btn-line ho-fill-center\" type=\"button\" data-cat-target>Compare</button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: set transform-origin where the motion starts"
+        }
+      ]
+    },
+    {
+      "id": "h-outline-tint-arrow",
+      "kind": "outline-buttons",
+      "name": "Tint and arrow",
+      "sees": "The button takes a faint tint and its arrow moves 3 px toward where the click goes.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 3,
+        "scale": null,
+        "properties": [
+          "background-color",
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The tint shows at once and the arrow does not move.",
+      "hoverTwin": "Keyboard focus tints the button and nudges the arrow the same way.",
+      "touch": "No hover on touch, so a tap never leaves the tint or the nudge.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to an outline button and wrap its arrow in .ho-tint-arrow-icon (aria-hidden).",
+          "// <button class=\"ho-tint-arrow\">See how we can help <span class=\"ho-tint-arrow-icon\" aria-hidden=\"true\">→</span></button>",
+          "// In right-to-left text, use a left arrow and translateX(-3px)."
+        ]
+      },
+      "demo": "demo-h-outline-tint-arrow",
+      "demoHtml": [
+        "<button class=\"cat-btn-line ho-tint-arrow\" type=\"button\" data-cat-target>See how we can help <span class=\"ho-tint-arrow-icon\" aria-hidden=\"true\">→</span></button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "rule: gate hover motion behind (hover: hover) and (pointer: fine), and keep press feedback short and ease-out"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "ha-new-outline-squish",
+      "kind": "outline-buttons",
+      "name": "Squish and spring",
+      "sees": "Pressing squashes the button wide and flat like soft rubber; letting go springs it back with a small wobble. It is over the budget on purpose.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 420,
+        "easing": "linear(0, 0.111 4%, 0.339 8%, 0.577 12%, 0.772 17%, 0.91 21%, 0.993 25%, 1.033 29%, 1.046 33%, 1.043 38%, 1.033 42%, 1.022 46%, 1.012 50%, 1.005 54%, 1.001 58%, 1)",
+        "travelPx": 0,
+        "scale": [
+          0.92,
+          1.04
+        ],
+        "properties": [
+          "transform",
+          "box-shadow"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "The button does not squash; the press shows as a faint tint instead, so the click still lands.",
+      "touch": "Works the same with a finger: :active holds the squash while the finger is down.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to an outline button. --mk-spring-soft is the kit's soft spring.",
+          "// <button class=\"ho-squish\">Shuffle</button>"
+        ]
+      },
+      "demo": "demo-ha-new-outline-squish",
+      "demoHtml": [
+        "<button class=\"cat-btn-line ho-squish\" type=\"button\" data-cat-target>Shuffle</button>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-kit",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit",
+          "licence": "MIT",
+          "took": "the soft spring curve (--mk-spring-soft) and the kit bounce's squash idea"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea: a press should answer at once (90 ms down), the release may carry a spring"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the label: a playful option outside the house budget is still a choice"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    }
+  ]
+}
