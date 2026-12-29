@@ -37,7 +37,7 @@
       },
       "demo": "demo-new-rows-insert-tint",
       "demoHtml": [
-        "<div class=\"nrl-tint\">",
+        "<div class=\"nrl-tint\" style=\"--nrl-row-bg: var(--cat-panel)\">",
         "  <button class=\"cat-btn\" type=\"button\" data-cat-target>Add a row</button>",
         "  <ul class=\"nrl-tint-list\" aria-label=\"Invoices\" aria-live=\"polite\">",
         "    <li class=\"nrl-tint-row\">Invoice 1041 sent</li>",
@@ -115,7 +115,7 @@
       },
       "demo": "demo-new-rows-insert-glide",
       "demoHtml": [
-        "<div class=\"nrl-glide\">",
+        "<div class=\"nrl-glide\" style=\"--nrl-row-bg: var(--cat-panel)\">",
         "  <button class=\"cat-btn\" type=\"button\" data-cat-target>Add a task</button>",
         "  <ul class=\"nrl-glide-list\" aria-label=\"Tasks\" aria-live=\"polite\">",
         "    <li class=\"nrl-glide-row\">Book the venue</li>",
@@ -185,7 +185,7 @@
       },
       "demo": "demo-new-rows-undo-strip",
       "demoHtml": [
-        "<ul class=\"nrl-undo\" aria-label=\"Files\">",
+        "<ul class=\"nrl-undo\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Files\">",
         "  <li class=\"nrl-undo-row\"><div class=\"nrl-undo-face nrl-undo-item\"><span>draft-01.png</span><button class=\"nrl-undo-btn\" type=\"button\" aria-label=\"Delete draft-01.png\" data-cat-target>Delete</button></div><div class=\"nrl-undo-face nrl-undo-gone\" inert><span>Deleted draft-01.png</span><button class=\"nrl-undo-btn\" type=\"button\" aria-label=\"Undo deleting draft-01.png\">Undo</button></div></li>",
         "  <li class=\"nrl-undo-row\"><div class=\"nrl-undo-face nrl-undo-item\"><span>draft-02.png</span><button class=\"nrl-undo-btn\" type=\"button\" aria-label=\"Delete draft-02.png\">Delete</button></div><div class=\"nrl-undo-face nrl-undo-gone\" inert><span>Deleted draft-02.png</span><button class=\"nrl-undo-btn\" type=\"button\" aria-label=\"Undo deleting draft-02.png\">Undo</button></div></li>",
         "  <li class=\"nrl-undo-row\"><div class=\"nrl-undo-face nrl-undo-item\"><span>draft-03.png</span><button class=\"nrl-undo-btn\" type=\"button\" aria-label=\"Delete draft-03.png\">Delete</button></div><div class=\"nrl-undo-face nrl-undo-gone\" inert><span>Deleted draft-03.png</span><button class=\"nrl-undo-btn\" type=\"button\" aria-label=\"Undo deleting draft-03.png\">Undo</button></div></li>",
@@ -263,7 +263,7 @@
       },
       "demo": "demo-new-rows-swipe-off",
       "demoHtml": [
-        "<ul class=\"nrl-off\" aria-label=\"Inbox\">",
+        "<ul class=\"nrl-off\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Inbox\">",
         "  <li class=\"nrl-off-row\"><span>Reply to Sam</span><button class=\"nrl-off-btn\" type=\"button\" aria-label=\"Done: Reply to Sam\" data-cat-target>Done</button></li>",
         "  <li class=\"nrl-off-row\"><span>Review the invoice</span><button class=\"nrl-off-btn\" type=\"button\" aria-label=\"Done: Review the invoice\">Done</button></li>",
         "  <li class=\"nrl-off-row\"><span>Book a room</span><button class=\"nrl-off-btn\" type=\"button\" aria-label=\"Done: Book a room\">Done</button></li>",
@@ -341,7 +341,7 @@
       },
       "demo": "demo-new-rows-move-buttons",
       "demoHtml": [
-        "<ol class=\"nrl-move\" aria-label=\"Running order\">",
+        "<ol class=\"nrl-move\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Running order\">",
         "  <li class=\"nrl-move-row\"><span class=\"nrl-move-name\">Welcome</span><span class=\"nrl-move-btns\"><button class=\"nrl-move-btn\" type=\"button\" data-up aria-label=\"Move Welcome up\" data-cat-target>&#8593;</button><button class=\"nrl-move-btn\" type=\"button\" data-down aria-label=\"Move Welcome down\">&#8595;</button></span></li>",
         "  <li class=\"nrl-move-row\"><span class=\"nrl-move-name\">Keynote</span><span class=\"nrl-move-btns\"><button class=\"nrl-move-btn\" type=\"button\" data-up aria-label=\"Move Keynote up\">&#8593;</button><button class=\"nrl-move-btn\" type=\"button\" data-down aria-label=\"Move Keynote down\">&#8595;</button></span></li>",
         "  <li class=\"nrl-move-row\"><span class=\"nrl-move-name\">Panel</span><span class=\"nrl-move-btns\"><button class=\"nrl-move-btn\" type=\"button\" data-up aria-label=\"Move Panel up\">&#8593;</button><button class=\"nrl-move-btn\" type=\"button\" data-down aria-label=\"Move Panel down\">&#8595;</button></span></li>",
@@ -398,7 +398,7 @@
       "layout": "stable",
       "demo": "demo-new-rows-first-stagger",
       "demoHtml": [
-        "<div class=\"nrl-first\">",
+        "<div class=\"nrl-first\" style=\"--nrl-row-bg: var(--cat-panel)\">",
         "  <ul class=\"nrl-first-list\" aria-label=\"Recent files\">",
         "    <li class=\"nrl-first-row\"><span>brief.md</span><small>2 min</small></li>",
         "    <li class=\"nrl-first-row\"><span>budget.xlsx</span><small>1 h</small></li>",
@@ -459,7 +459,7 @@
       "layout": "stable",
       "demo": "demo-new-rows-hover-edge",
       "demoHtml": [
-        "<ul class=\"nrl-edge\" aria-label=\"Reports\">",
+        "<ul class=\"nrl-edge\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Reports\">",
         "  <li><a class=\"nrl-edge-row\" href=\"#demo-new-rows-hover-edge\" data-cat-target><span>March report</span><small>12 pages</small></a></li>",
         "  <li><a class=\"nrl-edge-row\" href=\"#demo-new-rows-hover-edge\"><span>April report</span><small>9 pages</small></a></li>",
         "  <li><a class=\"nrl-edge-row\" href=\"#demo-new-rows-hover-edge\"><span>May report</span><small>15 pages</small></a></li>",
@@ -517,7 +517,7 @@
       "layout": "stable",
       "demo": "demo-new-rows-hover-actions",
       "demoHtml": [
-        "<ul class=\"nrl-acts\" aria-label=\"Documents\">",
+        "<ul class=\"nrl-acts\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Documents\">",
         "  <li class=\"nrl-acts-row\"><a class=\"nrl-acts-name\" href=\"#demo-new-rows-hover-actions\" data-cat-target>Q3 plan</a><span class=\"nrl-acts-tools\"><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Rename Q3 plan\">Rename</button><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Share Q3 plan\">Share</button></span></li>",
         "  <li class=\"nrl-acts-row\"><a class=\"nrl-acts-name\" href=\"#demo-new-rows-hover-actions\">Hiring notes</a><span class=\"nrl-acts-tools\"><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Rename Hiring notes\">Rename</button><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Share Hiring notes\">Share</button></span></li>",
         "  <li class=\"nrl-acts-row\"><a class=\"nrl-acts-name\" href=\"#demo-new-rows-hover-actions\">Style guide</a><span class=\"nrl-acts-tools\"><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Rename Style guide\">Rename</button><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Share Style guide\">Share</button></span></li>",
@@ -679,7 +679,7 @@
       },
       "demo": "demo-new-rows-done-drop",
       "demoHtml": [
-        "<ul class=\"nrl-done\" aria-label=\"Today\">",
+        "<ul class=\"nrl-done\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Today\">",
         "  <li class=\"nrl-done-row\"><label class=\"nrl-done-label\"><input class=\"nrl-done-box\" type=\"checkbox\" data-cat-target><span class=\"nrl-done-text\">Water the plants</span></label></li>",
         "  <li class=\"nrl-done-row\"><label class=\"nrl-done-label\"><input class=\"nrl-done-box\" type=\"checkbox\"><span class=\"nrl-done-text\">Call the bank</span></label></li>",
         "  <li class=\"nrl-done-row\"><label class=\"nrl-done-label\"><input class=\"nrl-done-box\" type=\"checkbox\"><span class=\"nrl-done-text\">Post the parcel</span></label></li>",

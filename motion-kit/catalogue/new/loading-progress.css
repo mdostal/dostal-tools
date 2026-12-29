@@ -662,7 +662,7 @@ html[data-motion="reduce"] .nlp-step-line::after {
 /* The ink: the word's own colour, clipped to its letters, filled from the left. */
 .nlp-ink-fill {
   -webkit-text-fill-color: transparent;
-  background-image: linear-gradient(90deg, currentColor 94%, transparent);
+  background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
   background-size: 0% 100%;
   -webkit-background-clip: text;

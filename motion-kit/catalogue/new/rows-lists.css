@@ -1,6 +1,7 @@
 /* Row and list options made for the catalogue (story motion-catalogue-new-b1). MIT.
    Rows sit on var(--nrl-row-bg, Canvas) so a row passing over another while the list moves stays readable;
-   set --nrl-row-bg to your surface colour. Rows that insert, delete or reorder change only their own list. */
+   set --nrl-row-bg to your surface colour
+   (Canvas follows color-scheme; the catalogue's demos set it to the page's panel colour). Rows that insert, delete or reorder change only their own list. */
 
 /* @option new-rows-insert-tint */
 .nrl-tint {
