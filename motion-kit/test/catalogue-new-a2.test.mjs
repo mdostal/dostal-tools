@@ -53,12 +53,36 @@ describe('the new options of story motion-catalogue-new-a2', () => {
     });
 
     test(`${kind}: each option says where it came from, MIT only, citing the story's sources`, () => {
-      const allowed = /github\.com\/mdostal\/dostal-tools\/|aiforui\.dev\/skills\/emil-design-eng|github\.com\/vercel-labs\/web-interface-guidelines/;
+      const allowed = /github\.com\/mdostal\/dostal-tools\/tree\/main\/skills\/motion-vocabulary$|aiforui\.dev\/skills\/emil-design-eng|github\.com\/vercel-labs\/web-interface-guidelines/;
       for (const o of mine.filter((x) => x.kind === kind)) {
         assert.ok(o.sources.length >= 1, o.id);
         for (const s of o.sources) {
           assert.equal(s.licence, 'MIT', `${o.id}: ${s.title}`);
           assert.match(s.url, allowed, `${o.id}: ${s.url}`);
+        }
+      }
+    });
+
+    test(`${kind}: "sees" is one plain sentence`, () => {
+      for (const o of mine.filter((x) => x.kind === kind)) {
+        const s = o.sees.trim();
+        assert.match(s, /[.!?]$/, `${o.id}: "${s}"`);
+        assert.equal((s.match(/[.!?](?=\s+[A-Z])/g) ?? []).length, 0, `${o.id} is one sentence: "${s}"`);
+        assert.doesNotMatch(s, /<[a-z]/i, `${o.id}: no markup`);
+      }
+    });
+
+    test(`${kind}: every :hover sits in @media (hover: hover) and has a focus twin outside it with the same declarations`, () => {
+      const inHover = (ctx) => ctx.some((c) => /\(\s*hover\s*:\s*hover\s*\)/.test(c));
+      const body = (b) => decls(b).map(({ prop, value }) => `${prop}:${value.replace(/\s+/g, ' ')}`).sort().join(';');
+      for (const o of mine.filter((x) => x.kind === kind)) {
+        const rules = cssRules(o.use.css);
+        for (const h of rules.filter((r) => r.prelude.includes(':hover'))) {
+          assert.ok(inHover(h.context), `${o.id}: "${h.prelude}" is inside @media (hover: hover)`);
+          // A menu item's twin is :focus (focus is moved there by script, so :focus-visible would not always show).
+          const twin = rules.some((r) => !inHover(r.context) && !r.context.length && body(r.body) === body(h.body)
+            && [':focus-visible', ':focus'].some((f) => r.prelude.replace(/\s+/g, ' ') === h.prelude.replace(/\s+/g, ' ').replace(/:hover/g, f)));
+          assert.ok(twin, `${o.id}: "${h.prelude}" has a :focus or :focus-visible twin outside (hover: hover)`);
         }
       }
     });
@@ -193,6 +217,25 @@ for (const o of SURFACES) {
       assert.deepEqual(errs, []);
       await close();
     });
+
+    if (/\[role="menuitem"\]:hover/.test(o.use.css)) {
+      test('on a touch screen a menu item keeps no hover tint (it tints only for keyboard focus)', async () => {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+        const page = await ctx.newPage();
+        await page.goto(`${base}catalogue.html`);
+        await page.waitForFunction(() => window.catalogue?.ready);
+        await inPage(page, (id) => document.getElementById(`opt-${id}`).scrollIntoView({ block: 'start' }), o.id);
+        await page.tap(`#${o.demo} [data-dm-open]`);
+        const s = await until(page, o.demo, (x) => x.open && x.focusInside);
+        assert.ok(s.open, 'a tap opened it');
+        const item = `#${o.demo} [role="menuitem"] >> nth=1`;
+        const bg = () => inPage(page, (demo) => getComputedStyle(document.querySelectorAll(`#${demo} [role="menuitem"]`)[1]).backgroundColor, o.demo);
+        const before = await bg();
+        await page.hover(item); // a phone leaves :hover on what was touched
+        assert.equal(await bg(), before, 'the :hover a touch leaves behind does not tint the item');
+        await ctx.close();
+      });
+    }
 
     if (o.use.js?.includes('showModal')) {
       test('opened by the page\'s Play button, focus goes back to Play', async () => {

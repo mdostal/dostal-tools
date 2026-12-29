@@ -75,7 +75,13 @@ Feature: New dialog, menu and form-feedback options
 
     Scenario: No stuck hover on touch
       Given an option that tints a control on hover
-      Then the hover sits inside @media (hover: hover) and has a :focus-visible twin outside it
+      Then the hover sits inside @media (hover: hover) and has a focus twin outside it with the same look
+      # The twin is :focus-visible, or :focus for a menu item, where script moves focus and the tint must show.
+
+    Scenario: A tap leaves no tint on a menu item
+      Given a menu opened by a tap on a touch screen
+      When the :hover a phone leaves behind sits on an item
+      Then the item looks the same as without it
 
   Rule: Dialogs and menus keep focus right
 
