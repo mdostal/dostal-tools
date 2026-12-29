@@ -1,0 +1,340 @@
+/* Solid button options harvested from the options pages of 2026-12-19 and 2026-12-22 (story
+   motion-catalogue-harvest-a). Re-expressed in kit tokens and neutral colours: an inset shadow tints any
+   fill, so no option needs to know the button's colour. */
+
+/* @option h-solid-tint */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hs-tint {
+  transition: box-shadow 120ms var(--mk-ease-out);
+}
+.hs-tint:focus-visible {
+  box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.14);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-tint:hover {
+    box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.14);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-tint {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .hs-tint {
+  transition: none;
+}
+
+/* @option h-solid-tint-press */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hs-tint-press {
+  transition: box-shadow 150ms var(--mk-ease-out), transform 90ms var(--mk-ease-out);
+}
+.hs-tint-press:focus-visible {
+  box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.14);
+}
+.hs-tint-press:active {
+  transform: scale(0.98);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-tint-press:hover {
+    box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.14);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-tint-press {
+    transition: none;
+  }
+  .hs-tint-press:active {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .hs-tint-press {
+  transition: none;
+}
+html[data-motion="reduce"] .hs-tint-press:active {
+  transform: none;
+}
+
+/* @option h-solid-lift */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hs-lift {
+  transition: transform 160ms var(--mk-ease-out), box-shadow 160ms var(--mk-ease-out);
+}
+.hs-lift:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.35);
+}
+.hs-lift:active {
+  transform: scale(0.98);
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.35);
+  }
+  .hs-lift:hover:active {
+    transform: scale(0.98);
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-lift {
+    transition: none;
+  }
+  .hs-lift:hover,
+  .hs-lift:focus-visible,
+  .hs-lift:active,
+  .hs-lift:hover:active {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .hs-lift {
+  transition: none;
+}
+html[data-motion="reduce"] .hs-lift:hover,
+html[data-motion="reduce"] .hs-lift:focus-visible,
+html[data-motion="reduce"] .hs-lift:active,
+html[data-motion="reduce"] .hs-lift:hover:active {
+  transform: none;
+}
+
+/* @option h-solid-arrow-nudge */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hs-arrow {
+  transition: transform 90ms var(--mk-ease-out);
+}
+.hs-arrow-icon {
+  display: inline-block;
+  transition: transform 160ms var(--mk-ease-out);
+}
+.hs-arrow:focus-visible .hs-arrow-icon {
+  transform: translateX(3px);
+}
+.hs-arrow:active {
+  transform: scale(0.98);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-arrow:hover .hs-arrow-icon {
+    transform: translateX(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-arrow,
+  .hs-arrow-icon {
+    transition: none;
+  }
+  .hs-arrow:active {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .hs-arrow,
+html[data-motion="reduce"] .hs-arrow-icon {
+  transition: none;
+}
+html[data-motion="reduce"] .hs-arrow:active {
+  transform: none;
+}
+
+/* @option h-solid-glow-ring */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hs-glow {
+  transition: box-shadow 200ms var(--mk-ease-out);
+}
+.hs-glow:focus-visible {
+  box-shadow: 0 0 0 4px var(--hs-glow, rgb(128 128 128 / 0.4));
+}
+.hs-glow:active {
+  box-shadow: 0 0 0 2px var(--hs-glow, rgb(128 128 128 / 0.4));
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-glow:hover {
+    box-shadow: 0 0 0 4px var(--hs-glow, rgb(128 128 128 / 0.4));
+  }
+  .hs-glow:hover:active {
+    box-shadow: 0 0 0 2px var(--hs-glow, rgb(128 128 128 / 0.4));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-glow {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .hs-glow {
+  transition: none;
+}
+
+/* @option h-solid-shine */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hs-shine {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hs-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.4) 50%, transparent 70%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+.hs-shine:focus-visible::after {
+  transform: translateX(110%);
+  transition: transform 420ms var(--mk-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-shine:hover::after {
+    transform: translateX(110%);
+    transition: transform 420ms var(--mk-ease-out);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-shine::after,
+  .hs-shine:hover::after,
+  .hs-shine:focus-visible::after {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .hs-shine::after,
+html[data-motion="reduce"] .hs-shine:hover::after,
+html[data-motion="reduce"] .hs-shine:focus-visible::after {
+  transition: none;
+}
+
+/* @option h-solid-pop */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hs-pop {
+  transition: transform 160ms var(--mk-ease-out);
+}
+.hs-pop:focus-visible {
+  transform: scale(1.03);
+}
+.hs-pop:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-pop:hover {
+    transform: scale(1.03);
+  }
+  .hs-pop:hover:active {
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-pop {
+    transition: none;
+  }
+  .hs-pop:hover,
+  .hs-pop:focus-visible,
+  .hs-pop:active,
+  .hs-pop:hover:active {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .hs-pop {
+  transition: none;
+}
+html[data-motion="reduce"] .hs-pop:hover,
+html[data-motion="reduce"] .hs-pop:focus-visible,
+html[data-motion="reduce"] .hs-pop:active,
+html[data-motion="reduce"] .hs-pop:hover:active {
+  transform: none;
+}
+
+/* @option h-solid-fill-rise */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hs-fill-rise {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hs-fill-rise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(0 0 0 / 0.2);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 220ms var(--mk-ease-out);
+  pointer-events: none;
+}
+.hs-fill-rise:focus-visible::before {
+  transform: scaleY(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-fill-rise:hover::before {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-fill-rise::before {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .hs-fill-rise::before {
+  transition: none;
+}
+
+/* @option h-solid-spring-grow */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --mk-spring: linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1);
+}
+.hs-spring-grow {
+  transition: transform 320ms var(--mk-spring);
+}
+.hs-spring-grow:focus-visible {
+  transform: scale(1.04);
+}
+.hs-spring-grow:active {
+  transform: scale(0.97);
+  transition: transform 80ms var(--mk-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-spring-grow:hover {
+    transform: scale(1.04);
+  }
+  .hs-spring-grow:hover:active {
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-spring-grow,
+  .hs-spring-grow:active {
+    transition: none;
+  }
+  .hs-spring-grow:hover,
+  .hs-spring-grow:focus-visible,
+  .hs-spring-grow:active,
+  .hs-spring-grow:hover:active {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .hs-spring-grow,
+html[data-motion="reduce"] .hs-spring-grow:active {
+  transition: none;
+}
+html[data-motion="reduce"] .hs-spring-grow:hover,
+html[data-motion="reduce"] .hs-spring-grow:focus-visible,
+html[data-motion="reduce"] .hs-spring-grow:active,
+html[data-motion="reduce"] .hs-spring-grow:hover:active {
+  transform: none;
+}
