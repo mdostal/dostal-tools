@@ -4,7 +4,8 @@
 
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
-const SPRING = 'linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1)';
+// The kit's spring, read from its --mk-spring token (set by the option's CSS) so the two never drift apart.
+const spring = () => getComputedStyle(document.documentElement).getPropertyValue('--mk-spring').trim() || 'ease-out';
 const DROP = 'linear(0, 0.25 8%, 0.7 19%, 1.06 32%, 1.1 40%, 1.05 52%, 0.99 66%, 1)';
 
 /**
@@ -56,7 +57,7 @@ export default {
         row.textContent = tasks[k++ % tasks.length];
         while (list.children.length >= 4) list.lastElementChild.remove();
         if (reduce) return list.prepend(row);
-        flip([...list.children], () => list.prepend(row), { duration: 260, easing: SPRING });
+        flip([...list.children], () => list.prepend(row), { duration: 260, easing: spring() });
         setTimeout(() => row.classList.remove('is-new'), 320);
         return undefined;
       };
@@ -104,7 +105,7 @@ export default {
           await wait(220);
           flip([...list.children], () => row.remove(), { duration: 240, easing: EASE });
         }
-        if (moveFocus) next?.focus();
+        if (moveFocus) (next?.isConnected ? next : list).focus();
       };
       list.addEventListener('click', (e) => {
         const btn = e.target.closest('button');
@@ -147,10 +148,15 @@ export default {
     setup(stage) {
       // The stagger is CSS (@starting-style): it runs when the rows are first drawn. To show it again the
       // demo draws a fresh copy of the list; an app gets it on first paint and never on later updates.
+      const settle = (list) => requestAnimationFrame(() => setTimeout(() => { list.dataset.settled = ''; }, 400));
       const play = () => {
-        const list = stage.querySelector('.nrl-first-list');
-        list.replaceWith(list.cloneNode(true));
+        const old = stage.querySelector('.nrl-first-list');
+        const list = old.cloneNode(true);
+        delete list.dataset.settled;
+        old.replaceWith(list);
+        settle(list);
       };
+      settle(stage.querySelector('.nrl-first-list'));
       stage.querySelector('button').addEventListener('click', play);
       return { play };
     },
@@ -200,24 +206,31 @@ export default {
       const say = stage.querySelector('[data-say]');
       const original = [...list.children];
       const done = (row) => row.querySelector('input').checked;
-      const settle = async (row) => {
-        const name = row.querySelector('.nrl-done-text').textContent;
+      const turns = new WeakMap(); // the latest toggle of each row wins
+      // Checked rows sink below the open ones; unchecked rows rise to the end of the open ones. The other rows
+      // move in the DOM, so the checkbox the person used keeps its focus. Read the list when the move happens,
+      // so a second toggle during the pop never works from an old order.
+      const change = (row) => () => {
         const rows = [...list.children];
-        const others = rows.filter((r) => r !== row);
-        // Checked rows sink below the open ones; unchecked rows rise to the end of the open ones.
-        // The other rows move in the DOM, so the checkbox the person used keeps its focus.
-        const change = done(row)
-          ? () => row.before(...others.filter((r) => !done(r) && rows.indexOf(r) > rows.indexOf(row)))
-          : () => row.after(...others.filter((r) => done(r) && rows.indexOf(r) < rows.indexOf(row)));
-        say.textContent = done(row) ? `${name}: done, moved below the open tasks` : `${name}: open again`;
-        if (kit.reducedMotion()) return change();
-        if (done(row)) {
+        const at = rows.indexOf(row);
+        if (done(row)) row.before(...rows.filter((r, i) => r !== row && i > at && !done(r)));
+        else row.after(...rows.filter((r, i) => r !== row && i < at && done(r)));
+      };
+      const settle = async (row) => {
+        const turn = (turns.get(row) ?? 0) + 1;
+        turns.set(row, turn);
+        const checked = done(row);
+        const name = row.querySelector('.nrl-done-text').textContent;
+        say.textContent = checked ? `${name}: done, moved below the open tasks` : `${name}: open again`;
+        if (kit.reducedMotion()) return change(row)();
+        if (checked) {
           row.classList.add('is-lifted');
           await wait(240); // the strike draws, the row pops
           row.classList.remove('is-lifted');
-          flip([...list.children], change, { duration: 300, easing: EASE, lead: row, leadFrame: (dy) => `translateY(${dy}px) scale(1.03)`, leadDuration: 420, leadEasing: DROP });
+          if (turns.get(row) !== turn) return undefined;
+          flip([...list.children], change(row), { duration: 300, easing: EASE, lead: row, leadFrame: (dy) => `translateY(${dy}px) scale(1.03)`, leadDuration: 420, leadEasing: DROP });
         } else {
-          flip([...list.children], change, { duration: 260, easing: EASE });
+          flip([...list.children], change(row), { duration: 260, easing: EASE });
         }
         return undefined;
       };

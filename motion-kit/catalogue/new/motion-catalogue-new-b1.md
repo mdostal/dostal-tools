@@ -61,7 +61,9 @@ The story's ideas list was a starting point:
   - the shimmer runs three passes (3.3 s);
   - the hopping dots run two waves (about 2 s);
   - the spinner runs six turns at most (4.8 s), then holds still even if the wait goes on;
-  - the breathing status breathes only while its save runs.
+  - the breathing status breathes only while its save runs, and for 4.4 s at most even if the save goes on.
+
+  The copyable `use.js` holds to the same caps, not only the demos.
 
   This also keeps the floor test fast for every lane: its page-wide "nothing is running" check never waits on
   these demos.
@@ -128,6 +130,29 @@ Ideas, timing and rules only. No code was copied from anywhere, and nothing came
 - Visual QA: the built `catalogue.html`, both kinds, at rest, mid-play and at the end, on desktop and phone, in
   light and on the dark stage. That pass found and fixed the white rows on the dark stage and the ink word's
   faint last letter.
+
+## Review fixes (hive review, 2026-12-28)
+
+The reviewer found no blocker. Several `use.js` snippets and sentences did less than their option card said,
+and those were fixed:
+
+- **Breathing status:** the copied loop now stops after 4.4 s.
+- **Panel line:** under reduced motion the line is hidden by the CSS, and the dimmed list is the still cue that
+  it is loading. Its sentence used to claim the list was replaced.
+- **First-paint stagger:** it is now first paint only for real. Once the list has painted, a line of script marks
+  it `data-settled`, and `@starting-style` no longer applies, so rows added later do not animate.
+- **Swipe off:** the snippet moves focus to the next row's Done, or to the list once the list is empty.
+- **Done drop:** the snippet now has the pop, the bounce and unticking. A second toggle during the pop no longer
+  reorders from a stale snapshot.
+- **Reduced-motion run after an interrupted run:** a reduced-motion run that cuts off a normal one now clears what
+  that run left behind (`is-stale`, `aria-busy`).
+- **Travel figures:** the shimmer's and swipe-off's travel figures were corrected to what they measure. Their
+  labels do not change.
+- **Spring:** the rows demos read the spring from `--mk-spring` instead of a copy of its value.
+
+The reviewer also noted that the label rules cannot express a script that pulses CSS transitions in a loop. The
+breathing status is labelled as fitting the budget, because each transition is 320 ms. That is a gap in the
+rules, not in this story.
 
 ## Left for later
 

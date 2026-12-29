@@ -149,7 +149,7 @@
       "spec": {
         "durationMs": 1100,
         "easing": "ease-in-out",
-        "travelPx": 230,
+        "travelPx": 410,
         "scale": null,
         "properties": [
           "transform",
@@ -238,14 +238,16 @@
         "trips": []
       },
       "reducedMotion": "The words change with no fade and the dot does not breathe; in the demo the save finishes at once.",
-      "touch": "Nothing changes for touch: Save is a real button, and the status is announced politely.",
+      "touch": "Nothing changes for touch: Save is a real button, and the status is announced politely. The breath stops after 4.4 s even if the save goes on.",
       "layout": "stable",
       "use": {
         "js": [
-          "// The breath is CSS transitions (320 ms) the script toggles while the save runs, so it ends with the save.",
+          "// The breath is CSS transitions (320 ms) the script toggles while the save runs. It ends with the save,",
+          "// and after 13 breaths (4.4 s) at most, so it never moves for more than five seconds (WCAG 2.2.2).",
           "async function save(box, doSave) {",
           "  box.dataset.state = 'saving';",
-          "  const breathe = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : setInterval(() => box.classList.toggle('is-dim'), 340);",
+          "  let left = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 13;",
+          "  const breathe = setInterval(() => { if (left-- > 0) box.classList.toggle('is-dim'); else box.classList.remove('is-dim'); }, 340);",
           "  try { await doSave(); box.dataset.state = 'saved'; }",
           "  finally { clearInterval(breathe); box.classList.remove('is-dim'); }",
           "}"
@@ -374,19 +376,23 @@
         "fits": true,
         "trips": []
       },
-      "reducedMotion": "No line: the list is replaced and the time updates; in the demo the refresh finishes at once.",
+      "reducedMotion": "No line at all (the CSS hides it): the list dims with no fade while it loads and comes back when it is done; in the demo the refresh finishes at once.",
       "touch": "Nothing changes for touch: Refresh is a real button and the panel is marked aria-busy while it loads.",
       "layout": "stable",
       "use": {
         "js": [
           "async function refresh(panel, load) {",
           "  const bar = panel.querySelector('.nlp-pline-bar');",
+          "  panel.classList.add('is-stale'); // dims the list; under reduced motion this is the only cue",
+          "  panel.setAttribute('aria-busy', 'true');",
           "  let p = 0;",
           "  const steps = [28, 52, 68, 79, 86, 90];",
           "  const show = setTimeout(() => bar.classList.add('is-on'), 150); // fast loads show nothing",
           "  const trickle = setInterval(() => { bar.style.backgroundSize = `${steps[p] ?? 90}% 100%`; p++; }, 240);",
           "  await load();",
           "  clearTimeout(show); clearInterval(trickle);",
+          "  panel.classList.remove('is-stale');",
+          "  panel.setAttribute('aria-busy', 'false');",
           "  bar.style.backgroundSize = '100% 100%';",
           "  setTimeout(() => { bar.classList.remove('is-on'); bar.style.backgroundSize = '0% 100%'; }, 260);",
           "}"

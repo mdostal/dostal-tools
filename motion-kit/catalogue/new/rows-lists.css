@@ -267,7 +267,8 @@ html[data-motion="reduce"] .nrl-move-row {
 .nrl-first-row small {
   color: color-mix(in srgb, currentColor 65%, transparent);
 }
-/* Delays that shrink as the list goes on; all in by 300 ms. Only the first paint of a row animates. */
+/* Delays that shrink as the list goes on; all in by 300 ms. Only the list's first paint animates: once the
+   script marks it data-settled, rows added later appear with no motion. */
 .nrl-first-row:nth-child(2) {
   transition-delay: 40ms;
 }
@@ -278,7 +279,7 @@ html[data-motion="reduce"] .nrl-move-row {
   transition-delay: 90ms;
 }
 @starting-style {
-  .nrl-first-row {
+  .nrl-first-list:not([data-settled]) > .nrl-first-row {
     opacity: 0;
     transform: translateY(4px);
   }

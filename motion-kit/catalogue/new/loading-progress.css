@@ -375,15 +375,22 @@ html[data-motion="reduce"] .nlp-btnbar:active {
   font-size: 0.85rem;
   color: color-mix(in srgb, currentColor 65%, transparent);
 }
+/* Reduced motion: no line at all; the dimmed list is the still cue that it is loading. */
 @media (prefers-reduced-motion: reduce) {
   .nlp-pline-bar,
   .nlp-pline-list {
     transition: none;
   }
+  .nlp-pline-bar {
+    display: none;
+  }
 }
 html[data-motion="reduce"] .nlp-pline-bar,
 html[data-motion="reduce"] .nlp-pline-list {
   transition: none;
+}
+html[data-motion="reduce"] .nlp-pline-bar {
+  display: none;
 }
 
 /* @option new-loading-hop-dots */

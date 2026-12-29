@@ -183,6 +183,8 @@ export default {
           fill(0);
         });
         if (kit.reducedMotion()) {
+          panel.classList.remove('is-stale');
+          panel.setAttribute('aria-busy', 'false');
           meta.textContent = 'Updated just now';
           return;
         }
@@ -218,6 +220,7 @@ export default {
         const k = r.next();
         box.classList.remove('is-thinking');
         if (kit.reducedMotion()) {
+          box.setAttribute('aria-busy', 'false');
           text.textContent = 'Three pages got faster and one form lost its label.';
           return;
         }

@@ -224,7 +224,7 @@
       "spec": {
         "durationMs": 240,
         "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
-        "travelPx": 320,
+        "travelPx": 340,
         "scale": null,
         "properties": [
           "transform",
@@ -239,7 +239,7 @@
         ]
       },
       "reducedMotion": "The row is removed at once and the rows below close up with no glide.",
-      "touch": "Nothing changes for touch: Done is a real button (a swipe can call the same function); focus moves to the next row's Done, and the change is announced.",
+      "touch": "Nothing changes for touch: Done is a real button (a swipe can call the same function); focus moves to the next row's Done (to the list once it is empty), and the change is announced.",
       "layout": "changes",
       "use": {
         "js": [
@@ -255,15 +255,20 @@
           "}",
           "",
           "async function finish(row) {",
-          "  row.classList.add('is-leaving'); // slides off, 220 ms",
-          "  await new Promise((ok) => setTimeout(ok, 220));",
-          "  flip([...row.parentElement.children], () => row.remove());",
+          "  const list = row.parentElement;",
+          "  const next = (row.nextElementSibling ?? row.previousElementSibling)?.querySelector('button');",
+          "  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {",
+          "    row.classList.add('is-leaving'); // slides off, 220 ms",
+          "    await new Promise((ok) => setTimeout(ok, 220));",
+          "  }",
+          "  flip([...list.children], () => row.remove());",
+          "  (next ?? list).focus(); // the list has tabindex=\"-1\" for when it is empty",
           "}"
         ]
       },
       "demo": "demo-new-rows-swipe-off",
       "demoHtml": [
-        "<ul class=\"nrl-off\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Inbox\">",
+        "<ul class=\"nrl-off\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Inbox\" tabindex=\"-1\">",
         "  <li class=\"nrl-off-row\"><span>Reply to Sam</span><button class=\"nrl-off-btn\" type=\"button\" aria-label=\"Done: Reply to Sam\" data-cat-target>Done</button></li>",
         "  <li class=\"nrl-off-row\"><span>Review the invoice</span><button class=\"nrl-off-btn\" type=\"button\" aria-label=\"Done: Review the invoice\">Done</button></li>",
         "  <li class=\"nrl-off-row\"><span>Book a room</span><button class=\"nrl-off-btn\" type=\"button\" aria-label=\"Done: Book a room\">Done</button></li>",
@@ -374,7 +379,7 @@
       "id": "new-rows-first-stagger",
       "kind": "rows-lists",
       "name": "First paint only, short stagger",
-      "sees": "When the list first appears its rows fade in and rise 4 px one after another, all in by about 300 ms; later updates appear with no motion.",
+      "sees": "When the list first appears its rows fade in and rise 4 px one after another, all in by about 300 ms; rows added later appear with no motion.",
       "trigger": [
         "load"
       ],
@@ -394,8 +399,14 @@
         "trips": []
       },
       "reducedMotion": "The rows are there at once, with no fade and no rise.",
-      "touch": "Nothing changes for touch. It is CSS only (@starting-style), so a row animates only the first time it is drawn.",
+      "touch": "Nothing changes for touch. It is CSS (@starting-style) plus one line of script that marks the list settled after its first paint, so rows added later never animate.",
       "layout": "stable",
+      "use": {
+        "js": [
+          "// After the first paint has played, mark the list settled: rows added later appear with no motion.",
+          "requestAnimationFrame(() => setTimeout(() => { list.dataset.settled = ''; }, 400));"
+        ]
+      },
       "demo": "demo-new-rows-first-stagger",
       "demoHtml": [
         "<div class=\"nrl-first\" style=\"--nrl-row-bg: var(--cat-panel)\">",
@@ -667,13 +678,33 @@
           "  }",
           "}",
           "",
-          "// Ticking sinks the row below the open tasks: the strike is CSS (:has(:checked)); the drop is FLIP.",
+          "// The strike is CSS (:has(:checked)). Ticking pops the row (.is-lifted, scale 1.03) while the strike draws,",
+          "// then drops it below the open tasks with a small bounce; unticking lifts it back to the end of the open ones.",
           "// Move the other rows, not the ticked one, so its checkbox keeps focus.",
-          "list.addEventListener('change', (e) => {",
-          "  const row = e.target.closest('li');",
+          "const DROP = 'linear(0, 0.25 8%, 0.7 19%, 1.06 32%, 1.1 40%, 1.05 52%, 0.99 66%, 1)';",
+          "const isDone = (r) => r.querySelector('input').checked;",
+          "const reorder = (row) => () => {",
           "  const rows = [...list.children];",
-          "  const below = rows.filter((r, i) => i > rows.indexOf(row) && !r.querySelector('input').checked);",
-          "  if (e.target.checked) flip(rows, () => row.before(...below), { duration: 420 });",
+          "  const at = rows.indexOf(row);",
+          "  if (isDone(row)) row.before(...rows.filter((r, i) => r !== row && i > at && !isDone(r)));",
+          "  else row.after(...rows.filter((r, i) => r !== row && i < at && isDone(r)));",
+          "};",
+          "list.addEventListener('change', async (e) => {",
+          "  const row = e.target.closest('li');",
+          "  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return reorder(row)();",
+          "  if (!e.target.checked) return flip([...list.children], reorder(row));",
+          "  row.classList.add('is-lifted');",
+          "  await new Promise((ok) => setTimeout(ok, 240));",
+          "  row.classList.remove('is-lifted');",
+          "  if (!e.target.checked) return undefined; // unticked during the pop",
+          "  const first = new Map([...list.children].map((r) => [r, r.getBoundingClientRect().top]));",
+          "  reorder(row)();",
+          "  for (const r of list.children) {",
+          "    const dy = first.get(r) - r.getBoundingClientRect().top;",
+          "    if (r === row) r.animate([{ transform: `translateY(${dy}px) scale(1.03)` }, { transform: 'none' }], { duration: 420, easing: DROP });",
+          "    else if (Math.abs(dy) >= 0.5) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });",
+          "  }",
+          "  return undefined;",
           "});"
         ]
       },
