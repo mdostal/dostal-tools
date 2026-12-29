@@ -724,7 +724,7 @@ html[data-motion="reduce"] .nt-pop > li.is-leaving {
   background: var(--mk-toast-bg, Canvas);
   color: var(--mk-toast-fg, CanvasText);
   border: 1px solid var(--mk-toast-border, color-mix(in srgb, currentColor 16%, transparent));
-  border-inline-start: 4px solid #b3261e;
+  border-inline-start: 4px solid var(--mk-error, currentColor);
   transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .nt-nudge > div.is-entering {
