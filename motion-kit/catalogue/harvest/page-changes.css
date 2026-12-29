@@ -1,0 +1,419 @@
+/* Page change options harvested from the 2026-12-19 and 2026-12-22 options pages, and built for the catalogue
+   (story motion-catalogue-harvest-b). Each is a View Transition scoped by its own transition type, so several
+   can live on one site: the type is added by startViewTransition({ types }) for a same-page swap, or in pageswap
+   and pagereveal for a page-to-page navigation. Each option's element is named only while its type is active. */
+
+/* @option h-pages-crossfade */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+html:active-view-transition-type(pgc-fade) .pgc-fade-page {
+  view-transition-name: pgc-fade-page;
+}
+html:active-view-transition-type(pgc-fade)::view-transition-group(pgc-fade-page) {
+  animation-duration: 200ms;
+}
+html:active-view-transition-type(pgc-fade)::view-transition-old(pgc-fade-page),
+html:active-view-transition-type(pgc-fade)::view-transition-new(pgc-fade-page) {
+  animation-duration: 200ms;
+  animation-timing-function: linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgc-fade-page {
+    transition: none;
+  }
+  html:active-view-transition-type(pgc-fade)::view-transition-group(pgc-fade-page),
+  html:active-view-transition-type(pgc-fade)::view-transition-old(pgc-fade-page),
+  html:active-view-transition-type(pgc-fade)::view-transition-new(pgc-fade-page) {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .pgc-fade-page {
+  transition: none;
+}
+
+/* @option h-pages-rise */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+html:active-view-transition-type(pgc-rise) .pgc-rise-page {
+  view-transition-name: pgc-rise-page;
+}
+html:active-view-transition-type(pgc-rise)::view-transition-group(pgc-rise-page) {
+  animation-duration: 240ms;
+}
+html:active-view-transition-type(pgc-rise)::view-transition-old(pgc-rise-page) {
+  animation: pgc-rise-out 100ms linear both;
+}
+html:active-view-transition-type(pgc-rise)::view-transition-new(pgc-rise-page) {
+  animation: pgc-rise-in 240ms var(--mk-ease-out) both;
+}
+@keyframes pgc-rise-out {
+  to { opacity: 0; }
+}
+@keyframes pgc-rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgc-rise-page {
+    transition: none;
+  }
+  html:active-view-transition-type(pgc-rise)::view-transition-group(pgc-rise-page),
+  html:active-view-transition-type(pgc-rise)::view-transition-old(pgc-rise-page),
+  html:active-view-transition-type(pgc-rise)::view-transition-new(pgc-rise-page) {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .pgc-rise-page {
+  transition: none;
+}
+
+/* @option h-pages-slide */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+html:active-view-transition-type(pgc-slide) .pgc-slide-page {
+  view-transition-name: pgc-slide-page;
+}
+html:active-view-transition-type(pgc-slide)::view-transition-group(pgc-slide-page) {
+  animation-duration: 280ms;
+}
+html:active-view-transition-type(pgc-slide)::view-transition-old(pgc-slide-page) {
+  animation: pgc-slide-to-left 280ms var(--mk-ease-out) both;
+}
+html:active-view-transition-type(pgc-slide)::view-transition-new(pgc-slide-page) {
+  animation: pgc-slide-from-right 280ms var(--mk-ease-out) both;
+}
+html:active-view-transition-type(pgc-slide-back)::view-transition-old(pgc-slide-page) {
+  animation-name: pgc-slide-to-right;
+}
+html:active-view-transition-type(pgc-slide-back)::view-transition-new(pgc-slide-page) {
+  animation-name: pgc-slide-from-left;
+}
+@keyframes pgc-slide-to-left {
+  to { opacity: 0; transform: translateX(-24px); }
+}
+@keyframes pgc-slide-from-right {
+  from { opacity: 0; transform: translateX(24px); }
+}
+@keyframes pgc-slide-to-right {
+  to { opacity: 0; transform: translateX(24px); }
+}
+@keyframes pgc-slide-from-left {
+  from { opacity: 0; transform: translateX(-24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgc-slide-page {
+    transition: none;
+  }
+  html:active-view-transition-type(pgc-slide)::view-transition-group(pgc-slide-page),
+  html:active-view-transition-type(pgc-slide)::view-transition-old(pgc-slide-page),
+  html:active-view-transition-type(pgc-slide)::view-transition-new(pgc-slide-page) {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .pgc-slide-page {
+  transition: none;
+}
+
+/* @option h-pages-settle */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+html:active-view-transition-type(pgc-settle) .pgc-settle-page {
+  view-transition-name: pgc-settle-page;
+}
+html:active-view-transition-type(pgc-settle)::view-transition-group(pgc-settle-page) {
+  animation-duration: 240ms;
+}
+html:active-view-transition-type(pgc-settle)::view-transition-old(pgc-settle-page) {
+  animation: pgc-settle-out 240ms var(--mk-ease-out) both;
+}
+html:active-view-transition-type(pgc-settle)::view-transition-new(pgc-settle-page) {
+  animation: pgc-settle-in 240ms var(--mk-ease-out) both;
+}
+@keyframes pgc-settle-out {
+  to { opacity: 0; transform: scale(0.98); }
+}
+@keyframes pgc-settle-in {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgc-settle-page {
+    transition: none;
+  }
+  html:active-view-transition-type(pgc-settle)::view-transition-group(pgc-settle-page),
+  html:active-view-transition-type(pgc-settle)::view-transition-old(pgc-settle-page),
+  html:active-view-transition-type(pgc-settle)::view-transition-new(pgc-settle-page) {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .pgc-settle-page {
+  transition: none;
+}
+
+/* @option h-pages-wipe */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+html:active-view-transition-type(pgc-wipe) .pgc-wipe-page {
+  view-transition-name: pgc-wipe-page;
+}
+html:active-view-transition-type(pgc-wipe)::view-transition-group(pgc-wipe-page) {
+  animation-duration: 320ms;
+}
+html:active-view-transition-type(pgc-wipe)::view-transition-old(pgc-wipe-page) {
+  animation: none;
+}
+html:active-view-transition-type(pgc-wipe)::view-transition-new(pgc-wipe-page) {
+  animation: pgc-wipe-down 320ms var(--mk-ease-out) both;
+}
+@keyframes pgc-wipe-down {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgc-wipe-page {
+    transition: none;
+  }
+  html:active-view-transition-type(pgc-wipe)::view-transition-group(pgc-wipe-page),
+  html:active-view-transition-type(pgc-wipe)::view-transition-old(pgc-wipe-page),
+  html:active-view-transition-type(pgc-wipe)::view-transition-new(pgc-wipe-page) {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .pgc-wipe-page {
+  transition: none;
+}
+
+/* @option h-pages-blur */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+html:active-view-transition-type(pgc-blur) .pgc-blur-page {
+  view-transition-name: pgc-blur-page;
+}
+html:active-view-transition-type(pgc-blur)::view-transition-group(pgc-blur-page) {
+  animation-duration: 240ms;
+}
+html:active-view-transition-type(pgc-blur)::view-transition-old(pgc-blur-page) {
+  animation: pgc-blur-out 240ms var(--mk-ease-out) both;
+}
+html:active-view-transition-type(pgc-blur)::view-transition-new(pgc-blur-page) {
+  animation: pgc-blur-in 240ms var(--mk-ease-out) both;
+}
+@keyframes pgc-blur-out {
+  to { opacity: 0; filter: blur(4px); }
+}
+@keyframes pgc-blur-in {
+  from { opacity: 0; filter: blur(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgc-blur-page {
+    transition: none;
+  }
+  html:active-view-transition-type(pgc-blur)::view-transition-group(pgc-blur-page),
+  html:active-view-transition-type(pgc-blur)::view-transition-old(pgc-blur-page),
+  html:active-view-transition-type(pgc-blur)::view-transition-new(pgc-blur-page) {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .pgc-blur-page {
+  transition: none;
+}
+
+/* @option h-pages-stagger */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+html:active-view-transition-type(pgc-stagger) .pgc-stagger-1 {
+  view-transition-name: pgc-stagger-1;
+}
+html:active-view-transition-type(pgc-stagger) .pgc-stagger-2 {
+  view-transition-name: pgc-stagger-2;
+}
+html:active-view-transition-type(pgc-stagger) .pgc-stagger-3 {
+  view-transition-name: pgc-stagger-3;
+}
+html:active-view-transition-type(pgc-stagger)::view-transition-group(pgc-stagger-1),
+html:active-view-transition-type(pgc-stagger)::view-transition-group(pgc-stagger-2),
+html:active-view-transition-type(pgc-stagger)::view-transition-group(pgc-stagger-3) {
+  animation: none;
+}
+html:active-view-transition-type(pgc-stagger)::view-transition-old(pgc-stagger-1),
+html:active-view-transition-type(pgc-stagger)::view-transition-old(pgc-stagger-2),
+html:active-view-transition-type(pgc-stagger)::view-transition-old(pgc-stagger-3) {
+  animation: pgc-stagger-out 120ms linear both;
+}
+html:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-1),
+html:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-2),
+html:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-3) {
+  animation: pgc-stagger-in 200ms var(--mk-ease-out) both;
+}
+html:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-2) {
+  animation-delay: 40ms;
+}
+html:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-3) {
+  animation-delay: 80ms;
+}
+@keyframes pgc-stagger-out {
+  to { opacity: 0; }
+}
+@keyframes pgc-stagger-in {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgc-stagger-1,
+  .pgc-stagger-2,
+  .pgc-stagger-3 {
+    transition: none;
+  }
+  html:active-view-transition-type(pgc-stagger)::view-transition-group(pgc-stagger-1),
+  html:active-view-transition-type(pgc-stagger)::view-transition-old(pgc-stagger-1),
+  html:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-1),
+  html:active-view-transition-type(pgc-stagger)::view-transition-group(pgc-stagger-2),
+  html:active-view-transition-type(pgc-stagger)::view-transition-old(pgc-stagger-2),
+  html:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-2),
+  html:active-view-transition-type(pgc-stagger)::view-transition-group(pgc-stagger-3),
+  html:active-view-transition-type(pgc-stagger)::view-transition-old(pgc-stagger-3),
+  html:active-view-transition-type(pgc-stagger)::view-transition-new(pgc-stagger-3) {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .pgc-stagger-1,
+html[data-motion="reduce"] .pgc-stagger-2,
+html[data-motion="reduce"] .pgc-stagger-3 {
+  transition: none;
+}
+
+/* @option h-pages-picture */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+html:active-view-transition-type(pgc-picture) .pgc-picture-page {
+  view-transition-name: pgc-picture-page;
+}
+html:active-view-transition-type(pgc-picture) .pgc-picture-pic {
+  view-transition-name: pgc-picture-pic;
+}
+html:active-view-transition-type(pgc-picture)::view-transition-group(pgc-picture-page) {
+  animation-duration: 240ms;
+}
+html:active-view-transition-type(pgc-picture)::view-transition-old(pgc-picture-page),
+html:active-view-transition-type(pgc-picture)::view-transition-new(pgc-picture-page) {
+  animation-duration: 240ms;
+}
+html:active-view-transition-type(pgc-picture)::view-transition-group(pgc-picture-pic) {
+  animation-duration: 400ms;
+  animation-timing-function: var(--mk-ease-out);
+}
+html:active-view-transition-type(pgc-picture)::view-transition-old(pgc-picture-pic),
+html:active-view-transition-type(pgc-picture)::view-transition-new(pgc-picture-pic) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 400ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgc-picture-page,
+  .pgc-picture-pic {
+    transition: none;
+  }
+  html:active-view-transition-type(pgc-picture)::view-transition-group(pgc-picture-page),
+  html:active-view-transition-type(pgc-picture)::view-transition-old(pgc-picture-page),
+  html:active-view-transition-type(pgc-picture)::view-transition-new(pgc-picture-page),
+  html:active-view-transition-type(pgc-picture)::view-transition-group(pgc-picture-pic),
+  html:active-view-transition-type(pgc-picture)::view-transition-old(pgc-picture-pic),
+  html:active-view-transition-type(pgc-picture)::view-transition-new(pgc-picture-pic) {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .pgc-picture-page,
+html[data-motion="reduce"] .pgc-picture-pic {
+  transition: none;
+}
+
+/* @option new-pages-turn */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+html:active-view-transition-type(pgc-turn) .pgc-turn-page {
+  view-transition-name: pgc-turn-page;
+}
+html:active-view-transition-type(pgc-turn)::view-transition-group(pgc-turn-page) {
+  animation-duration: 480ms;
+}
+html:active-view-transition-type(pgc-turn)::view-transition-image-pair(pgc-turn-page) {
+  perspective: 900px;
+}
+html:active-view-transition-type(pgc-turn)::view-transition-old(pgc-turn-page) {
+  transform-origin: 0 50%;
+  animation: pgc-turn-away 240ms ease-in both;
+}
+html:active-view-transition-type(pgc-turn)::view-transition-new(pgc-turn-page) {
+  transform-origin: 0 50%;
+  animation: pgc-turn-in 240ms var(--mk-ease-out) 240ms both;
+}
+@keyframes pgc-turn-away {
+  to { transform: rotateY(-90deg); opacity: 0.4; }
+}
+@keyframes pgc-turn-in {
+  from { transform: rotateY(90deg); opacity: 0.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgc-turn-page {
+    transition: none;
+  }
+  html:active-view-transition-type(pgc-turn)::view-transition-group(pgc-turn-page),
+  html:active-view-transition-type(pgc-turn)::view-transition-old(pgc-turn-page),
+  html:active-view-transition-type(pgc-turn)::view-transition-new(pgc-turn-page) {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .pgc-turn-page {
+  transition: none;
+}
