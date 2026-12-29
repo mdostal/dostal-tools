@@ -1,58 +1,6 @@
 {
   "options": [
     {
-      "id": "h-cards-border",
-      "kind": "cards",
-      "name": "Border tint",
-      "sees": "The card's border darkens toward its text colour; nothing moves.",
-      "trigger": [
-        "hover",
-        "focus"
-      ],
-      "spec": {
-        "durationMs": 160,
-        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "travelPx": 0,
-        "scale": null,
-        "properties": [
-          "border-color"
-        ]
-      },
-      "liveliness": "calm",
-      "budget": {
-        "fits": true,
-        "trips": []
-      },
-      "reducedMotion": "The border changes at once.",
-      "hoverTwin": "Keyboard focus darkens the border the same way.",
-      "touch": "Hover parts run only where a real pointer can hover, so a tap never leaves the card changed.",
-      "layout": "stable",
-      "use": {
-        "js": [
-          "// CSS only: add the class to a card that is a link.",
-          "// <a class=\"hc-border\" href=\"/cases/harbour\">…</a>"
-        ]
-      },
-      "demo": "demo-h-cards-border",
-      "demoHtml": [
-        "<a class=\"cat-card hc-border\" href=\"#demo-h-cards-border\" data-cat-target><strong>A case study</strong><span>Point at it, or Tab to it.</span></a>"
-      ],
-      "sources": [
-        {
-          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
-          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
-          "licence": "MIT",
-          "took": "the idea, as offered and judged on the options pages listed in its history"
-        },
-        {
-          "title": "Vercel, Web Interface Guidelines",
-          "url": "https://github.com/vercel-labs/web-interface-guidelines",
-          "licence": "MIT",
-          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
-        }
-      ]
-    },
-    {
       "id": "h-cards-lift",
       "kind": "cards",
       "name": "Lift and shadow",
@@ -108,6 +56,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -169,6 +123,12 @@
           "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
           "licence": "MIT",
           "took": "the label: 380 ms is outside the house budget"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
         }
       ]
     },
@@ -176,7 +136,7 @@
       "id": "h-cards-tilt",
       "kind": "cards",
       "name": "Tilt toward the pointer",
-      "sees": "The card leans up to 6 degrees toward the pointer, like a held object, with a soft glare where the pointer is; it eases back when the pointer leaves.",
+      "sees": "The card leans up to 6 degrees toward a mouse pointer, like a held object, with a soft glare where the pointer is; it eases back when the pointer leaves. At the full lean a corner moves about 6 px on a 360 by 200 px card, and more on a bigger one (about 10 px at 480 by 260).",
       "trigger": [
         "hover",
         "focus"
@@ -184,7 +144,7 @@
       "spec": {
         "durationMs": 320,
         "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "travelPx": 0,
+        "travelPx": 6,
         "scale": null,
         "properties": [
           "transform",
@@ -196,6 +156,7 @@
       "budget": {
         "fits": false,
         "trips": [
+          "max-travel",
           "no-rotate-skew-3d"
         ]
       },
@@ -205,7 +166,9 @@
       "layout": "stable",
       "use": {
         "js": [
-          "// Add the class .hc-tilt to a card that is a link, then:",
+          "// Add the class .hc-tilt to a card that is a link:",
+          "// <a class=\"hc-tilt\" href=\"/cases/harbour\"><strong>A case study</strong><span>Move the pointer over it.</span></a>",
+          "// then:",
           "const fine = () => matchMedia(\"(hover: hover) and (pointer: fine)\").matches;",
           "const reduced = () => matchMedia(\"(prefers-reduced-motion: reduce)\").matches || document.documentElement.dataset.motion === \"reduce\";",
           "function tilt(card, max = 6) {",
@@ -214,6 +177,7 @@
           "    for (const p of [\"--hc-tilt-x\", \"--hc-tilt-y\", \"--hc-glare-x\", \"--hc-glare-y\"]) card.style.removeProperty(p);",
           "  };",
           "  card.addEventListener(\"pointermove\", (e) => {",
+          "    if (e.pointerType !== \"mouse\") return;",
           "    if (!fine() || reduced()) return leave();",
           "    const r = card.getBoundingClientRect();",
           "    const x = (e.clientX - r.left) / r.width - 0.5;",
@@ -225,6 +189,7 @@
           "    card.style.setProperty(\"--hc-glare-y\", `${((y + 0.5) * 100).toFixed(1)}%`);",
           "  });",
           "  card.addEventListener(\"pointerleave\", leave);",
+          "  card.addEventListener(\"pointercancel\", leave);",
           "}",
           "for (const card of document.querySelectorAll(\".hc-tilt\")) tilt(card);"
         ]
@@ -256,7 +221,7 @@
           "title": "motion-vocabulary skill (dostal-tools)",
           "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
           "licence": "MIT",
-          "took": "the label: a 3D lean is outside the house budget"
+          "took": "the label: a 3D lean, and the corner travel it brings, are outside the house budget"
         }
       ]
     },
@@ -264,7 +229,7 @@
       "id": "h-cards-magnetic",
       "kind": "cards",
       "name": "Magnetic",
-      "sees": "The card drifts up to 4 px toward the pointer and its shadow falls the other way.",
+      "sees": "The card drifts up to 4 px toward a mouse pointer (4 px in any direction, diagonals included) and its shadow falls the other way.",
       "trigger": [
         "hover",
         "focus"
@@ -290,7 +255,9 @@
       "layout": "stable",
       "use": {
         "js": [
-          "// Add the class .hc-magnet to a card that is a link, then:",
+          "// Add the class .hc-magnet to a card that is a link:",
+          "// <a class=\"hc-magnet\" href=\"/cases/harbour\"><strong>A case study</strong><span>Move the pointer over it.</span></a>",
+          "// then:",
           "const fine = () => matchMedia(\"(hover: hover) and (pointer: fine)\").matches;",
           "const reduced = () => matchMedia(\"(prefers-reduced-motion: reduce)\").matches || document.documentElement.dataset.motion === \"reduce\";",
           "function magnet(card, max = 4) {",
@@ -299,16 +266,20 @@
           "    card.style.removeProperty(\"box-shadow\");",
           "  };",
           "  card.addEventListener(\"pointermove\", (e) => {",
+          "    if (e.pointerType !== \"mouse\") return;",
           "    if (!fine() || reduced()) return leave();",
           "    const r = card.getBoundingClientRect();",
-          "    const x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));",
-          "    const y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));",
-          "    const dx = Math.round(x * max * 10) / 10;",
-          "    const dy = Math.round(y * max * 10) / 10;",
+          "    let x = ((e.clientX - r.left) / r.width - 0.5) * 2;",
+          "    let y = ((e.clientY - r.top) / r.height - 0.5) * 2;",
+          "    const l = Math.hypot(x, y);",
+          "    if (l > 1) { x /= l; y /= l; } // cap the distance, not each axis, so a diagonal stays within max",
+          "    const dx = Math.trunc(x * max * 10) / 10;",
+          "    const dy = Math.trunc(y * max * 10) / 10;",
           "    card.style.transform = `translate(${dx}px, ${dy}px)`;",
           "    card.style.boxShadow = `${-dx * 2}px ${10 - dy * 2}px 22px -12px rgb(0 0 0 / 0.35)`;",
           "  });",
           "  card.addEventListener(\"pointerleave\", leave);",
+          "  card.addEventListener(\"pointercancel\", leave);",
           "}",
           "for (const card of document.querySelectorAll(\".hc-magnet\")) magnet(card);"
         ]
@@ -335,6 +306,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -387,6 +364,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -440,6 +423,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -493,6 +482,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -545,6 +540,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -603,6 +604,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: set transform-origin where the motion starts"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -658,6 +665,18 @@
           "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "rule: gate hover motion behind (hover: hover) and (pointer: fine), and keep press feedback short and ease-out"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
         }
       ]
     },
@@ -710,6 +729,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     }

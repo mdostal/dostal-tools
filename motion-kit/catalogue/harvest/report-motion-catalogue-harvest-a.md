@@ -9,9 +9,9 @@ the harvest; they are not public. Only `picked: true, pickedBy: "owner"` and the
 
 | Kind | Seed | Harvested | Made for the catalogue | Total | Calm | Lively | Playful |
 |---|---|---|---|---|---|---|---|
-| solid-buttons | 2 | 8 | 0 | 10 | 5 | 3 | 2 |
-| outline-buttons | 1 | 8 | 1 | 10 | 5 | 4 | 1 |
-| cards | 1 | 12 | 0 | 13 | 8 | 2 | 3 |
+| solid-buttons | 2 | 7 | 1 | 10 | 5 | 3 | 2 |
+| outline-buttons | 1 | 7 | 2 | 10 | 5 | 4 | 1 |
+| cards | 1 | 11 | 0 | 12 | 7 | 2 | 3 |
 | thumbnails | 2 | 6 | 2 | 10 | 5 | 4 | 1 |
 
 Files: `harvest/{solid-buttons,outline-buttons,cards,thumbnails}.{json,css}`, `harvest/cards.js` and `harvest/thumbnails.js` (the three
@@ -29,7 +29,9 @@ Every radio of the four kinds is in exactly one bucket:
   its history is in `history-a.json` keyed by the seed id.
 - **baseline**: what the site had, with no motion of its own, and the page says so (`*-live`, `*-none`, or a "Live today" mark).
   Two baselines describe real motion and so became options named for what they do: tools.mdostal.com `c2` (a 2 px lift, in
-  `h-cards-lift`) and `c6` (a card's screenshot zooming inside its frame, in `h-thumbs-zoom`, which also fits cards).
+  `h-cards-lift`) and `c6` (a card's screenshot zooming inside its frame, in `h-thumbs-zoom`, which also fits cards). One offer that
+  the page did not mark became a baseline: tools.mdostal.com `c1` (border colour only) is the still card audit.mdostal.com and
+  mdostal.com list as what they had, and the soft ring already covers a border that changes (see the judgement calls).
 - **handed-off**: an option of a kind this lane does not own. None: the two such radios (Ariadne `b5`, tools `o5`, a thread underline
   for text links) are sightings of the seed's `kit-thread-underline` (text-links, also fits outline buttons), so they are merged.
 
@@ -38,12 +40,12 @@ The 2026-12-19 page had vote sets, not radios: each of its options counts as one
 | Page | Date | Radios on the page | This lane's kinds | option | merged | baseline | handed-off | Sum | Other kinds on the page |
 |---|---|---|---|---|---|---|---|---|---|
 | Ariadne options page | 2026-12-19 | 25 | 15 | 8 | 7 | 0 | 0 | 15 | 10: nav 5 and viewer 5 (harvest-b: page-changes, images-viewer) |
-| tools.mdostal.com options page | 2026-12-22 | 34 | 21 | 11 | 7 | 3 | 0 | 21 | 13: pages 7, viewer 3 and theme 3 (harvest-b) |
+| tools.mdostal.com options page | 2026-12-22 | 34 | 21 | 10 | 7 | 4 | 0 | 21 | 13: pages 7, viewer 3 and theme 3 (harvest-b) |
 | audit.mdostal.com options page | 2026-12-22 | 39 | 31 | 17 | 10 | 4 | 0 | 31 | 8: page 8 (harvest-b) |
 | mdostal.com options page | 2026-12-22 | 60 | 36 | 25 | 8 | 3 | 0 | 36 | 24: menu structure 8 (not motion: ia-menus.md), reveals 6 and page transitions 10 (harvest-b) |
-| **All** | | 158 | 103 | 61 | 32 | 10 | 0 | 103 | |
+| **All** | | 158 | 103 | 60 | 32 | 11 | 0 | 103 | |
 
-93 sightings land on 41 entries (34 harvested, 7 seed); the 10 baselines carry no history.
+92 sightings land on 38 entries (31 harvested, 7 seed); the 11 baselines carry no history.
 
 ## Every radio
 
@@ -79,7 +81,7 @@ owner's pick, by role.
 | tools.mdostal.com | pick-outline | `o4` | Tint fade | option | `h-outline-tint` | 6.5 | too subtle 5/30 | no |
 | tools.mdostal.com | pick-outline | `o5` | Thread underline | merged | `kit-thread-underline` | 5 | too subtle 16/30 | no |
 | tools.mdostal.com | pick-outline | `o6` | Border draw | option | `h-outline-border-thicken` | 5.17 | too subtle 25/30 | no |
-| tools.mdostal.com | pick-cards | `c1` | Border only | option | `h-cards-border` | 5.57 | too subtle 22/30 | no |
+| tools.mdostal.com | pick-cards | `c1` | Border only | baseline | border colour only, nothing moves: the still card audit.mdostal.com and mdostal.com list as what they had | 5.57 | too subtle 22/30 | no |
 | tools.mdostal.com | pick-cards | `c2` | Lift 2 px | option | `h-cards-lift` | 6.47 | none | no |
 | tools.mdostal.com | pick-cards | `c3` | Thread edge | merged | `kit-thread-edge` | 6.9 | too much 2/30 | owner |
 | tools.mdostal.com | pick-cards | `c4` | Spring lift | option | `h-cards-spring-lift` | 4.33 | too much 26/30, too slow 21/30 | no |
@@ -126,13 +128,13 @@ owner's pick, by role.
 | mdostal.com | pick-solid | `b-glow` | Glow ring | option | `h-solid-glow-ring` | 6.8 | too much 3/30, too subtle 3/30 | no |
 | mdostal.com | pick-solid | `b-shine` | Shine | option | `h-solid-shine` | 4.3 | too much 13/30, too slow 14/30, too subtle 8/30 | no |
 | mdostal.com | pick-solid | `b-arrow` | Arrow nudge | option | `h-solid-arrow-nudge` | 6.4 | too subtle 11/30 | no |
-| mdostal.com | pick-solid | `b-pop` | Pop | option | `h-solid-pop` | 5.9 | too much 6/30, too subtle 1/30 | no |
+| mdostal.com | pick-solid | `b-pop` | Pop | option | `h-solid-spring-grow` | 5.9 | too much 6/30, too subtle 1/30 | no |
 | mdostal.com | pick-solid | `b-fill` | Fill rise | option | `h-solid-fill-rise` | 6.6 | too much 2/30, too slow 1/30, too subtle 5/30 | no |
 | mdostal.com | pick-solid | `b-spring` | Spring grow | option | `h-solid-spring-grow` | 5.5 | too much 8/30, too slow 4/30, too subtle 1/30 | no |
 | mdostal.com | pick-outline | `o-tint` | Tint | option | `h-outline-tint` | 6.4 | too subtle 8/30 | no |
 | mdostal.com | pick-outline | `o-sweep` | Fill sweep | merged | `kit-fill-sweep` | 6.6 | too much 4/30, too slow 3/30 | owner |
-| mdostal.com | pick-outline | `o-up` | Fill from below | option | `h-outline-fill-up` | 6.4 | too much 4/30, too slow 3/30 | no |
-| mdostal.com | pick-outline | `o-center` | Fill from centre | option | `h-outline-fill-center` | 6.2 | too much 5/30, too slow 3/30 | no |
+| mdostal.com | pick-outline | `o-up` | Fill from below | option | `h-outline-fill-grow` | 6.4 | too much 4/30, too slow 3/30 | no |
+| mdostal.com | pick-outline | `o-center` | Fill from centre | option | `h-outline-fill-grow` | 6.2 | too much 5/30, too slow 3/30 | no |
 | mdostal.com | pick-outline | `o-border` | Thicker border | option | `h-outline-border-thicken` | 5.0 | too subtle 17/30 | no |
 | mdostal.com | pick-outline | `o-ring` | Outer ring | option | `h-outline-ring` | 5.9 | too much 1/30, too subtle 5/30 | no |
 | mdostal.com | pick-outline | `o-lift` | Lift | option | `h-outline-lift` | 5.6 | too much 1/30, too subtle 9/30 | no |
@@ -175,6 +177,11 @@ The picks of the other sets on these pages (navigation, viewer, page transitions
   thread edge; audit `outline-sweep-muted` (the sweep in grey) is the fill sweep; audit `outline-underline` draws the thread underline
   under an outline button's label. So a site that offered two variants has two sightings on one entry, each with what it was offered
   as; the "one sighting per site" reading of the story becomes "one sighting per radio", so no judged offer is dropped.
+- **Variants that became a setting.** mdostal.com offered a pop (`b-pop`) and a spring grow (`b-spring`): one entry,
+  `h-solid-spring-grow`, whose `.hs-grow-plain` setting gives the plain pop. It offered a fill from below (`o-up`) and from the centre
+  (`o-center`): one entry, `h-outline-fill-grow`, whose `.ho-fill-from-centre` setting opens it from the middle. Each keeps both sightings.
+- **A border that only changes colour is not an entry.** tools.mdostal.com `c1` (border only) is the same still change audit.mdostal.com
+  and mdostal.com list as their live card, and `h-cards-ring` covers a border that changes; so `c1` is a baseline with no history.
 - **Press in two kinds.** tools, audit and mdostal.com offered press in both their solid and outline sets: both sightings are on
   `kit-press` (solid buttons, also fits outline buttons).
 - **One value where sightings differed.** Lifts were offered at 2, 3 and 4 px: `h-cards-lift` uses 3 px (inside the budget); the
@@ -182,11 +189,13 @@ The picks of the other sets on these pages (navigation, viewer, page transitions
 - **Re-expressed without site colours.** Tints on solid buttons and card surfaces are inset shadows (they work on any fill); rings,
   borders and outline tints mix `currentColor`; fills default to a neutral dark grey (`--ho-fill`, `--ho-ink` override them); bars use
   `--mk-thread`. The 2026-12-19 tilt's glare and the shine are white at low opacity. No font, logo or site picture is used.
-- **Touch and keyboard.** The label, caption and colour-in thumbnails are always shown on touch screens, so their focus state adds
-  something there too (an outlined label, a deeper caption, a little extra saturation): a keyboard on a touch screen still sees a twin.
-  The tilt, magnetic and loupe scripts run only where `(hover: hover) and (pointer: fine)` matches.
-- **New options.** `ha-new-outline-squish` (playful, outside the budget on purpose), `ha-new-thumbs-frame-ring` (calm) and
-  `ha-new-thumbs-colour-in` (lively) fill the gaps the harvest left. They sit in `harvest/` because this lane may write only there.
+- **Touch and keyboard.** The label and caption thumbnails are always shown on touch screens, so their focus state adds something
+  there too (an outlined label, a deeper caption): a keyboard on a touch screen still sees a twin. The tilt, magnetic and loupe scripts
+  answer only a mouse (`pointerType` "mouse") where `(hover: hover) and (pointer: fine)` matches, and reset on `pointercancel`.
+- **New options.** `ha-new-solid-label-roll` (lively; the words travel a full line, over the budget), `ha-new-outline-squish`
+  (playful, outside the budget on purpose), `ha-new-outline-trace` (lively), `ha-new-thumbs-frame-ring` (calm) and `ha-new-thumbs-stack`
+  (lively) fill the gaps the harvest left, each a different idea from the harvested ones. They sit in `harvest/` because this lane may
+  write only there.
 - **Colour-only baselines.** The fill that only darkens was live on all three 2026-12-22 sites (tools `s1`, audit `solid-live`,
   mdostal.com `b-none`) and moves nothing, so it is a baseline everywhere and not an entry; `h-solid-tint-press` keeps the tint with a press.
 - **Names.** One offer's name named a site's accent colour; its history calls it "Accent ring".
@@ -200,22 +209,21 @@ The picks of the other sets on these pages (navigation, viewer, page transitions
 | `h-solid-arrow-nudge` | calm | yes | - |
 | `h-solid-glow-ring` | calm | yes | - |
 | `h-solid-shine` | lively | no | max-duration, max-travel |
-| `h-solid-pop` | lively | yes | - |
 | `h-solid-fill-rise` | lively | yes | - |
 | `h-solid-spring-grow` | playful | yes | - |
+| `ha-new-solid-label-roll` | lively | no | max-travel |
 | `h-outline-tint` | calm | yes | - |
 | `h-outline-border-thicken` | calm | yes | - |
 | `h-outline-ring` | calm | yes | - |
 | `h-outline-lift` | calm | yes | - |
 | `h-outline-fade-fill` | lively | yes | - |
-| `h-outline-fill-up` | lively | yes | - |
-| `h-outline-fill-center` | lively | yes | - |
+| `h-outline-fill-grow` | lively | yes | - |
 | `h-outline-tint-arrow` | calm | yes | - |
 | `ha-new-outline-squish` | playful | no | max-duration, scale-range |
-| `h-cards-border` | calm | yes | - |
+| `ha-new-outline-trace` | lively | yes | - |
 | `h-cards-lift` | calm | yes | - |
 | `h-cards-spring-lift` | playful | no | max-duration |
-| `h-cards-tilt` | playful | no | no-rotate-skew-3d |
+| `h-cards-tilt` | playful | no | max-travel, no-rotate-skew-3d |
 | `h-cards-magnetic` | playful | yes | - |
 | `h-cards-shadow` | calm | yes | - |
 | `h-cards-ring` | calm | yes | - |
@@ -231,11 +239,13 @@ The picks of the other sets on these pages (navigation, viewer, page transitions
 | `h-thumbs-dim-icon` | lively | yes | - |
 | `h-thumbs-caption` | lively | no | max-travel |
 | `ha-new-thumbs-frame-ring` | calm | yes | - |
-| `ha-new-thumbs-colour-in` | lively | no | properties |
+| `ha-new-thumbs-stack` | lively | yes | - |
 
 Each label is what `validate.mjs` (`labelProblems`) accepts: the rules Ariadne's guard finds in the option's CSS plus those its spec
-breaks. The tilt's lean is in its CSS (`perspective`, `rotateX`, `rotateY`), so the guard finds `no-rotate-skew-3d`; the magnetic drift
-(at most 4 px, 140 ms) and the loupe (moved with the pointer, not animated) stay inside the budget.
+breaks. The tilt's lean is in its CSS (`perspective`, `rotateX`, `rotateY`), so the guard finds `no-rotate-skew-3d`; its spec states
+how far a corner moves at the full lean on the demo card, which is over 4 px, so it also trips `max-travel` (a wider card moves further).
+The magnetic drift is capped at 4 px as a distance, so a diagonal stays at 4 px too (140 ms), and the loupe (moved with the pointer,
+not animated) stays inside the budget.
 
 ## Site colours for the catalogue test
 

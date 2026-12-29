@@ -61,6 +61,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -120,6 +126,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -175,6 +187,12 @@
           "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
           "licence": "MIT",
           "took": "the label: a filter transition is outside the house property list"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
         }
       ]
     },
@@ -207,26 +225,30 @@
       "layout": "stable",
       "use": {
         "js": [
-          "// Add .ht-loupe to a link around a picture and put <span class=\"ht-loupe-lens\" aria-hidden=\"true\"></span> inside it, then:",
+          "// Add .ht-loupe to a link around a picture and put a lens inside it:",
+          "// <a class=\"ht-loupe\" href=\"big.webp\"><img src=\"small.webp\" alt=\"…\"><span class=\"ht-loupe-lens\" aria-hidden=\"true\"></span></a>",
+          "// then:",
           "const fine = () => matchMedia(\"(hover: hover) and (pointer: fine)\").matches;",
           "function loupe(link, zoom = 2.2) {",
           "  const img = link.querySelector(\"img\");",
           "  const lens = link.querySelector(\".ht-loupe-lens\");",
+          "  if (!img || !lens) return;",
           "  const place = (x, y) => {",
           "    const r = link.getBoundingClientRect();",
           "    const half = lens.offsetWidth / 2;",
-          "    lens.style.backgroundImage = `url(\"${img.currentSrc || img.src}\")`;",
+          "    lens.style.backgroundImage = `url(${JSON.stringify(img.currentSrc || img.src)})`;",
           "    lens.style.backgroundSize = `${r.width * zoom}px ${r.height * zoom}px`;",
           "    lens.style.backgroundPosition = `${half - x * zoom}px ${half - y * zoom}px`;",
           "    lens.style.transform = `translate(${Math.round(x - r.width / 2)}px, ${Math.round(y - r.height / 2)}px)`;",
           "  };",
           "  const centre = () => { const r = link.getBoundingClientRect(); place(r.width / 2, r.height / 2); };",
           "  link.addEventListener(\"pointermove\", (e) => {",
-          "    if (!fine()) return;",
+          "    if (e.pointerType !== \"mouse\" || !fine()) return;",
           "    const r = link.getBoundingClientRect();",
           "    place(e.clientX - r.left, e.clientY - r.top);",
           "  });",
           "  link.addEventListener(\"pointerleave\", centre);",
+          "  link.addEventListener(\"pointercancel\", centre);",
           "  link.addEventListener(\"focus\", centre);",
           "  if (img.complete) centre(); else img.addEventListener(\"load\", centre, { once: true });",
           "}",
@@ -255,6 +277,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -311,6 +339,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -366,6 +400,12 @@
           "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
           "licence": "MIT",
           "took": "the label: travel of a full caption height is outside the house budget"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
         }
       ]
     },
@@ -432,56 +472,54 @@
       ]
     },
     {
-      "id": "ha-new-thumbs-colour-in",
+      "id": "ha-new-thumbs-stack",
       "kind": "thumbnails",
-      "name": "Colour in",
-      "sees": "Pictures rest in greyscale and colour in, a little richer than they are, when one is pointed at, so the one in hand stands out.",
+      "name": "Stack peek",
+      "sees": "Two grey sheets slide out 3 and 6 px from behind the picture, down and to the side, as if it were the top of a pile: a hint that the link opens a set of pictures. The sheets are shadows, so the picture itself does not move.",
       "trigger": [
         "hover",
         "focus"
       ],
       "spec": {
-        "durationMs": 240,
+        "durationMs": 200,
         "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
         "travelPx": 0,
         "scale": null,
         "properties": [
-          "filter"
+          "box-shadow"
         ]
       },
       "liveliness": "lively",
       "budget": {
-        "fits": false,
-        "trips": [
-          "properties"
-        ]
+        "fits": true,
+        "trips": []
       },
-      "reducedMotion": "The colour comes back at once.",
-      "hoverTwin": "Keyboard focus colours the picture in the same way; on a touch screen, where pictures are always in colour, focus adds the extra richness.",
-      "touch": "Touch screens have no hover, so pictures are always in colour there.",
+      "reducedMotion": "The sheets show at once, with no slide.",
+      "hoverTwin": "Keyboard focus slides the sheets out the same way.",
+      "touch": "Touch screens have no hover, so a tap never leaves it changed and still opens the picture.",
       "layout": "stable",
       "use": {
         "js": [
-          "// CSS only: add the class to a link around a picture.",
-          "// <a class=\"ht-colour-in\" href=\"big.webp\"><img src=\"small.webp\" alt=\"…\"></a>"
+          "// CSS only: add the class to a link around a picture that opens a set. The sheets are box-shadows, so a frame that clips its picture still shows them.",
+          "// <a class=\"ht-stack\" href=\"/albums/harbour\"><img src=\"cover.webp\" alt=\"…\"></a>"
         ]
       },
-      "demo": "demo-ha-new-thumbs-colour-in",
+      "demo": "demo-ha-new-thumbs-stack",
       "demoHtml": [
-        "<a class=\"cat-thumb ht-colour-in\" href=\"#demo-ha-new-thumbs-colour-in\" data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>"
+        "<a class=\"cat-thumb ht-stack\" href=\"#demo-ha-new-thumbs-stack\" data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>"
       ],
       "sources": [
         {
           "title": "motion-vocabulary skill (dostal-tools)",
           "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
           "licence": "MIT",
-          "took": "the label: a filter transition is outside the house property list"
+          "took": "the idea: a cue that says what the link opens, inside the house budget"
         },
         {
           "title": "Vercel, Web Interface Guidelines",
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
-          "took": "rule: honour prefers-reduced-motion; never hide content behind a hover on touch"
+          "took": "rule: honour prefers-reduced-motion; list the properties that transition"
         }
       ]
     }

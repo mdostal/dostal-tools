@@ -1,6 +1,6 @@
 // Demos for the harvested card options that follow the pointer (story motion-catalogue-harvest-a).
-// Both run only where a fine pointer can hover and motion is not reduced; touch and keyboard get the CSS
-// twin. Nothing here touches the DOM when the module is imported.
+// Both run only for a mouse, where a fine pointer can hover and motion is not reduced; touch, pen and
+// keyboard get the CSS twin. Nothing here touches the DOM when the module is imported.
 
 const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
@@ -13,6 +13,7 @@ function tilt(card, max = 6) {
     for (const p of props) card.style.removeProperty(p);
   };
   const move = (e) => {
+    if (e.pointerType !== 'mouse') return;
     if (!fine() || reduced()) return leave();
     const r = card.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
@@ -25,37 +26,47 @@ function tilt(card, max = 6) {
   };
   card.addEventListener('pointermove', move);
   card.addEventListener('pointerleave', leave);
+  card.addEventListener('pointercancel', leave);
 }
 
-/** Draw a card up to `max` px toward the pointer; its shadow falls the other way. */
+/** Draw a card up to `max` px (in any direction) toward the pointer; its shadow falls the other way. */
 function magnet(card, max = 4) {
   const leave = () => {
     card.style.removeProperty('transform');
     card.style.removeProperty('box-shadow');
   };
   const move = (e) => {
+    if (e.pointerType !== 'mouse') return;
     if (!fine() || reduced()) return leave();
     const r = card.getBoundingClientRect();
-    const x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
-    const y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
-    const dx = Math.round(x * max * 10) / 10;
-    const dy = Math.round(y * max * 10) / 10;
+    let x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    let y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    const l = Math.hypot(x, y);
+    if (l > 1) {
+      x /= l;
+      y /= l;
+    }
+    const dx = Math.trunc(x * max * 10) / 10;
+    const dy = Math.trunc(y * max * 10) / 10;
     card.style.transform = `translate(${dx}px, ${dy}px)`;
     card.style.boxShadow = `${-dx * 2}px ${10 - dy * 2}px 22px -12px rgb(0 0 0 / 0.35)`;
   };
   card.addEventListener('pointermove', move);
   card.addEventListener('pointerleave', leave);
+  card.addEventListener('pointercancel', leave);
 }
 
 export default {
   'h-cards-tilt': {
     setup(stage) {
-      tilt(stage.querySelector('.hc-tilt'));
+      const card = stage.querySelector('.hc-tilt');
+      if (card) tilt(card);
     },
   },
   'h-cards-magnetic': {
     setup(stage) {
-      magnet(stage.querySelector('.hc-magnet'));
+      const card = stage.querySelector('.hc-magnet');
+      if (card) magnet(card);
     },
   },
 };

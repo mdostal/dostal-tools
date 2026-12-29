@@ -2,30 +2,6 @@
    motion-catalogue-harvest-a). Each is for a card that is a link. Colours come from currentColor,
    --mk-thread or neutral shadows. */
 
-/* @option h-cards-border */
-:root {
-  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.hc-border {
-  transition: border-color 160ms var(--mk-ease-out);
-}
-.hc-border:focus-visible {
-  border-color: color-mix(in srgb, currentColor 55%, transparent);
-}
-@media (hover: hover) and (pointer: fine) {
-  .hc-border:hover {
-    border-color: color-mix(in srgb, currentColor 55%, transparent);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hc-border {
-    transition: none;
-  }
-}
-html[data-motion="reduce"] .hc-border {
-  transition: none;
-}
-
 /* @option h-cards-lift */
 :root {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);

@@ -123,7 +123,7 @@ html[data-motion="reduce"] .ho-lift:focus-visible {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--ho-fill, #33393f);
+  background: var(--ho-fill, #333);
   opacity: 0;
   transition: opacity 200ms var(--mk-ease-out);
   pointer-events: none;
@@ -153,95 +153,55 @@ html[data-motion="reduce"] .ho-fade::before {
   transition: none;
 }
 
-/* @option h-outline-fill-up */
+/* @option h-outline-fill-grow */
 :root {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.ho-fill-up {
+.ho-fill-grow {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   transition: color 240ms var(--mk-ease-out);
 }
-.ho-fill-up::before {
+.ho-fill-grow::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--ho-fill, #33393f);
+  background: var(--ho-fill, #333);
   transform: scaleY(0);
   transform-origin: bottom;
   transition: transform 240ms var(--mk-ease-out);
   pointer-events: none;
 }
-.ho-fill-up:focus-visible {
-  color: var(--ho-ink, #fff);
-}
-.ho-fill-up:focus-visible::before {
-  transform: scaleY(1);
-}
-@media (hover: hover) and (pointer: fine) {
-  .ho-fill-up:hover {
-    color: var(--ho-ink, #fff);
-  }
-  .ho-fill-up:hover::before {
-    transform: scaleY(1);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ho-fill-up,
-  .ho-fill-up::before {
-    transition: none;
-  }
-}
-html[data-motion="reduce"] .ho-fill-up,
-html[data-motion="reduce"] .ho-fill-up::before {
-  transition: none;
-}
-
-/* @option h-outline-fill-center */
-:root {
-  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.ho-fill-center {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  transition: color 240ms var(--mk-ease-out);
-}
-.ho-fill-center::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--ho-fill, #33393f);
+.ho-fill-grow.ho-fill-from-centre::before {
   transform: scaleX(0);
   transform-origin: center;
-  transition: transform 240ms var(--mk-ease-out);
-  pointer-events: none;
 }
-.ho-fill-center:focus-visible {
+.ho-fill-grow:focus-visible {
   color: var(--ho-ink, #fff);
 }
-.ho-fill-center:focus-visible::before {
-  transform: scaleX(1);
+.ho-fill-grow:focus-visible::before,
+.ho-fill-grow.ho-fill-from-centre:focus-visible::before {
+  transform: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .ho-fill-center:hover {
+  .ho-fill-grow:hover {
     color: var(--ho-ink, #fff);
   }
-  .ho-fill-center:hover::before {
-    transform: scaleX(1);
+  .ho-fill-grow:hover::before,
+  .ho-fill-grow.ho-fill-from-centre:hover::before {
+    transform: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ho-fill-center,
-  .ho-fill-center::before {
+  .ho-fill-grow,
+  .ho-fill-grow::before {
     transition: none;
   }
 }
-html[data-motion="reduce"] .ho-fill-center,
-html[data-motion="reduce"] .ho-fill-center::before {
+html[data-motion="reduce"] .ho-fill-grow,
+html[data-motion="reduce"] .ho-fill-grow::before {
   transition: none;
 }
 
@@ -262,12 +222,18 @@ html[data-motion="reduce"] .ho-fill-center::before {
 .ho-tint-arrow:focus-visible .ho-tint-arrow-icon {
   transform: translateX(3px);
 }
+.ho-tint-arrow:dir(rtl):focus-visible .ho-tint-arrow-icon {
+  transform: translateX(-3px);
+}
 @media (hover: hover) and (pointer: fine) {
   .ho-tint-arrow:hover {
     background-color: color-mix(in srgb, currentColor 10%, transparent);
   }
   .ho-tint-arrow:hover .ho-tint-arrow-icon {
     transform: translateX(3px);
+  }
+  .ho-tint-arrow:dir(rtl):hover .ho-tint-arrow-icon {
+    transform: translateX(-3px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -276,7 +242,9 @@ html[data-motion="reduce"] .ho-fill-center::before {
     transition: none;
   }
   .ho-tint-arrow:hover .ho-tint-arrow-icon,
-  .ho-tint-arrow:focus-visible .ho-tint-arrow-icon {
+  .ho-tint-arrow:focus-visible .ho-tint-arrow-icon,
+  .ho-tint-arrow:dir(rtl):hover .ho-tint-arrow-icon,
+  .ho-tint-arrow:dir(rtl):focus-visible .ho-tint-arrow-icon {
     transform: none;
   }
 }
@@ -285,7 +253,9 @@ html[data-motion="reduce"] .ho-tint-arrow-icon {
   transition: none;
 }
 html[data-motion="reduce"] .ho-tint-arrow:hover .ho-tint-arrow-icon,
-html[data-motion="reduce"] .ho-tint-arrow:focus-visible .ho-tint-arrow-icon {
+html[data-motion="reduce"] .ho-tint-arrow:focus-visible .ho-tint-arrow-icon,
+html[data-motion="reduce"] .ho-tint-arrow:dir(rtl):hover .ho-tint-arrow-icon,
+html[data-motion="reduce"] .ho-tint-arrow:dir(rtl):focus-visible .ho-tint-arrow-icon {
   transform: none;
 }
 
@@ -318,4 +288,55 @@ html[data-motion="reduce"] .ho-squish:active {
 }
 html[data-motion="reduce"] .ho-squish:active {
   transform: none;
+}
+
+/* @option ha-new-outline-trace */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ho-trace {
+  position: relative;
+}
+.ho-trace::before,
+.ho-trace::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 0 solid currentColor;
+  transition: transform 280ms var(--mk-ease-out);
+  pointer-events: none;
+}
+.ho-trace::before {
+  border-block-width: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.ho-trace::after {
+  border-inline-width: 2px;
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.ho-trace:dir(rtl)::before {
+  transform-origin: right;
+}
+.ho-trace:focus-visible::before,
+.ho-trace:focus-visible::after {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ho-trace:hover::before,
+  .ho-trace:hover::after {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ho-trace::before,
+  .ho-trace::after {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ho-trace::before,
+html[data-motion="reduce"] .ho-trace::after {
+  transition: none;
 }

@@ -1,16 +1,4 @@
 {
-  "h-cards-border": [
-    {
-      "site": "tools.mdostal.com",
-      "date": "2026-12-22",
-      "offeredAs": "c1: Border only",
-      "panelMean": 5.57,
-      "flags": [
-        "too subtle 22/30"
-      ],
-      "picked": false
-    }
-  ],
   "h-cards-corner-arrow": [
     {
       "site": "audit.mdostal.com",
@@ -288,20 +276,7 @@
       "picked": false
     }
   ],
-  "h-outline-fill-center": [
-    {
-      "site": "mdostal.com",
-      "date": "2026-12-22",
-      "offeredAs": "o-center: Fill from centre",
-      "panelMean": 6.2,
-      "flags": [
-        "too much 5/30",
-        "too slow 3/30"
-      ],
-      "picked": false
-    }
-  ],
-  "h-outline-fill-up": [
+  "h-outline-fill-grow": [
     {
       "site": "mdostal.com",
       "date": "2026-12-22",
@@ -309,6 +284,17 @@
       "panelMean": 6.4,
       "flags": [
         "too much 4/30",
+        "too slow 3/30"
+      ],
+      "picked": false
+    },
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "o-center: Fill from centre",
+      "panelMean": 6.2,
+      "flags": [
+        "too much 5/30",
         "too slow 3/30"
       ],
       "picked": false
@@ -494,19 +480,6 @@
       "picked": false
     }
   ],
-  "h-solid-pop": [
-    {
-      "site": "mdostal.com",
-      "date": "2026-12-22",
-      "offeredAs": "b-pop: Pop",
-      "panelMean": 5.9,
-      "flags": [
-        "too much 6/30",
-        "too subtle 1/30"
-      ],
-      "picked": false
-    }
-  ],
   "h-solid-shine": [
     {
       "site": "audit.mdostal.com",
@@ -533,6 +506,17 @@
     }
   ],
   "h-solid-spring-grow": [
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "b-pop: Pop",
+      "panelMean": 5.9,
+      "flags": [
+        "too much 6/30",
+        "too subtle 1/30"
+      ],
+      "picked": false
+    },
     {
       "site": "mdostal.com",
       "date": "2026-12-22",

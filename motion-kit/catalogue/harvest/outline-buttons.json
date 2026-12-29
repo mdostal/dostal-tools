@@ -55,6 +55,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -107,6 +113,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -159,6 +171,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -218,6 +236,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -271,14 +295,20 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
     {
-      "id": "h-outline-fill-up",
+      "id": "h-outline-fill-grow",
       "kind": "outline-buttons",
-      "name": "Fill from below",
-      "sees": "Colour rises through the button from its bottom edge and the label turns to the fill's ink.",
+      "name": "Fill grows in",
+      "sees": "Colour rises through the button from its bottom edge and the label turns to the fill's ink. A setting makes it open from the middle outward instead.",
       "trigger": [
         "hover",
         "focus"
@@ -305,78 +335,33 @@
       "use": {
         "js": [
           "// CSS only: add the class to an outline button (it clips its own fill); --ho-fill and --ho-ink set the fill and the label on it (a neutral dark grey and white by default).",
-          "// <button class=\"ho-fill-up\">Get in touch</button>"
+          "// <button class=\"ho-fill-grow\">Get in touch</button>",
+          "// To open from the middle outward instead of rising from the bottom, add .ho-fill-from-centre as well.",
+          "// <button class=\"ho-fill-grow ho-fill-from-centre\">Compare</button>"
         ]
       },
-      "demo": "demo-h-outline-fill-up",
+      "demo": "demo-h-outline-fill-grow",
       "demoHtml": [
-        "<button class=\"cat-btn-line ho-fill-up\" type=\"button\" data-cat-target>Get in touch</button>"
+        "<button class=\"cat-btn-line ho-fill-grow\" type=\"button\" data-cat-target>Get in touch</button>"
       ],
       "sources": [
         {
           "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
           "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
           "licence": "MIT",
-          "took": "the idea, as offered and judged on the options pages listed in its history"
+          "took": "the idea, as offered and judged on the options pages listed in its history (offered there as a fill from below and a fill from the centre)"
         },
         {
           "title": "Vercel, Web Interface Guidelines",
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: set transform-origin where the motion starts"
-        }
-      ]
-    },
-    {
-      "id": "h-outline-fill-center",
-      "kind": "outline-buttons",
-      "name": "Fill from centre",
-      "sees": "Colour opens from the middle of the button outward to both edges and the label turns to the fill's ink.",
-      "trigger": [
-        "hover",
-        "focus"
-      ],
-      "spec": {
-        "durationMs": 240,
-        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "travelPx": 0,
-        "scale": null,
-        "properties": [
-          "transform",
-          "color"
-        ]
-      },
-      "liveliness": "lively",
-      "budget": {
-        "fits": true,
-        "trips": []
-      },
-      "reducedMotion": "The fill and the ink change at once, with no opening.",
-      "hoverTwin": "Keyboard focus fills the button the same way.",
-      "touch": "No hover on touch, so a tap never leaves the button filled.",
-      "layout": "stable",
-      "use": {
-        "js": [
-          "// CSS only: add the class to an outline button (it clips its own fill); --ho-fill and --ho-ink set the fill and the label on it (a neutral dark grey and white by default).",
-          "// <button class=\"ho-fill-center\">Compare</button>"
-        ]
-      },
-      "demo": "demo-h-outline-fill-center",
-      "demoHtml": [
-        "<button class=\"cat-btn-line ho-fill-center\" type=\"button\" data-cat-target>Compare</button>"
-      ],
-      "sources": [
-        {
-          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
-          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
-          "licence": "MIT",
-          "took": "the idea, as offered and judged on the options pages listed in its history"
         },
         {
-          "title": "Vercel, Web Interface Guidelines",
-          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
           "licence": "MIT",
-          "took": "rule: set transform-origin where the motion starts"
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -437,6 +422,12 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
         }
       ]
     },
@@ -506,6 +497,58 @@
           "url": "https://github.com/vercel-labs/web-interface-guidelines",
           "licence": "MIT",
           "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "ha-new-outline-trace",
+      "kind": "outline-buttons",
+      "name": "Border draws in",
+      "sees": "A 2 px line in the label's colour draws over the border: across the top and bottom from the start edge, and down both sides; nothing else moves.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 280,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The darker border shows at once, with no drawing.",
+      "hoverTwin": "Keyboard focus draws the border the same way.",
+      "touch": "No hover on touch, so a tap never leaves the border drawn.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to an outline button; the line takes the label's colour (currentColor).",
+          "// <button class=\"ho-trace\">View the docs</button>"
+        ]
+      },
+      "demo": "demo-ha-new-outline-trace",
+      "demoHtml": [
+        "<button class=\"cat-btn-line ho-trace\" type=\"button\" data-cat-target>View the docs</button>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the idea: a line draw (scale from 0 to 1 on one axis) that stays inside the house budget"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: set transform-origin where the motion starts, and honour prefers-reduced-motion"
         }
       ]
     }

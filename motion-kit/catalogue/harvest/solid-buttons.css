@@ -95,6 +95,9 @@ html[data-motion="reduce"] .hs-lift:hover:active {
 .hs-arrow:focus-visible .hs-arrow-icon {
   transform: translateX(3px);
 }
+.hs-arrow:dir(rtl):focus-visible .hs-arrow-icon {
+  transform: translateX(-3px);
+}
 .hs-arrow:active {
   transform: scale(0.98);
 }
@@ -102,13 +105,20 @@ html[data-motion="reduce"] .hs-lift:hover:active {
   .hs-arrow:hover .hs-arrow-icon {
     transform: translateX(3px);
   }
+  .hs-arrow:dir(rtl):hover .hs-arrow-icon {
+    transform: translateX(-3px);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .hs-arrow,
   .hs-arrow-icon {
     transition: none;
   }
-  .hs-arrow:active {
+  .hs-arrow:active,
+  .hs-arrow:hover .hs-arrow-icon,
+  .hs-arrow:focus-visible .hs-arrow-icon,
+  .hs-arrow:dir(rtl):hover .hs-arrow-icon,
+  .hs-arrow:dir(rtl):focus-visible .hs-arrow-icon {
     transform: none;
   }
 }
@@ -116,7 +126,11 @@ html[data-motion="reduce"] .hs-arrow,
 html[data-motion="reduce"] .hs-arrow-icon {
   transition: none;
 }
-html[data-motion="reduce"] .hs-arrow:active {
+html[data-motion="reduce"] .hs-arrow:active,
+html[data-motion="reduce"] .hs-arrow:hover .hs-arrow-icon,
+html[data-motion="reduce"] .hs-arrow:focus-visible .hs-arrow-icon,
+html[data-motion="reduce"] .hs-arrow:dir(rtl):hover .hs-arrow-icon,
+html[data-motion="reduce"] .hs-arrow:dir(rtl):focus-visible .hs-arrow-icon {
   transform: none;
 }
 
@@ -190,48 +204,6 @@ html[data-motion="reduce"] .hs-shine:focus-visible::after {
   transition: none;
 }
 
-/* @option h-solid-pop */
-:root {
-  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.hs-pop {
-  transition: transform 160ms var(--mk-ease-out);
-}
-.hs-pop:focus-visible {
-  transform: scale(1.03);
-}
-.hs-pop:active {
-  transform: scale(0.97);
-}
-@media (hover: hover) and (pointer: fine) {
-  .hs-pop:hover {
-    transform: scale(1.03);
-  }
-  .hs-pop:hover:active {
-    transform: scale(0.97);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hs-pop {
-    transition: none;
-  }
-  .hs-pop:hover,
-  .hs-pop:focus-visible,
-  .hs-pop:active,
-  .hs-pop:hover:active {
-    transform: none;
-  }
-}
-html[data-motion="reduce"] .hs-pop {
-  transition: none;
-}
-html[data-motion="reduce"] .hs-pop:hover,
-html[data-motion="reduce"] .hs-pop:focus-visible,
-html[data-motion="reduce"] .hs-pop:active,
-html[data-motion="reduce"] .hs-pop:hover:active {
-  transform: none;
-}
-
 /* @option h-solid-fill-rise */
 :root {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -277,6 +249,9 @@ html[data-motion="reduce"] .hs-fill-rise::before {
 .hs-spring-grow {
   transition: transform 320ms var(--mk-spring);
 }
+.hs-spring-grow.hs-grow-plain {
+  transition: transform 160ms var(--mk-ease-out);
+}
 .hs-spring-grow:focus-visible {
   transform: scale(1.04);
 }
@@ -294,6 +269,7 @@ html[data-motion="reduce"] .hs-fill-rise::before {
 }
 @media (prefers-reduced-motion: reduce) {
   .hs-spring-grow,
+  .hs-spring-grow.hs-grow-plain,
   .hs-spring-grow:active {
     transition: none;
   }
@@ -305,6 +281,7 @@ html[data-motion="reduce"] .hs-fill-rise::before {
   }
 }
 html[data-motion="reduce"] .hs-spring-grow,
+html[data-motion="reduce"] .hs-spring-grow.hs-grow-plain,
 html[data-motion="reduce"] .hs-spring-grow:active {
   transition: none;
 }
@@ -313,4 +290,70 @@ html[data-motion="reduce"] .hs-spring-grow:focus-visible,
 html[data-motion="reduce"] .hs-spring-grow:active,
 html[data-motion="reduce"] .hs-spring-grow:hover:active {
   transform: none;
+}
+
+/* @option ha-new-solid-label-roll */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hs-roll {
+  transition: transform 90ms var(--mk-ease-out);
+}
+.hs-roll-text {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.hs-roll-line {
+  display: inline-block;
+  position: relative;
+  transition: transform 240ms var(--mk-ease-out);
+}
+.hs-roll-line::after {
+  content: attr(data-hs-label) / "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 100%;
+  white-space: nowrap;
+}
+.hs-roll:focus-visible .hs-roll-line {
+  transform: translateY(-100%);
+}
+.hs-roll:active {
+  transform: scale(0.98);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-roll:hover .hs-roll-line {
+    transform: translateY(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-roll,
+  .hs-roll-line {
+    transition: none;
+  }
+  .hs-roll:active,
+  .hs-roll:hover .hs-roll-line,
+  .hs-roll:focus-visible .hs-roll-line {
+    transform: none;
+  }
+  .hs-roll:hover .hs-roll-line,
+  .hs-roll:focus-visible .hs-roll-line {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+html[data-motion="reduce"] .hs-roll,
+html[data-motion="reduce"] .hs-roll-line {
+  transition: none;
+}
+html[data-motion="reduce"] .hs-roll:active,
+html[data-motion="reduce"] .hs-roll:hover .hs-roll-line,
+html[data-motion="reduce"] .hs-roll:focus-visible .hs-roll-line {
+  transform: none;
+}
+html[data-motion="reduce"] .hs-roll:hover .hs-roll-line,
+html[data-motion="reduce"] .hs-roll:focus-visible .hs-roll-line {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

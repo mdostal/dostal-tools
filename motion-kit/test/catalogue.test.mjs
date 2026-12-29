@@ -385,7 +385,7 @@ describe('the seed', () => {
     assert.deepEqual(seed.filter((o) => o.history !== undefined).map((o) => o.id), [], 'seed/*.json carries no history; history-*.json files add it');
   });
 
-  test('no built file carries a site colour (Ariadne\'s brand system), the demo pictures included', async () => {
+  test('no built file carries a site colour (Ariadne, tools.mdostal.com, audit.mdostal.com and mdostal.com brand colours), the demo pictures included', async () => {
     await ensure();
     const files = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? files(join(d, f)) : [join(d, f)]));
     const built = files(seedOut);

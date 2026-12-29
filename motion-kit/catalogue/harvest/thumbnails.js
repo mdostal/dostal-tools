@@ -1,6 +1,6 @@
-// Demo for the harvested loupe (story motion-catalogue-harvest-a). The lens follows a fine pointer
-// directly (it is not animated, so it follows under reduced motion too); keyboard focus shows it at the
-// centre. Nothing here touches the DOM when the module is imported.
+// Demo for the harvested loupe (story motion-catalogue-harvest-a). The lens follows a mouse directly
+// (it is not animated, so it follows under reduced motion too); keyboard focus, touch and pen show it at
+// the centre. Nothing here touches the DOM when the module is imported.
 
 const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -8,10 +8,11 @@ const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 function loupe(link, zoom = 2.2) {
   const img = link.querySelector('img');
   const lens = link.querySelector('.ht-loupe-lens');
+  if (!img || !lens) return;
   const place = (x, y) => {
     const r = link.getBoundingClientRect();
     const half = lens.offsetWidth / 2;
-    lens.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
+    lens.style.backgroundImage = `url(${JSON.stringify(img.currentSrc || img.src)})`;
     lens.style.backgroundSize = `${r.width * zoom}px ${r.height * zoom}px`;
     lens.style.backgroundPosition = `${half - x * zoom}px ${half - y * zoom}px`;
     lens.style.transform = `translate(${Math.round(x - r.width / 2)}px, ${Math.round(y - r.height / 2)}px)`;
@@ -21,11 +22,12 @@ function loupe(link, zoom = 2.2) {
     place(r.width / 2, r.height / 2);
   };
   link.addEventListener('pointermove', (e) => {
-    if (!fine()) return;
+    if (e.pointerType !== 'mouse' || !fine()) return;
     const r = link.getBoundingClientRect();
     place(e.clientX - r.left, e.clientY - r.top);
   });
   link.addEventListener('pointerleave', centre);
+  link.addEventListener('pointercancel', centre);
   link.addEventListener('focus', centre);
   if (img.complete) centre();
   else img.addEventListener('load', centre, { once: true });
@@ -34,7 +36,8 @@ function loupe(link, zoom = 2.2) {
 export default {
   'h-thumbs-loupe': {
     setup(stage) {
-      loupe(stage.querySelector('.ht-loupe'));
+      const link = stage.querySelector('.ht-loupe');
+      if (link) loupe(link);
     },
   },
 };

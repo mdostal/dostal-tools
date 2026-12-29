@@ -56,7 +56,7 @@ html[data-motion="reduce"] .ht-zoom:focus-visible img {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.3;
-  background: #1e2225;
+  background: #222;
   color: #fff;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35);
   opacity: 0;
@@ -300,36 +300,28 @@ html[data-motion="reduce"] .ht-frame::after {
   transition: none;
 }
 
-/* @option ha-new-thumbs-colour-in */
+/* @option ha-new-thumbs-stack */
 :root {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.ht-colour-in img {
-  filter: grayscale(1) saturate(1);
-  transition: filter 240ms var(--mk-ease-out);
+/* The two sheets are hard-edged shadows, so a frame that clips its picture (overflow: hidden) still shows them. */
+.ht-stack {
+  box-shadow: 0 0 0 0 #bdbdbd, 0 0 0 0 #8c8c8c;
+  transition: box-shadow 200ms var(--mk-ease-out);
 }
-.ht-colour-in:focus-visible img {
-  filter: grayscale(0) saturate(1.2);
-}
-/* No hover on touch screens: the pictures are always in colour (focus still adds a little saturation). */
-@media not ((hover: hover) and (pointer: fine)) {
-  .ht-colour-in img {
-    filter: grayscale(0) saturate(1);
-  }
-  .ht-colour-in:focus-visible img {
-    filter: grayscale(0) saturate(1.2);
-  }
+.ht-stack:focus-visible {
+  box-shadow: 3px 3px 0 0 #bdbdbd, 6px 6px 0 0 #8c8c8c;
 }
 @media (hover: hover) and (pointer: fine) {
-  .ht-colour-in:hover img {
-    filter: grayscale(0) saturate(1.2);
+  .ht-stack:hover {
+    box-shadow: 3px 3px 0 0 #bdbdbd, 6px 6px 0 0 #8c8c8c;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ht-colour-in img {
+  .ht-stack {
     transition: none;
   }
 }
-html[data-motion="reduce"] .ht-colour-in img {
+html[data-motion="reduce"] .ht-stack {
   transition: none;
 }
