@@ -86,7 +86,7 @@
         },
         {
           "title": "Emil Kowalski's design engineering skill",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "ease-in-out for things moving on screen"
         },
@@ -187,7 +187,7 @@
         },
         {
           "title": "Emil Kowalski's design engineering skill",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "a spring for a control that should feel alive, kept short"
         },
@@ -282,7 +282,7 @@
         },
         {
           "title": "Emil Kowalski's design engineering skill",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "the frequency table: list navigation gets near-imperceptible motion"
         },
@@ -377,7 +377,7 @@
         },
         {
           "title": "Emil Kowalski's design engineering skill",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "set the transform origin to where the motion starts"
         },
@@ -474,7 +474,7 @@
         },
         {
           "title": "Emil Kowalski's design engineering skill",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "exits faster than entries"
         },
@@ -584,7 +584,7 @@
         },
         {
           "title": "Emil Kowalski's design engineering skill",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "spatial consistency: show where content came from"
         },
@@ -679,9 +679,9 @@
       "sources": [
         {
           "title": "Emil Kowalski's design engineering skill",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
-          "took": "the tab indicator recipe: clip a styled copy of the tab row so fill and text change in sync (idea; written anew here)"
+          "took": "the tab indicator recipe: clip a styled copy of the tab row so fill and text change in sync (idea and timing, 250 ms ease-in-out; code written anew here)"
         },
         {
           "title": "motion-vocabulary skill (dostal-tools)",
@@ -790,7 +790,7 @@
         },
         {
           "title": "Emil Kowalski's design engineering skill",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "delight belongs to rare moments: offer it as a choice, not a default"
         },
@@ -884,7 +884,7 @@
       "sources": [
         {
           "title": "Emil Kowalski's design engineering skill",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "clip-path insets as the way to move an indicator without reflow"
         },
@@ -960,7 +960,7 @@
         },
         {
           "title": "Emil Kowalski's design engineering skill",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "state indication: motion that makes a state change legible"
         },
@@ -1114,7 +1114,7 @@
       "sources": [
         {
           "title": "Emil Kowalski's design engineering skill",
-          "url": "https://aiforui.dev/skills/emil-design-eng",
+          "url": "https://github.com/emilkowalski/skills",
           "licence": "MIT",
           "took": "ease-in-out for on-screen movement, and hover motion only on fine pointers"
         },

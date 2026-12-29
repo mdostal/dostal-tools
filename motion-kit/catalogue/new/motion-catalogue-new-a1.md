@@ -11,7 +11,7 @@ options.
 ### Text links (`new/text-links.*`, ids `new-tl-*`, classes `ntl-*`)
 
 Every link keeps a visible underline (or, for the arrow link, a clear arrow) at rest, so it reads as a link with no
-motion at all. Seven of the eleven fit the house budget.
+motion at all. Nine of the eleven fit the house budget.
 
 | Option | Name | Feel | Budget | What someone sees |
 |---|---|---|---|---|
@@ -78,9 +78,9 @@ Spread (acceptance criterion 2): text links 5 calm, 3 lively, 3 playful; tabs an
 
 - motion-vocabulary skill, dostal-tools: the budget, the frequency rule (things seen all day get a tint or a line),
   the light spring, the thread underline as the base line, the dark-theme note on shadows.
-- Emil Kowalski's design engineering skill (https://aiforui.dev/skills/emil-design-eng): the frequency table, easing
-  choice (ease-out to enter, ease-in-out to move on screen), exits faster than entries, and the idea of the clipped
-  copy for a tab indicator (Clip reveal), written anew here.
+- Emil Kowalski's skills, design engineering (https://github.com/emilkowalski/skills, MIT): the frequency table, easing
+  choice (ease-out to enter, ease-in-out to move on screen), exits faster than entries, and the clipped copy for a tab
+  indicator (Clip reveal: its idea and timing, 250 ms ease-in-out; the code is written anew here).
 - Vercel Web Interface Guidelines (https://github.com/vercel-labs/web-interface-guidelines): hover gated to fine
   pointers, `:focus-visible` over `:focus`, honour reduced motion, list transition properties, set
   `transform-origin`, sticky headers must not cover focus, `overscroll-behavior: contain` on inner scrollers.

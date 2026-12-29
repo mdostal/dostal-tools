@@ -347,7 +347,8 @@ html[data-motion="reduce"] .ntl-wave:focus-visible::after {
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 0.2em;
 }
-/* The brackets are decoration: the empty alt text keeps them out of what a screen reader says. */
+/* The brackets are decoration: the empty alt text keeps them out of what a screen reader says (the plain
+   content line before it is the fallback for browsers without alt text in content). */
 .ntl-hug::before,
 .ntl-hug::after {
   position: absolute;
@@ -356,11 +357,13 @@ html[data-motion="reduce"] .ntl-wave:focus-visible::after {
   transition: transform 300ms var(--mk-spring), opacity 160ms ease;
 }
 .ntl-hug::before {
+  content: "[";
   content: "[" / "";
   left: -0.6em;
   transform: translateX(-3px);
 }
 .ntl-hug::after {
+  content: "]";
   content: "]" / "";
   right: -0.6em;
   transform: translateX(3px);
