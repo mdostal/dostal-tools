@@ -1,0 +1,489 @@
+{
+  "options": [
+    {
+      "id": "h-thumbs-zoom",
+      "kind": "thumbnails",
+      "alsoFits": [
+        "cards"
+      ],
+      "name": "Zoom inside the frame",
+      "sees": "The picture grows by 4 % inside a frame that stays still; nothing else moves.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": [
+          1,
+          1.04
+        ],
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The picture keeps its size.",
+      "hoverTwin": "Keyboard focus zooms the picture the same way.",
+      "touch": "Touch screens have no hover, so a tap never leaves it changed and still opens the picture.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a link around a picture; it clips the picture.",
+          "// <a class=\"ht-zoom\" href=\"big.webp\"><img src=\"small.webp\" alt=\"…\"></a>"
+        ]
+      },
+      "demo": "demo-h-thumbs-zoom",
+      "demoHtml": [
+        "<a class=\"cat-thumb ht-zoom\" href=\"#demo-h-thumbs-zoom\" data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "rule: gate hover motion behind (hover: hover) and (pointer: fine), and keep press feedback short and ease-out"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "h-thumbs-label",
+      "kind": "thumbnails",
+      "name": "Label only",
+      "sees": "A small outlined label fades in on the picture to say what a click does (\"View larger\", default \"Open\"); nothing rises.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "box-shadow"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The label appears at once.",
+      "hoverTwin": "Keyboard focus shows the label with its outline; on a touch screen, where the label is always there, focus outlines it.",
+      "touch": "Touch screens have no hover, so the label is always shown and a tap is known to open the picture.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a link around a picture; data-ht-label says what a click does.",
+          "// <a class=\"ht-label\" href=\"big.webp\" data-ht-label=\"View larger\"><img src=\"small.webp\" alt=\"…\"></a>"
+        ]
+      },
+      "demo": "demo-h-thumbs-label",
+      "demoHtml": [
+        "<a class=\"cat-thumb ht-label\" href=\"#demo-h-thumbs-label\" data-ht-label=\"View larger\" data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "dostal-tools motion-kit",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit",
+          "licence": "MIT",
+          "took": "the label pill of the kit door (mk-door), without its lift"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "h-thumbs-spotlight",
+      "kind": "thumbnails",
+      "name": "Spotlight",
+      "sees": "In a row of pictures, the others dim to half and lose their colour, so the one being pointed at stands out.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "filter"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties"
+        ]
+      },
+      "reducedMotion": "The others dim at once.",
+      "hoverTwin": "Keyboard focus on one picture dims the others the same way.",
+      "touch": "Touch screens have no hover, so a tap never leaves it changed and still opens the picture.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add .ht-spot to the row and .ht-spot-item to each link around a picture.",
+          "// <div class=\"ht-spot\"><a class=\"ht-spot-item\" href=\"a.webp\"><img …></a><a class=\"ht-spot-item\" href=\"b.webp\"><img …></a></div>"
+        ]
+      },
+      "demo": "demo-h-thumbs-spotlight",
+      "demoHtml": [
+        "<div class=\"cat-thumbs ht-spot\"><a class=\"cat-thumb is-small ht-spot-item\" href=\"#demo-h-thumbs-spotlight\" data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a><a class=\"cat-thumb is-small ht-spot-item\" href=\"#demo-h-thumbs-spotlight\"><img src=\"demo/thumbnails-hills.svg\" width=\"1200\" height=\"800\" alt=\"Green hills under a pale sky.\"></a><a class=\"cat-thumb is-small ht-spot-item\" href=\"#demo-h-thumbs-spotlight\"><img src=\"demo/tower.svg\" width=\"800\" height=\"1400\" alt=\"A tall tower against the sky.\"></a></div>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the label: a filter transition is outside the house property list"
+        }
+      ]
+    },
+    {
+      "id": "h-thumbs-loupe",
+      "kind": "thumbnails",
+      "name": "Loupe",
+      "sees": "A round lens appears and follows the pointer, showing the picture under it 2.2 times larger, for reading small text in a screenshot.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 120,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The lens appears at once and still follows the pointer: it is moved, not animated.",
+      "hoverTwin": "Keyboard focus shows the lens at the centre of the picture.",
+      "touch": "Touch screens have no hover, so the lens never shows; a tap opens the picture.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Add .ht-loupe to a link around a picture and put <span class=\"ht-loupe-lens\" aria-hidden=\"true\"></span> inside it, then:",
+          "const fine = () => matchMedia(\"(hover: hover) and (pointer: fine)\").matches;",
+          "function loupe(link, zoom = 2.2) {",
+          "  const img = link.querySelector(\"img\");",
+          "  const lens = link.querySelector(\".ht-loupe-lens\");",
+          "  const place = (x, y) => {",
+          "    const r = link.getBoundingClientRect();",
+          "    const half = lens.offsetWidth / 2;",
+          "    lens.style.backgroundImage = `url(\"${img.currentSrc || img.src}\")`;",
+          "    lens.style.backgroundSize = `${r.width * zoom}px ${r.height * zoom}px`;",
+          "    lens.style.backgroundPosition = `${half - x * zoom}px ${half - y * zoom}px`;",
+          "    lens.style.transform = `translate(${Math.round(x - r.width / 2)}px, ${Math.round(y - r.height / 2)}px)`;",
+          "  };",
+          "  const centre = () => { const r = link.getBoundingClientRect(); place(r.width / 2, r.height / 2); };",
+          "  link.addEventListener(\"pointermove\", (e) => {",
+          "    if (!fine()) return;",
+          "    const r = link.getBoundingClientRect();",
+          "    place(e.clientX - r.left, e.clientY - r.top);",
+          "  });",
+          "  link.addEventListener(\"pointerleave\", centre);",
+          "  link.addEventListener(\"focus\", centre);",
+          "  if (img.complete) centre(); else img.addEventListener(\"load\", centre, { once: true });",
+          "}",
+          "for (const link of document.querySelectorAll(\".ht-loupe\")) loupe(link);"
+        ]
+      },
+      "demo": "demo-h-thumbs-loupe",
+      "demoHtml": [
+        "<a class=\"cat-thumb ht-loupe\" href=\"#demo-h-thumbs-loupe\" data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"><span class=\"ht-loupe-lens\" aria-hidden=\"true\"></span></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea: pointer-tracking runs only where a fine pointer can hover"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "h-thumbs-dim-icon",
+      "kind": "thumbnails",
+      "name": "Dim and icon",
+      "sees": "The picture dims and an \"open larger\" icon fades in at its centre.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 180,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": [
+          0.96,
+          1
+        ],
+        "properties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The dim and the icon appear at once.",
+      "hoverTwin": "Keyboard focus dims the picture and shows the icon the same way.",
+      "touch": "Touch screens have no hover, so a tap never leaves it changed and still opens the picture.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a link around a picture. The icon is decoration (content \"⤢\" / \"\"), hidden from screen readers.",
+          "// <a class=\"ht-dim\" href=\"big.webp\"><img src=\"small.webp\" alt=\"…\"></a>"
+        ]
+      },
+      "demo": "demo-h-thumbs-dim-icon",
+      "demoHtml": [
+        "<a class=\"cat-thumb ht-dim\" href=\"#demo-h-thumbs-dim-icon\" data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "h-thumbs-caption",
+      "kind": "thumbnails",
+      "name": "Caption slides up",
+      "sees": "A caption bar slides up over the bottom of the picture, its full height (about 30 px), and deepens, to say what it is.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 220,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 30,
+        "scale": null,
+        "properties": [
+          "transform",
+          "background-color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The caption is there at once.",
+      "hoverTwin": "Keyboard focus slides the caption up and deepens it the same way; on a touch screen, where it is always there, focus deepens it.",
+      "touch": "Touch screens have no hover, so the caption is always shown.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add .ht-caption to a link around a picture and put the caption in .ht-caption-bar.",
+          "// <a class=\"ht-caption\" href=\"big.webp\"><img src=\"small.webp\" alt=\"…\"><span class=\"ht-caption-bar\">The harbour at dusk</span></a>"
+        ]
+      },
+      "demo": "demo-h-thumbs-caption",
+      "demoHtml": [
+        "<a class=\"cat-thumb ht-caption\" href=\"#demo-h-thumbs-caption\" data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"><span class=\"ht-caption-bar\">The harbour at dusk</span></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the label: travel of a full caption height is outside the house budget"
+        }
+      ]
+    },
+    {
+      "id": "ha-new-thumbs-frame-ring",
+      "kind": "thumbnails",
+      "name": "Frame closes in",
+      "sees": "A thin white frame closes in on the picture from just outside its edge and settles 6 px inside it.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": [
+          1,
+          1.04
+        ],
+        "properties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The frame appears at once, already in place.",
+      "hoverTwin": "Keyboard focus shows the frame the same way.",
+      "touch": "Touch screens have no hover, so a tap never leaves it changed and still opens the picture.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a link around a picture.",
+          "// <a class=\"ht-frame\" href=\"big.webp\"><img src=\"small.webp\" alt=\"…\"></a>"
+        ]
+      },
+      "demo": "demo-ha-new-thumbs-frame-ring",
+      "demoHtml": [
+        "<a class=\"cat-thumb ht-frame\" href=\"#demo-ha-new-thumbs-frame-ring\" data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the idea: a calm cue that stays inside the house budget"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "rule: start a scale near 1, never from nothing"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "ha-new-thumbs-colour-in",
+      "kind": "thumbnails",
+      "name": "Colour in",
+      "sees": "Pictures rest in greyscale and colour in, a little richer than they are, when one is pointed at, so the one in hand stands out.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "filter"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties"
+        ]
+      },
+      "reducedMotion": "The colour comes back at once.",
+      "hoverTwin": "Keyboard focus colours the picture in the same way; on a touch screen, where pictures are always in colour, focus adds the extra richness.",
+      "touch": "Touch screens have no hover, so pictures are always in colour there.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a link around a picture.",
+          "// <a class=\"ht-colour-in\" href=\"big.webp\"><img src=\"small.webp\" alt=\"…\"></a>"
+        ]
+      },
+      "demo": "demo-ha-new-thumbs-colour-in",
+      "demoHtml": [
+        "<a class=\"cat-thumb ht-colour-in\" href=\"#demo-ha-new-thumbs-colour-in\" data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the label: a filter transition is outside the house property list"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion; never hide content behind a hover on touch"
+        }
+      ]
+    }
+  ]
+}
