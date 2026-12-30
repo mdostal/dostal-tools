@@ -1,0 +1,915 @@
+{
+  "options": [
+    {
+      "id": "h-reveal-fade",
+      "kind": "scroll-reveals",
+      "name": "Fade in",
+      "sees": "Blocks below the fold fade in over 200 ms as they scroll into view; what is on screen at load never hides.",
+      "trigger": [
+        "scroll"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "Nothing is hidden: every block shows at once (the setting or html[data-motion=\"reduce\"]), and the CSS turns the transition off.",
+      "touch": "Scrolling by touch reveals the blocks the same way; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
+          "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
+          "  // hides under reduced motion (the setting, or html[data-motion=\"reduce\"]). A block, so it can sit next to",
+          "  // other options' scripts.",
+          "  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const io = new IntersectionObserver((entries) => {",
+          "    let i = 0;",
+          "    for (const e of entries) {",
+          "      const tall = e.boundingClientRect.height > (e.rootBounds?.height ?? innerHeight);",
+          "      if (!e.isIntersecting || (e.intersectionRatio < 0.25 && !tall)) continue;",
+          "      e.target.style.setProperty('--rvl-i', String(i++)); // the order within one batch (stagger options use it)",
+          "      e.target.classList.remove('is-out');",
+          "      io.unobserve(e.target);",
+          "    }",
+          "  }, { threshold: [0, 0.25] });",
+          "  if (!reduce) for (const el of document.querySelectorAll('.rvl-fade')) {",
+          "    if (el.getBoundingClientRect().top < innerHeight) continue;",
+          "    el.classList.add('is-out');",
+          "    io.observe(el);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-h-reveal-fade",
+      "demoHtml": [
+        "<div class=\"cat-stack\" style=\"align-self: start\">",
+        "  <button class=\"cat-btn\" type=\"button\" data-rvl-replay data-cat-target>Replay</button>",
+        "  <ul class=\"cat-list\">",
+        "    <li class=\"rvl-fade\">Harbours</li>",
+        "    <li class=\"rvl-fade\">Towers</li>",
+        "    <li class=\"rvl-fade\">Tides</li>",
+        "    <li class=\"rvl-fade\">Lighthouses</li>",
+        "    <li class=\"rvl-fade\">Ferries</li>",
+        "    <li class=\"rvl-fade\">Bridges</li>",
+        "    <li class=\"rvl-fade\">Quays</li>",
+        "  </ul>",
+        "  <p class=\"cat-copy\">Scroll this box: the blocks below its fold appear as they come in.</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Vercel web interface guidelines (honour reduced motion, animate transform and opacity)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "h-reveal-rise-8",
+      "kind": "scroll-reveals",
+      "name": "Rise 8 px",
+      "sees": "Blocks below the fold rise 8 px while fading in, over 320 ms, as they scroll into view.",
+      "trigger": [
+        "scroll"
+      ],
+      "spec": {
+        "durationMs": 320,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 8,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "Nothing is hidden: every block shows at once (the setting or html[data-motion=\"reduce\"]), and the CSS turns the transition off.",
+      "touch": "Scrolling by touch reveals the blocks the same way; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
+          "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
+          "  // hides under reduced motion (the setting, or html[data-motion=\"reduce\"]). A block, so it can sit next to",
+          "  // other options' scripts.",
+          "  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const io = new IntersectionObserver((entries) => {",
+          "    let i = 0;",
+          "    for (const e of entries) {",
+          "      const tall = e.boundingClientRect.height > (e.rootBounds?.height ?? innerHeight);",
+          "      if (!e.isIntersecting || (e.intersectionRatio < 0.25 && !tall)) continue;",
+          "      e.target.style.setProperty('--rvl-i', String(i++)); // the order within one batch (stagger options use it)",
+          "      e.target.classList.remove('is-out');",
+          "      io.unobserve(e.target);",
+          "    }",
+          "  }, { threshold: [0, 0.25] });",
+          "  if (!reduce) for (const el of document.querySelectorAll('.rvl-rise8')) {",
+          "    if (el.getBoundingClientRect().top < innerHeight) continue;",
+          "    el.classList.add('is-out');",
+          "    io.observe(el);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-h-reveal-rise-8",
+      "demoHtml": [
+        "<div class=\"cat-stack\" style=\"align-self: start\">",
+        "  <button class=\"cat-btn\" type=\"button\" data-rvl-replay data-cat-target>Replay</button>",
+        "  <ul class=\"cat-list\">",
+        "    <li class=\"rvl-rise8\">Harbours</li>",
+        "    <li class=\"rvl-rise8\">Towers</li>",
+        "    <li class=\"rvl-rise8\">Tides</li>",
+        "    <li class=\"rvl-rise8\">Lighthouses</li>",
+        "    <li class=\"rvl-rise8\">Ferries</li>",
+        "    <li class=\"rvl-rise8\">Bridges</li>",
+        "    <li class=\"rvl-rise8\">Quays</li>",
+        "  </ul>",
+        "  <p class=\"cat-copy\">Scroll this box: the blocks below its fold appear as they come in.</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski's skills (animation timing and easing)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "h-reveal-rise-20",
+      "kind": "scroll-reveals",
+      "name": "Rise 20 px",
+      "sees": "Blocks below the fold rise 20 px while fading in, over 500 ms; the second and third of a batch wait 150 and 300 ms, so a row arrives one after another in 800 ms.",
+      "trigger": [
+        "scroll"
+      ],
+      "spec": {
+        "durationMs": 800,
+        "easing": "ease",
+        "travelPx": 20,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "Nothing is hidden: every block shows at once (the setting or html[data-motion=\"reduce\"]), and the CSS turns the transition off.",
+      "touch": "Scrolling by touch reveals the blocks the same way; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
+          "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
+          "  // hides under reduced motion (the setting, or html[data-motion=\"reduce\"]). A block, so it can sit next to",
+          "  // other options' scripts.",
+          "  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const io = new IntersectionObserver((entries) => {",
+          "    let i = 0;",
+          "    for (const e of entries) {",
+          "      const tall = e.boundingClientRect.height > (e.rootBounds?.height ?? innerHeight);",
+          "      if (!e.isIntersecting || (e.intersectionRatio < 0.25 && !tall)) continue;",
+          "      e.target.style.setProperty('--rvl-i', String(i++)); // the order within one batch (stagger options use it)",
+          "      e.target.classList.remove('is-out');",
+          "      io.unobserve(e.target);",
+          "    }",
+          "  }, { threshold: [0, 0.25] });",
+          "  if (!reduce) for (const el of document.querySelectorAll('.rvl-rise20')) {",
+          "    if (el.getBoundingClientRect().top < innerHeight) continue;",
+          "    el.classList.add('is-out');",
+          "    io.observe(el);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-h-reveal-rise-20",
+      "demoHtml": [
+        "<div class=\"cat-stack\" style=\"align-self: start\">",
+        "  <button class=\"cat-btn\" type=\"button\" data-rvl-replay data-cat-target>Replay</button>",
+        "  <ul class=\"cat-list\">",
+        "    <li class=\"rvl-rise20\">Harbours</li>",
+        "    <li class=\"rvl-rise20\">Towers</li>",
+        "    <li class=\"rvl-rise20\">Tides</li>",
+        "    <li class=\"rvl-rise20\">Lighthouses</li>",
+        "    <li class=\"rvl-rise20\">Ferries</li>",
+        "    <li class=\"rvl-rise20\">Bridges</li>",
+        "    <li class=\"rvl-rise20\">Quays</li>",
+        "  </ul>",
+        "  <p class=\"cat-copy\">Scroll this box: the blocks below its fold appear as they come in.</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "h-reveal-stagger",
+      "kind": "scroll-reveals",
+      "name": "Stagger",
+      "sees": "Blocks that scroll in together fade in one after another, 60 ms apart (no block waits more than 240 ms), 240 ms each: a batch takes up to 480 ms.",
+      "trigger": [
+        "scroll"
+      ],
+      "spec": {
+        "durationMs": 480,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration"
+        ]
+      },
+      "reducedMotion": "Nothing is hidden: every block shows at once (the setting or html[data-motion=\"reduce\"]), and the CSS turns the transition off.",
+      "touch": "Scrolling by touch reveals the blocks the same way; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
+          "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
+          "  // hides under reduced motion (the setting, or html[data-motion=\"reduce\"]). A block, so it can sit next to",
+          "  // other options' scripts.",
+          "  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const io = new IntersectionObserver((entries) => {",
+          "    let i = 0;",
+          "    for (const e of entries) {",
+          "      const tall = e.boundingClientRect.height > (e.rootBounds?.height ?? innerHeight);",
+          "      if (!e.isIntersecting || (e.intersectionRatio < 0.25 && !tall)) continue;",
+          "      e.target.style.setProperty('--rvl-i', String(i++)); // the order within one batch (stagger options use it)",
+          "      e.target.classList.remove('is-out');",
+          "      io.unobserve(e.target);",
+          "    }",
+          "  }, { threshold: [0, 0.25] });",
+          "  if (!reduce) for (const el of document.querySelectorAll('.rvl-stagger')) {",
+          "    if (el.getBoundingClientRect().top < innerHeight) continue;",
+          "    el.classList.add('is-out');",
+          "    io.observe(el);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-h-reveal-stagger",
+      "demoHtml": [
+        "<div class=\"cat-stack\" style=\"align-self: start\">",
+        "  <button class=\"cat-btn\" type=\"button\" data-rvl-replay data-cat-target>Replay</button>",
+        "  <ul class=\"cat-list\">",
+        "    <li class=\"rvl-stagger\">Harbours</li>",
+        "    <li class=\"rvl-stagger\">Towers</li>",
+        "    <li class=\"rvl-stagger\">Tides</li>",
+        "    <li class=\"rvl-stagger\">Lighthouses</li>",
+        "    <li class=\"rvl-stagger\">Ferries</li>",
+        "    <li class=\"rvl-stagger\">Bridges</li>",
+        "    <li class=\"rvl-stagger\">Quays</li>",
+        "  </ul>",
+        "  <p class=\"cat-copy\">Scroll this box: the blocks below its fold appear as they come in.</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski's skills (animation timing and easing)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "h-reveal-settle",
+      "kind": "scroll-reveals",
+      "name": "Settle, never hidden",
+      "sees": "Blocks below the fold wait at 60 % opacity and 4 px low, then settle into place in 240 ms as they scroll in: the page is never blank.",
+      "trigger": [
+        "scroll"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "Nothing waits faded or low: every block shows at once, and the CSS turns the transition off.",
+      "touch": "Scrolling by touch reveals the blocks the same way; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
+          "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
+          "  // hides under reduced motion (the setting, or html[data-motion=\"reduce\"]). A block, so it can sit next to",
+          "  // other options' scripts.",
+          "  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const io = new IntersectionObserver((entries) => {",
+          "    let i = 0;",
+          "    for (const e of entries) {",
+          "      const tall = e.boundingClientRect.height > (e.rootBounds?.height ?? innerHeight);",
+          "      if (!e.isIntersecting || (e.intersectionRatio < 0.25 && !tall)) continue;",
+          "      e.target.style.setProperty('--rvl-i', String(i++)); // the order within one batch (stagger options use it)",
+          "      e.target.classList.remove('is-out');",
+          "      io.unobserve(e.target);",
+          "    }",
+          "  }, { threshold: [0, 0.25] });",
+          "  if (!reduce) for (const el of document.querySelectorAll('.rvl-settle')) {",
+          "    if (el.getBoundingClientRect().top < innerHeight) continue;",
+          "    el.classList.add('is-out');",
+          "    io.observe(el);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-h-reveal-settle",
+      "demoHtml": [
+        "<div class=\"cat-stack\" style=\"align-self: start\">",
+        "  <button class=\"cat-btn\" type=\"button\" data-rvl-replay data-cat-target>Replay</button>",
+        "  <ul class=\"cat-list\">",
+        "    <li class=\"rvl-settle\">Harbours</li>",
+        "    <li class=\"rvl-settle\">Towers</li>",
+        "    <li class=\"rvl-settle\">Tides</li>",
+        "    <li class=\"rvl-settle\">Lighthouses</li>",
+        "    <li class=\"rvl-settle\">Ferries</li>",
+        "    <li class=\"rvl-settle\">Bridges</li>",
+        "    <li class=\"rvl-settle\">Quays</li>",
+        "  </ul>",
+        "  <p class=\"cat-copy\">Scroll this box: the blocks below its fold appear as they come in.</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Vercel web interface guidelines (honour reduced motion, animate transform and opacity)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "new-reveal-scale-in",
+      "kind": "scroll-reveals",
+      "name": "Scale in",
+      "sees": "Blocks below the fold grow from 96 % to full size while fading in, over 240 ms.",
+      "trigger": [
+        "scroll"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": [
+          0.96,
+          1
+        ],
+        "properties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "Nothing is hidden: every block shows at once (the setting or html[data-motion=\"reduce\"]), and the CSS turns the transition off.",
+      "touch": "Scrolling by touch reveals the blocks the same way; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
+          "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
+          "  // hides under reduced motion (the setting, or html[data-motion=\"reduce\"]). A block, so it can sit next to",
+          "  // other options' scripts.",
+          "  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const io = new IntersectionObserver((entries) => {",
+          "    let i = 0;",
+          "    for (const e of entries) {",
+          "      const tall = e.boundingClientRect.height > (e.rootBounds?.height ?? innerHeight);",
+          "      if (!e.isIntersecting || (e.intersectionRatio < 0.25 && !tall)) continue;",
+          "      e.target.style.setProperty('--rvl-i', String(i++)); // the order within one batch (stagger options use it)",
+          "      e.target.classList.remove('is-out');",
+          "      io.unobserve(e.target);",
+          "    }",
+          "  }, { threshold: [0, 0.25] });",
+          "  if (!reduce) for (const el of document.querySelectorAll('.rvl-scale')) {",
+          "    if (el.getBoundingClientRect().top < innerHeight) continue;",
+          "    el.classList.add('is-out');",
+          "    io.observe(el);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-reveal-scale-in",
+      "demoHtml": [
+        "<div class=\"cat-stack\" style=\"align-self: start\">",
+        "  <button class=\"cat-btn\" type=\"button\" data-rvl-replay data-cat-target>Replay</button>",
+        "  <ul class=\"cat-list\">",
+        "    <li class=\"rvl-scale\">Harbours</li>",
+        "    <li class=\"rvl-scale\">Towers</li>",
+        "    <li class=\"rvl-scale\">Tides</li>",
+        "    <li class=\"rvl-scale\">Lighthouses</li>",
+        "    <li class=\"rvl-scale\">Ferries</li>",
+        "    <li class=\"rvl-scale\">Bridges</li>",
+        "    <li class=\"rvl-scale\">Quays</li>",
+        "  </ul>",
+        "  <p class=\"cat-copy\">Scroll this box: the blocks below its fold appear as they come in.</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski's skills (animation timing and easing)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "new-reveal-blur-in",
+      "kind": "scroll-reveals",
+      "name": "Blur in",
+      "sees": "Blocks below the fold come into focus from a 6 px blur while fading in, over 300 ms.",
+      "trigger": [
+        "scroll"
+      ],
+      "spec": {
+        "durationMs": 300,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "filter"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties"
+        ]
+      },
+      "reducedMotion": "Nothing is hidden: every block shows at once (the setting or html[data-motion=\"reduce\"]), and the CSS turns the transition off.",
+      "touch": "Scrolling by touch reveals the blocks the same way; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
+          "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
+          "  // hides under reduced motion (the setting, or html[data-motion=\"reduce\"]). A block, so it can sit next to",
+          "  // other options' scripts.",
+          "  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const io = new IntersectionObserver((entries) => {",
+          "    let i = 0;",
+          "    for (const e of entries) {",
+          "      const tall = e.boundingClientRect.height > (e.rootBounds?.height ?? innerHeight);",
+          "      if (!e.isIntersecting || (e.intersectionRatio < 0.25 && !tall)) continue;",
+          "      e.target.style.setProperty('--rvl-i', String(i++)); // the order within one batch (stagger options use it)",
+          "      e.target.classList.remove('is-out');",
+          "      io.unobserve(e.target);",
+          "    }",
+          "  }, { threshold: [0, 0.25] });",
+          "  if (!reduce) for (const el of document.querySelectorAll('.rvl-blur')) {",
+          "    if (el.getBoundingClientRect().top < innerHeight) continue;",
+          "    el.classList.add('is-out');",
+          "    io.observe(el);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-reveal-blur-in",
+      "demoHtml": [
+        "<div class=\"cat-stack\" style=\"align-self: start\">",
+        "  <button class=\"cat-btn\" type=\"button\" data-rvl-replay data-cat-target>Replay</button>",
+        "  <ul class=\"cat-list\">",
+        "    <li class=\"rvl-blur\">Harbours</li>",
+        "    <li class=\"rvl-blur\">Towers</li>",
+        "    <li class=\"rvl-blur\">Tides</li>",
+        "    <li class=\"rvl-blur\">Lighthouses</li>",
+        "    <li class=\"rvl-blur\">Ferries</li>",
+        "    <li class=\"rvl-blur\">Bridges</li>",
+        "    <li class=\"rvl-blur\">Quays</li>",
+        "  </ul>",
+        "  <p class=\"cat-copy\">Scroll this box: the blocks below its fold appear as they come in.</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski's skills (animation timing and easing)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "new-reveal-spring-pop",
+      "kind": "scroll-reveals",
+      "name": "Spring pop",
+      "sees": "Blocks below the fold pop up from 80 % size on a spring that overshoots a little past full size and settles, over 600 ms.",
+      "trigger": [
+        "scroll"
+      ],
+      "spec": {
+        "durationMs": 600,
+        "easing": "linear(0, 0.44 9%, 0.88 20%, 1.08 32%, 1.12 40%, 1.06 52%, 0.99 66%, 0.99 78%, 1)",
+        "travelPx": 0,
+        "scale": [
+          0.8,
+          1.03
+        ],
+        "properties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "Nothing is hidden: every block shows at once (the setting or html[data-motion=\"reduce\"]), and the CSS turns the transition off.",
+      "touch": "Scrolling by touch reveals the blocks the same way; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
+          "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
+          "  // hides under reduced motion (the setting, or html[data-motion=\"reduce\"]). A block, so it can sit next to",
+          "  // other options' scripts.",
+          "  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const io = new IntersectionObserver((entries) => {",
+          "    let i = 0;",
+          "    for (const e of entries) {",
+          "      const tall = e.boundingClientRect.height > (e.rootBounds?.height ?? innerHeight);",
+          "      if (!e.isIntersecting || (e.intersectionRatio < 0.25 && !tall)) continue;",
+          "      e.target.style.setProperty('--rvl-i', String(i++)); // the order within one batch (stagger options use it)",
+          "      e.target.classList.remove('is-out');",
+          "      io.unobserve(e.target);",
+          "    }",
+          "  }, { threshold: [0, 0.25] });",
+          "  if (!reduce) for (const el of document.querySelectorAll('.rvl-pop')) {",
+          "    if (el.getBoundingClientRect().top < innerHeight) continue;",
+          "    el.classList.add('is-out');",
+          "    io.observe(el);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-reveal-spring-pop",
+      "demoHtml": [
+        "<div class=\"cat-stack\" style=\"align-self: start\">",
+        "  <button class=\"cat-btn\" type=\"button\" data-rvl-replay data-cat-target>Replay</button>",
+        "  <ul class=\"cat-list\">",
+        "    <li class=\"rvl-pop\">Harbours</li>",
+        "    <li class=\"rvl-pop\">Towers</li>",
+        "    <li class=\"rvl-pop\">Tides</li>",
+        "    <li class=\"rvl-pop\">Lighthouses</li>",
+        "    <li class=\"rvl-pop\">Ferries</li>",
+        "    <li class=\"rvl-pop\">Bridges</li>",
+        "    <li class=\"rvl-pop\">Quays</li>",
+        "  </ul>",
+        "  <p class=\"cat-copy\">Scroll this box: the blocks below its fold appear as they come in.</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski's skills (animation timing and easing)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "new-reveal-tilt-up",
+      "kind": "scroll-reveals",
+      "name": "Tilt up",
+      "sees": "Blocks below the fold swing up from a 24 degree backward tilt, hinged on their bottom edge, over 480 ms.",
+      "trigger": [
+        "scroll"
+      ],
+      "spec": {
+        "durationMs": 480,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "no-rotate-skew-3d"
+        ]
+      },
+      "reducedMotion": "Nothing is hidden: every block shows at once (the setting or html[data-motion=\"reduce\"]), and the CSS turns the transition off.",
+      "touch": "Scrolling by touch reveals the blocks the same way; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
+          "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
+          "  // hides under reduced motion (the setting, or html[data-motion=\"reduce\"]). A block, so it can sit next to",
+          "  // other options' scripts.",
+          "  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const io = new IntersectionObserver((entries) => {",
+          "    let i = 0;",
+          "    for (const e of entries) {",
+          "      const tall = e.boundingClientRect.height > (e.rootBounds?.height ?? innerHeight);",
+          "      if (!e.isIntersecting || (e.intersectionRatio < 0.25 && !tall)) continue;",
+          "      e.target.style.setProperty('--rvl-i', String(i++)); // the order within one batch (stagger options use it)",
+          "      e.target.classList.remove('is-out');",
+          "      io.unobserve(e.target);",
+          "    }",
+          "  }, { threshold: [0, 0.25] });",
+          "  if (!reduce) for (const el of document.querySelectorAll('.rvl-tilt')) {",
+          "    if (el.getBoundingClientRect().top < innerHeight) continue;",
+          "    el.classList.add('is-out');",
+          "    io.observe(el);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-reveal-tilt-up",
+      "demoHtml": [
+        "<div class=\"cat-stack\" style=\"align-self: start\">",
+        "  <button class=\"cat-btn\" type=\"button\" data-rvl-replay data-cat-target>Replay</button>",
+        "  <ul class=\"cat-list\">",
+        "    <li class=\"rvl-tilt\">Harbours</li>",
+        "    <li class=\"rvl-tilt\">Towers</li>",
+        "    <li class=\"rvl-tilt\">Tides</li>",
+        "    <li class=\"rvl-tilt\">Lighthouses</li>",
+        "    <li class=\"rvl-tilt\">Ferries</li>",
+        "    <li class=\"rvl-tilt\">Bridges</li>",
+        "    <li class=\"rvl-tilt\">Quays</li>",
+        "  </ul>",
+        "  <p class=\"cat-copy\">Scroll this box: the blocks below its fold appear as they come in.</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-reveal-line-draw",
+      "kind": "scroll-reveals",
+      "name": "Line draws under",
+      "sees": "Each heading's rule draws from the left in 320 ms as the heading scrolls in; the words themselves never hide.",
+      "trigger": [
+        "scroll"
+      ],
+      "spec": {
+        "durationMs": 320,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The rules are drawn at once, and the CSS turns the transition off.",
+      "touch": "Scrolling by touch reveals the blocks the same way; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
+          "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
+          "  // hides under reduced motion (the setting, or html[data-motion=\"reduce\"]). A block, so it can sit next to",
+          "  // other options' scripts.",
+          "  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const io = new IntersectionObserver((entries) => {",
+          "    let i = 0;",
+          "    for (const e of entries) {",
+          "      const tall = e.boundingClientRect.height > (e.rootBounds?.height ?? innerHeight);",
+          "      if (!e.isIntersecting || (e.intersectionRatio < 0.25 && !tall)) continue;",
+          "      e.target.style.setProperty('--rvl-i', String(i++)); // the order within one batch (stagger options use it)",
+          "      e.target.classList.remove('is-out');",
+          "      io.unobserve(e.target);",
+          "    }",
+          "  }, { threshold: [0, 0.25] });",
+          "  if (!reduce) for (const el of document.querySelectorAll('.rvl-line')) {",
+          "    if (el.getBoundingClientRect().top < innerHeight) continue;",
+          "    el.classList.add('is-out');",
+          "    io.observe(el);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-reveal-line-draw",
+      "demoHtml": [
+        "<div class=\"cat-stack\" style=\"align-self: start; justify-items: start\">",
+        "  <button class=\"cat-btn\" type=\"button\" data-rvl-replay data-cat-target>Replay</button>",
+        "  <strong class=\"rvl-line\" style=\"display: block; inline-size: min(100%, 16rem); font-size: 1.15rem\">Harbours</strong>",
+        "  <strong class=\"rvl-line\" style=\"display: block; inline-size: min(100%, 16rem); font-size: 1.15rem\">Towers</strong>",
+        "  <strong class=\"rvl-line\" style=\"display: block; inline-size: min(100%, 16rem); font-size: 1.15rem\">Tides</strong>",
+        "  <strong class=\"rvl-line\" style=\"display: block; inline-size: min(100%, 16rem); font-size: 1.15rem\">Lighthouses</strong>",
+        "  <strong class=\"rvl-line\" style=\"display: block; inline-size: min(100%, 16rem); font-size: 1.15rem\">Ferries</strong>",
+        "  <strong class=\"rvl-line\" style=\"display: block; inline-size: min(100%, 16rem); font-size: 1.15rem\">Bridges</strong>",
+        "  <strong class=\"rvl-line\" style=\"display: block; inline-size: min(100%, 16rem); font-size: 1.15rem\">Quays</strong>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Vercel web interface guidelines (honour reduced motion, animate transform and opacity)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "new-reveal-highlight",
+      "kind": "scroll-reveals",
+      "name": "Highlight sweep",
+      "sees": "A faint highlight sweeps behind each sentence from the left in 320 ms as it scrolls in; the text never hides.",
+      "trigger": [
+        "scroll"
+      ],
+      "spec": {
+        "durationMs": 320,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "background-size"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The highlight is there at once, and the CSS turns the transition off.",
+      "touch": "Scrolling by touch reveals the blocks the same way; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
+          "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
+          "  // hides under reduced motion (the setting, or html[data-motion=\"reduce\"]). A block, so it can sit next to",
+          "  // other options' scripts.",
+          "  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const io = new IntersectionObserver((entries) => {",
+          "    let i = 0;",
+          "    for (const e of entries) {",
+          "      const tall = e.boundingClientRect.height > (e.rootBounds?.height ?? innerHeight);",
+          "      if (!e.isIntersecting || (e.intersectionRatio < 0.25 && !tall)) continue;",
+          "      e.target.style.setProperty('--rvl-i', String(i++)); // the order within one batch (stagger options use it)",
+          "      e.target.classList.remove('is-out');",
+          "      io.unobserve(e.target);",
+          "    }",
+          "  }, { threshold: [0, 0.25] });",
+          "  if (!reduce) for (const el of document.querySelectorAll('.rvl-mark')) {",
+          "    if (el.getBoundingClientRect().top < innerHeight) continue;",
+          "    el.classList.add('is-out');",
+          "    io.observe(el);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-reveal-highlight",
+      "demoHtml": [
+        "<div class=\"cat-stack\" style=\"align-self: start; justify-items: start\">",
+        "  <button class=\"cat-btn\" type=\"button\" data-rvl-replay data-cat-target>Replay</button>",
+        "  <p class=\"cat-copy\"><span class=\"rvl-mark\">Harbours keep boats out of the swell.</span></p>",
+        "  <p class=\"cat-copy\"><span class=\"rvl-mark\">Towers stand where the land is high.</span></p>",
+        "  <p class=\"cat-copy\"><span class=\"rvl-mark\">Tides come in twice a day.</span></p>",
+        "  <p class=\"cat-copy\"><span class=\"rvl-mark\">Lighthouses mark the rocks at night.</span></p>",
+        "  <p class=\"cat-copy\"><span class=\"rvl-mark\">Ferries cross when the water is calm.</span></p>",
+        "  <p class=\"cat-copy\"><span class=\"rvl-mark\">Bridges join the two quays.</span></p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Vercel web interface guidelines (honour reduced motion, animate transform and opacity)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    }
+  ]
+}

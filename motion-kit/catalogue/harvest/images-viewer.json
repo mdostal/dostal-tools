@@ -1,0 +1,806 @@
+{
+  "options": [
+    {
+      "id": "h-viewer-settle",
+      "kind": "images-viewer",
+      "name": "Fade and settle",
+      "sees": "The viewer fades in centred while the picture settles from 96 % to full size, in 200 ms; it closes the same way. No flight across the page.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": [
+          0.96,
+          1
+        ],
+        "properties": [
+          "opacity",
+          "transform",
+          "background-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The viewer opens and closes at once: the CSS turns the fade and settle off, and the script closes it without waiting.",
+      "touch": "A tap opens the viewer and a tap on Close (or outside the picture) closes it; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Mark each picture link that should open in the viewer: <a href=\"big.webp\" data-imv><img src=\"small.webp\" width=\"1200\" height=\"800\" alt=\"…\"></a>.",
+          "  // They open in one <dialog class=\"imv-settle\">; other links with pictures (a logo) stay plain links.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const dlg = Object.assign(document.createElement('dialog'), { className: 'imv-settle' });",
+          "  dlg.setAttribute('aria-label', 'Image viewer');",
+          "  const img = document.createElement('img');",
+          "  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'imv-settle-close', textContent: '×' });",
+          "  close.setAttribute('aria-label', 'Close the viewer');",
+          "  dlg.append(img, close);",
+          "  document.body.append(dlg);",
+          "  let from;",
+          "  let timer;",
+          "  const shut = () => {",
+          "    if (!dlg.classList.contains('is-open')) return;",
+          "    dlg.classList.remove('is-open');",
+          "    clearTimeout(timer);",
+          "    timer = setTimeout(() => dlg.close(), reduce() ? 0 : 200); // after the close transition",
+          "  };",
+          "  // However it closes (Close, Esc, the backdrop, or the browser), it ends closed and focus goes back.",
+          "  dlg.addEventListener('close', () => { dlg.classList.remove('is-open'); from?.focus(); });",
+          "  for (const pic of document.querySelectorAll('a[href][data-imv] > img')) pic.parentElement.addEventListener('click', (e) => {",
+          "    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // still a link",
+          "    e.preventDefault();",
+          "    clearTimeout(timer); // reopened while closing: stay open",
+          "    from = e.currentTarget;",
+          "    Object.assign(img, { src: from.href, alt: pic.alt, width: pic.getAttribute('width') ?? pic.naturalWidth, height: pic.getAttribute('height') ?? pic.naturalHeight });",
+          "    if (!dlg.open) dlg.showModal();",
+          "    getComputedStyle(dlg).opacity; // start from the closed look",
+          "    dlg.classList.add('is-open');",
+          "    close.focus();",
+          "  });",
+          "  close.addEventListener('click', shut);",
+          "  dlg.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });",
+          "  dlg.addEventListener('click', (e) => e.target === dlg && shut()); // the backdrop",
+          "}"
+        ]
+      },
+      "demo": "demo-h-viewer-settle",
+      "demoHtml": [
+        "<div class=\"cat-thumbs\">",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/harbour.svg\" data-imv data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/images-viewer-hills.svg\" data-imv><img src=\"demo/images-viewer-hills.svg\" width=\"1200\" height=\"800\" alt=\"Grey-green hills under a pale sky.\"></a>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski's skills (animation timing and easing)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "h-viewer-sheet",
+      "kind": "images-viewer",
+      "name": "Sheet from below",
+      "sees": "The picture rises from the bottom of the window on a sheet, as on a phone, in 280 ms: the sheet travels its own height (about 600 px). Drag it down (or press above it) to close.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 280,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 600,
+        "scale": null,
+        "properties": [
+          "transform",
+          "background-color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The viewer opens and closes at once: the CSS turns the slide off, and the script closes it without waiting.",
+      "touch": "A tap opens the sheet; dragging it down more than 80 px, or a tap above it, closes it.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Mark each picture link that should open in the viewer: <a href=\"big.webp\" data-imv><img src=\"small.webp\" width=\"1200\" height=\"800\" alt=\"…\"></a>.",
+          "  // They open in one <dialog class=\"imv-sheet\">; other links with pictures (a logo) stay plain links.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const dlg = Object.assign(document.createElement('dialog'), { className: 'imv-sheet' });",
+          "  dlg.setAttribute('aria-label', 'Image viewer');",
+          "  const img = document.createElement('img');",
+          "  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'imv-sheet-close', textContent: '×' });",
+          "  close.setAttribute('aria-label', 'Close the viewer');",
+          "  dlg.append(img, close);",
+          "  document.body.append(dlg);",
+          "  let from;",
+          "  let timer;",
+          "  const shut = () => {",
+          "    if (!dlg.classList.contains('is-open')) return;",
+          "    dlg.classList.remove('is-open');",
+          "    clearTimeout(timer);",
+          "    timer = setTimeout(() => dlg.close(), reduce() ? 0 : 280); // after the close transition",
+          "  };",
+          "  // However it closes (Close, Esc, the backdrop, or the browser), it ends closed and focus goes back.",
+          "  dlg.addEventListener('close', () => { dlg.classList.remove('is-open'); from?.focus(); });",
+          "  for (const pic of document.querySelectorAll('a[href][data-imv] > img')) pic.parentElement.addEventListener('click', (e) => {",
+          "    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // still a link",
+          "    e.preventDefault();",
+          "    clearTimeout(timer); // reopened while closing: stay open",
+          "    from = e.currentTarget;",
+          "    Object.assign(img, { src: from.href, alt: pic.alt, width: pic.getAttribute('width') ?? pic.naturalWidth, height: pic.getAttribute('height') ?? pic.naturalHeight });",
+          "    if (!dlg.open) dlg.showModal();",
+          "    getComputedStyle(dlg).opacity; // start from the closed look",
+          "    dlg.classList.add('is-open');",
+          "    close.focus();",
+          "  });",
+          "  close.addEventListener('click', shut);",
+          "  dlg.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });",
+          "  dlg.addEventListener('click', (e) => e.clientY < dlg.getBoundingClientRect().top && shut()); // the backdrop is above the sheet",
+          "  // The sheet: a grip on top; drag the sheet down more than 80 px to close it.",
+          "  dlg.prepend(Object.assign(document.createElement('span'), { className: 'imv-sheet-grip' }));",
+          "  let y0 = null;",
+          "  let dy = 0;",
+          "  dlg.addEventListener('pointerdown', (e) => {",
+          "    if (e.target.closest('button')) return;",
+          "    y0 = e.clientY;",
+          "    dy = 0;",
+          "    dlg.setPointerCapture(e.pointerId);",
+          "  });",
+          "  dlg.addEventListener('pointermove', (e) => {",
+          "    if (y0 === null) return;",
+          "    dy = Math.max(0, e.clientY - y0);",
+          "    if (dy > 2) { dlg.classList.add('is-dragging'); dlg.style.transform = `translateY(${dy}px)`; }",
+          "  });",
+          "  const drop = () => {",
+          "    if (y0 === null) return;",
+          "    y0 = null;",
+          "    dlg.classList.remove('is-dragging');",
+          "    dlg.style.transform = '';",
+          "    if (dy > 80) shut();",
+          "  };",
+          "  dlg.addEventListener('pointerup', drop);",
+          "  dlg.addEventListener('pointercancel', drop);",
+          "}"
+        ]
+      },
+      "demo": "demo-h-viewer-sheet",
+      "demoHtml": [
+        "<div class=\"cat-thumbs\">",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/harbour.svg\" data-imv data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/images-viewer-hills.svg\" data-imv><img src=\"demo/images-viewer-hills.svg\" width=\"1200\" height=\"800\" alt=\"Grey-green hills under a pale sky.\"></a>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "h-viewer-iris",
+      "kind": "images-viewer",
+      "name": "Iris reveal",
+      "sees": "The viewer is uncovered by a circle growing out of the middle of the thumbnail, in 340 ms; closing shrinks it back.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 340,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "clip-path"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "properties"
+        ]
+      },
+      "reducedMotion": "The viewer opens and closes at once: the CSS turns the iris off, and the script closes it without waiting.",
+      "touch": "A tap opens the viewer and a tap on Close (or outside the picture) closes it; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Mark each picture link that should open in the viewer: <a href=\"big.webp\" data-imv><img src=\"small.webp\" width=\"1200\" height=\"800\" alt=\"…\"></a>.",
+          "  // They open in one <dialog class=\"imv-iris\">; other links with pictures (a logo) stay plain links.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const dlg = Object.assign(document.createElement('dialog'), { className: 'imv-iris' });",
+          "  dlg.setAttribute('aria-label', 'Image viewer');",
+          "  const img = document.createElement('img');",
+          "  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'imv-iris-close', textContent: '×' });",
+          "  close.setAttribute('aria-label', 'Close the viewer');",
+          "  dlg.append(img, close);",
+          "  document.body.append(dlg);",
+          "  let from;",
+          "  let timer;",
+          "  const shut = () => {",
+          "    if (!dlg.classList.contains('is-open')) return;",
+          "    dlg.classList.remove('is-open');",
+          "    clearTimeout(timer);",
+          "    timer = setTimeout(() => dlg.close(), reduce() ? 0 : 340); // after the close transition",
+          "  };",
+          "  // However it closes (Close, Esc, the backdrop, or the browser), it ends closed and focus goes back.",
+          "  dlg.addEventListener('close', () => { dlg.classList.remove('is-open'); from?.focus(); });",
+          "  for (const pic of document.querySelectorAll('a[href][data-imv] > img')) pic.parentElement.addEventListener('click', (e) => {",
+          "    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // still a link",
+          "    e.preventDefault();",
+          "    clearTimeout(timer); // reopened while closing: stay open",
+          "    from = e.currentTarget;",
+          "    Object.assign(img, { src: from.href, alt: pic.alt, width: pic.getAttribute('width') ?? pic.naturalWidth, height: pic.getAttribute('height') ?? pic.naturalHeight });",
+          "    const r = from.getBoundingClientRect(); // the iris opens from the middle of the thumbnail",
+          "    dlg.style.setProperty('--imv-x', `${r.left + r.width / 2}px`);",
+          "    dlg.style.setProperty('--imv-y', `${r.top + r.height / 2}px`);",
+          "    if (!dlg.open) dlg.showModal();",
+          "    getComputedStyle(dlg).opacity; // start from the closed look",
+          "    dlg.classList.add('is-open');",
+          "    close.focus();",
+          "  });",
+          "  close.addEventListener('click', shut);",
+          "  dlg.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });",
+          "  dlg.addEventListener('click', (e) => e.target === dlg && shut()); // the backdrop",
+          "}"
+        ]
+      },
+      "demo": "demo-h-viewer-iris",
+      "demoHtml": [
+        "<div class=\"cat-thumbs\">",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/harbour.svg\" data-imv data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/images-viewer-hills.svg\" data-imv><img src=\"demo/images-viewer-hills.svg\" width=\"1200\" height=\"800\" alt=\"Grey-green hills under a pale sky.\"></a>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-viewer-dim-first",
+      "kind": "images-viewer",
+      "name": "Dim, then show",
+      "sees": "The page dims first (160 ms), then the picture fades in rising 4 px (160 ms, 120 ms later): 280 ms in all, one thing at a time.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 280,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform",
+          "background-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The viewer opens and closes at once: the CSS turns the dim and the fade off, and the script closes it without waiting.",
+      "touch": "A tap opens the viewer and a tap on Close (or outside the picture) closes it; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Mark each picture link that should open in the viewer: <a href=\"big.webp\" data-imv><img src=\"small.webp\" width=\"1200\" height=\"800\" alt=\"…\"></a>.",
+          "  // They open in one <dialog class=\"imv-dim\">; other links with pictures (a logo) stay plain links.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const dlg = Object.assign(document.createElement('dialog'), { className: 'imv-dim' });",
+          "  dlg.setAttribute('aria-label', 'Image viewer');",
+          "  const img = document.createElement('img');",
+          "  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'imv-dim-close', textContent: '×' });",
+          "  close.setAttribute('aria-label', 'Close the viewer');",
+          "  dlg.append(img, close);",
+          "  document.body.append(dlg);",
+          "  let from;",
+          "  let timer;",
+          "  const shut = () => {",
+          "    if (!dlg.classList.contains('is-open')) return;",
+          "    dlg.classList.remove('is-open');",
+          "    clearTimeout(timer);",
+          "    timer = setTimeout(() => dlg.close(), reduce() ? 0 : 280); // after the close transition",
+          "  };",
+          "  // However it closes (Close, Esc, the backdrop, or the browser), it ends closed and focus goes back.",
+          "  dlg.addEventListener('close', () => { dlg.classList.remove('is-open'); from?.focus(); });",
+          "  for (const pic of document.querySelectorAll('a[href][data-imv] > img')) pic.parentElement.addEventListener('click', (e) => {",
+          "    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // still a link",
+          "    e.preventDefault();",
+          "    clearTimeout(timer); // reopened while closing: stay open",
+          "    from = e.currentTarget;",
+          "    Object.assign(img, { src: from.href, alt: pic.alt, width: pic.getAttribute('width') ?? pic.naturalWidth, height: pic.getAttribute('height') ?? pic.naturalHeight });",
+          "    if (!dlg.open) dlg.showModal();",
+          "    getComputedStyle(dlg).opacity; // start from the closed look",
+          "    dlg.classList.add('is-open');",
+          "    close.focus();",
+          "  });",
+          "  close.addEventListener('click', shut);",
+          "  dlg.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });",
+          "  dlg.addEventListener('click', (e) => e.target === dlg && shut()); // the backdrop",
+          "}"
+        ]
+      },
+      "demo": "demo-new-viewer-dim-first",
+      "demoHtml": [
+        "<div class=\"cat-thumbs\">",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/harbour.svg\" data-imv data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/images-viewer-hills.svg\" data-imv><img src=\"demo/images-viewer-hills.svg\" width=\"1200\" height=\"800\" alt=\"Grey-green hills under a pale sky.\"></a>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski's skills (animation timing and easing)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        },
+        {
+          "title": "Vercel web interface guidelines (honour reduced motion, animate transform and opacity)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "new-viewer-blur-up",
+      "kind": "images-viewer",
+      "name": "Blur up",
+      "sees": "The viewer opens with the picture blurred and comes into focus over 360 ms, like a picture loading.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 360,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "filter",
+          "background-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "properties"
+        ]
+      },
+      "reducedMotion": "The viewer opens and closes at once: the CSS turns the blur off, and the script closes it without waiting.",
+      "touch": "A tap opens the viewer and a tap on Close (or outside the picture) closes it; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Mark each picture link that should open in the viewer: <a href=\"big.webp\" data-imv><img src=\"small.webp\" width=\"1200\" height=\"800\" alt=\"…\"></a>.",
+          "  // They open in one <dialog class=\"imv-blur\">; other links with pictures (a logo) stay plain links.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const dlg = Object.assign(document.createElement('dialog'), { className: 'imv-blur' });",
+          "  dlg.setAttribute('aria-label', 'Image viewer');",
+          "  const img = document.createElement('img');",
+          "  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'imv-blur-close', textContent: '×' });",
+          "  close.setAttribute('aria-label', 'Close the viewer');",
+          "  dlg.append(img, close);",
+          "  document.body.append(dlg);",
+          "  let from;",
+          "  let timer;",
+          "  const shut = () => {",
+          "    if (!dlg.classList.contains('is-open')) return;",
+          "    dlg.classList.remove('is-open');",
+          "    clearTimeout(timer);",
+          "    timer = setTimeout(() => dlg.close(), reduce() ? 0 : 360); // after the close transition",
+          "  };",
+          "  // However it closes (Close, Esc, the backdrop, or the browser), it ends closed and focus goes back.",
+          "  dlg.addEventListener('close', () => { dlg.classList.remove('is-open'); from?.focus(); });",
+          "  for (const pic of document.querySelectorAll('a[href][data-imv] > img')) pic.parentElement.addEventListener('click', (e) => {",
+          "    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // still a link",
+          "    e.preventDefault();",
+          "    clearTimeout(timer); // reopened while closing: stay open",
+          "    from = e.currentTarget;",
+          "    Object.assign(img, { src: from.href, alt: pic.alt, width: pic.getAttribute('width') ?? pic.naturalWidth, height: pic.getAttribute('height') ?? pic.naturalHeight });",
+          "    if (!dlg.open) dlg.showModal();",
+          "    getComputedStyle(dlg).opacity; // start from the closed look",
+          "    dlg.classList.add('is-open');",
+          "    close.focus();",
+          "  });",
+          "  close.addEventListener('click', shut);",
+          "  dlg.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });",
+          "  dlg.addEventListener('click', (e) => e.target === dlg && shut()); // the backdrop",
+          "}"
+        ]
+      },
+      "demo": "demo-new-viewer-blur-up",
+      "demoHtml": [
+        "<div class=\"cat-thumbs\">",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/harbour.svg\" data-imv data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/images-viewer-hills.svg\" data-imv><img src=\"demo/images-viewer-hills.svg\" width=\"1200\" height=\"800\" alt=\"Grey-green hills under a pale sky.\"></a>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-viewer-pop",
+      "kind": "images-viewer",
+      "name": "Spring pop",
+      "sees": "The picture pops up from 85 % size on a spring that overshoots a little and settles, in 420 ms; closing runs the same spring back, dipping to about 83 %.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 420,
+        "easing": "linear(0, 0.5 10%, 0.92 22%, 1.1 34%, 1.13 42%, 1.06 56%, 0.99 70%, 1)",
+        "travelPx": 0,
+        "scale": [
+          0.83,
+          1.02
+        ],
+        "properties": [
+          "opacity",
+          "transform",
+          "background-color"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "The viewer opens and closes at once: the CSS turns the pop off, and the script closes it without waiting.",
+      "touch": "A tap opens the viewer and a tap on Close (or outside the picture) closes it; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Mark each picture link that should open in the viewer: <a href=\"big.webp\" data-imv><img src=\"small.webp\" width=\"1200\" height=\"800\" alt=\"…\"></a>.",
+          "  // They open in one <dialog class=\"imv-pop\">; other links with pictures (a logo) stay plain links.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const dlg = Object.assign(document.createElement('dialog'), { className: 'imv-pop' });",
+          "  dlg.setAttribute('aria-label', 'Image viewer');",
+          "  const img = document.createElement('img');",
+          "  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'imv-pop-close', textContent: '×' });",
+          "  close.setAttribute('aria-label', 'Close the viewer');",
+          "  dlg.append(img, close);",
+          "  document.body.append(dlg);",
+          "  let from;",
+          "  let timer;",
+          "  const shut = () => {",
+          "    if (!dlg.classList.contains('is-open')) return;",
+          "    dlg.classList.remove('is-open');",
+          "    clearTimeout(timer);",
+          "    timer = setTimeout(() => dlg.close(), reduce() ? 0 : 420); // after the close transition",
+          "  };",
+          "  // However it closes (Close, Esc, the backdrop, or the browser), it ends closed and focus goes back.",
+          "  dlg.addEventListener('close', () => { dlg.classList.remove('is-open'); from?.focus(); });",
+          "  for (const pic of document.querySelectorAll('a[href][data-imv] > img')) pic.parentElement.addEventListener('click', (e) => {",
+          "    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // still a link",
+          "    e.preventDefault();",
+          "    clearTimeout(timer); // reopened while closing: stay open",
+          "    from = e.currentTarget;",
+          "    Object.assign(img, { src: from.href, alt: pic.alt, width: pic.getAttribute('width') ?? pic.naturalWidth, height: pic.getAttribute('height') ?? pic.naturalHeight });",
+          "    if (!dlg.open) dlg.showModal();",
+          "    getComputedStyle(dlg).opacity; // start from the closed look",
+          "    dlg.classList.add('is-open');",
+          "    close.focus();",
+          "  });",
+          "  close.addEventListener('click', shut);",
+          "  dlg.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });",
+          "  dlg.addEventListener('click', (e) => e.target === dlg && shut()); // the backdrop",
+          "}"
+        ]
+      },
+      "demo": "demo-new-viewer-pop",
+      "demoHtml": [
+        "<div class=\"cat-thumbs\">",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/harbour.svg\" data-imv data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/images-viewer-hills.svg\" data-imv><img src=\"demo/images-viewer-hills.svg\" width=\"1200\" height=\"800\" alt=\"Grey-green hills under a pale sky.\"></a>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski's skills (animation timing and easing)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "new-viewer-flip",
+      "kind": "images-viewer",
+      "name": "Card flip",
+      "sees": "The picture swings in on its vertical axis, like a card turned face up, in 420 ms; closing turns it away.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 420,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform",
+          "background-color"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "no-rotate-skew-3d"
+        ]
+      },
+      "reducedMotion": "The viewer opens and closes at once: the CSS turns the flip off, and the script closes it without waiting.",
+      "touch": "A tap opens the viewer and a tap on Close (or outside the picture) closes it; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Mark each picture link that should open in the viewer: <a href=\"big.webp\" data-imv><img src=\"small.webp\" width=\"1200\" height=\"800\" alt=\"…\"></a>.",
+          "  // They open in one <dialog class=\"imv-flip\">; other links with pictures (a logo) stay plain links.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  const dlg = Object.assign(document.createElement('dialog'), { className: 'imv-flip' });",
+          "  dlg.setAttribute('aria-label', 'Image viewer');",
+          "  const img = document.createElement('img');",
+          "  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'imv-flip-close', textContent: '×' });",
+          "  close.setAttribute('aria-label', 'Close the viewer');",
+          "  dlg.append(img, close);",
+          "  document.body.append(dlg);",
+          "  let from;",
+          "  let timer;",
+          "  const shut = () => {",
+          "    if (!dlg.classList.contains('is-open')) return;",
+          "    dlg.classList.remove('is-open');",
+          "    clearTimeout(timer);",
+          "    timer = setTimeout(() => dlg.close(), reduce() ? 0 : 420); // after the close transition",
+          "  };",
+          "  // However it closes (Close, Esc, the backdrop, or the browser), it ends closed and focus goes back.",
+          "  dlg.addEventListener('close', () => { dlg.classList.remove('is-open'); from?.focus(); });",
+          "  for (const pic of document.querySelectorAll('a[href][data-imv] > img')) pic.parentElement.addEventListener('click', (e) => {",
+          "    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // still a link",
+          "    e.preventDefault();",
+          "    clearTimeout(timer); // reopened while closing: stay open",
+          "    from = e.currentTarget;",
+          "    Object.assign(img, { src: from.href, alt: pic.alt, width: pic.getAttribute('width') ?? pic.naturalWidth, height: pic.getAttribute('height') ?? pic.naturalHeight });",
+          "    if (!dlg.open) dlg.showModal();",
+          "    getComputedStyle(dlg).opacity; // start from the closed look",
+          "    dlg.classList.add('is-open');",
+          "    close.focus();",
+          "  });",
+          "  close.addEventListener('click', shut);",
+          "  dlg.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });",
+          "  dlg.addEventListener('click', (e) => e.target === dlg && shut()); // the backdrop",
+          "}"
+        ]
+      },
+      "demo": "demo-new-viewer-flip",
+      "demoHtml": [
+        "<div class=\"cat-thumbs\">",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/harbour.svg\" data-imv data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/images-viewer-hills.svg\" data-imv><img src=\"demo/images-viewer-hills.svg\" width=\"1200\" height=\"800\" alt=\"Grey-green hills under a pale sky.\"></a>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-viewer-step",
+      "kind": "images-viewer",
+      "name": "Step between pictures",
+      "sees": "Next and previous change the picture in place: the new one fades in from 4 px on the side it comes from while the old one leaves the other way, in 200 ms.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The picture changes at once, with no fade or nudge: the CSS turns the transition off.",
+      "touch": "Taps on the arrows step through the pictures; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Each .imv-step gallery steps through its own pictures. data-imv-step: the shown picture is \"current\";",
+          "  // one that left going forward is \"before\" (it went left), one that left going back is \"after\".",
+          "  for (const gallery of document.querySelectorAll('.imv-step')) {",
+          "    const pics = [...gallery.querySelectorAll('.imv-step-frame > img')];",
+          "    const count = gallery.querySelector('[data-imv-count]');",
+          "    let at = 0;",
+          "    const show = (to) => {",
+          "      const next = ((to % pics.length) + pics.length) % pics.length;",
+          "      if (next === at) return;",
+          "      const forward = to > at;",
+          "      const pic = pics[next]; // it comes in from the side it comes from: the right going forward",
+          "      pic.style.transition = 'none';",
+          "      pic.dataset.imvStep = forward ? 'after' : 'before';",
+          "      pic.offsetWidth; // place it there at once",
+          "      pic.style.transition = '';",
+          "      pics[at].dataset.imvStep = forward ? 'before' : 'after';",
+          "      pic.dataset.imvStep = 'current';",
+          "      pics.forEach((p, i) => p.toggleAttribute('aria-hidden', i !== next));",
+          "      at = next;",
+          "      if (count) count.textContent = `Picture ${at + 1} of ${pics.length}`;",
+          "    };",
+          "    gallery.querySelector('[data-imv-prev]').addEventListener('click', () => show(at - 1));",
+          "    gallery.querySelector('[data-imv-next]').addEventListener('click', () => show(at + 1));",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-viewer-step",
+      "demoHtml": [
+        "<div class=\"imv-step\">",
+        "  <div class=\"imv-step-frame\">",
+        "    <img data-imv-step=\"current\" src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\">",
+        "    <img src=\"demo/images-viewer-hills.svg\" width=\"1200\" height=\"800\" alt=\"Grey-green hills under a pale sky.\" aria-hidden=\"true\">",
+        "    <img src=\"demo/tower.svg\" width=\"800\" height=\"1400\" alt=\"A tall tower with lit windows.\" aria-hidden=\"true\">",
+        "  </div>",
+        "  <div style=\"display: flex; gap: 0.5rem; align-items: center\">",
+        "    <button class=\"cat-btn\" type=\"button\" data-imv-prev aria-label=\"Previous picture\">‹</button>",
+        "    <span data-imv-count aria-live=\"polite\">Picture 1 of 3</span>",
+        "    <button class=\"cat-btn\" type=\"button\" data-imv-next aria-label=\"Next picture\" data-cat-target>›</button>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski's skills (animation timing and easing)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "new-viewer-expand",
+      "kind": "images-viewer",
+      "name": "Expand in place",
+      "sees": "Pressing the picture grows it from 112 px to the full width of its figure (256 px here), in the page, in 320 ms; pressing again shrinks it back. It grows in the page, so the content after it moves down.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 320,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 144,
+        "scale": [
+          0.44,
+          1
+        ],
+        "properties": [
+          "inline-size"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel",
+          "scale-range",
+          "properties"
+        ]
+      },
+      "reducedMotion": "The picture takes its new size at once: the CSS turns the transition off.",
+      "touch": "A tap grows or shrinks the picture; ctrl/cmd-click still opens the file.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "{",
+          "  // The picture link grows to the figure's width in place; ctrl/cmd-click still opens the file.",
+          "  // It grows in the page, so the content after the figure moves down while it does.",
+          "  let n = 0;",
+          "  for (const fig of document.querySelectorAll('.imv-expand')) {",
+          "    const a = fig.querySelector('.imv-expand-thumb');",
+          "    fig.id ||= `imv-expand-${++n}`;",
+          "    a.setAttribute('aria-controls', fig.id);",
+          "    a.addEventListener('click', (e) => {",
+          "      if (e.metaKey || e.ctrlKey || e.shiftKey) return;",
+          "      e.preventDefault();",
+          "      a.setAttribute('aria-expanded', String(fig.classList.toggle('is-open')));",
+          "    });",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-viewer-expand",
+      "demoHtml": [
+        "<figure class=\"imv-expand\">",
+        "  <a class=\"imv-expand-thumb\" href=\"demo/harbour.svg\" aria-expanded=\"false\" data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset (press to see it larger).\"></a>",
+        "  <figcaption class=\"cat-copy\">A harbour at sunset. Press the picture to see it larger, here in the page.</figcaption>",
+        "</figure>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    }
+  ]
+}

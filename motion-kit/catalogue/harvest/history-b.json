@@ -1,0 +1,481 @@
+{
+  "h-pages-blur": [
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "v-blur (Blur fade)",
+      "panelMean": 5.4,
+      "flags": [
+        "9 say too much",
+        "2 say too slow",
+        "1 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "h-pages-crossfade": [
+    {
+      "site": "Ariadne",
+      "date": "2026-12-19",
+      "offeredAs": "N1 Crossfade",
+      "panelMean": 6.9,
+      "picked": false
+    },
+    {
+      "site": "tools.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "P2 Crossfade",
+      "panelMean": 6.23,
+      "flags": [
+        "1 say too subtle"
+      ],
+      "picked": false
+    },
+    {
+      "site": "audit.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "page-crossfade (Crossfade, header held)",
+      "panelMean": 7.4,
+      "picked": false
+    },
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "v-fade (Crossfade)",
+      "panelMean": 7.0,
+      "flags": [
+        "1 say too much",
+        "1 say too slow",
+        "5 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "h-pages-picture": [
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "v-image (Picture morph)",
+      "panelMean": 6.1,
+      "flags": [
+        "8 say too much",
+        "8 say too slow",
+        "1 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "h-pages-rise": [
+    {
+      "site": "Ariadne",
+      "date": "2026-12-19",
+      "offeredAs": "N3 Header stays, page rises",
+      "panelMean": 7.1,
+      "flags": [
+        "13 say too slow"
+      ],
+      "picked": false
+    },
+    {
+      "site": "tools.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "P3 Rise in",
+      "panelMean": 6.27,
+      "picked": false
+    },
+    {
+      "site": "audit.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "page-rise (Rise in)",
+      "panelMean": 5.87,
+      "flags": [
+        "1 say too much",
+        "5 say too slow"
+      ],
+      "picked": false
+    },
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "v-rise (Rise)",
+      "panelMean": 7.1,
+      "flags": [
+        "2 say too much",
+        "1 say too slow",
+        "4 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "h-pages-settle": [
+    {
+      "site": "audit.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "page-scale (Settle)",
+      "panelMean": 5.47,
+      "flags": [
+        "5 say too slow",
+        "5 say too subtle"
+      ],
+      "picked": false
+    },
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "v-scale (Settle)",
+      "panelMean": 6.0,
+      "flags": [
+        "4 say too much",
+        "2 say too slow",
+        "3 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "h-pages-slide": [
+    {
+      "site": "Ariadne",
+      "date": "2026-12-19",
+      "offeredAs": "N2 Slide",
+      "panelMean": 5.53,
+      "picked": false
+    },
+    {
+      "site": "tools.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "P4 Slide",
+      "panelMean": 4.43,
+      "flags": [
+        "20 say too much",
+        "10 say too slow"
+      ],
+      "picked": false
+    },
+    {
+      "site": "audit.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "page-slide (Directional slide)",
+      "panelMean": 4.5,
+      "flags": [
+        "26 say too much"
+      ],
+      "picked": false
+    },
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "v-dir (Directional)",
+      "panelMean": 6.2,
+      "flags": [
+        "6 say too much",
+        "2 say too slow",
+        "2 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "h-pages-stagger": [
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "v-stagger (Stagger)",
+      "panelMean": 5.6,
+      "flags": [
+        "7 say too much",
+        "9 say too slow",
+        "2 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "h-pages-wipe": [
+    {
+      "site": "audit.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "page-wipe (Wipe)",
+      "panelMean": 3.77,
+      "flags": [
+        "17 say too much",
+        "10 say too slow"
+      ],
+      "picked": false
+    }
+  ],
+  "h-reveal-fade": [
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "r-fade (Fade)",
+      "panelMean": 6.3,
+      "flags": [
+        "1 say too much",
+        "3 say too slow",
+        "4 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "h-reveal-rise-20": [
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-23",
+      "offeredAs": "r-live (Rise 20 px)",
+      "panelMean": 3.5,
+      "flags": [
+        "24 say too much",
+        "25 say too slow"
+      ],
+      "picked": true,
+      "pickedBy": "owner"
+    }
+  ],
+  "h-reveal-rise-8": [
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "r-rise8 (Rise 8 px)",
+      "panelMean": 6.7,
+      "flags": [
+        "2 say too much",
+        "5 say too slow",
+        "3 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "h-reveal-settle": [
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "r-settle (Settle, never hidden)",
+      "panelMean": 7.9,
+      "flags": [
+        "1 say too much",
+        "2 say too slow",
+        "8 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "h-reveal-stagger": [
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "r-stagger (Stagger)",
+      "panelMean": 5.4,
+      "flags": [
+        "6 say too much",
+        "13 say too slow",
+        "2 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "h-theme-wipe-320": [
+    {
+      "site": "tools.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "W2 Wipe, 320 ms",
+      "panelMean": 7.07,
+      "flags": [
+        "4 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "h-viewer-iris": [
+    {
+      "site": "Ariadne",
+      "date": "2026-12-19",
+      "offeredAs": "V5 Iris reveal",
+      "panelMean": 5.93,
+      "picked": false
+    }
+  ],
+  "h-viewer-settle": [
+    {
+      "site": "Ariadne",
+      "date": "2026-12-19",
+      "offeredAs": "V2 Fade and settle",
+      "panelMean": 7.47,
+      "picked": false
+    },
+    {
+      "site": "tools.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "V3 Fade and settle",
+      "panelMean": 6.87,
+      "flags": [
+        "2 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "h-viewer-sheet": [
+    {
+      "site": "Ariadne",
+      "date": "2026-12-19",
+      "offeredAs": "V4 Sheet from below",
+      "panelMean": 4.1,
+      "flags": [
+        "23 say too much"
+      ],
+      "picked": false
+    }
+  ],
+  "kit-image-viewer": [
+    {
+      "site": "Ariadne",
+      "date": "2026-12-19",
+      "offeredAs": "V1 Zoom from the thumbnail",
+      "panelMean": 8.03,
+      "picked": false
+    },
+    {
+      "site": "Ariadne",
+      "date": "2026-12-19",
+      "offeredAs": "V3 Spring zoom",
+      "panelMean": 3.63,
+      "flags": [
+        "30 say too much",
+        "30 say too slow"
+      ],
+      "picked": true,
+      "pickedBy": "owner"
+    },
+    {
+      "site": "tools.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "V1 Zoom from the thumbnail",
+      "panelMean": 7.2,
+      "flags": [
+        "1 say too much"
+      ],
+      "picked": false
+    },
+    {
+      "site": "tools.mdostal.com",
+      "date": "2026-12-23",
+      "offeredAs": "V2 Spring zoom",
+      "panelMean": 5.47,
+      "flags": [
+        "25 say too much",
+        "27 say too slow"
+      ],
+      "picked": true,
+      "pickedBy": "owner"
+    }
+  ],
+  "kit-navigation-line": [
+    {
+      "site": "Ariadne",
+      "date": "2026-12-19",
+      "offeredAs": "N5 Instant + progress line",
+      "panelMean": 7.9,
+      "flags": [
+        "7 say too subtle"
+      ],
+      "picked": false
+    },
+    {
+      "site": "tools.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "P5 Nav line only",
+      "panelMean": 6.43,
+      "flags": [
+        "11 say too subtle"
+      ],
+      "picked": false
+    },
+    {
+      "site": "audit.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "page-line (Navigation line only)",
+      "panelMean": 7.5,
+      "picked": false
+    },
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "v-line (Line only)",
+      "panelMean": 6.3,
+      "flags": [
+        "1 say too slow",
+        "10 say too subtle"
+      ],
+      "picked": false
+    }
+  ],
+  "kit-theme-wipe": [
+    {
+      "site": "tools.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "W3 Wipe, 560 ms",
+      "panelMean": 4.43,
+      "flags": [
+        "7 say too much",
+        "30 say too slow"
+      ],
+      "picked": false
+    }
+  ],
+  "kit-title-morph": [
+    {
+      "site": "Ariadne",
+      "date": "2026-12-19",
+      "offeredAs": "N4 Title morph",
+      "panelMean": 6.37,
+      "picked": true,
+      "pickedBy": "owner"
+    },
+    {
+      "site": "tools.mdostal.com",
+      "date": "2026-12-22",
+      "offeredAs": "P6 Title morph",
+      "panelMean": 6.1,
+      "flags": [
+        "8 say too much",
+        "5 say too slow"
+      ],
+      "picked": false
+    },
+    {
+      "site": "tools.mdostal.com",
+      "date": "2026-12-23",
+      "offeredAs": "P7 Title morph with the nav line",
+      "panelMean": 6.7,
+      "flags": [
+        "8 say too much",
+        "2 say too slow",
+        "1 say too subtle"
+      ],
+      "picked": true,
+      "pickedBy": "owner"
+    },
+    {
+      "site": "audit.mdostal.com",
+      "date": "2026-12-23",
+      "offeredAs": "page-crossfade-morph (Crossfade, title morph into docs)",
+      "panelMean": 6.07,
+      "flags": [
+        "7 say too much",
+        "5 say too slow"
+      ],
+      "picked": true,
+      "pickedBy": "owner"
+    },
+    {
+      "site": "mdostal.com",
+      "date": "2026-12-23",
+      "offeredAs": "v-morph (Title morph and line)",
+      "panelMean": 7.4,
+      "flags": [
+        "4 say too much",
+        "3 say too slow",
+        "3 say too subtle"
+      ],
+      "picked": true,
+      "pickedBy": "owner"
+    }
+  ]
+}

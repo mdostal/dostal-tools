@@ -1,0 +1,578 @@
+/* Image and viewer options harvested from the 2026-12-19 and 2026-12-22 options pages, and built for the catalogue
+   (story motion-catalogue-harvest-b). A viewer is a <dialog> the script opens with showModal() and then marks
+   is-open, so the CSS transition runs; closing removes is-open and closes the dialog when the transition ends. */
+
+/* @option h-viewer-settle */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.imv-settle {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  inline-size: fit-content;
+  block-size: fit-content;
+  max-inline-size: 92vw;
+  max-block-size: 92dvh;
+  background: transparent;
+  overflow: visible;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 200ms var(--mk-ease-out), transform 200ms var(--mk-ease-out);
+}
+.imv-settle::backdrop {
+  background-color: rgb(14 16 18 / 0);
+  transition: background-color 200ms var(--mk-ease-out);
+}
+dialog.imv-settle.is-open {
+  opacity: 1;
+  transform: none;
+}
+.imv-settle.is-open::backdrop {
+  background-color: rgb(14 16 18 / 0.88);
+}
+.imv-settle img {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 92vw;
+  max-block-size: 84dvh;
+  border-radius: 6px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.45);
+}
+.imv-settle-close {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 6px;
+  background-color: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.imv-settle-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.imv-settle,
+  .imv-settle::backdrop {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] dialog.imv-settle,
+html[data-motion="reduce"] .imv-settle::backdrop {
+  transition: none;
+}
+
+/* @option h-viewer-sheet */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.imv-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0 auto;
+  padding: 12px 12px 16px;
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  inline-size: min(100%, 44rem);
+  max-inline-size: 100%;
+  max-block-size: 92dvh;
+  background-color: #1b1d1f;
+  color: #eceae4;
+  touch-action: pinch-zoom;
+  transform: translateY(100%);
+  transition: transform 280ms var(--mk-ease-out);
+}
+.imv-sheet::backdrop {
+  background-color: rgb(14 16 18 / 0);
+  transition: background-color 280ms var(--mk-ease-out);
+}
+dialog.imv-sheet.is-open {
+  transform: none;
+}
+.imv-sheet.is-open::backdrop {
+  background-color: rgb(14 16 18 / 0.7);
+}
+dialog.imv-sheet.is-dragging {
+  transition: none;
+}
+.imv-sheet-grip {
+  display: block;
+  inline-size: 40px;
+  block-size: 4px;
+  margin: 0 auto 10px;
+  border-radius: 2px;
+  background-color: rgb(255 255 255 / 0.45);
+}
+.imv-sheet img {
+  display: block;
+  margin: 0 auto;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 72dvh;
+  border-radius: 6px;
+}
+.imv-sheet-close {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 6px;
+  background-color: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.imv-sheet-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.imv-sheet,
+  .imv-sheet::backdrop {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] dialog.imv-sheet,
+html[data-motion="reduce"] .imv-sheet::backdrop {
+  transition: none;
+}
+
+/* @option h-viewer-iris */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.imv-iris {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  inline-size: 100vw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  background-color: rgb(14 16 18 / 0.92);
+  clip-path: circle(0 at var(--imv-x, 50%) var(--imv-y, 50%));
+  transition: clip-path 340ms var(--mk-ease-out);
+}
+dialog.imv-iris[open] {
+  display: grid;
+  place-items: center;
+}
+.imv-iris::backdrop {
+  background-color: transparent;
+}
+dialog.imv-iris.is-open {
+  clip-path: circle(150% at var(--imv-x, 50%) var(--imv-y, 50%));
+}
+.imv-iris img {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 92vw;
+  max-block-size: 84dvh;
+  border-radius: 6px;
+}
+.imv-iris-close {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 6px;
+  background-color: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.imv-iris-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.imv-iris,
+  .imv-iris::backdrop {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] dialog.imv-iris,
+html[data-motion="reduce"] .imv-iris::backdrop {
+  transition: none;
+}
+
+/* @option new-viewer-dim-first */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.imv-dim {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  inline-size: fit-content;
+  block-size: fit-content;
+  max-inline-size: 92vw;
+  max-block-size: 92dvh;
+  background: transparent;
+  overflow: visible;
+}
+.imv-dim::backdrop {
+  background-color: rgb(14 16 18 / 0);
+  transition: background-color 160ms var(--mk-ease-out);
+}
+.imv-dim.is-open::backdrop {
+  background-color: rgb(14 16 18 / 0.88);
+}
+.imv-dim img {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 92vw;
+  max-block-size: 84dvh;
+  border-radius: 6px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.45);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 160ms var(--mk-ease-out) 120ms, transform 160ms var(--mk-ease-out) 120ms;
+}
+.imv-dim-close {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 6px;
+  background-color: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.imv-dim-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.imv-dim.is-open img {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.imv-dim,
+  .imv-dim::backdrop,
+  .imv-dim img {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] dialog.imv-dim,
+html[data-motion="reduce"] .imv-dim::backdrop,
+html[data-motion="reduce"] .imv-dim img {
+  transition: none;
+}
+
+/* @option new-viewer-blur-up */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.imv-blur {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  inline-size: fit-content;
+  block-size: fit-content;
+  max-inline-size: 92vw;
+  max-block-size: 92dvh;
+  background: transparent;
+  overflow: visible;
+}
+.imv-blur::backdrop {
+  background-color: rgb(14 16 18 / 0);
+  transition: background-color 200ms var(--mk-ease-out);
+}
+.imv-blur.is-open::backdrop {
+  background-color: rgb(14 16 18 / 0.88);
+}
+.imv-blur img {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 92vw;
+  max-block-size: 84dvh;
+  border-radius: 6px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.45);
+  opacity: 0;
+  filter: blur(12px);
+  transition: opacity 200ms var(--mk-ease-out), filter 360ms var(--mk-ease-out);
+}
+.imv-blur-close {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 6px;
+  background-color: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.imv-blur-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.imv-blur.is-open img {
+  opacity: 1;
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.imv-blur,
+  .imv-blur::backdrop,
+  .imv-blur img {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] dialog.imv-blur,
+html[data-motion="reduce"] .imv-blur::backdrop,
+html[data-motion="reduce"] .imv-blur img {
+  transition: none;
+}
+
+/* @option new-viewer-pop */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --imv-pop-spring: linear(0, 0.5 10%, 0.92 22%, 1.1 34%, 1.13 42%, 1.06 56%, 0.99 70%, 1);
+}
+dialog.imv-pop {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  inline-size: fit-content;
+  block-size: fit-content;
+  max-inline-size: 92vw;
+  max-block-size: 92dvh;
+  background: transparent;
+  overflow: visible;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 160ms var(--mk-ease-out), transform 420ms var(--imv-pop-spring);
+}
+.imv-pop::backdrop {
+  background-color: rgb(14 16 18 / 0);
+  transition: background-color 200ms var(--mk-ease-out);
+}
+dialog.imv-pop.is-open {
+  opacity: 1;
+  transform: none;
+}
+.imv-pop.is-open::backdrop {
+  background-color: rgb(14 16 18 / 0.88);
+}
+.imv-pop img {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 92vw;
+  max-block-size: 84dvh;
+  border-radius: 6px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.45);
+}
+.imv-pop-close {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 6px;
+  background-color: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.imv-pop-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.imv-pop,
+  .imv-pop::backdrop {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] dialog.imv-pop,
+html[data-motion="reduce"] .imv-pop::backdrop {
+  transition: none;
+}
+
+/* @option new-viewer-flip */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.imv-flip {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  inline-size: fit-content;
+  block-size: fit-content;
+  max-inline-size: 92vw;
+  max-block-size: 92dvh;
+  background: transparent;
+  overflow: visible;
+  opacity: 0;
+  transform: perspective(1200px) rotateY(-90deg);
+  transition: opacity 200ms var(--mk-ease-out), transform 420ms var(--mk-ease-out);
+}
+.imv-flip::backdrop {
+  background-color: rgb(14 16 18 / 0);
+  transition: background-color 200ms var(--mk-ease-out);
+}
+dialog.imv-flip.is-open {
+  opacity: 1;
+  transform: perspective(1200px) rotateY(0deg);
+}
+.imv-flip.is-open::backdrop {
+  background-color: rgb(14 16 18 / 0.88);
+}
+.imv-flip img {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 92vw;
+  max-block-size: 84dvh;
+  border-radius: 6px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.45);
+}
+.imv-flip-close {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 6px;
+  background-color: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.imv-flip-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.imv-flip,
+  .imv-flip::backdrop {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] dialog.imv-flip,
+html[data-motion="reduce"] .imv-flip::backdrop {
+  transition: none;
+}
+
+/* @option new-viewer-step */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.imv-step {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+}
+.imv-step-frame {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  inline-size: 15rem;
+  block-size: 10rem;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.imv-step-frame > img {
+  grid-area: 1 / 1;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  object-fit: cover;
+  opacity: 0;
+  transform: translateX(4px);
+  transition: opacity 200ms var(--mk-ease-out), transform 200ms var(--mk-ease-out);
+}
+.imv-step-frame > img[data-imv-step="before"] {
+  transform: translateX(-4px);
+}
+.imv-step-frame > img[data-imv-step="current"] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .imv-step-frame > img {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .imv-step-frame > img {
+  transition: none;
+}
+
+/* @option new-viewer-expand */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.imv-expand {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  inline-size: min(100%, 16rem);
+  margin: 0;
+}
+.imv-expand-thumb {
+  display: block;
+  inline-size: 7rem;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 6px;
+  transition: inline-size 320ms var(--mk-ease-out);
+}
+.imv-expand-thumb img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.imv-expand.is-open .imv-expand-thumb {
+  inline-size: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .imv-expand-thumb {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .imv-expand-thumb {
+  transition: none;
+}

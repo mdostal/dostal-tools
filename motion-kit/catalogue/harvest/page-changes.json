@@ -1,0 +1,801 @@
+{
+  "options": [
+    {
+      "id": "h-pages-crossfade",
+      "kind": "page-changes",
+      "name": "Crossfade",
+      "sees": "The old page fades into the new one in 200 ms; nothing moves, and the header outside the changing part holds still.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "linear",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "view-transition"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties",
+          "no-keyframes",
+          "no-view-transitions"
+        ]
+      },
+      "reducedMotion": "The new page shows at once: the script skips the transition, the CSS turns it off (the setting or html[data-motion=\"reduce\"]), and page-to-page transitions are on only under prefers-reduced-motion: no-preference.",
+      "touch": "Nothing changes for touch: it runs on any page change, however it was started.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class pgc-fade-page on the part of the page that changes (main, say): the header outside it holds still.",
+          "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "",
+          "  // Same-page swap (a router, tabs): where your code changes the page, run",
+          "  //   if (document.startViewTransition && !reduce()) {",
+          "  //     try { document.startViewTransition({ update: showNextPage, types: ['pgc-fade'] }); } catch { showNextPage(); }",
+          "  //   } else showNextPage();",
+          "",
+          "  // Page to page: the CSS's @view-transition does the navigation; add the type on both pages.",
+          "  addEventListener('pageswap', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {}); // skipped, or the other page does not take part",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-fade');",
+          "  });",
+          "  addEventListener('pagereveal', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {});",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-fade');",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-h-pages-crossfade",
+      "demoHtml": [
+        "<div class=\"cat-panel pgc-fade-page\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div data-pgc-page>",
+        "    <p style=\"margin: 0\"><strong>Harbours</strong></p>",
+        "    <p class=\"cat-copy\">Boats shelter here from the swell.</p>",
+        "    <a href=\"#demo-h-pages-crossfade\" data-pgc-go data-cat-target>Open the page about tides →</a>",
+        "  </div>",
+        "  <div data-pgc-page hidden>",
+        "    <p style=\"margin: 0\"><strong>Tides</strong></p>",
+        "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
+        "    <a href=\"#demo-h-pages-crossfade\" data-pgc-go>← Back to harbours</a>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Vercel web interface guidelines (honour reduced motion, animate transform and opacity)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "h-pages-rise",
+      "kind": "page-changes",
+      "name": "Rise in",
+      "sees": "The old page fades out in 100 ms while the new one fades in rising 8 px, over 240 ms; the header holds still.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 8,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform",
+          "view-transition"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel",
+          "properties",
+          "no-keyframes",
+          "no-view-transitions"
+        ]
+      },
+      "reducedMotion": "The new page shows at once: the script skips the transition, the CSS turns it off (the setting or html[data-motion=\"reduce\"]), and page-to-page transitions are on only under prefers-reduced-motion: no-preference.",
+      "touch": "Nothing changes for touch: it runs on any page change, however it was started.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class pgc-rise-page on the part of the page that changes (main, say): the header outside it holds still.",
+          "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "",
+          "  // Same-page swap (a router, tabs): where your code changes the page, run",
+          "  //   if (document.startViewTransition && !reduce()) {",
+          "  //     try { document.startViewTransition({ update: showNextPage, types: ['pgc-rise'] }); } catch { showNextPage(); }",
+          "  //   } else showNextPage();",
+          "",
+          "  // Page to page: the CSS's @view-transition does the navigation; add the type on both pages.",
+          "  addEventListener('pageswap', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {}); // skipped, or the other page does not take part",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-rise');",
+          "  });",
+          "  addEventListener('pagereveal', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {});",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-rise');",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-h-pages-rise",
+      "demoHtml": [
+        "<div class=\"cat-panel pgc-rise-page\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div data-pgc-page>",
+        "    <p style=\"margin: 0\"><strong>Harbours</strong></p>",
+        "    <p class=\"cat-copy\">Boats shelter here from the swell.</p>",
+        "    <a href=\"#demo-h-pages-rise\" data-pgc-go data-cat-target>Open the page about tides →</a>",
+        "  </div>",
+        "  <div data-pgc-page hidden>",
+        "    <p style=\"margin: 0\"><strong>Tides</strong></p>",
+        "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
+        "    <a href=\"#demo-h-pages-rise\" data-pgc-go>← Back to harbours</a>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski's skills (animation timing and easing)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "h-pages-slide",
+      "kind": "page-changes",
+      "name": "Directional slide",
+      "sees": "Going forward, the old page slides 24 px to the left as it fades and the new one comes in from the right; going back reverses it. 280 ms.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 280,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 24,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform",
+          "view-transition"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel",
+          "properties",
+          "no-keyframes",
+          "no-view-transitions"
+        ]
+      },
+      "reducedMotion": "The new page shows at once: the script skips the transition, the CSS turns it off (the setting or html[data-motion=\"reduce\"]), and page-to-page transitions are on only under prefers-reduced-motion: no-preference.",
+      "touch": "Nothing changes for touch: it runs on any page change, however it was started.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class pgc-slide-page on the part of the page that changes (main, say): the header outside it holds still.",
+          "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "",
+          "  // Same-page swap (a router, tabs): where your code changes the page, run",
+          "  //   if (document.startViewTransition && !reduce()) {",
+          "  //     try { document.startViewTransition({ update: showNextPage, types: ['pgc-slide', forward ? 'pgc-slide-forward' : 'pgc-slide-back'] }); } catch { showNextPage(); }",
+          "  //   } else showNextPage();",
+          "",
+          "  // Page to page: the CSS's @view-transition does the navigation; add the type on both pages.",
+          "  // Back means a history step to an earlier entry; the browser's Forward button is forward.",
+          "  const back = (a) => a?.navigationType === 'traverse' && a.from != null && a.entry.index < a.from.index;",
+          "  addEventListener('pageswap', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {}); // skipped, or the other page does not take part",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-slide');",
+          "    e.viewTransition.types.add(back(e.activation) ? 'pgc-slide-back' : 'pgc-slide-forward');",
+          "  });",
+          "  addEventListener('pagereveal', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {});",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-slide');",
+          "    e.viewTransition.types.add(back(globalThis.navigation?.activation) ? 'pgc-slide-back' : 'pgc-slide-forward');",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-h-pages-slide",
+      "demoHtml": [
+        "<div class=\"cat-panel pgc-slide-page\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div data-pgc-page>",
+        "    <p style=\"margin: 0\"><strong>Harbours</strong></p>",
+        "    <p class=\"cat-copy\">Boats shelter here from the swell.</p>",
+        "    <a href=\"#demo-h-pages-slide\" data-pgc-go data-cat-target>Open the page about tides →</a>",
+        "  </div>",
+        "  <div data-pgc-page hidden>",
+        "    <p style=\"margin: 0\"><strong>Tides</strong></p>",
+        "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
+        "    <a href=\"#demo-h-pages-slide\" data-pgc-go>← Back to harbours</a>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski's skills (animation timing and easing)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "h-pages-settle",
+      "kind": "page-changes",
+      "name": "Settle",
+      "sees": "The old page shrinks to 98 % as it fades and the new one fades in over it, in 240 ms.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": [
+          0.98,
+          1
+        ],
+        "properties": [
+          "opacity",
+          "transform",
+          "view-transition"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties",
+          "no-keyframes",
+          "no-view-transitions"
+        ]
+      },
+      "reducedMotion": "The new page shows at once: the script skips the transition, the CSS turns it off (the setting or html[data-motion=\"reduce\"]), and page-to-page transitions are on only under prefers-reduced-motion: no-preference.",
+      "touch": "Nothing changes for touch: it runs on any page change, however it was started.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class pgc-settle-page on the part of the page that changes (main, say): the header outside it holds still.",
+          "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "",
+          "  // Same-page swap (a router, tabs): where your code changes the page, run",
+          "  //   if (document.startViewTransition && !reduce()) {",
+          "  //     try { document.startViewTransition({ update: showNextPage, types: ['pgc-settle'] }); } catch { showNextPage(); }",
+          "  //   } else showNextPage();",
+          "",
+          "  // Page to page: the CSS's @view-transition does the navigation; add the type on both pages.",
+          "  addEventListener('pageswap', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {}); // skipped, or the other page does not take part",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-settle');",
+          "  });",
+          "  addEventListener('pagereveal', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {});",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-settle');",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-h-pages-settle",
+      "demoHtml": [
+        "<div class=\"cat-panel pgc-settle-page\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div data-pgc-page>",
+        "    <p style=\"margin: 0\"><strong>Harbours</strong></p>",
+        "    <p class=\"cat-copy\">Boats shelter here from the swell.</p>",
+        "    <a href=\"#demo-h-pages-settle\" data-pgc-go data-cat-target>Open the page about tides →</a>",
+        "  </div>",
+        "  <div data-pgc-page hidden>",
+        "    <p style=\"margin: 0\"><strong>Tides</strong></p>",
+        "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
+        "    <a href=\"#demo-h-pages-settle\" data-pgc-go>← Back to harbours</a>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "h-pages-wipe",
+      "kind": "page-changes",
+      "name": "Wipe down",
+      "sees": "The new page is uncovered from the top down over the old one, in 320 ms.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 320,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "clip-path",
+          "view-transition"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties",
+          "no-keyframes",
+          "no-view-transitions"
+        ]
+      },
+      "reducedMotion": "The new page shows at once: the script skips the transition, the CSS turns it off (the setting or html[data-motion=\"reduce\"]), and page-to-page transitions are on only under prefers-reduced-motion: no-preference.",
+      "touch": "Nothing changes for touch: it runs on any page change, however it was started.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class pgc-wipe-page on the part of the page that changes (main, say): the header outside it holds still.",
+          "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "",
+          "  // Same-page swap (a router, tabs): where your code changes the page, run",
+          "  //   if (document.startViewTransition && !reduce()) {",
+          "  //     try { document.startViewTransition({ update: showNextPage, types: ['pgc-wipe'] }); } catch { showNextPage(); }",
+          "  //   } else showNextPage();",
+          "",
+          "  // Page to page: the CSS's @view-transition does the navigation; add the type on both pages.",
+          "  addEventListener('pageswap', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {}); // skipped, or the other page does not take part",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-wipe');",
+          "  });",
+          "  addEventListener('pagereveal', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {});",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-wipe');",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-h-pages-wipe",
+      "demoHtml": [
+        "<div class=\"cat-panel pgc-wipe-page\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div data-pgc-page>",
+        "    <p style=\"margin: 0\"><strong>Harbours</strong></p>",
+        "    <p class=\"cat-copy\">Boats shelter here from the swell.</p>",
+        "    <a href=\"#demo-h-pages-wipe\" data-pgc-go data-cat-target>Open the page about tides →</a>",
+        "  </div>",
+        "  <div data-pgc-page hidden>",
+        "    <p style=\"margin: 0\"><strong>Tides</strong></p>",
+        "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
+        "    <a href=\"#demo-h-pages-wipe\" data-pgc-go>← Back to harbours</a>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "h-pages-blur",
+      "kind": "page-changes",
+      "name": "Blur fade",
+      "sees": "The old page blurs 4 px as it fades and the new one comes into focus, in 240 ms.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "filter",
+          "view-transition"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties",
+          "no-keyframes",
+          "no-view-transitions"
+        ]
+      },
+      "reducedMotion": "The new page shows at once: the script skips the transition, the CSS turns it off (the setting or html[data-motion=\"reduce\"]), and page-to-page transitions are on only under prefers-reduced-motion: no-preference.",
+      "touch": "Nothing changes for touch: it runs on any page change, however it was started.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class pgc-blur-page on the part of the page that changes (main, say): the header outside it holds still.",
+          "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "",
+          "  // Same-page swap (a router, tabs): where your code changes the page, run",
+          "  //   if (document.startViewTransition && !reduce()) {",
+          "  //     try { document.startViewTransition({ update: showNextPage, types: ['pgc-blur'] }); } catch { showNextPage(); }",
+          "  //   } else showNextPage();",
+          "",
+          "  // Page to page: the CSS's @view-transition does the navigation; add the type on both pages.",
+          "  addEventListener('pageswap', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {}); // skipped, or the other page does not take part",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-blur');",
+          "  });",
+          "  addEventListener('pagereveal', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {});",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-blur');",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-h-pages-blur",
+      "demoHtml": [
+        "<div class=\"cat-panel pgc-blur-page\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div data-pgc-page>",
+        "    <p style=\"margin: 0\"><strong>Harbours</strong></p>",
+        "    <p class=\"cat-copy\">Boats shelter here from the swell.</p>",
+        "    <a href=\"#demo-h-pages-blur\" data-pgc-go data-cat-target>Open the page about tides →</a>",
+        "  </div>",
+        "  <div data-pgc-page hidden>",
+        "    <p style=\"margin: 0\"><strong>Tides</strong></p>",
+        "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
+        "    <a href=\"#demo-h-pages-blur\" data-pgc-go>← Back to harbours</a>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "h-pages-stagger",
+      "kind": "page-changes",
+      "name": "Stagger",
+      "sees": "The blocks of the new page fade in one after another, 40 ms apart, 200 ms each, while the old ones fade out in 120 ms.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 280,
+        "easing": "linear",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "view-transition"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties",
+          "no-keyframes",
+          "no-view-transitions"
+        ]
+      },
+      "reducedMotion": "The new page shows at once: the script skips the transition, the CSS turns it off (the setting or html[data-motion=\"reduce\"]), and page-to-page transitions are on only under prefers-reduced-motion: no-preference.",
+      "touch": "Nothing changes for touch: it runs on any page change, however it was started.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class pgc-stagger-1, pgc-stagger-2 and pgc-stagger-3 on the part of the page that changes (main, say): the header outside it holds still.",
+          "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "",
+          "  // Same-page swap (a router, tabs): where your code changes the page, run",
+          "  //   if (document.startViewTransition && !reduce()) {",
+          "  //     try { document.startViewTransition({ update: showNextPage, types: ['pgc-stagger'] }); } catch { showNextPage(); }",
+          "  //   } else showNextPage();",
+          "",
+          "  // Page to page: the CSS's @view-transition does the navigation; add the type on both pages.",
+          "  addEventListener('pageswap', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {}); // skipped, or the other page does not take part",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-stagger');",
+          "  });",
+          "  addEventListener('pagereveal', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {});",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-stagger');",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-h-pages-stagger",
+      "demoHtml": [
+        "<div class=\"cat-panel\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div data-pgc-page>",
+        "    <p class=\"pgc-stagger-1\" style=\"margin: 0\"><strong>Harbours</strong></p>",
+        "    <p class=\"cat-copy pgc-stagger-2\">Boats shelter here from the swell.</p>",
+        "    <p class=\"pgc-stagger-3\" style=\"margin: 0\"><a href=\"#demo-h-pages-stagger\" data-pgc-go data-cat-target>Open the page about tides →</a></p>",
+        "  </div>",
+        "  <div data-pgc-page hidden>",
+        "    <p class=\"pgc-stagger-1\" style=\"margin: 0\"><strong>Tides</strong></p>",
+        "    <p class=\"cat-copy pgc-stagger-2\">The sea comes in twice a day.</p>",
+        "    <p class=\"pgc-stagger-3\" style=\"margin: 0\"><a href=\"#demo-h-pages-stagger\" data-pgc-go>← Back to harbours</a></p>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "h-pages-picture",
+      "kind": "page-changes",
+      "name": "Picture morph",
+      "sees": "The card's picture grows into the next page's wide picture in 400 ms while the rest crossfades; going back, it shrinks into the card again.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 400,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 190,
+        "scale": [
+          0.34,
+          1
+        ],
+        "properties": [
+          "transform",
+          "width",
+          "height",
+          "opacity",
+          "view-transition"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel",
+          "scale-range",
+          "properties",
+          "no-keyframes",
+          "no-view-transitions"
+        ]
+      },
+      "reducedMotion": "The new page shows at once: the script skips the transition, the CSS turns it off (the setting or html[data-motion=\"reduce\"]), and page-to-page transitions are on only under prefers-reduced-motion: no-preference.",
+      "touch": "Nothing changes for touch: it runs on any page change, however it was started.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class pgc-picture-page on the part of the page that changes (main, say): the header outside it holds still.",
+          "  // Put pgc-picture-pic on each card's picture and on the big picture of the page it opens.",
+          "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  // Only one picture at a time carries the name: the clicked card's, then the big one on the page it opens.",
+          "  const pic = '.pgc-picture-pic';",
+          "  const unpick = () => document.querySelectorAll('[data-pgc-picked]').forEach((el) => el.removeAttribute('data-pgc-picked'));",
+          "  const pick = (url) => {",
+          "    unpick();",
+          "    const card = [...document.querySelectorAll('a[href]')].find((a) => a.href === url && a.querySelector(pic));",
+          "    (card ?? document).querySelector(pic)?.setAttribute('data-pgc-picked', '');",
+          "  };",
+          "",
+          "  // Same-page swap (a router, tabs): where your code changes the page, run",
+          "  //   if (document.startViewTransition && !reduce()) {",
+          "  //     try { document.startViewTransition({ update: showNextPage, types: ['pgc-picture'] }); } catch { showNextPage(); }",
+          "  //   } else showNextPage();",
+          "  // and before it, mark the clicked card's picture: card.querySelector(pic).setAttribute('data-pgc-picked', ''); then, in",
+          "  // showNextPage, unpick() and mark the new page's big picture the same way.",
+          "",
+          "  // Page to page: the CSS's @view-transition does the navigation; add the type on both pages.",
+          "  addEventListener('pageswap', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {}); // skipped, or the other page does not take part",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-picture');",
+          "    pick(e.activation?.entry?.url);",
+          "  });",
+          "  addEventListener('pagereveal', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {});",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-picture');",
+          "    pick(globalThis.navigation?.activation?.from?.url);",
+          "    e.viewTransition.finished.then(unpick, unpick);",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-h-pages-picture",
+      "demoHtml": [
+        "<div class=\"cat-panel pgc-picture-page\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div data-pgc-page>",
+        "    <img class=\"pgc-picture-pic\" src=\"demo/harbour.svg\" width=\"96\" height=\"64\" alt=\"A harbour at sunset.\" style=\"display: block; border-radius: 6px\">",
+        "    <p style=\"margin: 0\"><strong>Harbours</strong></p>",
+        "    <p class=\"cat-copy\">Boats shelter here from the swell.</p>",
+        "    <a href=\"#demo-h-pages-picture\" data-pgc-go data-cat-target>Open the page about tides →</a>",
+        "  </div>",
+        "  <div data-pgc-page hidden>",
+        "    <img class=\"pgc-picture-pic\" src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset, wide.\" style=\"display: block; inline-size: 100%; block-size: 6rem; object-fit: cover; border-radius: 6px\">",
+        "    <p style=\"margin: 0\"><strong>Tides</strong></p>",
+        "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
+        "    <a href=\"#demo-h-pages-picture\" data-pgc-go>← Back to harbours</a>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-pages-turn",
+      "kind": "page-changes",
+      "name": "Page turn",
+      "sees": "The old page turns away on its left edge like a book page, and the new one turns in after it: 240 ms each, 480 ms in all.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 480,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "transform",
+          "opacity",
+          "view-transition"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "properties",
+          "no-keyframes",
+          "no-view-transitions",
+          "no-rotate-skew-3d"
+        ]
+      },
+      "reducedMotion": "The new page shows at once: the script skips the transition, the CSS turns it off (the setting or html[data-motion=\"reduce\"]), and page-to-page transitions are on only under prefers-reduced-motion: no-preference.",
+      "touch": "Nothing changes for touch: it runs on any page change, however it was started.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class pgc-turn-page on the part of the page that changes (main, say): the header outside it holds still.",
+          "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "",
+          "  // Same-page swap (a router, tabs): where your code changes the page, run",
+          "  //   if (document.startViewTransition && !reduce()) {",
+          "  //     try { document.startViewTransition({ update: showNextPage, types: ['pgc-turn'] }); } catch { showNextPage(); }",
+          "  //   } else showNextPage();",
+          "",
+          "  // Page to page: the CSS's @view-transition does the navigation; add the type on both pages.",
+          "  addEventListener('pageswap', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {}); // skipped, or the other page does not take part",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-turn');",
+          "  });",
+          "  addEventListener('pagereveal', (e) => {",
+          "    if (!e.viewTransition) return;",
+          "    e.viewTransition.ready.catch(() => {});",
+          "    if (reduce()) return void e.viewTransition.skipTransition();",
+          "    e.viewTransition.types.add('pgc-turn');",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-new-pages-turn",
+      "demoHtml": [
+        "<div class=\"cat-panel pgc-turn-page\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div data-pgc-page>",
+        "    <p style=\"margin: 0\"><strong>Harbours</strong></p>",
+        "    <p class=\"cat-copy\">Boats shelter here from the swell.</p>",
+        "    <a href=\"#demo-new-pages-turn\" data-pgc-go data-cat-target>Open the page about tides →</a>",
+        "  </div>",
+        "  <div data-pgc-page hidden>",
+        "    <p style=\"margin: 0\"><strong>Tides</strong></p>",
+        "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
+        "    <a href=\"#demo-new-pages-turn\" data-pgc-go>← Back to harbours</a>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    }
+  ]
+}

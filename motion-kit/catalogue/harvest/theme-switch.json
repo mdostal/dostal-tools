@@ -1,0 +1,645 @@
+{
+  "options": [
+    {
+      "id": "h-theme-wipe-320",
+      "kind": "theme-switch",
+      "name": "Circle wipe, 320 ms",
+      "sees": "The new theme spreads out from the toggle in a growing circle, like ink, in 320 ms. Unlike the kit's wipe (kit-theme-wipe, 560 ms), it keeps to the house's 320 ms limit, and it runs under its own View Transition type.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 320,
+        "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "clip-path",
+          "view-transition"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties",
+          "no-keyframes",
+          "no-view-transitions",
+          "reduced-motion"
+        ]
+      },
+      "reducedMotion": "The theme changes at once, with no reveal; the same happens where View Transitions are missing. The script checks the setting (and html[data-motion=\"reduce\"]), so the CSS has no reduced-motion block.",
+      "touch": "A tap flips the theme; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // No class to place: the wipe is a View Transition of the whole window, typed thsw-wipe, and the circle is set here.",
+          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  // Where the circle starts: the pointer, or (a key press) the middle of the toggle.",
+          "  const origin = (e, el) => {",
+          "    if (e.detail) return { x: e.clientX, y: e.clientY };",
+          "    const r = el.getBoundingClientRect();",
+          "    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };",
+          "  };",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
+          "    const apply = () => {",
+          "      const dark = scope.dataset.theme !== 'dark';",
+          "      scope.dataset.theme = dark ? 'dark' : 'light';",
+          "      toggle.setAttribute(toggle.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(dark));",
+          "    };",
+          "    toggle.addEventListener('click', (e) => {",
+          "      if (reduce() || !document.startViewTransition) return apply();",
+          "      const { x, y } = origin(e, toggle);",
+          "      const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));",
+          "      let t;",
+          "      try {",
+          "        t = document.startViewTransition({ update: apply, types: ['thsw-wipe'] });",
+          "      } catch {",
+          "        return apply();",
+          "      }",
+          "      t.ready.then(() => document.documentElement.animate(",
+          "        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },",
+          "        { duration: 320, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },",
+          "      )).catch(() => {});",
+          "    });",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-h-theme-wipe-320",
+      "demoHtml": [
+        "<div class=\"cat-panel\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
+        "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-kit",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit",
+          "licence": "MIT",
+          "took": "code"
+        }
+      ]
+    },
+    {
+      "id": "new-theme-crossfade",
+      "kind": "theme-switch",
+      "name": "Colour crossfade",
+      "sees": "The background and text colours fade into the new theme together, in 200 ms. Nothing moves.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "background-color",
+          "color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The theme changes at once: the CSS turns the transition off (the setting or html[data-motion=\"reduce\"]).",
+      "touch": "A tap flips the theme; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class thsw-fade on the panel or <html> whose theme changes; its colours are the theme's.",
+          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
+          "    const apply = () => {",
+          "      const dark = scope.dataset.theme !== 'dark';",
+          "      scope.dataset.theme = dark ? 'dark' : 'light';",
+          "      toggle.setAttribute(toggle.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(dark));",
+          "    };",
+          "    toggle.addEventListener('click', apply);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-theme-crossfade",
+      "demoHtml": [
+        "<div class=\"thsw-fade\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
+        "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Vercel web interface guidelines (honour reduced motion, animate transform and opacity)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "new-theme-stagger",
+      "kind": "theme-switch",
+      "name": "Surfaces, then text",
+      "sees": "The page's background changes first, the cards 60 ms later and the text 120 ms later, each in 160 ms, so the change reads as layers settling.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 280,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "background-color",
+          "border-color",
+          "color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The theme changes at once: the CSS turns the transition off (the setting or html[data-motion=\"reduce\"]).",
+      "touch": "A tap flips the theme; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class thsw-stagger on the panel or <html> whose theme changes; cards carry thsw-stagger-card.",
+          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
+          "    const apply = () => {",
+          "      const dark = scope.dataset.theme !== 'dark';",
+          "      scope.dataset.theme = dark ? 'dark' : 'light';",
+          "      toggle.setAttribute(toggle.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(dark));",
+          "    };",
+          "    toggle.addEventListener('click', apply);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-theme-stagger",
+      "demoHtml": [
+        "<div class=\"thsw-stagger\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
+        "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
+        "  <div class=\"thsw-stagger-card\" style=\"padding: 0.6rem 0.75rem; border-radius: 8px\">A card on the page.</div>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski's skills (animation timing and easing)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    },
+    {
+      "id": "new-theme-dip",
+      "kind": "theme-switch",
+      "name": "Dip and change",
+      "sees": "The content dims for 100 ms; then the colours change (200 ms) while it comes back (140 ms), so the swap happens behind the dim: 300 ms in all.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 300,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "background-color",
+          "color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The theme changes at once, with no dim: the script skips it and the CSS turns the transitions off.",
+      "touch": "A tap flips the theme; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class thsw-dip on the panel or <html> whose theme changes; data-dip dims its children while the theme flips.",
+          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
+          "    const apply = () => {",
+          "      const dark = scope.dataset.theme !== 'dark';",
+          "      scope.dataset.theme = dark ? 'dark' : 'light';",
+          "      toggle.setAttribute(toggle.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(dark));",
+          "    };",
+          "    toggle.addEventListener('click', () => {",
+          "      if (reduce()) return apply();",
+          "      scope.toggleAttribute('data-dip', true);",
+          "      setTimeout(() => {",
+          "        apply();",
+          "        scope.removeAttribute('data-dip');",
+          "      }, 100);",
+          "    });",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-theme-dip",
+      "demoHtml": [
+        "<div class=\"thsw-dip\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
+        "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-theme-dissolve",
+      "kind": "theme-switch",
+      "name": "Dissolve",
+      "sees": "The whole panel, borders, shadows and pictures included, dissolves into its new theme in 240 ms (a View Transition crossfade of the old and new looks).",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "view-transition"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties",
+          "no-keyframes",
+          "no-view-transitions"
+        ]
+      },
+      "reducedMotion": "The theme changes at once: the script skips the transition, and the CSS turns it off.",
+      "touch": "A tap flips the theme; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class thsw-dissolve on the panel or <html> whose theme changes; the type scopes the option's CSS.",
+          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
+          "    const apply = () => {",
+          "      const dark = scope.dataset.theme !== 'dark';",
+          "      scope.dataset.theme = dark ? 'dark' : 'light';",
+          "      toggle.setAttribute(toggle.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(dark));",
+          "    };",
+          "    toggle.addEventListener('click', () => {",
+          "      if (reduce() || !document.startViewTransition) return apply();",
+          "      try {",
+          "        document.startViewTransition({ update: apply, types: ['thsw-dissolve'] }).ready.catch(() => {}); // a quick second press skips it",
+          "      } catch {",
+          "        apply(); // a browser without typed transitions",
+          "      }",
+          "    });",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-theme-dissolve",
+      "demoHtml": [
+        "<div class=\"thsw-dissolve\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
+        "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-theme-top-wipe",
+      "kind": "theme-switch",
+      "name": "Wipe down",
+      "sees": "The new theme is drawn down over the old one from the top edge, like a blind, in 320 ms.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 320,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "clip-path",
+          "view-transition"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties",
+          "no-keyframes",
+          "no-view-transitions"
+        ]
+      },
+      "reducedMotion": "The theme changes at once: the script skips the transition, and the CSS turns it off.",
+      "touch": "A tap flips the theme; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class thsw-topwipe on the panel or <html> whose theme changes; the type scopes the option's CSS.",
+          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
+          "    const apply = () => {",
+          "      const dark = scope.dataset.theme !== 'dark';",
+          "      scope.dataset.theme = dark ? 'dark' : 'light';",
+          "      toggle.setAttribute(toggle.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(dark));",
+          "    };",
+          "    toggle.addEventListener('click', () => {",
+          "      if (reduce() || !document.startViewTransition) return apply();",
+          "      try {",
+          "        document.startViewTransition({ update: apply, types: ['thsw-topwipe'] }).ready.catch(() => {}); // a quick second press skips it",
+          "      } catch {",
+          "        apply(); // a browser without typed transitions",
+          "      }",
+          "    });",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-theme-top-wipe",
+      "demoHtml": [
+        "<div class=\"thsw-topwipe\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
+        "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-theme-sweep",
+      "kind": "theme-switch",
+      "name": "Sweep from the side",
+      "sees": "The dark background sweeps in from the left edge in 280 ms and the text follows; going back to light, it sweeps out the same way.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 280,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "background-size",
+          "color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The theme changes at once: the CSS turns the transition off (the setting or html[data-motion=\"reduce\"]).",
+      "touch": "A tap flips the theme; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class thsw-sweep on the panel or <html> whose theme changes; the sweep is its background-size, so on <html> only the text colour fades: use a wrapper for the sweep.",
+          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
+          "    const apply = () => {",
+          "      const dark = scope.dataset.theme !== 'dark';",
+          "      scope.dataset.theme = dark ? 'dark' : 'light';",
+          "      toggle.setAttribute(toggle.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(dark));",
+          "    };",
+          "    toggle.addEventListener('click', apply);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-theme-sweep",
+      "demoHtml": [
+        "<div class=\"thsw-sweep\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
+        "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-theme-icon-turn",
+      "kind": "theme-switch",
+      "name": "Sun turns to moon",
+      "sees": "The toggle's sun turns half a circle and becomes a moon while the colours cross-fade, in 320 ms.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 320,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "transform",
+          "opacity",
+          "background-color",
+          "color"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "no-rotate-skew-3d"
+        ]
+      },
+      "reducedMotion": "The icon swaps from sun to moon at once, without turning, and the colours change at once: the CSS turns the transitions off.",
+      "touch": "A tap flips the theme; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class thsw-turn on the panel or <html> whose theme changes; the icon is an inline SVG with class thsw-turn-icon, its sun and moon thsw-turn-sun and thsw-turn-moon.",
+          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
+          "    const apply = () => {",
+          "      const dark = scope.dataset.theme !== 'dark';",
+          "      scope.dataset.theme = dark ? 'dark' : 'light';",
+          "      toggle.setAttribute(toggle.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(dark));",
+          "    };",
+          "    toggle.addEventListener('click', apply);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-theme-icon-turn",
+      "demoHtml": [
+        "<div class=\"thsw-turn\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
+        "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-label=\"Dark theme\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"display: grid; place-items: center; min-inline-size: 2.75rem; padding: 0; background: transparent; color: inherit; border-color: currentColor\">",
+        "    <svg class=\"thsw-turn-icon\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><g class=\"thsw-turn-sun\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/></g><path class=\"thsw-turn-moon\" transform=\"rotate(180 12 12)\" d=\"M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z\" fill=\"currentColor\"/></svg>",
+        "  </button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-theme-knob",
+      "kind": "theme-switch",
+      "alsoFits": [
+        "toggles-switches"
+      ],
+      "name": "Springy switch",
+      "sees": "The switch's knob slides 20 px across on a spring that overshoots by 3 px (23 px at the peak) and settles, in 360 ms, while the colours cross-fade.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 360,
+        "easing": "linear(0, 0.5 10%, 0.95 24%, 1.12 36%, 1.15 44%, 1.06 58%, 0.98 72%, 1)",
+        "travelPx": 23,
+        "scale": null,
+        "properties": [
+          "transform",
+          "background-color",
+          "color"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The knob jumps across and the colours change at once: the CSS turns the transitions off.",
+      "touch": "A tap flips the theme; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "{",
+          "  // Put class thsw-knob on the panel or <html> whose theme changes; the switch is <button class=\"thsw-knob-switch\" type=\"button\" role=\"switch\" aria-checked=\"false\" aria-label=\"Dark theme\" data-thsw-toggle></button>.",
+          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
+          "    const apply = () => {",
+          "      const dark = scope.dataset.theme !== 'dark';",
+          "      scope.dataset.theme = dark ? 'dark' : 'light';",
+          "      toggle.setAttribute(toggle.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(dark));",
+          "    };",
+          "    toggle.addEventListener('click', apply);",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-theme-knob",
+      "demoHtml": [
+        "<div class=\"thsw-knob\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
+        "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
+        "  <span style=\"display: flex; gap: 0.6rem; align-items: center\">",
+        "    <button class=\"thsw-knob-switch\" type=\"button\" role=\"switch\" aria-checked=\"false\" aria-label=\"Dark theme\" data-thsw-toggle data-cat-target></button>",
+        "    <span aria-hidden=\"true\">Dark theme</span>",
+        "  </span>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (the house budget and reduced-motion rules)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski's skills (animation timing and easing)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        }
+      ]
+    }
+  ]
+}
