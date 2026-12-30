@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // validate.mjs: check the motion option catalogue's sources. MIT, (c) 2026 Mathew Dostal.
 //
-//   node catalogue/validate.mjs [--min-per-kind N] [--kinds a,b,c] [--source DIR]
+//   node catalogue/validate.mjs [--min-per-kind N (default 10)] [--kinds a,b,c] [--source DIR]
 //
 // Reads every <tier>/<kind>.json (+ <kind>.css, <kind>.js) under the source directory (default: this
 // folder), and every history-*.json in it and in each tier folder, and prints each problem as
@@ -225,9 +225,11 @@ export function budgetFindings(css, budget = loadBudget()) {
 
 /**
  * Spec properties that are motion a script drives and CSS cannot show: a smooth scroll (scrollBy or
- * scrollTo with behavior 'smooth') and a View Transition. Either breaks no-view-transitions.
+ * scrollTo with behavior 'smooth') and a View Transition break no-view-transitions; motion a script repeats
+ * (a timer or a loop that runs an animation again and again, with no @keyframes iteration count) breaks
+ * no-keyframes. The marker words are not animated properties, so they also break properties.
  */
-export const SCRIPT_MOTION = { 'scroll-position': 'no-view-transitions', 'view-transition': 'no-view-transitions' };
+export const SCRIPT_MOTION = { 'scroll-position': 'no-view-transitions', 'view-transition': 'no-view-transitions', 'script-repeat': 'no-keyframes' };
 
 /** The rule ids an option's declared spec breaks. */
 export function specTrips(spec, budget = loadBudget()) {
@@ -405,8 +407,10 @@ export function historyProblems(h, where) {
 
 /**
  * The classes a rule belongs to: in each selector of the list, the class that leads the first compound
- * starting with a class (".mk-toasts" in ".mk-toasts:is(:hover) .mk-toast.is-leaving", ".nt-quiet" in
- * ".nt-quiet .mk-toast", ".mk-bounce" in 'html[data-motion="reduce"] .mk-bounce'). Classes further on, state
+ * starting with a class, or with an element name and then a class (".mk-toasts" in
+ * ".mk-toasts:is(:hover) .mk-toast.is-leaving", ".nt-quiet" in ".nt-quiet .mk-toast", ".mk-bounce" in
+ * 'html[data-motion="reduce"] .mk-bounce', ".imv-settle" in "dialog.imv-settle[open]", ".mk-wiping" in
+ * "html.mk-wiping"). Classes further on, state
  * classes after it (.is-open) and classes inside :is(), :not() and the like are shared words, so an option
  * may restyle the kit's .mk-toast under its own leading class (README: a class that leads a selector
  * belongs to one option).
@@ -417,7 +421,7 @@ export function classesOf(prelude) {
   const out = new Set();
   for (const selector of s.split(',')) {
     for (const compound of selector.split(/[\s>+~]+/)) {
-      const m = compound.match(/^\.(-?[_a-zA-Z][\w-]*)/);
+      const m = compound.match(/^(?:[a-zA-Z][\w-]*)?\.(-?[_a-zA-Z][\w-]*)/);
       if (m) { out.add(m[1]); break; }
     }
   }
@@ -633,9 +637,16 @@ export async function validateCatalogue(dir = HERE, { minPerKind = 0, kinds = nu
   return { options, demos, budget, errors };
 }
 
-/** Parse --min-per-kind, --kinds, --source and --version; the rest are positional. */
+/** The command line's --min-per-kind unless given (the release rule: ten options in each core kind). */
+export const CLI_MIN_PER_KIND = 10;
+
+/**
+ * Parse --min-per-kind, --kinds, --source and --version; the rest are positional. --min-per-kind defaults to
+ * CLI_MIN_PER_KIND here only; the library calls (validateOptions, validateCatalogue, build) keep 0 so a small
+ * test source still passes.
+ */
 export function parseArgs(argv) {
-  const out = { minPerKind: 0, kinds: null, source: HERE, version: undefined, rest: [] };
+  const out = { minPerKind: CLI_MIN_PER_KIND, kinds: null, source: HERE, version: undefined, rest: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const val = () => {

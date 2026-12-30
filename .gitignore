@@ -2,3 +2,15 @@ __pycache__/
 *.pyc
 .generated/
 node_modules/
+# Hive run folders (the brand files under .pHive/brand/ stay tracked)
+.pHive/test-artifacts/
+.pHive/episodes/
+.pHive/test-baseline/
+.pHive/agent-complete/
+.pHive/interrupts/
+.pHive/metrics/
+.pHive/respawn-summaries/
+.pHive/session-effort.txt
+.pHive/dag-outputs/
+.pHive/cycle-state/
+.pHive/runtime/

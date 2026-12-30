@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // build.mjs: build the motion option catalogue. MIT, (c) 2026 Mathew Dostal.
 //
-//   node catalogue/build.mjs <out-dir> [--version X.Y.Z] [--source DIR] [--min-per-kind N] [--kinds a,b]
+//   node catalogue/build.mjs <out-dir> [--version X.Y.Z] [--source DIR] [--min-per-kind N (default 10)] [--kinds a,b]
 //
 // Validates the sources (validate.mjs), appends every <source>/history-*.json to its options, and writes
 // to <out-dir>:
@@ -11,7 +11,8 @@
 //   options.css          every option's use.css, as the two pages load it
 //   motion-kit.js, js/<tier>-<kind>.js   what the demos run
 //   demo/*                the demo pictures, from <source>/<tier>/demo/ (the catalogue's own, neutral copies)
-// Nothing built is committed until a release (tag motion-catalogue-v<N>). The format is in README.md.
+// The release build is committed in catalogue/dist/ (npm run catalogue:release, version 1.0.0) and copied to
+// docs/motion-kit/catalogue/dist/ for Pages; a test checks both equal a fresh build. The format is in README.md.
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -38,7 +39,8 @@ function ordered(options) {
 
 const PAGE_CSS = `
   :root { color-scheme: light; --cat-bg: #f6f6f3; --cat-panel: #ffffff; --cat-ink: #1b1d1f; --cat-muted: #52585e; --cat-line: #d6d5cf;
-    --cat-stage: #ecebe6; --cat-focus: #1d4ed8; --cat-fit: #1d6534; --cat-out: #8a3b00; --cat-accent: #2f5d8a; --cat-accent-ink: #ffffff; }
+    --cat-stage: #ecebe6; --cat-focus: #1d4ed8; --cat-fit: #1d6534; --cat-out: #8a3b00; --cat-accent: #2f5d8a; --cat-accent-ink: #ffffff;
+    --cat-danger: #a1271e; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--cat-bg); color: var(--cat-ink); font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
   a { color: var(--cat-accent); }
@@ -65,7 +67,9 @@ const PAGE_CSS = `
   .cat-budget.is-out { color: var(--cat-out); }
   .cat-budget ul { margin: 0.2rem 0 0; padding-left: 1.2rem; font-weight: 400; }
   .cat-stage { position: relative; block-size: 16rem; overflow: auto; border-radius: 10px; background: var(--cat-stage); color: var(--cat-ink); padding: 1rem; display: grid; place-items: center; }
-  .cat-stage[data-cat-theme='dark'] { background: #16181b; color: #eceae4; --cat-panel: #212428; --cat-line: #3a3f44; --cat-ink: #eceae4; }
+  /* A stage a theme switch has turned dark: every page token a demo reads gets a dark value (4.5:1 text, 3:1 lines and focus). */
+  .cat-stage[data-cat-theme='dark'] { background: #16181b; color: #eceae4; --cat-panel: #212428; --cat-line: #3a3f44; --cat-ink: #eceae4;
+    --cat-muted: #a8aeb4; --cat-fit: #7fcf98; --cat-accent: #8ab4e0; --cat-accent-ink: #16181b; --cat-focus: #93c5fd; --cat-danger: #f28b82; }
   .cat-controls { display: flex; gap: 0.5rem; }
   .cat-option details { font-size: 0.9rem; }
   .cat-option summary { cursor: pointer; }
@@ -96,13 +100,13 @@ const PAGE_CSS = `
   .cat-toasts { inline-size: min(100%, 20rem); min-block-size: 3.5rem; }
   .cat-grip { min-inline-size: 2.25rem; min-block-size: 2.25rem; border: 0; border-radius: 6px; background: transparent; color: var(--cat-muted); font: inherit; font-size: 1.1rem; }
   .cat-list > li:has(.cat-grip) { justify-content: start; }
-  .cat-del { min-block-size: 2rem; border: 0; border-radius: 6px; background: transparent; color: #a1271e; font: inherit; font-weight: 600; padding: 0 0.6rem; cursor: pointer; }
+  .cat-del { min-block-size: 2rem; border: 0; border-radius: 6px; background: transparent; color: var(--cat-danger); font: inherit; font-weight: 600; padding: 0 0.6rem; cursor: pointer; }
   .cat-swipes { display: grid; gap: 0.5rem; inline-size: min(100%, 20rem); }
   .cat-swipe { border: 1px solid var(--cat-line); border-radius: 10px; }
   .cat-swipe .mk-swipe-content { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0.9rem; }
   .cat-hint { color: var(--cat-muted); }
-  .cat-act { min-inline-size: 4.75rem; border: 0; font: inherit; font-weight: 600; color: #fff; background: #2f5d8a; }
-  .cat-act.is-danger { background: #a1271e; }
+  .cat-act { min-inline-size: 4.75rem; border: 0; font: inherit; font-weight: 600; color: var(--cat-accent-ink); background: var(--cat-accent); }
+  .cat-act.is-danger { background: var(--cat-danger); }
   .cat-fan { --mk-fan-anchor: 0.5; }
   .cat-depth-wrap { inline-size: 100%; display: grid; gap: 0.5rem; justify-items: center; --mk-depth-card: 7.5rem; }
   .cat-depth-wrap > [data-depth] { inline-size: 100%; }
@@ -210,6 +214,22 @@ for (const d of [${list}]) for (const demo of Object.values(d)) demo.head?.(kit)
 </header>
 <main>${sections}
 </main>
+<script>
+// catalogue.html?only=<id> keeps that option's card and removes the others (the browser floor opens one option at a
+// time). A classic script, so it runs before the deferred setup module below. An unknown id leaves no card and marks
+// the page data-cat-only="missing". The head() hooks above still ran for every demo.
+{
+  const only = new URLSearchParams(location.search).get('only');
+  if (only !== null) {
+    let kept = 0;
+    for (const card of document.querySelectorAll('article.cat-option')) {
+      if (card.dataset.option === only) kept += 1;
+      else card.remove();
+    }
+    document.documentElement.dataset.catOnly = kept ? only : 'missing';
+  }
+}
+</script>
 <footer>MIT, part of <a href="https://github.com/mdostal/dostal-tools">dostal-tools</a> (motion-kit/catalogue). The format: motion-kit/catalogue/README.md.</footer>
 <script type="module">
 import * as kit from './motion-kit.js';
@@ -245,9 +265,15 @@ window.catalogue = { ready: true, hasPlay: (id) => plays.has(id), play: (id) => 
 `;
 }
 
-/** The HTML of catalogue-next.html: the page the navigation demos go to, and come back from. */
-export function renderNextPage({ demoFiles }) {
+/**
+ * The HTML of catalogue-next.html: the page the navigation demos go to, and come back from.
+ * `?option=<id>` (a known option id) sets data-cat-option on <html> before the head() hooks run, so a page change's
+ * hook can add its own class and View Transition types. The page names no option: it offers three blocks
+ * (data-cat-next-block="1".."3") and one big picture (data-cat-next-picture) for the hooks to mark.
+ */
+export function renderNextPage({ demoFiles, ids = [] }) {
   const { imports, list } = headScripts(demoFiles);
+  const known = JSON.stringify(ids).replace(/</g, '\\u003c');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -258,7 +284,17 @@ export function renderNextPage({ demoFiles }) {
 <style>${PAGE_CSS}
   main { max-width: 46rem; }
   h1 { inline-size: fit-content; font-size: 2.25rem; line-height: 1.15; margin: 2rem 0 1rem; }
+  main { gap: 1rem; padding-top: 0; }
+  main > h1 { margin-bottom: 0; }
+  .cat-next-block > p { margin: 0; }
+  .cat-next-picture { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; border-radius: 10px; }
 </style>
+<script>
+{
+  const option = new URLSearchParams(location.search).get('option');
+  if (option && ${known}.includes(option)) document.documentElement.dataset.catOption = option;
+}
+</script>
 <script type="module" blocking="render">
 import * as kit from './motion-kit.js';
 ${imports}
@@ -268,8 +304,15 @@ for (const d of [${list}]) for (const demo of Object.values(d)) demo.head?.(kit)
 <body>
 <main>
   <h1>A page about harbours</h1>
-  <p>The page a navigation demo goes to. Go back to see the way back.</p>
-  <p><a href="catalogue.html" id="cat-back">Back to the catalogue</a></p>
+  <section class="cat-next-block" data-cat-next-block="1">
+    <p>The page a navigation demo goes to. Go back to see the way back.</p>
+  </section>
+  <section class="cat-next-block" data-cat-next-block="2">
+    <img class="cat-next-picture" data-cat-next-picture src="demo/harbour.svg" width="1200" height="800" alt="A harbour at sunset, wide.">
+  </section>
+  <section class="cat-next-block" data-cat-next-block="3">
+    <p>Boats come in on the evening tide. <a href="catalogue.html" id="cat-back">Back to the catalogue</a></p>
+  </section>
 </main>
 </body>
 </html>
@@ -313,7 +356,7 @@ export async function build({ out, source, version = '0.0.0-dev', minPerKind = 0
   writeFileSync(join(out, 'options.css'), `/* Every option's use.css, as catalogue.html loads it. Built by motion-kit/catalogue/build.mjs. */\n\n${css}`);
   writeFileSync(join(out, 'catalogue.json'), `${JSON.stringify(catalogue, null, 2)}\n`);
   writeFileSync(join(out, 'catalogue.html'), renderPage({ options: list.map((o) => ({ ...publicOption(o), demoHtml: o.demoHtml })), budget, version, demoFiles }));
-  writeFileSync(join(out, 'catalogue-next.html'), renderNextPage({ demoFiles }));
+  writeFileSync(join(out, 'catalogue-next.html'), renderNextPage({ demoFiles, ids: list.map((o) => o.id) }));
   return { catalogue, errors: [] };
 }
 
