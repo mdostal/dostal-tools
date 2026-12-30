@@ -1,0 +1,12 @@
+{
+  "lane": "motion-catalogue-harvest-a",
+  "date": "2026-12-28",
+  "kinds": ["solid-buttons", "outline-buttons", "cards", "thumbnails"],
+  "handedOff": [],
+  "notes": [
+    "No option of another kind was left over: the two thread-underline radios (Ariadne b5, tools.mdostal.com o5) are sightings of the seed's kit-thread-underline (text-links, also fits outline-buttons), so their history is in history-a.json with audit.mdostal.com outline-underline. The release need not file them again.",
+    "tools.mdostal.com c6 (a card's screenshot zooming inside its frame) is a sighting of h-thumbs-zoom, which also fits cards.",
+    "The other sets on the same pages (navigation, viewer, page transitions, theme, reveals) are harvest-b's kinds and are not handed off here; the mdostal.com menu-structure set is information architecture, written up in ia-menus.md.",
+    "SITE_COLOURS in motion-kit/test/catalogue.test.mjs now lists the brand colours of tools.mdostal.com, audit.mdostal.com and mdostal.com (light and dark); harvest-b's options are checked against them once both lanes merge."
+  ]
+}

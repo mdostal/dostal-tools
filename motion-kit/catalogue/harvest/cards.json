@@ -1,0 +1,742 @@
+{
+  "options": [
+    {
+      "id": "h-cards-lift",
+      "kind": "cards",
+      "name": "Lift and shadow",
+      "sees": "The card rises 3 px and casts a soft shadow.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 180,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 3,
+        "scale": null,
+        "properties": [
+          "transform",
+          "box-shadow"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The shadow shows at once and the card does not rise.",
+      "hoverTwin": "Keyboard focus lifts the card and shows the shadow, as a hover does.",
+      "touch": "Hover parts run only where a real pointer can hover, so a tap never leaves the card changed.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a card that is a link.",
+          "// <a class=\"hc-lift\" href=\"/cases/harbour\">…</a>"
+        ]
+      },
+      "demo": "demo-h-cards-lift",
+      "demoHtml": [
+        "<a class=\"cat-card hc-lift\" href=\"#demo-h-cards-lift\" data-cat-target><strong>A case study</strong><span>Point at it, or Tab to it.</span></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "rule: gate hover motion behind (hover: hover) and (pointer: fine), and keep press feedback short and ease-out"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        }
+      ]
+    },
+    {
+      "id": "h-cards-spring-lift",
+      "kind": "cards",
+      "name": "Spring lift",
+      "sees": "The card rises 3 px on a light spring that overshoots a little, then settles, with a lift shadow. It takes 380 ms, over the budget.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 380,
+        "easing": "linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1)",
+        "travelPx": 3,
+        "scale": null,
+        "properties": [
+          "transform",
+          "box-shadow"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration"
+        ]
+      },
+      "reducedMotion": "The shadow shows at once and the card does not rise.",
+      "hoverTwin": "Keyboard focus lifts the card on the same spring.",
+      "touch": "Hover parts run only where a real pointer can hover, so a tap never leaves the card changed.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a card that is a link. --mk-spring is the kit spring.",
+          "// <a class=\"hc-spring-lift\" href=\"/cases/harbour\">…</a>"
+        ]
+      },
+      "demo": "demo-h-cards-spring-lift",
+      "demoHtml": [
+        "<a class=\"cat-card hc-spring-lift\" href=\"#demo-h-cards-spring-lift\" data-cat-target><strong>A case study</strong><span>Point at it, or Tab to it.</span></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "dostal-tools motion-kit",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit",
+          "licence": "MIT",
+          "took": "the spring curve (--mk-spring)"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the label: 380 ms is outside the house budget"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "h-cards-tilt",
+      "kind": "cards",
+      "name": "Tilt toward the pointer",
+      "sees": "The card leans up to 6 degrees toward a mouse pointer, like a held object, with a soft glare where the pointer is; it eases back when the pointer leaves. At the full lean a corner moves about 6 px on a 360 by 200 px card, and more on a bigger one (about 10 px at 480 by 260).",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 320,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 6,
+        "scale": null,
+        "properties": [
+          "transform",
+          "box-shadow",
+          "opacity"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel",
+          "no-rotate-skew-3d"
+        ]
+      },
+      "reducedMotion": "The card does not lean; the shadow and the glare show at once.",
+      "hoverTwin": "Keyboard focus leans the card a little (2 and 3 degrees) and shows the glare and the shadow.",
+      "touch": "Touch screens have no hover, so the card never leans; a tap opens it.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Add the class .hc-tilt to a card that is a link:",
+          "// <a class=\"hc-tilt\" href=\"/cases/harbour\"><strong>A case study</strong><span>Move the pointer over it.</span></a>",
+          "// then:",
+          "const fine = () => matchMedia(\"(hover: hover) and (pointer: fine)\").matches;",
+          "const reduced = () => matchMedia(\"(prefers-reduced-motion: reduce)\").matches || document.documentElement.dataset.motion === \"reduce\";",
+          "function tilt(card, max = 6) {",
+          "  const leave = () => {",
+          "    delete card.dataset.hcTilting;",
+          "    for (const p of [\"--hc-tilt-x\", \"--hc-tilt-y\", \"--hc-glare-x\", \"--hc-glare-y\"]) card.style.removeProperty(p);",
+          "  };",
+          "  card.addEventListener(\"pointermove\", (e) => {",
+          "    if (e.pointerType !== \"mouse\") return;",
+          "    if (!fine() || reduced()) return leave();",
+          "    const r = card.getBoundingClientRect();",
+          "    const x = (e.clientX - r.left) / r.width - 0.5;",
+          "    const y = (e.clientY - r.top) / r.height - 0.5;",
+          "    card.dataset.hcTilting = \"\";",
+          "    card.style.setProperty(\"--hc-tilt-y\", `${(x * 2 * max).toFixed(2)}deg`);",
+          "    card.style.setProperty(\"--hc-tilt-x\", `${(-y * 2 * max).toFixed(2)}deg`);",
+          "    card.style.setProperty(\"--hc-glare-x\", `${((x + 0.5) * 100).toFixed(1)}%`);",
+          "    card.style.setProperty(\"--hc-glare-y\", `${((y + 0.5) * 100).toFixed(1)}%`);",
+          "  });",
+          "  card.addEventListener(\"pointerleave\", leave);",
+          "  card.addEventListener(\"pointercancel\", leave);",
+          "}",
+          "for (const card of document.querySelectorAll(\".hc-tilt\")) tilt(card);"
+        ]
+      },
+      "demo": "demo-h-cards-tilt",
+      "demoHtml": [
+        "<a class=\"cat-card hc-tilt\" href=\"#demo-h-cards-tilt\" data-cat-target><strong>A case study</strong><span>Move the pointer over it.</span></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea: decorative pointer-tracking runs only where a fine pointer can hover"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the label: a 3D lean, and the corner travel it brings, are outside the house budget"
+        }
+      ]
+    },
+    {
+      "id": "h-cards-magnetic",
+      "kind": "cards",
+      "name": "Magnetic",
+      "sees": "The card drifts up to 4 px toward a mouse pointer (4 px in any direction, diagonals included) and its shadow falls the other way.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 140,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "transform",
+          "box-shadow"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The card does not drift; the shadow shows at once.",
+      "hoverTwin": "Keyboard focus shows the shadow (the card does not drift).",
+      "touch": "Touch screens have no hover, so the card never drifts; a tap opens it.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Add the class .hc-magnet to a card that is a link:",
+          "// <a class=\"hc-magnet\" href=\"/cases/harbour\"><strong>A case study</strong><span>Move the pointer over it.</span></a>",
+          "// then:",
+          "const fine = () => matchMedia(\"(hover: hover) and (pointer: fine)\").matches;",
+          "const reduced = () => matchMedia(\"(prefers-reduced-motion: reduce)\").matches || document.documentElement.dataset.motion === \"reduce\";",
+          "function magnet(card, max = 4) {",
+          "  const leave = () => {",
+          "    card.style.removeProperty(\"transform\");",
+          "    card.style.removeProperty(\"box-shadow\");",
+          "  };",
+          "  card.addEventListener(\"pointermove\", (e) => {",
+          "    if (e.pointerType !== \"mouse\") return;",
+          "    if (!fine() || reduced()) return leave();",
+          "    const r = card.getBoundingClientRect();",
+          "    let x = ((e.clientX - r.left) / r.width - 0.5) * 2;",
+          "    let y = ((e.clientY - r.top) / r.height - 0.5) * 2;",
+          "    const l = Math.hypot(x, y);",
+          "    if (l > 1) { x /= l; y /= l; } // cap the distance, not each axis, so a diagonal stays within max",
+          "    const dx = Math.trunc(x * max * 10) / 10;",
+          "    const dy = Math.trunc(y * max * 10) / 10;",
+          "    card.style.transform = `translate(${dx}px, ${dy}px)`;",
+          "    card.style.boxShadow = `${-dx * 2}px ${10 - dy * 2}px 22px -12px rgb(0 0 0 / 0.35)`;",
+          "  });",
+          "  card.addEventListener(\"pointerleave\", leave);",
+          "  card.addEventListener(\"pointercancel\", leave);",
+          "}",
+          "for (const card of document.querySelectorAll(\".hc-magnet\")) magnet(card);"
+        ]
+      },
+      "demo": "demo-h-cards-magnetic",
+      "demoHtml": [
+        "<a class=\"cat-card hc-magnet\" href=\"#demo-h-cards-magnetic\" data-cat-target><strong>A case study</strong><span>Move the pointer over it.</span></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea: decorative pointer-tracking runs only where a fine pointer can hover"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        }
+      ]
+    },
+    {
+      "id": "h-cards-shadow",
+      "kind": "cards",
+      "name": "Shadow bloom",
+      "sees": "Only the card's shadow deepens, giving depth without movement.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "box-shadow"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The deeper shadow shows at once.",
+      "hoverTwin": "Keyboard focus deepens the shadow the same way.",
+      "touch": "Hover parts run only where a real pointer can hover, so a tap never leaves the card changed.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a card that is a link.",
+          "// <a class=\"hc-shadow\" href=\"/cases/harbour\">…</a>"
+        ]
+      },
+      "demo": "demo-h-cards-shadow",
+      "demoHtml": [
+        "<a class=\"cat-card hc-shadow\" href=\"#demo-h-cards-shadow\" data-cat-target><strong>A case study</strong><span>Point at it, or Tab to it.</span></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        }
+      ]
+    },
+    {
+      "id": "h-cards-ring",
+      "kind": "cards",
+      "name": "Soft ring",
+      "sees": "The border darkens and a soft 3 px ring in the card's text colour grows around it; nothing moves.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 180,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "border-color",
+          "box-shadow"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The border and the ring change at once.",
+      "hoverTwin": "Keyboard focus shows the ring the same way (the focus outline stays on top).",
+      "touch": "Hover parts run only where a real pointer can hover, so a tap never leaves the card changed.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a card that is a link.",
+          "// <a class=\"hc-ring\" href=\"/cases/harbour\">…</a>"
+        ]
+      },
+      "demo": "demo-h-cards-ring",
+      "demoHtml": [
+        "<a class=\"cat-card hc-ring\" href=\"#demo-h-cards-ring\" data-cat-target><strong>A case study</strong><span>Point at it, or Tab to it.</span></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        }
+      ]
+    },
+    {
+      "id": "h-cards-corner-arrow",
+      "kind": "cards",
+      "name": "Corner arrow",
+      "sees": "An arrow fades in at the card's top corner and slides 4 px into place, saying the card goes somewhere.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 180,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The arrow appears at once, already in place.",
+      "hoverTwin": "Keyboard focus shows the arrow the same way.",
+      "touch": "Hover parts run only where a real pointer can hover, so a tap never leaves the card changed.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a card that is a link. The arrow is decoration (content \"→\" / \"\"), hidden from screen readers.",
+          "// <a class=\"hc-corner\" href=\"/cases/harbour\">…</a>"
+        ]
+      },
+      "demo": "demo-h-cards-corner-arrow",
+      "demoHtml": [
+        "<a class=\"cat-card hc-corner\" href=\"#demo-h-cards-corner-arrow\" data-cat-target><strong>A case study</strong><span>Point at it, or Tab to it.</span></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        }
+      ]
+    },
+    {
+      "id": "h-cards-tint",
+      "kind": "cards",
+      "name": "Surface tint",
+      "sees": "The card's surface takes a faint tint of its text colour; nothing moves.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 150,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "box-shadow"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The tint shows at once.",
+      "hoverTwin": "Keyboard focus tints the card the same way.",
+      "touch": "Hover parts run only where a real pointer can hover, so a tap never leaves the card changed.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a card that is a link. The tint is an inset shadow, so it works on any surface.",
+          "// <a class=\"hc-tint\" href=\"/cases/harbour\">…</a>"
+        ]
+      },
+      "demo": "demo-h-cards-tint",
+      "demoHtml": [
+        "<a class=\"cat-card hc-tint\" href=\"#demo-h-cards-tint\" data-cat-target><strong>A case study</strong><span>Point at it, or Tab to it.</span></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        }
+      ]
+    },
+    {
+      "id": "h-cards-top-bar",
+      "kind": "cards",
+      "name": "Top bar sweep",
+      "sees": "A 3 px bar sweeps across the card's top edge from its start side.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The bar is there at once, with no sweep.",
+      "hoverTwin": "Keyboard focus draws the bar the same way.",
+      "touch": "Hover parts run only where a real pointer can hover, so a tap never leaves the card changed.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a card that is a link. --mk-thread sets the bar colour (currentColor by default).",
+          "// <a class=\"hc-top-bar\" href=\"/cases/harbour\">…</a>"
+        ]
+      },
+      "demo": "demo-h-cards-top-bar",
+      "demoHtml": [
+        "<a class=\"cat-card hc-top-bar\" href=\"#demo-h-cards-top-bar\" data-cat-target><strong>A case study</strong><span>Point at it, or Tab to it.</span></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "dostal-tools motion-kit",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit",
+          "licence": "MIT",
+          "took": "the thread colour token (--mk-thread)"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: set transform-origin where the motion starts"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        }
+      ]
+    },
+    {
+      "id": "h-cards-grow",
+      "kind": "cards",
+      "name": "Grow 2 %",
+      "sees": "The whole card grows by 2 %.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 180,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": [
+          1,
+          1.02
+        ],
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The card keeps its size.",
+      "hoverTwin": "Keyboard focus grows the card the same way.",
+      "touch": "Hover parts run only where a real pointer can hover, so a tap never leaves the card changed.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a card that is a link.",
+          "// <a class=\"hc-grow\" href=\"/cases/harbour\">…</a>"
+        ]
+      },
+      "demo": "demo-h-cards-grow",
+      "demoHtml": [
+        "<a class=\"cat-card hc-grow\" href=\"#demo-h-cards-grow\" data-cat-target><strong>A case study</strong><span>Point at it, or Tab to it.</span></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "rule: gate hover motion behind (hover: hover) and (pointer: fine), and keep press feedback short and ease-out"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "h-cards-title-underline",
+      "kind": "cards",
+      "name": "Title underline",
+      "sees": "A 2 px underline draws under the card's title from its start side.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 220,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "background-size"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The underline is there at once.",
+      "hoverTwin": "Keyboard focus draws the underline the same way.",
+      "touch": "Hover parts run only where a real pointer can hover, so a tap never leaves the card changed.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add .hc-title to a card that is a link and .hc-title-text to its title.",
+          "// <a class=\"hc-title\" href=\"/cases/harbour\"><strong class=\"hc-title-text\">…</strong>…</a>"
+        ]
+      },
+      "demo": "demo-h-cards-title-underline",
+      "demoHtml": [
+        "<a class=\"cat-card hc-title\" href=\"#demo-h-cards-title-underline\" data-cat-target><strong class=\"hc-title-text\">A case study</strong><span>Point at it, or Tab to it.</span></a>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        }
+      ]
+    }
+  ]
+}

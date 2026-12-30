@@ -1,0 +1,371 @@
+/* Card options harvested from the options pages of 2026-12-19 and 2026-12-22 (story
+   motion-catalogue-harvest-a). Each is for a card that is a link. Colours come from currentColor,
+   --mk-thread or neutral shadows. */
+
+/* @option h-cards-lift */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hc-lift {
+  transition: transform 180ms var(--mk-ease-out), box-shadow 180ms var(--mk-ease-out);
+}
+.hc-lift:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px -12px rgb(0 0 0 / 0.35);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hc-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px -12px rgb(0 0 0 / 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-lift {
+    transition: none;
+  }
+  .hc-lift:hover,
+  .hc-lift:focus-visible {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .hc-lift {
+  transition: none;
+}
+html[data-motion="reduce"] .hc-lift:hover,
+html[data-motion="reduce"] .hc-lift:focus-visible {
+  transform: none;
+}
+
+/* @option h-cards-spring-lift */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --mk-spring: linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1);
+}
+.hc-spring-lift {
+  transition: transform 380ms var(--mk-spring), box-shadow 200ms var(--mk-ease-out);
+}
+.hc-spring-lift:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -12px rgb(0 0 0 / 0.38);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hc-spring-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px -12px rgb(0 0 0 / 0.38);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-spring-lift {
+    transition: none;
+  }
+  .hc-spring-lift:hover,
+  .hc-spring-lift:focus-visible {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .hc-spring-lift {
+  transition: none;
+}
+html[data-motion="reduce"] .hc-spring-lift:hover,
+html[data-motion="reduce"] .hc-spring-lift:focus-visible {
+  transform: none;
+}
+
+/* @option h-cards-tilt */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hc-tilt {
+  position: relative;
+  transform: perspective(700px) rotateX(var(--hc-tilt-x, 0deg)) rotateY(var(--hc-tilt-y, 0deg));
+  transition: transform 320ms var(--mk-ease-out), box-shadow 200ms var(--mk-ease-out);
+}
+/* While the pointer moves, the card (data-hc-tilting) follows it closely; on leave it eases back over 320 ms. */
+.hc-tilt[data-hc-tilting] {
+  transition: transform 80ms linear, box-shadow 200ms var(--mk-ease-out);
+}
+.hc-tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--hc-glare-x, 50%) var(--hc-glare-y, 30%), rgb(255 255 255 / 0.35), transparent 60%);
+  opacity: 0;
+  transition: opacity 200ms var(--mk-ease-out);
+  pointer-events: none;
+}
+.hc-tilt:focus-visible {
+  --hc-tilt-x: 2deg;
+  --hc-tilt-y: -3deg;
+  box-shadow: 0 14px 28px -14px rgb(0 0 0 / 0.4);
+}
+.hc-tilt:focus-visible::after {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hc-tilt:hover {
+    box-shadow: 0 14px 28px -14px rgb(0 0 0 / 0.4);
+  }
+  .hc-tilt:hover::after {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-tilt,
+  .hc-tilt[data-hc-tilting],
+  .hc-tilt::after {
+    transition: none;
+  }
+  .hc-tilt,
+  .hc-tilt:focus-visible {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .hc-tilt,
+html[data-motion="reduce"] .hc-tilt[data-hc-tilting],
+html[data-motion="reduce"] .hc-tilt::after {
+  transition: none;
+}
+html[data-motion="reduce"] .hc-tilt,
+html[data-motion="reduce"] .hc-tilt:focus-visible {
+  transform: none;
+}
+
+/* @option h-cards-magnetic */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* The script sets transform and box-shadow inline, only where a fine pointer can hover. */
+.hc-magnet {
+  transition: transform 140ms var(--mk-ease-out), box-shadow 140ms var(--mk-ease-out);
+}
+.hc-magnet:focus-visible {
+  box-shadow: 0 10px 22px -12px rgb(0 0 0 / 0.35);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hc-magnet:hover {
+    box-shadow: 0 10px 22px -12px rgb(0 0 0 / 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-magnet {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .hc-magnet {
+  transition: none;
+}
+
+/* @option h-cards-shadow */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hc-shadow {
+  transition: box-shadow 200ms var(--mk-ease-out);
+}
+.hc-shadow:focus-visible {
+  box-shadow: 0 12px 26px -10px rgb(0 0 0 / 0.3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hc-shadow:hover {
+    box-shadow: 0 12px 26px -10px rgb(0 0 0 / 0.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-shadow {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .hc-shadow {
+  transition: none;
+}
+
+/* @option h-cards-ring */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hc-ring {
+  transition: border-color 180ms var(--mk-ease-out), box-shadow 180ms var(--mk-ease-out);
+}
+.hc-ring:focus-visible {
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hc-ring:hover {
+    border-color: color-mix(in srgb, currentColor 55%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-ring {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .hc-ring {
+  transition: none;
+}
+
+/* @option h-cards-corner-arrow */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hc-corner {
+  position: relative;
+}
+.hc-corner::after {
+  content: "→" / "";
+  position: absolute;
+  top: 0.7rem;
+  inset-inline-end: 0.9rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 180ms var(--mk-ease-out), transform 180ms var(--mk-ease-out);
+  pointer-events: none;
+}
+.hc-corner:dir(rtl)::after {
+  content: "←" / "";
+  transform: translateX(4px);
+}
+.hc-corner:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hc-corner:hover::after {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-corner::after {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .hc-corner::after {
+  transition: none;
+}
+
+/* @option h-cards-tint */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hc-tint {
+  transition: box-shadow 150ms var(--mk-ease-out);
+}
+.hc-tint:focus-visible {
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor 6%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hc-tint:hover {
+    box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor 6%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-tint {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .hc-tint {
+  transition: none;
+}
+
+/* @option h-cards-top-bar */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hc-top-bar {
+  position: relative;
+  overflow: hidden;
+}
+.hc-top-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--mk-thread, currentColor);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms var(--mk-ease-out);
+  pointer-events: none;
+}
+.hc-top-bar:dir(rtl)::before {
+  transform-origin: right;
+}
+.hc-top-bar:focus-visible::before {
+  transform: scaleX(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hc-top-bar:hover::before {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-top-bar::before {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .hc-top-bar::before {
+  transition: none;
+}
+
+/* @option h-cards-grow */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hc-grow {
+  transition: transform 180ms var(--mk-ease-out);
+}
+.hc-grow:focus-visible {
+  transform: scale(1.02);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hc-grow:hover {
+    transform: scale(1.02);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-grow {
+    transition: none;
+  }
+  .hc-grow:hover,
+  .hc-grow:focus-visible {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .hc-grow {
+  transition: none;
+}
+html[data-motion="reduce"] .hc-grow:hover,
+html[data-motion="reduce"] .hc-grow:focus-visible {
+  transform: none;
+}
+
+/* @option h-cards-title-underline */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hc-title-text {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 220ms var(--mk-ease-out);
+}
+.hc-title:dir(rtl) .hc-title-text {
+  background-position: 100% 100%;
+}
+.hc-title:focus-visible .hc-title-text {
+  background-size: 100% 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hc-title:hover .hc-title-text {
+    background-size: 100% 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-title-text {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .hc-title-text {
+  transition: none;
+}

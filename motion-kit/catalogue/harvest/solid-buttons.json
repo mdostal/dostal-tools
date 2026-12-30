@@ -1,0 +1,529 @@
+{
+  "options": [
+    {
+      "id": "h-solid-tint-press",
+      "kind": "solid-buttons",
+      "name": "Tint and press",
+      "sees": "Pointing at the button darkens its fill; pressing it shrinks it by 2 % so the click lands.",
+      "trigger": [
+        "hover",
+        "focus",
+        "press"
+      ],
+      "spec": {
+        "durationMs": 150,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": [
+          0.98,
+          1
+        ],
+        "properties": [
+          "box-shadow",
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The fill darkens at once and the button does not shrink.",
+      "hoverTwin": "Keyboard focus darkens the fill the same way.",
+      "touch": "No hover on touch; the press still shrinks the button while the finger is down.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a solid button.",
+          "// <button class=\"hs-tint-press\">Continue</button>"
+        ]
+      },
+      "demo": "demo-h-solid-tint-press",
+      "demoHtml": [
+        "<button class=\"cat-btn-solid hs-tint-press\" type=\"button\" data-cat-target>Continue</button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "rule: gate hover motion behind (hover: hover) and (pointer: fine), and keep press feedback short and ease-out"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        }
+      ]
+    },
+    {
+      "id": "h-solid-lift",
+      "kind": "solid-buttons",
+      "name": "Lift and shadow",
+      "sees": "Pointing at the button lifts it 2 px with a soft shadow, with no spring; pressing settles it back.",
+      "trigger": [
+        "hover",
+        "focus",
+        "press"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 2,
+        "scale": [
+          0.98,
+          1
+        ],
+        "properties": [
+          "transform",
+          "box-shadow"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The shadow shows at once and the button does not rise or shrink.",
+      "hoverTwin": "Keyboard focus lifts the button and shows the shadow, as a hover does.",
+      "touch": "No hover on touch, so a tap never leaves the button raised; the press still settles it.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a solid button.",
+          "// <button class=\"hs-lift\">Book a call</button>"
+        ]
+      },
+      "demo": "demo-h-solid-lift",
+      "demoHtml": [
+        "<button class=\"cat-btn-solid hs-lift\" type=\"button\" data-cat-target>Book a call</button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "rule: gate hover motion behind (hover: hover) and (pointer: fine), and keep press feedback short and ease-out"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        }
+      ]
+    },
+    {
+      "id": "h-solid-arrow-nudge",
+      "kind": "solid-buttons",
+      "name": "Arrow nudge",
+      "sees": "The button stays still and only its arrow moves 3 px toward where the click goes.",
+      "trigger": [
+        "hover",
+        "focus",
+        "press"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 3,
+        "scale": [
+          0.98,
+          1
+        ],
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The arrow does not move and the button does not shrink.",
+      "hoverTwin": "Keyboard focus nudges the arrow the same way.",
+      "touch": "No hover on touch, so the arrow stays put; the press still shrinks the button.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a solid button and wrap its arrow in .hs-arrow-icon (aria-hidden).",
+          "// <button class=\"hs-arrow\">Continue <span class=\"hs-arrow-icon\" aria-hidden=\"true\">→</span></button>",
+          "// In right-to-left text, use a left arrow and translateX(-3px)."
+        ]
+      },
+      "demo": "demo-h-solid-arrow-nudge",
+      "demoHtml": [
+        "<button class=\"cat-btn-solid hs-arrow\" type=\"button\" data-cat-target>Continue <span class=\"hs-arrow-icon\" aria-hidden=\"true\">→</span></button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "rule: gate hover motion behind (hover: hover) and (pointer: fine), and keep press feedback short and ease-out"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        }
+      ]
+    },
+    {
+      "id": "h-solid-glow-ring",
+      "kind": "solid-buttons",
+      "name": "Glow ring",
+      "sees": "A soft 4 px ring grows around the button; nothing moves. Pressing tightens it to 2 px.",
+      "trigger": [
+        "hover",
+        "focus",
+        "press"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "box-shadow"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The ring appears at once.",
+      "hoverTwin": "Keyboard focus shows the ring the same way (the focus outline stays on top).",
+      "touch": "No hover on touch; a press shows the 2 px ring while the finger is down.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a solid button; --hs-glow sets the ring colour (a neutral grey by default).",
+          "// <button class=\"hs-glow\" style=\"--hs-glow: rgb(0 0 0 / 0.25)\">Get started</button>"
+        ]
+      },
+      "demo": "demo-h-solid-glow-ring",
+      "demoHtml": [
+        "<button class=\"cat-btn-solid hs-glow\" type=\"button\" data-cat-target>Get started</button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        }
+      ]
+    },
+    {
+      "id": "h-solid-shine",
+      "kind": "solid-buttons",
+      "name": "Shine pass",
+      "sees": "A light streak crosses the button once when it is pointed at. It takes 420 ms, over the budget.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 420,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 300,
+        "scale": null,
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "No streak crosses; the button looks as it did.",
+      "hoverTwin": "Keyboard focus sends the streak across the same way.",
+      "touch": "No hover on touch, so a tap never starts the streak.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a solid button (it clips its own streak).",
+          "// <button class=\"hs-shine\">Start free</button>"
+        ]
+      },
+      "demo": "demo-h-solid-shine",
+      "demoHtml": [
+        "<button class=\"cat-btn-solid hs-shine\" type=\"button\" data-cat-target>Start free</button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the label: one pass over 320 ms is outside the house budget"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "h-solid-fill-rise",
+      "kind": "solid-buttons",
+      "name": "Fill rise",
+      "sees": "A darker layer rises through the button from its bottom edge.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 220,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The darker layer is there at once, with no rise.",
+      "hoverTwin": "Keyboard focus raises the layer the same way.",
+      "touch": "No hover on touch, so a tap never leaves the layer up.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a solid button (it clips its own layer).",
+          "// <button class=\"hs-fill-rise\">Download</button>"
+        ]
+      },
+      "demo": "demo-h-solid-fill-rise",
+      "demoHtml": [
+        "<button class=\"cat-btn-solid hs-fill-rise\" type=\"button\" data-cat-target>Download</button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: set transform-origin where the motion starts"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the budget it is labelled against and the liveliness words"
+        }
+      ]
+    },
+    {
+      "id": "h-solid-spring-grow",
+      "kind": "solid-buttons",
+      "name": "Spring grow",
+      "sees": "Pointing at the button grows it by 4 % on a light spring that overshoots a little; pressing shrinks it. A setting swaps the spring for a plain, quicker pop.",
+      "trigger": [
+        "hover",
+        "focus",
+        "press"
+      ],
+      "spec": {
+        "durationMs": 320,
+        "easing": "linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1)",
+        "travelPx": 0,
+        "scale": [
+          0.97,
+          1.043
+        ],
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The button keeps its size.",
+      "hoverTwin": "Keyboard focus grows the button on the same spring.",
+      "touch": "No hover on touch, so a tap never leaves it grown; the press still shrinks it.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a solid button. --mk-spring is the kit spring.",
+          "// <button class=\"hs-spring-grow\">Try it</button>",
+          "// Plain pop (160 ms, ease-out, no overshoot): add .hs-grow-plain as well.",
+          "// <button class=\"hs-spring-grow hs-grow-plain\">Join</button>"
+        ]
+      },
+      "demo": "demo-h-solid-spring-grow",
+      "demoHtml": [
+        "<button class=\"cat-btn-solid hs-spring-grow\" type=\"button\" data-cat-target>Try it</button>"
+      ],
+      "sources": [
+        {
+          "title": "Catalogue harvest report (motion-catalogue-harvest-a)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/motion-kit/catalogue/harvest/report-motion-catalogue-harvest-a.md",
+          "licence": "MIT",
+          "took": "the idea, as offered and judged on the options pages listed in its history (offered there both as a spring grow and as a plain pop)"
+        },
+        {
+          "title": "dostal-tools motion-kit",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit",
+          "licence": "MIT",
+          "took": "the spring curve (--mk-spring)"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "idea: a spring that stays inside 320 ms"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea: a press scales down a little, never to nothing"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion, list the properties that transition, and make focus as clear as hover"
+        }
+      ]
+    },
+    {
+      "id": "ha-new-solid-label-roll",
+      "kind": "solid-buttons",
+      "name": "Label roll",
+      "sees": "The label rolls up out of the button and the same words roll in from below, like a split-flap sign. The words travel a full line (22 px at 16 px text), more than the budget's 4 px.",
+      "trigger": [
+        "hover",
+        "focus",
+        "press"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 22,
+        "scale": [
+          0.98,
+          1
+        ],
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The words do not roll; they are underlined instead, so the button still answers.",
+      "hoverTwin": "Keyboard focus rolls the label the same way.",
+      "touch": "No hover on touch, so a tap never leaves the label rolled; the press still shrinks the button.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: wrap the label twice and repeat it in data-hs-label (the copy is hidden from screen readers).",
+          "// <button class=\"hs-roll\"><span class=\"hs-roll-text\"><span class=\"hs-roll-line\" data-hs-label=\"Continue\">Continue</span></span></button>"
+        ]
+      },
+      "demo": "demo-ha-new-solid-label-roll",
+      "demoHtml": [
+        "<button class=\"cat-btn-solid hs-roll\" type=\"button\" data-cat-target><span class=\"hs-roll-text\"><span class=\"hs-roll-line\" data-hs-label=\"Continue\">Continue</span></span></button>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "the label: a full-line roll is outside the house travel budget"
+        },
+        {
+          "title": "Emil Kowalski, skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "rule: gate hover motion behind (hover: hover) and (pointer: fine), and keep press feedback short and ease-out"
+        },
+        {
+          "title": "Vercel, Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rule: honour prefers-reduced-motion with a still cue, and make focus as clear as hover"
+        }
+      ]
+    }
+  ]
+}

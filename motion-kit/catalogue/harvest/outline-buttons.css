@@ -1,0 +1,342 @@
+/* Outline button options harvested from the options pages of 2026-12-19 and 2026-12-22, plus one made for
+   the catalogue (story motion-catalogue-harvest-a). Tints and rings come from currentColor; a fill uses
+   --ho-fill and --ho-ink, a neutral dark grey and white by default. */
+
+/* @option h-outline-tint */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ho-tint {
+  transition: background-color 180ms var(--mk-ease-out);
+}
+.ho-tint:focus-visible {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ho-tint:hover {
+    background-color: color-mix(in srgb, currentColor 12%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ho-tint {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ho-tint {
+  transition: none;
+}
+
+/* @option h-outline-border-thicken */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ho-border {
+  transition: box-shadow 140ms var(--mk-ease-out);
+}
+.ho-border:focus-visible {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ho-border:hover {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ho-border {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ho-border {
+  transition: none;
+}
+
+/* @option h-outline-ring */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ho-ring {
+  transition: box-shadow 200ms var(--mk-ease-out);
+}
+.ho-ring:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 28%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ho-ring:hover {
+    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 28%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ho-ring {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ho-ring {
+  transition: none;
+}
+
+/* @option h-outline-lift */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ho-lift {
+  transition: transform 180ms var(--mk-ease-out), box-shadow 180ms var(--mk-ease-out);
+}
+.ho-lift:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.35);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ho-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ho-lift {
+    transition: none;
+  }
+  .ho-lift:hover,
+  .ho-lift:focus-visible {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .ho-lift {
+  transition: none;
+}
+html[data-motion="reduce"] .ho-lift:hover,
+html[data-motion="reduce"] .ho-lift:focus-visible {
+  transform: none;
+}
+
+/* @option h-outline-fade-fill */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ho-fade {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 200ms var(--mk-ease-out);
+}
+.ho-fade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ho-fill, #333);
+  opacity: 0;
+  transition: opacity 200ms var(--mk-ease-out);
+  pointer-events: none;
+}
+.ho-fade:focus-visible {
+  color: var(--ho-ink, #fff);
+}
+.ho-fade:focus-visible::before {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ho-fade:hover {
+    color: var(--ho-ink, #fff);
+  }
+  .ho-fade:hover::before {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ho-fade,
+  .ho-fade::before {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ho-fade,
+html[data-motion="reduce"] .ho-fade::before {
+  transition: none;
+}
+
+/* @option h-outline-fill-grow */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ho-fill-grow {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 240ms var(--mk-ease-out);
+}
+.ho-fill-grow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ho-fill, #333);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 240ms var(--mk-ease-out);
+  pointer-events: none;
+}
+.ho-fill-grow.ho-fill-from-centre::before {
+  transform: scaleX(0);
+  transform-origin: center;
+}
+.ho-fill-grow:focus-visible {
+  color: var(--ho-ink, #fff);
+}
+.ho-fill-grow:focus-visible::before,
+.ho-fill-grow.ho-fill-from-centre:focus-visible::before {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ho-fill-grow:hover {
+    color: var(--ho-ink, #fff);
+  }
+  .ho-fill-grow:hover::before,
+  .ho-fill-grow.ho-fill-from-centre:hover::before {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ho-fill-grow,
+  .ho-fill-grow::before {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ho-fill-grow,
+html[data-motion="reduce"] .ho-fill-grow::before {
+  transition: none;
+}
+
+/* @option h-outline-tint-arrow */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ho-tint-arrow {
+  transition: background-color 160ms var(--mk-ease-out);
+}
+.ho-tint-arrow-icon {
+  display: inline-block;
+  transition: transform 160ms var(--mk-ease-out);
+}
+.ho-tint-arrow:focus-visible {
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+.ho-tint-arrow:focus-visible .ho-tint-arrow-icon {
+  transform: translateX(3px);
+}
+.ho-tint-arrow:dir(rtl):focus-visible .ho-tint-arrow-icon {
+  transform: translateX(-3px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ho-tint-arrow:hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+  .ho-tint-arrow:hover .ho-tint-arrow-icon {
+    transform: translateX(3px);
+  }
+  .ho-tint-arrow:dir(rtl):hover .ho-tint-arrow-icon {
+    transform: translateX(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ho-tint-arrow,
+  .ho-tint-arrow-icon {
+    transition: none;
+  }
+  .ho-tint-arrow:hover .ho-tint-arrow-icon,
+  .ho-tint-arrow:focus-visible .ho-tint-arrow-icon,
+  .ho-tint-arrow:dir(rtl):hover .ho-tint-arrow-icon,
+  .ho-tint-arrow:dir(rtl):focus-visible .ho-tint-arrow-icon {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .ho-tint-arrow,
+html[data-motion="reduce"] .ho-tint-arrow-icon {
+  transition: none;
+}
+html[data-motion="reduce"] .ho-tint-arrow:hover .ho-tint-arrow-icon,
+html[data-motion="reduce"] .ho-tint-arrow:focus-visible .ho-tint-arrow-icon,
+html[data-motion="reduce"] .ho-tint-arrow:dir(rtl):hover .ho-tint-arrow-icon,
+html[data-motion="reduce"] .ho-tint-arrow:dir(rtl):focus-visible .ho-tint-arrow-icon {
+  transform: none;
+}
+
+/* @option ha-new-outline-squish */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --mk-spring-soft: linear(0, 0.111 4%, 0.339 8%, 0.577 12%, 0.772 17%, 0.91 21%, 0.993 25%, 1.033 29%, 1.046 33%, 1.043 38%, 1.033 42%, 1.022 46%, 1.012 50%, 1.005 54%, 1.001 58%, 1);
+}
+.ho-squish {
+  transition: transform 420ms var(--mk-spring-soft), box-shadow 120ms var(--mk-ease-out);
+}
+.ho-squish:active {
+  transform: scale(1.04, 0.92);
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor 10%, transparent);
+  transition: transform 90ms var(--mk-ease-out), box-shadow 90ms var(--mk-ease-out);
+}
+/* Reduced motion keeps the press as a tint: feedback without movement. */
+@media (prefers-reduced-motion: reduce) {
+  .ho-squish,
+  .ho-squish:active {
+    transition: none;
+  }
+  .ho-squish:active {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .ho-squish,
+html[data-motion="reduce"] .ho-squish:active {
+  transition: none;
+}
+html[data-motion="reduce"] .ho-squish:active {
+  transform: none;
+}
+
+/* @option ha-new-outline-trace */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ho-trace {
+  position: relative;
+}
+.ho-trace::before,
+.ho-trace::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 0 solid currentColor;
+  transition: transform 280ms var(--mk-ease-out);
+  pointer-events: none;
+}
+.ho-trace::before {
+  border-block-width: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.ho-trace::after {
+  border-inline-width: 2px;
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.ho-trace:dir(rtl)::before {
+  transform-origin: right;
+}
+.ho-trace:focus-visible::before,
+.ho-trace:focus-visible::after {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ho-trace:hover::before,
+  .ho-trace:hover::after {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ho-trace::before,
+  .ho-trace::after {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ho-trace::before,
+html[data-motion="reduce"] .ho-trace::after {
+  transition: none;
+}
