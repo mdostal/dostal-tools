@@ -53,7 +53,25 @@ node catalogue/build.mjs <out-dir> [--version 1.0.0]          # writes the built
 npm run catalogue:release                                     # the release: catalogue/dist/ at version 1.0.0, and its Pages copy
 npm test                                                      # the kit, the catalogue and the page floor
 CATALOGUE_SOURCE=<dir> node --test test/catalogue-browser.test.mjs   # the page floor on another source dir
+CATALOGUE_ONLY=<id,id> node --test test/catalogue-browser.test.mjs   # the per-option floor for those options only
 ```
+
+The test files (`npm test` runs them all):
+
+| File | What it checks |
+|---|---|
+| `test/catalogue.test.mjs` | the budget, validate, the build, the release in `dist/`, the page's contrast and this README (no browser) |
+| `test/catalogue-browser.test.mjs` | the floor on the built page, typed View Transitions and tabs from the keyboard (Chromium) |
+| `test/catalogue-spread.test.mjs` | the liveliness spread in each core kind (no browser) |
+| `test/catalogue-wcag222.test.mjs` | loaders stop or pause within 5 s (WCAG 2.2.2, Chromium) |
+| `test/catalogue-sweep.test.mjs` | every `use.js`, read without a browser |
+| `test/catalogue-copy.test.mjs` | each option's copyable code alone and beside others (Chromium) |
+| `test/motion-kit.test.mjs` | the kit demo page (Chromium) |
+
+Variables for the browser floor: `CATALOGUE_ONLY=<id,id>` runs the per-option tests for those options only (for
+planted-fault runs), and `CATALOGUE_CONCURRENCY=<n>` sets how many options run at a time (default 4). For the floor
+and `test/motion-kit.test.mjs`, `CPU_THROTTLE=<n>` slows Chromium's CPU n times and `ANIM_SLOW=<n>` plays every
+animation n times slower, to stand in for a busy host. The waits are on state, so the tests still pass under both.
 
 `--min-per-kind` (default 10) counts options by their own `kind`, not `alsoFits`. By default it applies to
 the fifteen core kinds only; the extra kinds have no minimum. `--kinds a,b` narrows it to the kinds named
@@ -170,7 +188,8 @@ Every field is checked; a field that is not listed here fails validation.
 ### The spec numbers
 
 - `durationMs` runs from the trigger until the last thing stops: delays, stagger and a loader's iterations are
-  included.
+  included, and so are a script's own delays (a timer before the next step, as in new-rows-insert-tint,
+  new-rows-done-drop and new-loading-ink-word).
 - Numbers are measured at the demo's size. When one depends on how many items there are, or how big they are, say
   which: menu glide's `travelPx` 108 assumes the demo's four items (a 36 px pitch; three items give 72, nine give
   288). The same holds for tabs (213 for three tabs), follow-highlight (264 for four links) and FLIP rows (the row
@@ -297,14 +316,15 @@ run one after another. One test still loads the whole page. Reduced motion is ch
 
 Beside it:
 
-- **Typed View Transitions:** each page change follows its link to `catalogue-next.html?option=<id>`. The types at
+- **Typed View Transitions:** each page change's demo has a link, "Open the next page for real →", to
+  `catalogue-next.html?option=<id>`, and the test follows it. The types at
   `pageswap` and `pagereveal` must be the option's, its own named groups must animate, and the longest of them must
   be within `spec.durationMs` (the root group is left out). Under either reduce switch no transition runs.
 - **Loaders stop (WCAG 2.2.2),** `test/catalogue-wcag222.test.mjs`: with a job that does not end, nothing in a
   loader moves from 5 s after its trigger; a notice that runs longer can be paused.
 - **The spread,** `test/catalogue-spread.test.mjs`: each core kind has at least three calm, one lively and one
   playful option.
-- **Tabs from the keyboard:** every demo with `role="tablist"` has one tab in the Tab order, and arrows, Home and
+- **Tabs from the keyboard,** in `test/catalogue-browser.test.mjs`: every demo with `role="tablist"` has one tab in the Tab order, and arrows, Home and
   End select and wrap, under every motion switch.
 - **Copy alone,** `test/catalogue-copy.test.mjs`: each option's `use.css`, `use.js` and sketched markup on a blank
   page, alone and beside others, passes the floor and leaves the rest of the page alone.
