@@ -13,8 +13,11 @@
 //  - Focus that comes back after a dialog, menu, popover, viewer or notice closes comes from the copy's own focus()
 //    call (not the browser's <dialog> restore), and never lands on <body>: after Escape, after its Close button when
 //    a mouse press opened it with focus left on <body>, and after a press on a modal dialog's backdrop. An option of
-//    these kinds that has an opener must open (a stepper has none).
-//  - Every var() a block reads has a source. Form fields are readable on the light and dark host (the border itself 3:1).
+//    these kinds must open a panel, seen in the page (so a dialog from the kit it imports counts), except the two in
+//    EXEMPT, each with why. A press on the backdrop is asked for only where one shows (the panel leaves some of the
+//    window uncovered); 50 ms after Escape under reduced motion the panel is not seen and nothing runs in it.
+//  - Every var() a block reads has a source. Form fields are readable on the light and dark host (their ring 3:1:
+//    the border, outline or box-shadow ring that is drawn).
 //  - Varied markup (four tabs, a second tab selected, a fifth link, three and nine menu items); three options and the
 //    logo on one page, as classic scripts and as modules; what a script really moves against spec.travelPx, sampled
 //    until nothing moves. A menu wraps, Home and End, Tab out, a press outside and a pick close it, and its whole
@@ -136,11 +139,25 @@ async function normalChecks(ctx, c, theme, P) {
 }
 
 /**
- * Whether an option of an opening kind opens something: its copy shows a dialog, a popover or an expanded state. A
- * stepper (new-viewer-step) changes things in place and has none of them; every other copy of these kinds must open.
+ * The options of the opening kinds that get no close checks, each with why. Whether an option opens something is
+ * decided in the page (it is set off, then what opened is looked at), so a copy whose dialog comes from the kit it
+ * imports (kit-image-viewer) is checked like the rest. An option here that opens a dialog, or one not here that opens
+ * nothing (or opens in place), fails.
  */
-const OPENER = /showModal|\.show\(\)|\bpopover\b|aria-haspopup|aria-expanded/;
-const opensSomething = (c) => OPENER.test(`${c.markup}\n${c.js ?? ''}`);
+const EXEMPT = new Map([
+  ['new-viewer-step', { opens: 'nothing', why: 'opens nothing: Next and Previous change the picture in place' }],
+  ['new-viewer-expand', { opens: 'in place', why: 'opens in place: the figure grows around its own link, so focus stays on it and there is nothing to close' }],
+]);
+
+/** How it opened (s from openNow), against EXEMPT: problems, and whether the close checks apply. */
+function opening(c, s, how) {
+  const ex = EXEMPT.get(c.o.id);
+  const P = s.dangling.map((d) => `${how}: ${d} has aria-expanded="true" but names no panel (aria-controls missing, or pointing at no element)`);
+  if (!s.open && ex?.opens !== 'nothing') P.push(`${how} did not open it`);
+  else if (s.open && s.inPlace && ex?.opens !== 'in place') P.push(`${how} opened it only in place (its panel holds its opener); only ${[...EXEMPT].filter(([, e]) => e.opens === 'in place').map(([k]) => k).join(', ')} may do that`);
+  else if (s.open && !s.inPlace && ex) P.push(`${how} opened a panel, yet EXEMPT says it ${ex.why}: take it out of EXEMPT`);
+  return { P, closes: s.open && !s.inPlace && !s.dangling.length };
+}
 
 /**
  * What is open now, in the page: each open dialog, popover, and the panel an expanded control names, with whether
@@ -151,13 +168,17 @@ const openNow = (page) => inPage(page, () => {
   const out = [];
   for (const d of document.querySelectorAll('dialog[open]')) out.push({ el: d, modal: d.matches(':modal') });
   for (const p of document.querySelectorAll(':popover-open')) out.push({ el: p, modal: false });
+  const dangling = [];
   for (const b of document.querySelectorAll('[aria-expanded="true"]')) {
-    const p = document.getElementById(b.getAttribute('aria-controls'));
-    out.push({ el: p ?? b, modal: false, inPlace: !p || p.contains(b) });
+    const p = document.getElementById(b.getAttribute('aria-controls') ?? '');
+    if (!p) { dangling.push(b.outerHTML.slice(0, 80)); continue; }
+    out.push({ el: p, modal: false, inPlace: p.contains(b) });
   }
   document.querySelectorAll('[data-copy-panel]').forEach((e) => e.removeAttribute('data-copy-panel'));
   out.forEach((o) => o.el.setAttribute('data-copy-panel', ''));
-  return { open: out.length > 0, modal: out.some((o) => o.modal), inPlace: out.length > 0 && out.every((o) => o.inPlace), focusIn: out.some((o) => o.el.contains(document.activeElement) && document.activeElement !== opener) };
+  // A backdrop shows only around a modal dialog that leaves some of the window uncovered (a full-screen viewer has none).
+  const backdrop = out.some((o) => { if (!o.modal) return false; const r = o.el.getBoundingClientRect(); return r.left > 0 || r.top > 0 || r.right < innerWidth || r.bottom < innerHeight; });
+  return { open: out.length > 0 || dangling.length > 0, modal: out.some((o) => o.modal), backdrop, dangling, inPlace: out.length > 0 && out.every((o) => o.inPlace), focusIn: out.some((o) => o.el.contains(document.activeElement) && document.activeElement !== opener) };
 });
 
 /** After it was closed: is anything still open or showing, and where is focus (and did the copy's own focus() put it there)? */
@@ -165,10 +186,15 @@ function afterCloseNow() {
   const a = document.activeElement;
   const opener = document.querySelector('[data-copy-target]');
   const panels = [...document.querySelectorAll('[data-copy-panel]')];
-  const shows = panels.filter((p) => (p.tagName === 'DIALOG' ? p.open : p.checkVisibility({ opacityProperty: true, visibilityProperty: true })));
+  // Seen, not just open: a closed <dialog> can still paint while display and overlay play out (allow-discrete).
+  const shows = panels.filter((p) => p.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+  const copy = document.getElementById('copy');
+  const inside = (t) => !!t && (copy.contains(t) || panels.some((p) => p.contains(t)));
+  const running = document.getAnimations().filter((x) => x.playState === 'running' && inside(x.effect?.target));
   return {
     stillOpen: !!document.querySelector('dialog[open], [aria-expanded="true"], :popover-open'),
     shows: shows.map((p) => `${p.tagName.toLowerCase()}.${p.getAttribute('class') ?? ''}`),
+    running: running.map((x) => `${x.effect.target.tagName.toLowerCase()}${x.effect.pseudoElement ?? ''} ${x.transitionProperty ?? x.animationName ?? 'animation'}`),
     body: a === document.body || a === null, back: a === opener, what: a?.outerHTML.slice(0, 80) ?? 'null',
     byCall: window.__copy.focusCalls.some((f) => f.el === a),
   };
@@ -249,7 +275,6 @@ const backdropPoint = (page) => inPage(page, () => {
 async function focusReturn(page, c) {
   const P = [];
   const id = c.o.id;
-  if (!opensSomething(c)) return P; // a stepper: nothing opens
   // From a fresh page: the floor's own trigger may have left it open.
   await page.reload();
   await inPage(page, (n) => window.__copy.expandRepeats(n), 4);
@@ -266,8 +291,10 @@ async function focusReturn(page, c) {
   await page.keyboard.press('Enter');
   await settle(page, id);
   const kb = await openNow(page);
-  if (!kb.open) return ['Enter on its opener did not open it'];
-  if (kb.inPlace) return P; // it opens in place, around its opener: focus stays where it is
+  const first = opening(c, kb, 'Enter on its opener');
+  P.push(...first.P);
+  if (!first.closes || first.P.length) return P; // exempt (EXEMPT says why), or a problem
+  if (TIMING) console.log(`close checks ${id}: Escape, Close${kb.backdrop ? ', backdrop' : ''}`);
   if (!kb.focusIn) P.push('Enter on its opener opened it, but focus did not move into it');
   await inPage(page, () => { window.__copy.focusCalls = []; });
   await page.keyboard.press('Escape');
@@ -300,7 +327,8 @@ async function focusReturn(page, c) {
     await page.waitForTimeout(100);
     P.push(...focusProblems(await afterClose(page), 'its Close button (opened with the mouse, focus on <body>)'));
   }
-  if (!s.modal) return P;
+  // A press on the backdrop, where one shows (a full-screen viewer covers the window: Close and Escape close it).
+  if (!s.backdrop) return P;
   s = await mouseOpen();
   if (!s.open) return P;
   const at = await backdropPoint(page);
@@ -334,7 +362,12 @@ async function noticeFocus(page, c) {
       await page.keyboard.press('Tab');
       on = await inPage(page, (s) => document.activeElement?.matches(s) && document.activeElement.offsetParent !== null, dismiss);
     }
-    if (!on) continue; // nothing to dismiss from the keyboard
+    if (!on) {
+      // Nothing to dismiss is fine; a dismiss button that shows but Tab never reaches is not.
+      const shown = await inPage(page, (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest('[inert]')).map((e) => e.outerHTML.slice(0, 80)), dismiss);
+      if (shown.length) P.push(`its dismiss button shows (${shown[0]}) but Tab${from === 'body' ? ' from <body>' : ' from the control before it'} never reaches it`);
+      continue;
+    }
     await inPage(page, () => { window.__copy.focusCalls = []; document.activeElement.setAttribute('data-copy-pressed', ''); });
     await page.keyboard.press('Enter');
     await settle(page, id);
@@ -355,13 +388,21 @@ async function noticeFocus(page, c) {
 
 /**
  * Wait (at most `max` ms) until each picture of the copy (in its section, or in what it added to <body>) has loaded
- * or has a box: a picture the trigger just pointed at a new file is loading, not moving.
+ * and decoded (complete, with a natural width): a picture the trigger just pointed at a new file is loading, not
+ * moving. A lazy picture outside the window is not waited for. Returns '' or what did not load in time.
+ * `box` (planted faults only): the old rule, a box is enough.
  */
-const imagesReady = (page, id, max = 2000) => page.waitForFunction((id) => {
+const imagesReady = (page, id, { max = 2000, box = false } = {}) => page.waitForFunction(({ id, box }) => {
   const imgs = [...document.querySelectorAll(`[data-copy="${id}"] img`)];
   for (let e = document.getElementById('host-foot').nextElementSibling; e; e = e.nextElementSibling) imgs.push(...(e.tagName === 'IMG' ? [e] : e.querySelectorAll('img')));
-  return imgs.every((i) => !i.getAttribute('src') || i.complete || (i.getBoundingClientRect().width > 0 && i.getBoundingClientRect().height > 0));
-}, id, { timeout: max, polling: 'raf' }).catch(() => {});
+  const away = (i) => { const r = i.getBoundingClientRect(); return i.loading === 'lazy' && (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth); };
+  const sized = (i) => { const r = i.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  return imgs.every((i) => !i.getAttribute('src') || away(i) || (i.complete && i.naturalWidth > 0) || (box && sized(i)));
+}, { id, box }, { timeout: max, polling: 'raf' }).then(() => '', () => inPage(page, (id) => {
+  const imgs = [...document.querySelectorAll(`[data-copy="${id}"] img`)];
+  for (let e = document.getElementById('host-foot').nextElementSibling; e; e = e.nextElementSibling) imgs.push(...(e.tagName === 'IMG' ? [e] : e.querySelectorAll('img')));
+  return imgs.filter((i) => i.getAttribute('src') && !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute('src')).join(', ');
+}, id).then((bad) => `its pictures did not load within ${max} ms (${bad})`));
 
 /**
  * Reduced motion, one switch: 50 ms after its trigger it is at its end state with nothing running; a dialog, menu,
@@ -381,7 +422,8 @@ async function reducedChecks(ctx, c, theme, which, P, { waitImages = true } = {}
     // its end state is looked at after 300 ms; everything else after 50 ms.
     const first = d.how === 'navigate' ? 300 : 50;
     const phase = async (when) => {
-      if (waitImages) await imagesReady(page, id); // a picture still loading is not motion: the 50 ms start once it has a box
+      // A picture still loading is not motion: the 50 ms start once its pictures are in.
+      if (waitImages) { const late = await imagesReady(page, id, { box: waitImages === 'box' }); if (late) P.push(`${tag}: ${late}`); }
       await page.waitForTimeout(first);
       const [now, busy] = [await look(page, id), await running(page)];
       await page.waitForTimeout(1000);
@@ -396,12 +438,13 @@ async function reducedChecks(ctx, c, theme, which, P, { waitImages = true } = {}
     await phase(d.how === 'press' ? 'letting go' : 'its trigger');
     // Closing is at once too: 50 ms after Escape it is closed and hidden, and focus is back on its opener through
     // the copy's own focus() call.
-    if (OPENS.has(c.o.kind) && opensSomething(c)) {
-      const s = await openNow(page);
-      if (!s.open) P.push(`${tag}: its trigger did not open it`);
-      else if (!s.inPlace) {
+    if (OPENS.has(c.o.kind)) {
+      const o = opening(c, await openNow(page), 'its trigger');
+      P.push(...o.P.map((x) => `${tag}: ${x}`));
+      if (o.closes) {
         const r = await escapeThen50(page);
         if (r.shows.length && !r.stillOpen) P.push(`${tag}: 50 ms after Escape it still shows (${r.shows.join(', ')})`);
+        if (r.running.length) P.push(`${tag}: 50 ms after Escape, ${r.running.length} animation(s) still run in it (${[...new Set(r.running)].slice(0, 3).join(', ')})`);
         for (const x of focusProblems(r, 'Escape')) P.push(`${tag}: ${x.replace(/^Escape did not close it$/, 'Escape did not close it within 50 ms').replace(/^after Escape,/, '50 ms after Escape,')}`);
       }
     }
@@ -460,7 +503,9 @@ async function touchChecks(c, theme, P) {
     const sel = await targetOf(page, c, c.glue.drive?.target);
     if (!sel) return void P.push('touch: nothing to tap');
     await page.tap(sel);
-    await page.hover(sel); // a phone leaves :hover on what was tapped; emulation does not, so put it there
+    // A phone leaves :hover on what was tapped; emulation does not, so put it there. A tap that removed what it hit
+    // (a notice's dismiss button) leaves nothing to hover.
+    await page.hover(sel).catch(async (e) => { if (await page.locator(sel).count()) throw e; });
     const leftover = await settle(page, id);
     await page.mouse.move(1, 1);
     const noHover = await settle(page, id);
@@ -494,9 +539,19 @@ const CONTRAST = String.raw`(() => {
     const text = ratio(over(parse(s.color), bg), bg);
     if (text < 4.5) out.push(el.tagName.toLowerCase() + ' text ' + text.toFixed(2) + ':1');
     const around = bgOf(el.parentElement);
-    const edge = parseFloat(s.borderBottomWidth) > 0 ? ratio(over(parse(s.borderBottomColor), around), around) : 0;
-    // The border itself (WCAG 1.4.11): a fill that differs from the page does not stand in for it.
-    if (edge < 3) out.push(el.tagName.toLowerCase() + (parseFloat(s.borderBottomWidth) > 0 ? ' border ' + edge.toFixed(2) + ':1 against what is around it' : ' has no border'));
+    // The field's ring (WCAG 1.4.11), whichever is drawn: its border, its outline, or a box-shadow ring; the best of
+    // those that are drawn counts. A fill that differs from the page does not stand in for it.
+    const rings = [];
+    if (parseFloat(s.borderBottomWidth) > 0 && s.borderBottomStyle !== 'none') rings.push(['border', s.borderBottomColor]);
+    if (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) rings.push(['outline', s.outlineColor]);
+    for (const sh of s.boxShadow === 'none' ? [] : s.boxShadow.split(/,(?![^(]*\))/)) {
+      const colour = sh.match(/(?:rgba?|hsla?|color|oklch|oklab|lab|lch)\([^)]*\)|#[0-9a-f]{3,8}\b/i)?.[0];
+      const len = (sh.replace(colour ?? '', '').match(/-?[\d.]+px/g) ?? []).map(parseFloat);
+      if (colour && len.some((v) => v !== 0)) rings.push(['box-shadow', colour]);
+    }
+    const best = rings.map(([k, col]) => [k, ratio(over(parse(col), around), around)]).sort((x, y) => y[1] - x[1])[0];
+    if (!best) out.push(el.tagName.toLowerCase() + ' has no border, outline or box-shadow ring');
+    else if (best[1] < 3) out.push(el.tagName.toLowerCase() + ' ' + best[0] + ' ' + best[1].toFixed(2) + ':1 against what is around it');
   }
   for (const el of document.querySelectorAll('#copy p, #copy label, #copy li, #copy span')) {
     if (!el.textContent.trim() || el.childElementCount || window.__copy.visuallyHidden(el) || getComputedStyle(el).visibility === 'hidden' || +getComputedStyle(el).opacity < 0.5 || el.closest('[aria-hidden=true]')) continue;
@@ -773,7 +828,10 @@ async function menuProblems(c, n, { nearBottom = true } = {}) {
     if (!wrap.inWrapper) P.push('the menu and its button are not inside the wrapper the sketch starts with');
     if (nearBottom) await inPage(page, () => { document.getElementById('host-spacer').style.height = `${innerHeight - 160}px`; });
     await tabInto(page, c.o.id, '[aria-haspopup="menu"]');
-    // Every animation that plays inside the copy while it opens, with when it ends (its delay included).
+    // Every animation that plays inside the copy from the keydown on, and when it ends on the page's clock, counted
+    // from the start of the first: an item whose script starts it later (a stagger made with timers) ends later too.
+    // (From the first start, not the keydown's time stamp: the browser starts an animation a frame or two after the
+    // keydown, more on a busy host, and that is not the menu's.)
     await inPage(page, (id) => {
       const sec = document.querySelector(`[data-copy="${id}"]`);
       const C = window.__copy;
@@ -787,11 +845,13 @@ async function menuProblems(c, n, { nearBottom = true } = {}) {
     const opening = await inPage(page, () => {
       const C = window.__copy;
       C.watching = false;
-      const ends = [...C.openAnims].map((a) => a.effect.getComputedTiming().endTime);
-      return { n: ends.length, end: ends.length ? Math.max(...ends) : 0 };
+      const all = [...C.openAnims].map((a) => ({ start: a.startTime ?? document.timeline.currentTime, len: a.effect.getComputedTiming().endTime / Math.abs(a.playbackRate || 1) }));
+      const t0 = Math.min(...all.map((a) => a.start));
+      return { n: all.length, end: all.length ? Math.max(...all.map((a) => a.start + a.len - t0)) : 0 };
     });
     if (TIMING) console.log(`opening ${c.o.id} ${n} items: ${opening.n} animations, the last ends at ${Math.round(opening.end)} ms`);
     // The whole opening (the last item's delay and its own run) fits the spec's duration, however many items.
+    if (c.o.spec.durationMs > 0 && !opening.n) P.push(`its spec gives its opening ${c.o.spec.durationMs} ms, yet nothing plays when it opens`);
     if (opening.end > c.o.spec.durationMs + 1) P.push(`with ${n} items its opening lasts ${Math.round(opening.end)} ms (its last animation ends then), past its spec.durationMs ${c.o.spec.durationMs}`);
     const s = await inPage(page, () => {
       const b = document.querySelector('#copy [aria-haspopup="menu"]');
@@ -1000,13 +1060,14 @@ describe('copy alone: three options and a logo on one page', { concurrency: CONC
  */
 const quiet = (page, sel, max = 4000) => inPage(page, ({ sel, max }) => new Promise((ok) => {
   const el = document.querySelector(sel);
+  const copy = document.getElementById('copy'); // only what moves in the copy counts, not the host page
   const t0 = performance.now();
   let still = 0;
   let last = '';
   const frame = () => {
     const r = el.getBoundingClientRect();
     const key = [r.left, r.top, r.right, r.bottom].map((v) => v.toFixed(2)).join();
-    const busy = document.getAnimations().some((a) => a.playState === 'running');
+    const busy = document.getAnimations().some((a) => a.playState === 'running' && copy.contains(a.effect?.target));
     still = !busy && key === last ? still + 1 : 0;
     last = key;
     if (still >= 6) return ok({ timedOut: false, ms: Math.round(performance.now() - t0) });
@@ -1183,9 +1244,13 @@ describe('copy alone: under reduced motion the loupe jumps to the pointer', { co
  * none under reduced motion). `backdrop`: a press on the backdrop closes it. `tabbable`, `opens`: its opener is in the
  * tab order, and opens it.
  */
-const DLG = (id, { back = 'call', closeMs = 'motion', backdrop = true, tabbable = true, opens = true } = {}) => planted(id, {
+const DLG = (id, { back = 'call', closeMs = 'motion', backdrop = true, tabbable = true, opens = true, closeButton = true, fullScreen = false, exitFade = false } = {}) => planted(id, {
   kind: 'dialogs-menus',
-  css: '.x-dlg { padding: 16px; } .x-dlg::backdrop { background: rgb(0 0 0 / 0.3); }',
+  css: lines('.x-dlg { padding: 16px; } .x-dlg::backdrop { background: rgb(0 0 0 / 0.3); }',
+    // fullScreen: the dialog covers the window, as a picture viewer does (no backdrop shows).
+    fullScreen ? '.x-dlg { inset: 0; inline-size: 100vw; block-size: 100vh; max-inline-size: none; max-block-size: none; margin: 0; box-sizing: border-box; border: 0; }' : '',
+    // exitFade: closed at once, yet it still paints for 100 ms while display and overlay play out (reduced motion too).
+    exitFade ? '.x-dlg:not([open]), .x-dlg:not([open])::backdrop { opacity: 0; transition: opacity 100ms linear, display 100ms allow-discrete, overlay 100ms allow-discrete; }' : ''),
   js: lines(
     `// <button type="button" id="x-open" aria-haspopup="dialog" aria-controls="x-dlg"${tabbable ? '' : ' tabindex="-1"'}>Open</button>`,
     '// <dialog class="x-dlg" id="x-dlg"><p>Sample text</p><button type="button" data-close>Close</button></dialog>',
@@ -1197,7 +1262,7 @@ const DLG = (id, { back = 'call', closeMs = 'motion', backdrop = true, tabbable 
     opens ? "  opener.addEventListener('click', () => { const a = document.activeElement; from = back === 'active' ? a : a && a !== document.body ? a : opener; dlg.showModal(); });".replace("back === 'active'", String(back === 'active')) : '  // the opener opens nothing',
     `  const close = () => setTimeout(() => dlg.close(), ${closeMs === 'motion' ? 'reduce() ? 0 : 150' : closeMs});`,
     "  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });",
-    "  dlg.querySelector('[data-close]').addEventListener('click', close);",
+    closeButton ? "  dlg.querySelector('[data-close]').addEventListener('click', close);" : '  // its Close button does nothing',
     backdrop ? "  dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });" : '  // a press on the backdrop does nothing',
     back === 'native' ? '  // focus back is left to the browser' : "  dlg.addEventListener('close', () => from.focus());",
     '}'),
@@ -1225,11 +1290,16 @@ const POPOVER = (id, hideMs = 'motion') => planted(id, {
 });
 
 /** A viewer whose picture comes from a slow line (400 ms); `fade`: once it arrives it fades in over 400 ms, under reduced motion too. */
-const SLOW_VIEWER = (id, fade) => planted(id, {
+/**
+ * `sized`: the viewer's picture has its size before it loads (a box at once) and shows once loaded, at once.
+ * `href`: what the link opens (a file that is no picture never loads).
+ */
+const SLOW_VIEWER = (id, fade, { sized = false, href = 'slow-big.svg' } = {}) => planted(id, {
   kind: 'images-viewer',
-  css: lines('.x-imv img { display: block; }', fade ? '.x-imv img { opacity: 0; transition: opacity 400ms; } .x-imv img.is-in { opacity: 1; }' : ''),
+  css: lines('.x-imv img { display: block; }', fade ? '.x-imv img { opacity: 0; transition: opacity 400ms; } .x-imv img.is-in { opacity: 1; }' : '',
+    sized ? '.x-imv img { inline-size: 320px; block-size: 214px; } .x-imv img:not(.is-in) { visibility: hidden; }' : ''),
   js: lines(
-    '// <a href="slow-big.svg" data-x-imv><img src="small.webp" width="120" height="80" alt="A picture"></a>',
+    `// <a href="${href}" data-x-imv><img src="small.webp" width="120" height="80" alt="A picture"></a>`,
     '{',
     "  const dlg = Object.assign(document.createElement('dialog'), { className: 'x-imv' });",
     "  const img = Object.assign(document.createElement('img'), { alt: '' });",
@@ -1237,12 +1307,32 @@ const SLOW_VIEWER = (id, fade) => planted(id, {
     '  dlg.append(img, close);',
     '  document.body.append(dlg);',
     '  let from;',
-    fade ? "  img.addEventListener('load', () => img.classList.add('is-in'));" : '',
+    fade || sized ? "  img.addEventListener('load', () => img.classList.add('is-in'));" : '',
     "  for (const a of document.querySelectorAll('a[data-x-imv]')) a.addEventListener('click', (e) => { e.preventDefault(); from = a; img.src = a.href; dlg.showModal(); close.focus(); });",
     "  close.addEventListener('click', () => dlg.close());",
     "  dlg.addEventListener('cancel', (e) => { e.preventDefault(); dlg.close(); });",
     "  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });",
     "  dlg.addEventListener('close', () => from?.focus());",
+    '}'),
+});
+
+/**
+ * A disclosure: a button with aria-expanded that shows a panel. `controls`: 'panel' (aria-controls names the panel
+ * beside it), 'none' (no aria-controls), 'nowhere' (it names no element), 'around' (it names the box it sits in:
+ * opens in place).
+ */
+const EXPANDER = (id, controls) => planted(id, {
+  kind: 'dialogs-menus',
+  css: `.${id}-panel[hidden] { display: none; }`,
+  js: lines(
+    `// <div class="${id}" id="${id}-box"><button type="button" aria-expanded="false"${{ panel: ` aria-controls="${id}-p"`, none: '', nowhere: ' aria-controls="nope"', around: ` aria-controls="${id}-box"` }[controls]}>More</button><div class="${id}-panel" id="${id}-p" hidden><p>Sample text</p><button type="button" data-close>Close</button></div></div>`,
+    '{',
+    `  const b = document.querySelector('.${id} > button');`,
+    `  const p = document.getElementById('${id}-p');`,
+    "  const set = (on) => { p.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (on) p.querySelector('button').focus(); else b.focus(); };",
+    "  b.addEventListener('click', () => set(p.hidden));",
+    "  p.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });",
+    "  p.querySelector('[data-close]').addEventListener('click', () => set(false));",
     '}'),
 });
 
@@ -1258,9 +1348,10 @@ const FIELD = (id, css) => planted(id, {
  * `noOutside` (a press outside leaves it open), `noPick` (an item does nothing), `pickNoFocus` (an item closes it,
  * focus left where it falls), `items` (a CSS animation on each item, delayed by its --dm-i).
  */
-const MENU = (css, { noWrap = false, noTab = false, noOutside = false, noPick = false, pickNoFocus = false, items = '' } = {}) => planted('planted-menu', {
+const MENU = (css, { noWrap = false, noTab = false, noOutside = false, noPick = false, pickNoFocus = false, items = '@keyframes x-open { from { opacity: 0; } } .x-menu:not([hidden]) { animation: x-open 100ms both; }', scriptStagger = 0 } = {}) => planted('planted-menu', {
   kind: 'dialogs-menus',
-  css: lines('.x-wrap { position: relative; display: inline-block; }', '.x-menu { position: absolute; left: 0; margin: 0; padding: 4px; list-style: none; background: #fff; }', '.x-menu[hidden] { display: none; }', items, css),
+  css: lines('.x-wrap { position: relative; display: inline-block; }', '.x-menu { position: absolute; left: 0; margin: 0; padding: 4px; list-style: none; background: #fff; }', '.x-menu[hidden] { display: none; }', items,
+    scriptStagger ? '.x-menu [role="menuitem"] { opacity: 0; } .x-menu [role="menuitem"].is-in { opacity: 1; transition: opacity 80ms; }' : '', css),
   js: lines(
     '// <div class="x-wrap">',
     '//   <button type="button" id="x-menu-button" aria-haspopup="menu" aria-expanded="false" aria-controls="x-menu">Actions</button>',
@@ -1272,6 +1363,8 @@ const MENU = (css, { noWrap = false, noTab = false, noOutside = false, noPick = 
     "  const m = document.getElementById(b.getAttribute('aria-controls'));",
     "  const items = () => [...m.querySelectorAll('[role=menuitem]')];",
     "  const set = (on, refocus = true) => { m.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (on) items()[0].focus(); else if (refocus) b.focus(); };",
+    // scriptStagger: each item is shown by a timer, `scriptStagger` ms after the one before (a stagger made in script).
+    scriptStagger ? `  b.addEventListener('click', () => setTimeout(() => { if (!m.hidden) items().forEach((it, k) => { it.classList.remove('is-in'); setTimeout(() => it.classList.add('is-in'), 20 + k * ${scriptStagger}); }); }));` : '',
     "  b.addEventListener('click', () => set(m.hidden));",
     "  m.addEventListener('keydown', (e) => {",
     "    const all = items(); const at = all.indexOf(document.activeElement);",
@@ -1384,7 +1477,7 @@ describe('copy alone: planted faults are caught', { concurrency: CONCURRENCY }, 
       const dark = await run(FIELD('x-field-faint-dark', 'border: 1px solid #444444; background: transparent; color: inherit;'));
       assert.match(dark.join('\n'), /dark host: input border 1\.\d+:1/);
       assert.doesNotMatch(dark.join('\n'), /light host/);
-      assert.match((await run(FIELD('x-field-fill', 'border: 0; background: #555; color: #fff;'))).join('\n'), /light host: input has no border/, 'a dark fill on the light page no longer stands in for the border');
+      assert.match((await run(FIELD('x-field-fill', 'border: 0; background: #555; color: #fff;'))).join('\n'), /light host: input has no border, outline or box-shadow ring/, 'a dark fill on the light page no longer stands in for the border');
     } finally {
       await ctx.close();
     }
@@ -1406,6 +1499,143 @@ describe('copy alone: planted faults are caught', { concurrency: CONCURRENCY }, 
     const stagger = (cap) => MENU('.x-menu { top: 100%; }', { items: `@keyframes x-in { from { opacity: 0; } } .x-menu:not([hidden]) [role="menuitem"] { animation: x-in 80ms both; }\n${Array.from({ length: 8 }, (_, k) => `.x-menu li:nth-child(${k + 2}) [role="menuitem"] { animation-delay: ${Math.min(k + 1, cap) * 30}ms; }`).join('\n')}` });
     assert.match((await menuProblems(stagger(8), 9)).join('\n'), /with 9 items its opening lasts 320 ms .* past its spec\.durationMs 140/);
     assert.deepEqual(await menuProblems(stagger(2), 9), [], 'a stagger capped at the third item fits 140 ms');
+  });
+
+  test('the options exempt from the close checks are exactly new-viewer-step and new-viewer-expand, each with why', () => {
+    assert.deepEqual([...EXEMPT.keys()].sort(), ['new-viewer-expand', 'new-viewer-step']);
+    assert.equal(EXEMPT.get('new-viewer-step').opens, 'nothing');
+    assert.equal(EXEMPT.get('new-viewer-expand').opens, 'in place');
+    for (const [id, e] of EXEMPT) {
+      assert.ok(OPENS.has(COPIES.get(id)?.o.kind), `${id} is an option of an opening kind`);
+      assert.match(e.why, /^opens (nothing|in place): .{20,}/, `${id} says why`);
+    }
+  });
+
+  test('whether it opens is seen in the page: one that opens only in place, a dangling aria-expanded, or an exempt id that opens a panel fails', async () => {
+    const ctx = await context();
+    try {
+      const cases = [
+        [EXPANDER('x-exp-sound', 'panel'), null],
+        [EXPANDER('x-exp-around', 'around'), /opened it only in place \(its panel holds its opener\); only new-viewer-expand may do that/],
+        [EXPANDER('x-exp-none', 'none'), /has aria-expanded="true" but names no panel/],
+        [EXPANDER('x-exp-nowhere', 'nowhere'), /has aria-expanded="true" but names no panel/],
+        [DLG('new-viewer-step'), /opened a panel, yet EXEMPT says it opens nothing: .*take it out of EXEMPT/],
+      ];
+      for (const [c, want] of cases) {
+        const { page, close } = await openCopy(ctx, [c]);
+        const P = await focusReturn(page, c);
+        if (want) assert.match(P.join('\n'), want, c.o.id);
+        else assert.deepEqual(P, [], c.o.id);
+        await close();
+      }
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('a full-screen dialog has no backdrop to press, so it closes by Close and Escape; one whose Close does nothing fails', async () => {
+    const ctx = await context();
+    try {
+      const run = async (c) => { const { page, close } = await openCopy(ctx, [c]); const P = await focusReturn(page, c); await close(); return P; };
+      assert.deepEqual(await run(DLG('x-full-sound', { fullScreen: true, backdrop: false })), [], 'no backdrop shows, so no backdrop press is asked for');
+      assert.match((await run(DLG('x-full-noclose', { fullScreen: true, backdrop: false, closeButton: false }))).join('\n'), /its Close button \(opened with the mouse, focus on <body>\) did not close it/);
+      assert.match((await run(DLG('x-small-nobackdrop', { backdrop: false }))).join('\n'), /a press on its backdrop at .* did not close it/, 'a dialog that leaves the window uncovered shows a backdrop, and must close on it');
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('kit-image-viewer (its dialog comes from motion-kit.js) gets the close checks: the kit with its focus() taken out fails, the kit passes', async () => {
+    const c = COPIES.get('kit-image-viewer');
+    const line = '    a.focus({ preventScroll: true });\n';
+    assert.ok(KIT_JS.includes(line), 'the kit viewer gives focus back with a.focus()');
+    for (const [kit, want] of [[KIT_JS, null], [KIT_JS.replace(line, '    // focus back left to the browser\n'), /after Escape, focus came back to the opener without a focus\(\) call|focus landed on <body>/]]) {
+      const ctx = await context(DESKTOP, { kit });
+      try {
+        const { page } = await openCopy(ctx, [c]);
+        const P = await focusReturn(page, c);
+        if (want) assert.match(P.join('\n'), want);
+        else assert.deepEqual(P, []);
+      } finally {
+        await ctx.close();
+      }
+    }
+  });
+
+  test('under reduced motion a dialog that closes at once but still paints for 100 ms (display/overlay allow-discrete) fails, on the planted dialog and on new-dm-dialog-fade', async () => {
+    const ctx = await context({ ...DESKTOP, reducedMotion: 'no-preference' });
+    const rctx = await context({ ...DESKTOP, reducedMotion: 'reduce' });
+    try {
+      const both = async (c) => { const P = []; await reducedChecks(rctx, c, 'light', 'media', P); await reducedChecks(ctx, c, 'light', 'data-motion', P); return P.join('\n'); };
+      const lingers = await both(DLG('x-rdlg-lingers', { exitFade: true }));
+      assert.match(lingers, /under prefers-reduced-motion: 50 ms after Escape it still shows \(dialog\.x-dlg\)/);
+      assert.match(lingers, /under html\[data-motion="reduce"\]: 50 ms after Escape, \d+ animation\(s\) still run in it/);
+      // The reviewer's plant on the real option: the same exit, added to its CSS under both reduce switches.
+      const real = COPIES.get('new-dm-dialog-fade');
+      const T = 'transition: opacity 100ms linear, display 100ms allow-discrete, overlay 100ms allow-discrete;';
+      const plantCss = `${real.css}\n@media (prefers-reduced-motion: reduce) { .dm-fade:not([data-open]), .dm-fade:not([data-open])::backdrop { ${T} } }\nhtml[data-motion="reduce"] .dm-fade:not([data-open]), html[data-motion="reduce"] .dm-fade:not([data-open])::backdrop { ${T} }`;
+      assert.equal(await both(real), '', 'new-dm-dialog-fade as it is passes');
+      assert.match(await both({ ...real, css: plantCss }), /50 ms after Escape (it still shows|\d+ animation\(s\) still run in it)/);
+    } finally {
+      await ctx.close();
+      await rctx.close();
+    }
+  });
+
+  test('a sized picture is waited for until it has loaded, not just until it has a box; one that never loads is reported', async () => {
+    const rctx = await context({ ...DESKTOP, reducedMotion: 'reduce' });
+    try {
+      const run = async (c, opts) => { const P = []; await reducedChecks(rctx, c, 'light', 'media', P, opts); return P.join('\n'); };
+      assert.equal(await run(SLOW_VIEWER('x-sized-sound', false, { sized: true })), '', 'a sized picture that shows once loaded is at its end state then');
+      assert.match(await run(SLOW_VIEWER('x-sized-box', false, { sized: true }), { waitImages: 'box' }), /not at its end state 50 ms after letting go/, 'waiting for a box only, the same sound viewer would fail');
+      assert.match(await run(SLOW_VIEWER('x-never', false, { href: 'notes.txt' })), /its pictures did not load within 2000 ms \(.*notes\.txt\)/);
+    } finally {
+      await rctx.close();
+    }
+  });
+
+  test('a menu whose stagger is made with timers is timed from the keydown; a menu with a duration that plays nothing fails', async () => {
+    const P = (await menuProblems(MENU('.x-menu { top: 100%; }', { scriptStagger: 60 }), 9)).join('\n');
+    assert.match(P, /with 9 items its opening lasts (5\d\d|6\d\d) ms .* past its spec\.durationMs 140/, 'the ninth item starts 500 ms in and runs 80 ms');
+    assert.match((await menuProblems(MENU('.x-menu { top: 100%; }', { items: '' }), 4)).join('\n'), /its spec gives its opening 140 ms, yet nothing plays when it opens/);
+  });
+
+  test('a notice whose dismiss button shows but is out of the Tab order fails', async () => {
+    const c = planted('planted-notice-untabbable', {
+      kind: 'toasts-notices',
+      css: '.x-notes2 { list-style: none; }',
+      js: lines(
+        '// <ul class="x-notes2" aria-live="polite"></ul>',
+        "const list = document.querySelector('.x-notes2');",
+        'export function notify(text) {',
+        "  const li = document.createElement('li');",
+        "  const close = Object.assign(document.createElement('button'), { type: 'button', textContent: '×', tabIndex: -1 });",
+        "  close.setAttribute('aria-label', 'Dismiss');",
+        "  close.addEventListener('click', () => li.remove());",
+        '  li.append(text, close);',
+        '  list.append(li);',
+        '}',
+        "window.__copyDrive = () => notify('Saved');"),
+    });
+    const ctx = await context();
+    try {
+      const { page } = await openCopy(ctx, [c]);
+      assert.match((await noticeFocus(page, c)).join('\n'), /its dismiss button shows \(.*\) but Tab from the control before it never reaches it/);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('a field ring drawn as a box-shadow or an outline counts; a faint one fails', async () => {
+    const ctx = await context();
+    try {
+      const run = async (c) => { const P = []; for (const theme of ['light', 'dark']) await fieldChecks(ctx, c, theme, P); return P.join('\n'); };
+      assert.equal(await run(FIELD('x-ring-shadow', 'border: 0; box-shadow: 0 0 0 1px #8a8f98; background: transparent; color: inherit;')), '');
+      assert.equal(await run(FIELD('x-ring-outline', 'border: 0; outline: 1px solid #8a8f98; background: transparent; color: inherit;')), '');
+      assert.match(await run(FIELD('x-ring-faint', 'border: 0; box-shadow: 0 0 0 1px #d0d0d0; background: transparent; color: inherit;')), /light host: input box-shadow 1\.\d+:1/);
+    } finally {
+      await ctx.close();
+    }
   });
 
   test('a notice whose dismiss sends focus to an opener that was <body> fails', async () => {
@@ -1468,6 +1698,8 @@ describe('copy alone: planted faults are caught', { concurrency: CONCURRENCY }, 
     assert.ok(near.settled && near.travel > 2 && near.travel <= 4 + 1, `a late move within travelPx 4 passes (${near.travel} px)`);
     const spin = await measureMover(late('x-late-spin', 3, '@keyframes x-spin { to { rotate: 1turn; } } .x-late-spin { animation: x-spin 1s linear infinite; }'), { sel: '#copy .x-late-spin', measure: 'edge', how: 'corner' });
     assert.equal(spin.settled, false, 'a card that never stops moving is reported as still moving');
+    const host = await measureMover(late('x-late-host', 3, '@keyframes x-pulse { to { opacity: 0.5; } } #host-head { animation: x-pulse 1s linear infinite alternate; }'), { sel: '#copy .x-late-host', measure: 'edge', how: 'corner' });
+    assert.ok(host.settled, 'an endless animation on the host page, outside the copy, does not hold the measure');
   });
 
   test('an element named at rest is caught, and <html>\'s own root name is not (artefact a)', async () => {

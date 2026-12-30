@@ -6,6 +6,10 @@
 //  - A notice stack (it exports notify(text) or undoable(text, onUndo)): dismissing the newest from the keyboard sends
 //    focus to the one before it, and dismissing the last sends it back to what sent them, each by the copy's own
 //    focus(); the dismissed notices leave; the stack holds at most the cap its code sets.
+//  - A form that refuses a bad email marks the field aria-invalid, names its message with aria-describedby, and puts
+//    focus on the field through the copy's own focus(); a good email clears it.
+//  - A search that unfolds from its button (aria-expanded): Enter opens it with the cursor in the field; Escape folds
+//    it and focus goes back to the button through the copy's own focus().
 //  - An undo notice's timer (WCAG 2.2.1): it holds while the pointer is on the notice and while focus is in it, Undo
 //    calls back and focus goes back, and left alone it leaves after its spec.durationMs.
 // Planted faults at the end show each check fails on a small option written to have the fault, and passes its twin.
@@ -88,6 +92,80 @@ async function clearProblems(c) {
     if (r.body) P.push('after Clear, focus landed on <body>');
     else if (!r.inField) P.push('after Clear, focus is not back in the field');
     else if (!r.byCall) P.push('after Clear, focus is in the field without a focus() call from the copy');
+    if (errs.length) P.push(`page errors: ${errs.join(' | ')}`);
+  } finally {
+    await ctx.close();
+  }
+  return P;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// A form that refuses a bad email: the field is marked invalid, names its message, and takes focus
+// ---------------------------------------------------------------------------------------------------------------
+async function invalidProblems(c) {
+  const P = [];
+  const id = c.o.id;
+  const ctx = await context();
+  try {
+    const { page, errs } = await openCopy(ctx, [c]);
+    const field = `[data-copy="${id}"] form input`;
+    await page.click(field);
+    await page.keyboard.type('ana', { delay: 5 });
+    await page.focus('#before');
+    await clearCalls(page);
+    await page.click(`[data-copy="${id}"] form [type="submit"], [data-copy="${id}"] form button:not([type])`);
+    await settle(page, id);
+    const r = await inPage(page, (s) => {
+      const i = document.querySelector(s);
+      const ids = (i.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+      const said = ids.map((x) => document.getElementById(x)).filter((e) => e && e.textContent.trim() && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+      return { invalid: i.getAttribute('aria-invalid'), described: ids.length, said: said.length, focused: document.activeElement === i, byCall: window.__copy.focusCalls.some((f) => f.el === i), on: document.activeElement?.outerHTML.slice(0, 60) };
+    }, field);
+    if (r.invalid !== 'true') P.push(`sent with "ana", the field's aria-invalid is ${r.invalid === null ? 'not set' : `"${r.invalid}"`}, not "true"`);
+    if (!r.said) P.push(r.described ? 'sent with "ana", the field\'s aria-describedby names no message that shows' : 'sent with "ana", the field has no aria-describedby naming its message');
+    if (!r.focused) P.push(`sent with "ana" (from a click on its button), focus is on ${r.on}, not on the field`);
+    else if (!r.byCall) P.push('sent with "ana", focus is on the field without a focus() call from the copy');
+    await page.click(field);
+    await page.keyboard.type('@example.com', { delay: 5 });
+    await page.keyboard.press('Enter');
+    await settle(page, id);
+    const fixed = await inPage(page, (s) => document.querySelector(s).getAttribute('aria-invalid'), field);
+    if (fixed === 'true') P.push('with a good email sent, the field is still aria-invalid="true"');
+    if (errs.length) P.push(`page errors: ${errs.join(' | ')}`);
+  } finally {
+    await ctx.close();
+  }
+  return P;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// A search that unfolds from a button: Enter opens it with the cursor in the field; Escape folds it, focus back
+// ---------------------------------------------------------------------------------------------------------------
+async function unfoldProblems(c) {
+  const P = [];
+  const id = c.o.id;
+  const ctx = await context();
+  try {
+    const { page, errs } = await openCopy(ctx, [c]);
+    const button = `[data-copy="${id}"] button[aria-expanded]`;
+    const state = () => inPage(page, (s) => { const b = document.querySelector(s); const a = document.activeElement; return { expanded: b.getAttribute('aria-expanded'), inField: a?.matches('input'), onButton: a === b, body: a === document.body, byCall: window.__copy.focusCalls.some((f) => f.el === b), on: a?.outerHTML.slice(0, 60) }; }, button);
+    await page.focus('#before');
+    let on = false;
+    for (let k = 0; k < 6 && !on; k++) { await page.keyboard.press('Tab'); on = await inPage(page, (s) => document.activeElement === document.querySelector(s), button); }
+    if (!on) return ['Tab from the control before it never reaches its button'];
+    await page.keyboard.press('Enter');
+    await settle(page, id);
+    let r = await state();
+    if (r.expanded !== 'true') P.push(`Enter on its button leaves aria-expanded "${r.expanded}"`);
+    if (!r.inField) P.push(`Enter on its button opens it, but the cursor is not in the field (focus on ${r.on})`);
+    await clearCalls(page);
+    await page.keyboard.press('Escape');
+    await settle(page, id);
+    r = await state();
+    if (r.expanded !== 'false') P.push(`Escape in the field leaves aria-expanded "${r.expanded}" (it does not fold)`);
+    if (r.body) P.push('after Escape, focus landed on <body>');
+    else if (!r.onButton) P.push(`after Escape, focus is on ${r.on}, not back on its button`);
+    else if (!r.byCall) P.push('after Escape, focus is on its button without a focus() call from the copy');
     if (errs.length) P.push(`page errors: ${errs.join(' | ')}`);
   } finally {
     await ctx.close();
@@ -225,18 +303,24 @@ const SWITCHES = OPTIONS.filter((o) => /role="switch"/.test(COPIES.get(o.id).mar
 const CLEARS = OPTIONS.filter((o) => o.kind === 'search' && /data-clear|aria-label="Clear/i.test(COPIES.get(o.id).markup ?? ''));
 const STACKS = OPTIONS.filter((o) => noticeCall(o.use?.js));
 const TIMERS = STACKS.filter((o) => /export function undoable\b/.test(o.use.js));
+// A form that marks the field invalid and then focuses it (input.focus()) on a refused send.
+const INVALIDS = OPTIONS.filter((o) => o.kind === 'form-feedback' && /aria-invalid', 'true'\)[\s\S]{0,200}input\.focus\(/.test(o.use?.js ?? ''));
+const UNFOLDS = OPTIONS.filter((o) => o.kind === 'search' && /<button[^>]*aria-expanded/.test(COPIES.get(o.id).markup ?? ''));
 
 describe('copy alone: what options promise to do', { concurrency: CONCURRENCY }, () => {
-  test('the checks below find their options (a renamed hook would leave them with nothing to check)', () => {
-    if (process.env.COPY_ONLY) return;
+  test('the checks below find their options (a renamed hook would leave them with nothing to check)', { skip: process.env.COPY_ONLY ? 'COPY_ONLY picks some options only' : false }, () => {
     assert.ok(SWITCHES.length >= 5, `switches: ${SWITCHES.map((o) => o.id).join(', ')}`);
     assert.ok(CLEARS.some((o) => o.id === 'new-search-pop'), `search Clear: ${CLEARS.map((o) => o.id).join(', ')}`);
     assert.ok(STACKS.length >= 6, `notice stacks: ${STACKS.map((o) => o.id).join(', ')}`);
     assert.ok(TIMERS.some((o) => o.id === 'new-toasts-undo-timer'), `undo timers: ${TIMERS.map((o) => o.id).join(', ')}`);
+    assert.ok(INVALIDS.some((o) => o.id === 'new-ff-error-calm'), `invalid fields: ${INVALIDS.map((o) => o.id).join(', ')}`);
+    assert.ok(UNFOLDS.some((o) => o.id === 'new-search-expand'), `unfolding searches: ${UNFOLDS.map((o) => o.id).join(', ')}`);
   });
   for (const o of SWITCHES) test(`${o.id}: Space, Enter and a click flip aria-checked`, async () => { const P = await switchProblems(COPIES.get(o.id)); assert.deepEqual(P, [], report(o.id, P)); });
   for (const o of CLEARS) test(`${o.id}: Clear empties the field and puts focus back in it`, async () => { const P = await clearProblems(COPIES.get(o.id)); assert.deepEqual(P, [], report(o.id, P)); });
   for (const o of STACKS) test(`${o.id}: dismissing from the keyboard walks focus back to what sent them; the stack keeps its cap`, async () => { const P = await chainProblems(COPIES.get(o.id)); assert.deepEqual(P, [], report(o.id, P)); });
+  for (const o of INVALIDS) test(`${o.id}: a refused send marks the field aria-invalid, names its message and focuses it`, async () => { const P = await invalidProblems(COPIES.get(o.id)); assert.deepEqual(P, [], report(o.id, P)); });
+  for (const o of UNFOLDS) test(`${o.id}: Enter unfolds it with the cursor in the field; Escape folds it, focus back on its button`, async () => { const P = await unfoldProblems(COPIES.get(o.id)); assert.deepEqual(P, [], report(o.id, P)); });
   for (const o of TIMERS) test(`${o.id}: its timer holds under the pointer and under focus, Undo calls back, and left alone it leaves (WCAG 2.2.1)`, async () => { const P = await timerProblems(COPIES.get(o.id)); assert.deepEqual(P, [], report(o.id, P)); });
 });
 
@@ -264,6 +348,40 @@ const SEARCH = (id, refocus) => planted(id, {
     "  const clear = root.querySelector('[data-clear]');",
     "  input.addEventListener('input', () => { clear.inert = input.value === ''; });",
     `  clear.addEventListener('click', () => { input.value = ''; input.dispatchEvent(new Event('input')); ${refocus ? 'input.focus();' : ''} });`,
+    '}'),
+});
+
+/** A form that refuses a bad email; `focus`, `describe`: it focuses the field, and names its message. */
+const INVALID = (id, { focus = true, describe = true } = {}) => planted(id, {
+  kind: 'form-feedback', trigger: ['press'],
+  css: `.${id} input[aria-invalid="true"] { border-color: #b3261e; }`,
+  js: lines(
+    `// <form class="${id}" novalidate><label for="${id}-i">Email</label> <input id="${id}-i" type="email"> <p id="${id}-m">Add the part after the @.</p> <button type="submit">Save</button></form>`,
+    '{',
+    `  const form = document.querySelector('.${id}');`,
+    "  const input = form.querySelector('input');",
+    "  form.addEventListener('submit', (e) => {",
+    '    e.preventDefault();',
+    "    if (/^[^@]+@[^@]+\\.[^@]{2,}$/.test(input.value)) { input.removeAttribute('aria-invalid'); return; }",
+    "    input.setAttribute('aria-invalid', 'true');",
+    describe ? `    input.setAttribute('aria-describedby', '${id}-m');` : '',
+    focus ? '    input.focus();' : '',
+    '  });',
+    '}'),
+});
+
+/** A search that unfolds from its button; `refocus`: Escape puts focus back on the button. */
+const UNFOLD = (id, refocus) => planted(id, {
+  kind: 'search', trigger: ['press'],
+  css: `.${id} input { inline-size: 0; } .${id}.is-open input { inline-size: 12rem; }`,
+  js: lines(
+    `// <div class="${id}" role="search"><button type="button" aria-expanded="false" aria-label="Search">S</button><input type="search" aria-label="Search the notes" tabindex="-1"></div>`,
+    '{',
+    `  const root = document.querySelector('.${id}');`,
+    "  const [open, input] = root.querySelectorAll('button, input');",
+    "  const set = (on) => { root.classList.toggle('is-open', on); open.setAttribute('aria-expanded', String(on)); input.tabIndex = on ? 0 : -1; if (on) input.focus(); };",
+    "  open.addEventListener('click', () => set(!root.classList.contains('is-open')));",
+    `  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); ${refocus ? 'open.focus();' : ''} } });`,
     '}'),
 });
 
@@ -336,6 +454,17 @@ describe('copy alone: planted faults in what options promise are caught', { conc
   test('a Clear button that does not put focus back in the field fails; its twin passes', async () => {
     assert.deepEqual(await clearProblems(SEARCH('x-search-ok', true)), []);
     assert.match((await clearProblems(SEARCH('x-search-lost', false))).join('\n'), /after Clear, focus landed on <body>|focus is not back in the field/);
+  });
+
+  test('a refused send that does not focus the field, or names no message, fails; its twin passes', async () => {
+    assert.deepEqual(await invalidProblems(INVALID('x-inv-ok')), []);
+    assert.match((await invalidProblems(INVALID('x-inv-nofocus', { focus: false }))).join('\n'), /focus is on .*, not on the field/);
+    assert.match((await invalidProblems(INVALID('x-inv-nodesc', { describe: false }))).join('\n'), /has no aria-describedby naming its message/);
+  });
+
+  test('an unfolding search whose Escape leaves focus in the folded field fails; its twin passes', async () => {
+    assert.deepEqual(await unfoldProblems(UNFOLD('x-unfold-ok', true)), []);
+    assert.match((await unfoldProblems(UNFOLD('x-unfold-lost', false))).join('\n'), /after Escape, focus is on <input.*, not back on its button/);
   });
 
   test('a notice stack whose dismiss leaves focus where it falls, or that has no cap, fails; its twin passes', async () => {

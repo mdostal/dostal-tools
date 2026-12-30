@@ -63,6 +63,7 @@ The test files (`npm test` runs them all):
 | `test/catalogue.test.mjs` | the budget, validate, the build, the release in `dist/`, the page's contrast and this README (no browser) |
 | `test/catalogue-browser.test.mjs` | the floor on the built page, typed View Transitions and tabs from the keyboard (Chromium) |
 | `test/catalogue-spread.test.mjs` | the liveliness spread in each core kind (no browser) |
+| `test/catalogue-release.test.mjs` | the release's swap: both copies change together, a failed step puts both back (no browser) |
 | `test/catalogue-wcag222.test.mjs` | loaders stop or pause within 5 s (WCAG 2.2.2, Chromium) |
 | `test/catalogue-sweep.test.mjs` | every `use.js`, read without a browser |
 | `test/catalogue-copy.test.mjs` | each option's copyable code alone and beside others (Chromium) |
@@ -359,7 +360,8 @@ hidden under reduced motion, tabs that are all in the Tab order, and a loader th
 `build.mjs <out-dir>` writes the files below. The release is `npm run catalogue:release` (`release.mjs`): it builds
 version 1.0.0 into a scratch folder, and only when that build succeeds swaps it in as `dist/` and as its copy in
 `docs/motion-kit/catalogue/dist/` (a failed build leaves both as they were). The swap moves both old folders aside,
-renames both new ones in and only then deletes the old ones; if a step fails, both are put back as they were.
+renames both new ones in and only then deletes the old ones; if a move fails, both are put back as they were, and if
+only deleting an old folder fails, the new build stays and the message names the folder (`test/catalogue-release.test.mjs`).
 `test/catalogue.test.mjs` builds afresh and fails when a file in `dist/` differs (a stale build); `tests/test_site.py`
 fails when the Pages copy differs.
 

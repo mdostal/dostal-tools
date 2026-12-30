@@ -135,14 +135,15 @@ let pageN = 0;
 export const nextPath = () => `/host/${++pageN}.html`;
 export const ALLOWED_ON_LEAVE = /ViewTransition opt-in disabled|Transition was aborted because of invalid state/;
 
-export async function context(opts = DESKTOP) {
+/** A browser context on http://copy.test. `kit`: the motion-kit.js it serves (a planted fault may change the kit). */
+export async function context(opts = DESKTOP, { kit = KIT_JS } = {}) {
   const ctx = await browser.newContext(opts);
   ctx.setDefaultTimeout(6000);
   await ctx.route('http://copy.test/**', async (route) => {
     const url = new URL(route.request().url());
     const p = url.pathname;
     if (PAGES.has(p)) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: PAGES.get(p) });
-    if (p.endsWith('/motion-kit.js')) return route.fulfill({ contentType: 'text/javascript', body: KIT_JS });
+    if (p.endsWith('/motion-kit.js')) return route.fulfill({ contentType: 'text/javascript', body: kit });
     if (p.endsWith('/logo.svg')) return route.fulfill({ contentType: 'image/svg+xml', body: PICTURE(40, 40) });
     // Pictures: a thumbnail size, a big one for big.* and the viewer's picture, a tall page for a scroll peek; a
     // slow-* picture (planted faults only) arrives 400 ms late, as a picture on a slow line does.
