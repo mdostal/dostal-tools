@@ -1,0 +1,388 @@
+/* New text link options (story motion-catalogue-new-a1). Classes start with "ntl-". Every link keeps a
+   visible underline (or a clear arrow) at rest, so it reads as a link without any motion. */
+
+/* @option new-tl-centre-grow */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntl-centre {
+  text-decoration: none;
+  padding-bottom: 2px;
+  background:
+    linear-gradient(currentColor, currentColor) 50% 100% / 0 2px no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 40%, transparent), color-mix(in srgb, currentColor 40%, transparent)) 0 100% / 100% 1px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 220ms var(--mk-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ntl-centre:hover {
+    background-size: 100% 2px, 100% 1px;
+  }
+}
+.ntl-centre:focus-visible {
+  background-size: 100% 2px, 100% 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntl-centre {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntl-centre {
+  transition: none;
+}
+
+/* @option new-tl-pointer-side */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* The script sets data-ntl-from="left|right" from where the pointer comes in and goes out. */
+.ntl-side {
+  text-decoration: none;
+  padding-bottom: 2px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 40%, transparent), color-mix(in srgb, currentColor 40%, transparent)) 0 100% / 100% 1px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 240ms var(--mk-ease-out);
+}
+.ntl-side[data-ntl-from="right"] {
+  background-position: 100% 100%, 0 100%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ntl-side:hover {
+    background-size: 100% 2px, 100% 1px;
+  }
+}
+.ntl-side:focus-visible {
+  background-position: 0 100%, 0 100%;
+  background-size: 100% 2px, 100% 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntl-side {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntl-side {
+  transition: none;
+}
+
+/* @option new-tl-tint */
+.ntl-tint {
+  text-decoration: none;
+  padding: 0 0.12em;
+  margin: 0 -0.12em;
+  border-radius: 3px;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 40%, transparent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: box-shadow 160ms ease, background-color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ntl-tint:hover {
+    box-shadow: inset 0 -1px 0 currentColor;
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+.ntl-tint:focus-visible {
+  box-shadow: inset 0 -1px 0 currentColor;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntl-tint {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntl-tint {
+  transition: none;
+}
+
+/* @option new-tl-underline-rise */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* For links on one line: the line is one box under the whole link. */
+.ntl-rise {
+  position: relative;
+  text-decoration: none;
+}
+.ntl-rise::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.35;
+  transition: transform 200ms var(--mk-ease-out), opacity 200ms var(--mk-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ntl-rise:hover::after {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+.ntl-rise:focus-visible::after {
+  transform: translateY(-3px);
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntl-rise::after {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntl-rise::after {
+  transition: none;
+}
+
+/* @option new-tl-arrow-nudge */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntl-arrow {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+}
+/* An inline-block takes no underline, so the line stays under the words while the arrow moves. */
+.ntl-arrow .ntl-arrow-mark {
+  display: inline-block;
+  margin-inline-start: 0.2em;
+  transition: transform 180ms var(--mk-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ntl-arrow:hover .ntl-arrow-mark {
+    transform: translateX(4px);
+  }
+  .ntl-arrow:dir(rtl):hover .ntl-arrow-mark {
+    transform: translateX(-4px);
+  }
+}
+.ntl-arrow:focus-visible .ntl-arrow-mark {
+  transform: translateX(4px);
+}
+.ntl-arrow:dir(rtl):focus-visible .ntl-arrow-mark {
+  transform: translateX(-4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntl-arrow .ntl-arrow-mark {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntl-arrow .ntl-arrow-mark {
+  transition: none;
+}
+
+/* @option new-tl-highlighter */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntl-marker {
+  text-decoration: none;
+  padding: 0 0.15em;
+  margin: 0 -0.15em;
+  border-radius: 2px;
+  background:
+    linear-gradient(color-mix(in srgb, currentColor 16%, transparent), color-mix(in srgb, currentColor 16%, transparent)) 0 0 / 0 100% no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 280ms var(--mk-ease-out);
+}
+/* Right-to-left text: the sweep starts at the right. */
+.ntl-marker:dir(rtl) {
+  background-position: 100% 0, 0 100%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ntl-marker:hover {
+    background-size: 100% 100%, 100% 1px;
+  }
+}
+.ntl-marker:focus-visible {
+  background-size: 100% 100%, 100% 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntl-marker {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntl-marker {
+  transition: none;
+}
+
+/* @option new-tl-wave */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* The straight line folds away from the ends while a wave fades in under the link and ripples once. */
+.ntl-wave {
+  position: relative;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 50% 100% / 100% 1px no-repeat;
+  transition: background-size 200ms var(--mk-ease-out);
+}
+.ntl-wave::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 6px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3 Q3 0.5 6 3 T12 3' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") 0 0 / 12px 6px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3 Q3 0.5 6 3 T12 3' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") 0 0 / 12px 6px repeat-x;
+  opacity: 0;
+  transition: opacity 200ms var(--mk-ease-out);
+}
+@keyframes ntl-wave-ripple {
+  from {
+    -webkit-mask-position: -24px 0;
+    mask-position: -24px 0;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ntl-wave:hover {
+    background-size: 0 1px;
+  }
+  .ntl-wave:hover::after {
+    opacity: 1;
+    animation: ntl-wave-ripple 900ms var(--mk-ease-out) 1;
+  }
+}
+.ntl-wave:focus-visible {
+  background-size: 0 1px;
+}
+.ntl-wave:focus-visible::after {
+  opacity: 1;
+  animation: ntl-wave-ripple 900ms var(--mk-ease-out) 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntl-wave,
+  .ntl-wave::after {
+    transition: none;
+  }
+  .ntl-wave:hover::after,
+  .ntl-wave:focus-visible::after {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .ntl-wave,
+html[data-motion="reduce"] .ntl-wave::after {
+  transition: none;
+}
+html[data-motion="reduce"] .ntl-wave:hover::after,
+html[data-motion="reduce"] .ntl-wave:focus-visible::after {
+  animation: none;
+}
+
+/* @option new-tl-bracket-hug */
+:root {
+  --mk-spring: linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1);
+}
+.ntl-hug {
+  position: relative;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+}
+/* The brackets are decoration: the empty alt text keeps them out of what a screen reader says (the plain
+   content line before it is the fallback for browsers without alt text in content). */
+.ntl-hug::before,
+.ntl-hug::after {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+  transition: transform 300ms var(--mk-spring), opacity 160ms ease;
+}
+.ntl-hug::before {
+  content: "[";
+  content: "[" / "";
+  left: -0.6em;
+  transform: translateX(-3px);
+}
+.ntl-hug::after {
+  content: "]";
+  content: "]" / "";
+  right: -0.6em;
+  transform: translateX(3px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ntl-hug:hover::before,
+  .ntl-hug:hover::after {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.ntl-hug:focus-visible::before,
+.ntl-hug:focus-visible::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntl-hug::before,
+  .ntl-hug::after {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntl-hug::before,
+html[data-motion="reduce"] .ntl-hug::after {
+  transition: none;
+}
+
+/* @option new-tl-elastic */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --mk-spring: linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1);
+}
+.ntl-elastic {
+  position: relative;
+  text-decoration: none;
+  background: linear-gradient(color-mix(in srgb, currentColor 40%, transparent), color-mix(in srgb, currentColor 40%, transparent)) 0 100% / 100% 1px no-repeat;
+}
+.ntl-elastic::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  /* Out: a plain ease-out, so the spring never overshoots past zero into a mirrored stub. */
+  transition: transform 160ms var(--mk-ease-out);
+}
+.ntl-elastic:dir(rtl)::after {
+  transform-origin: right center;
+}
+/* In: the spring. */
+@media (hover: hover) and (pointer: fine) {
+  .ntl-elastic:hover::after {
+    transform: scaleX(1);
+    transition: transform 460ms var(--mk-spring);
+  }
+}
+.ntl-elastic:focus-visible::after {
+  transform: scaleX(1);
+  transition: transform 460ms var(--mk-spring);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntl-elastic::after,
+  .ntl-elastic:hover::after,
+  .ntl-elastic:focus-visible::after {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntl-elastic::after,
+html[data-motion="reduce"] .ntl-elastic:hover::after,
+html[data-motion="reduce"] .ntl-elastic:focus-visible::after {
+  transition: none;
+}

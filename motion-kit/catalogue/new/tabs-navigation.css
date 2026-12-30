@@ -1,0 +1,773 @@
+/* New tabs and navigation options (story motion-catalogue-new-a1). Every class starts with "ntn-" and its
+   option's own name; each block repeats the tab structure it needs, so it stands alone when copied. The script
+   sets --ntn-n (how many tabs) and --ntn-i (the selected one); 3 and 0 are the defaults without it. */
+
+/* @option new-tn-indicator-slide */
+:root {
+  --mk-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+.ntn-slide {
+  --ntn-n: 3;
+  --ntn-i: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.ntn-slide > .ntn-slide-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ntn-n), 1fr);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.ntn-slide > .ntn-slide-list > .ntn-slide-tab {
+  min-block-size: 2.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-weight: 550;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+.ntn-slide > .ntn-slide-list > .ntn-slide-tab[aria-selected="true"] {
+  color: inherit;
+}
+.ntn-slide > .ntn-slide-panels {
+  display: grid;
+}
+.ntn-slide > .ntn-slide-panels > .ntn-slide-panel {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.ntn-slide > .ntn-slide-panels > .ntn-slide-panel:not([inert]) {
+  opacity: 1;
+}
+.ntn-slide > .ntn-slide-list > .ntn-slide-bar {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  inline-size: calc(100% / var(--ntn-n));
+  block-size: 2px;
+  background: currentColor;
+  transform: translateX(calc(100% * var(--ntn-i)));
+  transition: transform 240ms var(--mk-ease-in-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntn-slide > .ntn-slide-list > .ntn-slide-tab,
+  .ntn-slide > .ntn-slide-list > .ntn-slide-bar {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntn-slide > .ntn-slide-list > .ntn-slide-tab,
+html[data-motion="reduce"] .ntn-slide > .ntn-slide-list > .ntn-slide-bar {
+  transition: none;
+}
+
+/* @option new-tn-pill-glide */
+:root {
+  --mk-spring: linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1);
+}
+.ntn-pill {
+  --ntn-n: 3;
+  --ntn-i: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.ntn-pill > .ntn-pill-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ntn-n), 1fr);
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.ntn-pill > .ntn-pill-list > .ntn-pill-tab {
+  min-block-size: 2.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-weight: 550;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  transition: color 160ms ease;
+}
+.ntn-pill > .ntn-pill-list > .ntn-pill-tab[aria-selected="true"] {
+  color: inherit;
+}
+.ntn-pill > .ntn-pill-panels {
+  display: grid;
+}
+.ntn-pill > .ntn-pill-panels > .ntn-pill-panel {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.ntn-pill > .ntn-pill-panels > .ntn-pill-panel:not([inert]) {
+  opacity: 1;
+}
+.ntn-pill > .ntn-pill-list > .ntn-pill-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  inline-size: calc((100% - 8px) / var(--ntn-n));
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  transform: translateX(calc(100% * var(--ntn-i)));
+  transition: transform 320ms var(--mk-spring);
+  will-change: transform; /* one layer at rest and in motion, so the pill looks the same before and after a move */
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntn-pill > .ntn-pill-list > .ntn-pill-tab,
+  .ntn-pill > .ntn-pill-list > .ntn-pill-thumb {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntn-pill > .ntn-pill-list > .ntn-pill-tab,
+html[data-motion="reduce"] .ntn-pill > .ntn-pill-list > .ntn-pill-thumb {
+  transition: none;
+}
+
+/* @option new-tn-fade-swap */
+.ntn-fade {
+  --ntn-n: 3;
+  --ntn-i: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.ntn-fade > .ntn-fade-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ntn-n), 1fr);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.ntn-fade > .ntn-fade-list > .ntn-fade-tab {
+  min-block-size: 2.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-weight: 550;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  cursor: pointer;
+  position: relative;
+  transition: color 160ms ease;
+}
+.ntn-fade > .ntn-fade-list > .ntn-fade-tab[aria-selected="true"] {
+  color: inherit;
+}
+.ntn-fade > .ntn-fade-panels {
+  display: grid;
+}
+.ntn-fade > .ntn-fade-panels > .ntn-fade-panel {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.ntn-fade > .ntn-fade-panels > .ntn-fade-panel:not([inert]) {
+  opacity: 1;
+}
+.ntn-fade > .ntn-fade-list > .ntn-fade-tab::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: -1px;
+  block-size: 2px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.ntn-fade > .ntn-fade-list > .ntn-fade-tab[aria-selected="true"]::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntn-fade > .ntn-fade-list > .ntn-fade-tab,
+  .ntn-fade > .ntn-fade-list > .ntn-fade-tab::after,
+  .ntn-fade > .ntn-fade-panels > .ntn-fade-panel {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntn-fade > .ntn-fade-list > .ntn-fade-tab,
+html[data-motion="reduce"] .ntn-fade > .ntn-fade-list > .ntn-fade-tab::after,
+html[data-motion="reduce"] .ntn-fade > .ntn-fade-panels > .ntn-fade-panel {
+  transition: none;
+}
+
+/* @option new-tn-underline-grow */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntn-grow {
+  --ntn-n: 3;
+  --ntn-i: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.ntn-grow > .ntn-grow-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ntn-n), 1fr);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.ntn-grow > .ntn-grow-list > .ntn-grow-tab {
+  min-block-size: 2.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-weight: 550;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  cursor: pointer;
+  position: relative;
+  transition: color 160ms ease;
+}
+.ntn-grow > .ntn-grow-list > .ntn-grow-tab[aria-selected="true"] {
+  color: inherit;
+}
+.ntn-grow > .ntn-grow-panels {
+  display: grid;
+}
+.ntn-grow > .ntn-grow-panels > .ntn-grow-panel {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.ntn-grow > .ntn-grow-panels > .ntn-grow-panel:not([inert]) {
+  opacity: 1;
+}
+.ntn-grow > .ntn-grow-list > .ntn-grow-tab::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: -1px;
+  block-size: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 200ms var(--mk-ease-out);
+}
+.ntn-grow > .ntn-grow-list > .ntn-grow-tab[aria-selected="true"]::after {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntn-grow > .ntn-grow-list > .ntn-grow-tab,
+  .ntn-grow > .ntn-grow-list > .ntn-grow-tab::after {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntn-grow > .ntn-grow-list > .ntn-grow-tab,
+html[data-motion="reduce"] .ntn-grow > .ntn-grow-list > .ntn-grow-tab::after {
+  transition: none;
+}
+
+/* @option new-tn-panel-rise */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntn-rise {
+  --ntn-n: 3;
+  --ntn-i: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.ntn-rise > .ntn-rise-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ntn-n), 1fr);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.ntn-rise > .ntn-rise-list > .ntn-rise-tab {
+  min-block-size: 2.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  font-weight: 550;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  cursor: pointer;
+  transition: color 160ms ease, box-shadow 160ms ease;
+}
+.ntn-rise > .ntn-rise-list > .ntn-rise-tab[aria-selected="true"] {
+  color: inherit;
+}
+.ntn-rise > .ntn-rise-panels {
+  display: grid;
+}
+.ntn-rise > .ntn-rise-panels > .ntn-rise-panel {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 120ms var(--mk-ease-out), transform 120ms var(--mk-ease-out);
+}
+.ntn-rise > .ntn-rise-panels > .ntn-rise-panel:not([inert]) {
+  opacity: 1;
+}
+.ntn-rise > .ntn-rise-list > .ntn-rise-tab[aria-selected="true"] {
+  box-shadow: inset 0 -2px 0 currentColor;
+}
+.ntn-rise > .ntn-rise-panels > .ntn-rise-panel:not([inert]) {
+  transform: translateY(0);
+  transition-duration: 220ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntn-rise > .ntn-rise-list > .ntn-rise-tab,
+  .ntn-rise > .ntn-rise-panels > .ntn-rise-panel,
+  .ntn-rise > .ntn-rise-panels > .ntn-rise-panel:not([inert]) {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntn-rise > .ntn-rise-list > .ntn-rise-tab,
+html[data-motion="reduce"] .ntn-rise > .ntn-rise-panels > .ntn-rise-panel,
+html[data-motion="reduce"] .ntn-rise > .ntn-rise-panels > .ntn-rise-panel:not([inert]) {
+  transition: none;
+}
+
+/* @option new-tn-direction-slide */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntn-dir {
+  --ntn-n: 3;
+  --ntn-i: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.ntn-dir > .ntn-dir-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ntn-n), 1fr);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.ntn-dir > .ntn-dir-list > .ntn-dir-tab {
+  min-block-size: 2.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  font-weight: 550;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  cursor: pointer;
+  transition: color 160ms ease, box-shadow 160ms ease;
+}
+.ntn-dir > .ntn-dir-list > .ntn-dir-tab[aria-selected="true"] {
+  color: inherit;
+}
+.ntn-dir > .ntn-dir-panels {
+  display: grid;
+  /* Panels waiting off to the side never widen the page. */
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+.ntn-dir > .ntn-dir-panels > .ntn-dir-panel {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateX(var(--ntn-x, 0px));
+  transition: transform 260ms var(--mk-ease-out), opacity 200ms var(--mk-ease-out);
+}
+.ntn-dir > .ntn-dir-panels > .ntn-dir-panel:not([inert]) {
+  opacity: 1;
+}
+.ntn-dir > .ntn-dir-list > .ntn-dir-tab[aria-selected="true"] {
+  box-shadow: inset 0 -2px 0 currentColor;
+}
+.ntn-dir > .ntn-dir-panels > .ntn-dir-panel:not([inert]) {
+  transform: translateX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntn-dir > .ntn-dir-list > .ntn-dir-tab,
+  .ntn-dir > .ntn-dir-panels > .ntn-dir-panel {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntn-dir > .ntn-dir-list > .ntn-dir-tab,
+html[data-motion="reduce"] .ntn-dir > .ntn-dir-panels > .ntn-dir-panel {
+  transition: none;
+}
+
+/* @option new-tn-clip-reveal */
+:root {
+  --mk-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+:root {
+  --ntn-clip-ink: Canvas;
+}
+.ntn-clip {
+  --ntn-n: 3;
+  --ntn-i: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.ntn-clip > .ntn-clip-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ntn-n), 1fr);
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.ntn-clip > .ntn-clip-list > .ntn-clip-tab {
+  min-block-size: 2.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-weight: 550;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  cursor: pointer;
+}
+.ntn-clip > .ntn-clip-list > .ntn-clip-tab[aria-selected="true"] {
+  color: inherit;
+}
+.ntn-clip > .ntn-clip-panels {
+  display: grid;
+}
+.ntn-clip > .ntn-clip-panels > .ntn-clip-panel {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.ntn-clip > .ntn-clip-panels > .ntn-clip-panel:not([inert]) {
+  opacity: 1;
+}
+.ntn-clip > .ntn-clip-list > .ntn-clip-copy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--ntn-n), 1fr);
+  place-items: center;
+  border-radius: 999px;
+  background: currentColor; /* the fill is the text colour the row inherits */
+  font-weight: 550;
+  pointer-events: none;
+  clip-path: inset(0 calc(100% / var(--ntn-n) * (var(--ntn-n) - 1 - var(--ntn-i))) 0 calc(100% / var(--ntn-n) * var(--ntn-i)) round 999px);
+  transition: clip-path 250ms var(--mk-ease-in-out);
+}
+.ntn-clip > .ntn-clip-list > .ntn-clip-copy > span {
+  color: var(--ntn-clip-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntn-clip > .ntn-clip-list > .ntn-clip-copy {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntn-clip > .ntn-clip-list > .ntn-clip-copy {
+  transition: none;
+}
+
+/* @option new-tn-hop-dot */
+:root {
+  --mk-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ntn-hop {
+  --ntn-n: 3;
+  --ntn-i: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.ntn-hop > .ntn-hop-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ntn-n), 1fr);
+}
+.ntn-hop > .ntn-hop-list > .ntn-hop-tab {
+  min-block-size: 2.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-weight: 550;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+.ntn-hop > .ntn-hop-list > .ntn-hop-tab[aria-selected="true"] {
+  color: inherit;
+}
+.ntn-hop > .ntn-hop-panels {
+  display: grid;
+}
+.ntn-hop > .ntn-hop-panels > .ntn-hop-panel {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.ntn-hop > .ntn-hop-panels > .ntn-hop-panel:not([inert]) {
+  opacity: 1;
+}
+.ntn-hop > .ntn-hop-list > .ntn-hop-track {
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  inline-size: calc(100% / var(--ntn-n));
+  block-size: 6px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform: translateX(calc(100% * var(--ntn-i)));
+  transition: transform 300ms var(--mk-ease-in-out);
+}
+.ntn-hop > .ntn-hop-list > .ntn-hop-track > .ntn-hop-dot {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.ntn-hop > .ntn-hop-list > .ntn-hop-track > .ntn-hop-dot[data-ntn-hop] {
+  animation: ntn-hop 300ms linear;
+}
+@keyframes ntn-hop {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: var(--mk-ease-out);
+  }
+  45% {
+    transform: translateY(-10px);
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 1);
+  }
+  85% {
+    transform: translateY(0) scale(1.25, 0.8);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntn-hop > .ntn-hop-list > .ntn-hop-tab,
+  .ntn-hop > .ntn-hop-list > .ntn-hop-track {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntn-hop > .ntn-hop-list > .ntn-hop-tab,
+html[data-motion="reduce"] .ntn-hop > .ntn-hop-list > .ntn-hop-track {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntn-hop > .ntn-hop-list > .ntn-hop-track > .ntn-hop-dot[data-ntn-hop] {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .ntn-hop > .ntn-hop-list > .ntn-hop-track > .ntn-hop-dot[data-ntn-hop] {
+  animation: none;
+}
+
+/* @option new-tn-stretch */
+:root {
+  --mk-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+@property --ntn-stretch-l {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --ntn-stretch-r {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+.ntn-stretch {
+  --ntn-n: 3;
+  --ntn-i: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.ntn-stretch > .ntn-stretch-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ntn-n), 1fr);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.ntn-stretch > .ntn-stretch-list > .ntn-stretch-tab {
+  min-block-size: 2.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-weight: 550;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+.ntn-stretch > .ntn-stretch-list > .ntn-stretch-tab[aria-selected="true"] {
+  color: inherit;
+}
+.ntn-stretch > .ntn-stretch-panels {
+  display: grid;
+}
+.ntn-stretch > .ntn-stretch-panels > .ntn-stretch-panel {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.ntn-stretch > .ntn-stretch-panels > .ntn-stretch-panel:not([inert]) {
+  opacity: 1;
+}
+.ntn-stretch > .ntn-stretch-list > .ntn-stretch-line {
+  /* The two ends, as insets from each side, from the tab count and the selected tab. */
+  --ntn-stretch-l: calc(100% / var(--ntn-n) * var(--ntn-i));
+  --ntn-stretch-r: calc(100% / var(--ntn-n) * (var(--ntn-n) - 1 - var(--ntn-i)));
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  block-size: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  clip-path: inset(0 var(--ntn-stretch-r) 0 var(--ntn-stretch-l) round 2px);
+  transition: --ntn-stretch-r 200ms var(--mk-ease-in-out), --ntn-stretch-l 200ms var(--mk-ease-in-out) 100ms;
+  will-change: transform; /* one layer at rest and in motion, so the line looks the same before and after a move */
+}
+.ntn-stretch[data-ntn-dir="left"] > .ntn-stretch-list > .ntn-stretch-line {
+  transition: --ntn-stretch-l 200ms var(--mk-ease-in-out), --ntn-stretch-r 200ms var(--mk-ease-in-out) 100ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntn-stretch > .ntn-stretch-list > .ntn-stretch-tab,
+  .ntn-stretch > .ntn-stretch-list > .ntn-stretch-line,
+  .ntn-stretch[data-ntn-dir="left"] > .ntn-stretch-list > .ntn-stretch-line {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntn-stretch > .ntn-stretch-list > .ntn-stretch-tab,
+html[data-motion="reduce"] .ntn-stretch > .ntn-stretch-list > .ntn-stretch-line,
+html[data-motion="reduce"] .ntn-stretch[data-ntn-dir="left"] > .ntn-stretch-list > .ntn-stretch-line {
+  transition: none;
+}
+
+/* @option new-tn-sticky-shadow */
+:root {
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* The box that scrolls (or <body>): focus scrolled into view clears the sticky bar. */
+.ntn-shadow {
+  scroll-padding-top: 3.5rem;
+}
+.ntn-shadow > .ntn-shadow-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 1rem;
+  padding: 0.6rem 0.9rem;
+  background: inherit;
+  border-bottom: 1px solid transparent;
+  box-shadow: 0 0 0 0 rgb(0 0 0 / 0);
+  transition: box-shadow 200ms var(--mk-ease-out), border-color 200ms var(--mk-ease-out);
+}
+.ntn-shadow > .ntn-shadow-bar > a {
+  color: inherit;
+  font-weight: 550;
+  text-decoration: none;
+}
+.ntn-shadow > .ntn-shadow-bar > a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.ntn-shadow[data-ntn-scrolled] > .ntn-shadow-bar {
+  border-bottom-color: color-mix(in srgb, currentColor 18%, transparent);
+  box-shadow: 0 6px 12px -8px rgb(0 0 0 / 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntn-shadow > .ntn-shadow-bar {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntn-shadow > .ntn-shadow-bar {
+  transition: none;
+}
+
+/* @option new-tn-scroll-spy */
+.ntn-spy {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, auto) 1fr;
+  gap: 0.75rem;
+}
+.ntn-spy > .ntn-spy-toc {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+.ntn-spy > .ntn-spy-toc > a {
+  padding: 0.2rem 0.6rem;
+  border-left: 2px solid color-mix(in srgb, currentColor 14%, transparent);
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  text-decoration: none;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+.ntn-spy > .ntn-spy-toc > a[aria-current] {
+  border-left-color: currentColor;
+  color: inherit;
+}
+.ntn-spy > .ntn-spy-scroll {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntn-spy > .ntn-spy-toc > a {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntn-spy > .ntn-spy-toc > a {
+  transition: none;
+}
+
+/* @option new-tn-follow-highlight */
+:root {
+  --mk-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+.ntn-follow {
+  --ntn-n: 4;
+  --ntn-i: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ntn-n), 1fr);
+}
+.ntn-follow > a {
+  position: relative;
+  z-index: 1;
+  padding: 0.55rem 0;
+  border-radius: 8px;
+  color: inherit;
+  font-weight: 550;
+  text-align: center;
+  text-decoration: none;
+}
+.ntn-follow > a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.ntn-follow > .ntn-follow-hl {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  inline-size: calc(100% / var(--ntn-n));
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  opacity: 0;
+  transform: translateX(calc(100% * var(--ntn-i)));
+  transition: opacity 160ms ease, transform 200ms var(--mk-ease-in-out);
+}
+.ntn-follow[data-ntn-on] > .ntn-follow-hl {
+  opacity: 1;
+}
+/* The keyboard twin without the script: the focused link takes the tint in place. */
+.ntn-follow:not([data-ntn-on]) > a:focus-visible {
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntn-follow > .ntn-follow-hl {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .ntn-follow > .ntn-follow-hl {
+  transition: none;
+}

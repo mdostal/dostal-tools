@@ -1,0 +1,1337 @@
+{
+  "options": [
+    {
+      "id": "new-tn-indicator-slide",
+      "kind": "tabs-navigation",
+      "name": "Indicator slide",
+      "sees": "A 2 px line under the selected tab slides across to the tab you choose, and the panel swaps at once.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "travelPx": 213,
+        "scale": null,
+        "properties": [
+          "transform",
+          "color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The line jumps to the chosen tab and the colours change at once.",
+      "touch": "Nothing is hover-only: a tap selects the tab and the motion runs the same as a click.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Markup: any number of tabs. Mark the selected tab aria-selected=\"true\"; tabs() does the rest.",
+          "// <div class=\"ntn-slide\">",
+          "//   <div class=\"ntn-slide-list\" role=\"tablist\" aria-label=\"Views\">",
+          "//     <button class=\"ntn-slide-tab\" type=\"button\" role=\"tab\" id=\"t1\" aria-controls=\"p1\" aria-selected=\"true\">One</button>",
+          "//     <button class=\"ntn-slide-tab\" type=\"button\" role=\"tab\" id=\"t2\" aria-controls=\"p2\" aria-selected=\"false\">Two</button>",
+          "//     <span class=\"ntn-slide-bar\" aria-hidden=\"true\"></span>",
+          "//   </div>",
+          "//   <div class=\"ntn-slide-panels\">",
+          "//     <div class=\"ntn-slide-panel\" role=\"tabpanel\" id=\"p1\" aria-labelledby=\"t1\" tabindex=\"0\">...</div>",
+          "//     <div class=\"ntn-slide-panel\" role=\"tabpanel\" id=\"p2\" aria-labelledby=\"t2\" tabindex=\"0\" inert>...</div>",
+          "//   </div>",
+          "// </div>",
+          "",
+          "// Tabs (the ARIA tabs pattern): the selected tab is the only one in the Tab order; Left, Right, Home and End",
+          "// select and focus; every panel but the selected one is inert. Any number of tabs: the CSS reads the count from",
+          "// --ntn-n and the selected index from --ntn-i, both set here. onSelect(i, from, panels) runs before each switch.",
+          "function tabs(root, onSelect) {",
+          "  const list = root.querySelector('[role=\"tablist\"]');",
+          "  const all = [...list.querySelectorAll('[role=\"tab\"]')];",
+          "  const panels = all.map((t) => document.getElementById(t.getAttribute('aria-controls')));",
+          "  let at = Math.max(0, all.findIndex((t) => t.getAttribute('aria-selected') === 'true'));",
+          "  const mark = () => {",
+          "    all.forEach((t, k) => { t.setAttribute('aria-selected', String(k === at)); t.tabIndex = k === at ? 0 : -1; });",
+          "    panels.forEach((p, k) => { p.inert = k !== at; });",
+          "    root.style.setProperty('--ntn-i', String(at));",
+          "  };",
+          "  root.style.setProperty('--ntn-n', String(all.length));",
+          "  mark();",
+          "  void root.offsetWidth; // start on the tab the markup selects, with no slide on load",
+          "  root.getAnimations({ subtree: true }).forEach((a) => a.finish());",
+          "  const select = (i, focus = false) => {",
+          "    i = (i + all.length) % all.length;",
+          "    if (focus) all[i].focus();",
+          "    if (i === at) return;",
+          "    const from = at;",
+          "    at = i;",
+          "    onSelect?.(i, from, panels);",
+          "    mark();",
+          "  };",
+          "  all.forEach((t, k) => t.addEventListener('click', () => select(k)));",
+          "  list.addEventListener('keydown', (e) => {",
+          "    const k = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];",
+          "    if (k === undefined) return;",
+          "    e.preventDefault();",
+          "    select(k, true);",
+          "  });",
+          "  return { select, next: () => select(at + 1) };",
+          "}",
+          "",
+          "document.querySelectorAll('.ntn-slide').forEach((root) => tabs(root));"
+        ]
+      },
+      "demo": "demo-new-tn-indicator-slide",
+      "demoHtml": [
+        "<div class=\"ntn-slide\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div class=\"ntn-slide-list\" role=\"tablist\" aria-label=\"Project views\">",
+        "    <button class=\"ntn-slide-tab\" type=\"button\" role=\"tab\" id=\"ntn-slide-t0\" aria-controls=\"ntn-slide-p0\" aria-selected=\"true\">Overview</button>",
+        "    <button class=\"ntn-slide-tab\" type=\"button\" role=\"tab\" id=\"ntn-slide-t1\" aria-controls=\"ntn-slide-p1\" aria-selected=\"false\" tabindex=\"-1\">Activity</button>",
+        "    <button class=\"ntn-slide-tab\" type=\"button\" role=\"tab\" id=\"ntn-slide-t2\" aria-controls=\"ntn-slide-p2\" aria-selected=\"false\" tabindex=\"-1\">Settings</button>",
+        "    <span class=\"ntn-slide-bar\" aria-hidden=\"true\"></span>",
+        "  </div>",
+        "  <div class=\"ntn-slide-panels\">",
+        "    <div class=\"ntn-slide-panel\" role=\"tabpanel\" id=\"ntn-slide-p0\" aria-labelledby=\"ntn-slide-t0\" tabindex=\"0\">Three screens changed since Monday.</div>",
+        "    <div class=\"ntn-slide-panel\" role=\"tabpanel\" id=\"ntn-slide-p1\" aria-labelledby=\"ntn-slide-t1\" tabindex=\"0\" inert>Two people left notes on the sign-up flow.</div>",
+        "    <div class=\"ntn-slide-panel\" role=\"tabpanel\" id=\"ntn-slide-p2\" aria-labelledby=\"ntn-slide-t2\" tabindex=\"0\" inert>Alerts go to the whole team.</div>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the navigation line, and the budget note that large travel is the one place for a longer move"
+        },
+        {
+          "title": "Emil Kowalski's skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "ease-in-out for things moving on screen"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: a keyboard path for every control, animate transform only"
+        }
+      ]
+    },
+    {
+      "id": "new-tn-pill-glide",
+      "kind": "tabs-navigation",
+      "alsoFits": [
+        "toggles-switches"
+      ],
+      "name": "Pill glide",
+      "sees": "A soft pill behind the selected tab glides to the one you choose and settles with a small spring.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 320,
+        "easing": "linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1)",
+        "travelPx": 222,
+        "scale": null,
+        "properties": [
+          "transform",
+          "color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The pill appears behind the chosen tab at once, with no glide.",
+      "touch": "Nothing is hover-only: a tap selects the tab and the motion runs the same as a click.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Markup: any number of tabs. Mark the selected tab aria-selected=\"true\"; tabs() does the rest.",
+          "// <div class=\"ntn-pill\">",
+          "//   <div class=\"ntn-pill-list\" role=\"tablist\" aria-label=\"Time range\">",
+          "//     <button class=\"ntn-pill-tab\" type=\"button\" role=\"tab\" id=\"t1\" aria-controls=\"p1\" aria-selected=\"true\">One</button>",
+          "//     <button class=\"ntn-pill-tab\" type=\"button\" role=\"tab\" id=\"t2\" aria-controls=\"p2\" aria-selected=\"false\">Two</button>",
+          "//     <span class=\"ntn-pill-thumb\" aria-hidden=\"true\"></span>",
+          "//   </div>",
+          "//   <div class=\"ntn-pill-panels\">",
+          "//     <div class=\"ntn-pill-panel\" role=\"tabpanel\" id=\"p1\" aria-labelledby=\"t1\" tabindex=\"0\">...</div>",
+          "//     <div class=\"ntn-pill-panel\" role=\"tabpanel\" id=\"p2\" aria-labelledby=\"t2\" tabindex=\"0\" inert>...</div>",
+          "//   </div>",
+          "// </div>",
+          "",
+          "// Tabs (the ARIA tabs pattern): the selected tab is the only one in the Tab order; Left, Right, Home and End",
+          "// select and focus; every panel but the selected one is inert. Any number of tabs: the CSS reads the count from",
+          "// --ntn-n and the selected index from --ntn-i, both set here. onSelect(i, from, panels) runs before each switch.",
+          "function tabs(root, onSelect) {",
+          "  const list = root.querySelector('[role=\"tablist\"]');",
+          "  const all = [...list.querySelectorAll('[role=\"tab\"]')];",
+          "  const panels = all.map((t) => document.getElementById(t.getAttribute('aria-controls')));",
+          "  let at = Math.max(0, all.findIndex((t) => t.getAttribute('aria-selected') === 'true'));",
+          "  const mark = () => {",
+          "    all.forEach((t, k) => { t.setAttribute('aria-selected', String(k === at)); t.tabIndex = k === at ? 0 : -1; });",
+          "    panels.forEach((p, k) => { p.inert = k !== at; });",
+          "    root.style.setProperty('--ntn-i', String(at));",
+          "  };",
+          "  root.style.setProperty('--ntn-n', String(all.length));",
+          "  mark();",
+          "  void root.offsetWidth; // start on the tab the markup selects, with no slide on load",
+          "  root.getAnimations({ subtree: true }).forEach((a) => a.finish());",
+          "  const select = (i, focus = false) => {",
+          "    i = (i + all.length) % all.length;",
+          "    if (focus) all[i].focus();",
+          "    if (i === at) return;",
+          "    const from = at;",
+          "    at = i;",
+          "    onSelect?.(i, from, panels);",
+          "    mark();",
+          "  };",
+          "  all.forEach((t, k) => t.addEventListener('click', () => select(k)));",
+          "  list.addEventListener('keydown', (e) => {",
+          "    const k = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];",
+          "    if (k === undefined) return;",
+          "    e.preventDefault();",
+          "    select(k, true);",
+          "  });",
+          "  return { select, next: () => select(at + 1) };",
+          "}",
+          "",
+          "document.querySelectorAll('.ntn-pill').forEach((root) => tabs(root));"
+        ]
+      },
+      "demo": "demo-new-tn-pill-glide",
+      "demoHtml": [
+        "<div class=\"ntn-pill\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div class=\"ntn-pill-list\" role=\"tablist\" aria-label=\"Time range\">",
+        "    <button class=\"ntn-pill-tab\" type=\"button\" role=\"tab\" id=\"ntn-pill-t0\" aria-controls=\"ntn-pill-p0\" aria-selected=\"true\">Day</button>",
+        "    <button class=\"ntn-pill-tab\" type=\"button\" role=\"tab\" id=\"ntn-pill-t1\" aria-controls=\"ntn-pill-p1\" aria-selected=\"false\" tabindex=\"-1\">Week</button>",
+        "    <button class=\"ntn-pill-tab\" type=\"button\" role=\"tab\" id=\"ntn-pill-t2\" aria-controls=\"ntn-pill-p2\" aria-selected=\"false\" tabindex=\"-1\">Month</button>",
+        "    <span class=\"ntn-pill-thumb\" aria-hidden=\"true\"></span>",
+        "  </div>",
+        "  <div class=\"ntn-pill-panels\">",
+        "    <div class=\"ntn-pill-panel\" role=\"tabpanel\" id=\"ntn-pill-p0\" aria-labelledby=\"ntn-pill-t0\" tabindex=\"0\">42 visits today.</div>",
+        "    <div class=\"ntn-pill-panel\" role=\"tabpanel\" id=\"ntn-pill-p1\" aria-labelledby=\"ntn-pill-t1\" tabindex=\"0\" inert>310 visits this week.</div>",
+        "    <div class=\"ntn-pill-panel\" role=\"tabpanel\" id=\"ntn-pill-p2\" aria-labelledby=\"ntn-pill-t2\" tabindex=\"0\" inert>1,280 visits this month.</div>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the light spring (--mk-spring) for things that should feel alive"
+        },
+        {
+          "title": "Emil Kowalski's skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "a spring for a control that should feel alive, kept short"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: a keyboard path for every control, animate transform only"
+        }
+      ]
+    },
+    {
+      "id": "new-tn-fade-swap",
+      "kind": "tabs-navigation",
+      "name": "Fade swap",
+      "sees": "Nothing travels: the old tab's line fades out as the new one fades in, and the panels crossfade.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "ease",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The line and the panel change at once.",
+      "touch": "Nothing is hover-only: a tap selects the tab and the motion runs the same as a click.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Markup: any number of tabs. Mark the selected tab aria-selected=\"true\"; tabs() does the rest.",
+          "// <div class=\"ntn-fade\">",
+          "//   <div class=\"ntn-fade-list\" role=\"tablist\" aria-label=\"Product details\">",
+          "//     <button class=\"ntn-fade-tab\" type=\"button\" role=\"tab\" id=\"t1\" aria-controls=\"p1\" aria-selected=\"true\">One</button>",
+          "//     <button class=\"ntn-fade-tab\" type=\"button\" role=\"tab\" id=\"t2\" aria-controls=\"p2\" aria-selected=\"false\">Two</button>",
+          "//   </div>",
+          "//   <div class=\"ntn-fade-panels\">",
+          "//     <div class=\"ntn-fade-panel\" role=\"tabpanel\" id=\"p1\" aria-labelledby=\"t1\" tabindex=\"0\">...</div>",
+          "//     <div class=\"ntn-fade-panel\" role=\"tabpanel\" id=\"p2\" aria-labelledby=\"t2\" tabindex=\"0\" inert>...</div>",
+          "//   </div>",
+          "// </div>",
+          "",
+          "// Tabs (the ARIA tabs pattern): the selected tab is the only one in the Tab order; Left, Right, Home and End",
+          "// select and focus; every panel but the selected one is inert. Any number of tabs: the CSS reads the count from",
+          "// --ntn-n and the selected index from --ntn-i, both set here. onSelect(i, from, panels) runs before each switch.",
+          "function tabs(root, onSelect) {",
+          "  const list = root.querySelector('[role=\"tablist\"]');",
+          "  const all = [...list.querySelectorAll('[role=\"tab\"]')];",
+          "  const panels = all.map((t) => document.getElementById(t.getAttribute('aria-controls')));",
+          "  let at = Math.max(0, all.findIndex((t) => t.getAttribute('aria-selected') === 'true'));",
+          "  const mark = () => {",
+          "    all.forEach((t, k) => { t.setAttribute('aria-selected', String(k === at)); t.tabIndex = k === at ? 0 : -1; });",
+          "    panels.forEach((p, k) => { p.inert = k !== at; });",
+          "    root.style.setProperty('--ntn-i', String(at));",
+          "  };",
+          "  root.style.setProperty('--ntn-n', String(all.length));",
+          "  mark();",
+          "  void root.offsetWidth; // start on the tab the markup selects, with no slide on load",
+          "  root.getAnimations({ subtree: true }).forEach((a) => a.finish());",
+          "  const select = (i, focus = false) => {",
+          "    i = (i + all.length) % all.length;",
+          "    if (focus) all[i].focus();",
+          "    if (i === at) return;",
+          "    const from = at;",
+          "    at = i;",
+          "    onSelect?.(i, from, panels);",
+          "    mark();",
+          "  };",
+          "  all.forEach((t, k) => t.addEventListener('click', () => select(k)));",
+          "  list.addEventListener('keydown', (e) => {",
+          "    const k = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];",
+          "    if (k === undefined) return;",
+          "    e.preventDefault();",
+          "    select(k, true);",
+          "  });",
+          "  return { select, next: () => select(at + 1) };",
+          "}",
+          "",
+          "document.querySelectorAll('.ntn-fade').forEach((root) => tabs(root));"
+        ]
+      },
+      "demo": "demo-new-tn-fade-swap",
+      "demoHtml": [
+        "<div class=\"ntn-fade\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div class=\"ntn-fade-list\" role=\"tablist\" aria-label=\"Product details\">",
+        "    <button class=\"ntn-fade-tab\" type=\"button\" role=\"tab\" id=\"ntn-fade-t0\" aria-controls=\"ntn-fade-p0\" aria-selected=\"true\">Details</button>",
+        "    <button class=\"ntn-fade-tab\" type=\"button\" role=\"tab\" id=\"ntn-fade-t1\" aria-controls=\"ntn-fade-p1\" aria-selected=\"false\" tabindex=\"-1\">Reviews</button>",
+        "    <button class=\"ntn-fade-tab\" type=\"button\" role=\"tab\" id=\"ntn-fade-t2\" aria-controls=\"ntn-fade-p2\" aria-selected=\"false\" tabindex=\"-1\">Shipping</button>",
+        "  </div>",
+        "  <div class=\"ntn-fade-panels\">",
+        "    <div class=\"ntn-fade-panel\" role=\"tabpanel\" id=\"ntn-fade-p0\" aria-labelledby=\"ntn-fade-t0\" tabindex=\"0\">Made of recycled paper, 120 pages.</div>",
+        "    <div class=\"ntn-fade-panel\" role=\"tabpanel\" id=\"ntn-fade-p1\" aria-labelledby=\"ntn-fade-t1\" tabindex=\"0\" inert>Rated 4.6 by 212 readers.</div>",
+        "    <div class=\"ntn-fade-panel\" role=\"tabpanel\" id=\"ntn-fade-p2\" aria-labelledby=\"ntn-fade-t2\" tabindex=\"0\" inert>Ships in two working days.</div>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the frequency rule: things used all day get a tint or a line, not travel"
+        },
+        {
+          "title": "Emil Kowalski's skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "the frequency table: list navigation gets near-imperceptible motion"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: honour prefers-reduced-motion, animate opacity only"
+        }
+      ]
+    },
+    {
+      "id": "new-tn-underline-grow",
+      "kind": "tabs-navigation",
+      "name": "Underline grows",
+      "sees": "The chosen tab's underline grows out from its centre while the old one shrinks back into its own.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "transform",
+          "color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The underline shows in full under the chosen tab at once.",
+      "touch": "Nothing is hover-only: a tap selects the tab and the motion runs the same as a click.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Markup: any number of tabs. Mark the selected tab aria-selected=\"true\"; tabs() does the rest.",
+          "// <div class=\"ntn-grow\">",
+          "//   <div class=\"ntn-grow-list\" role=\"tablist\" aria-label=\"Mail folders\">",
+          "//     <button class=\"ntn-grow-tab\" type=\"button\" role=\"tab\" id=\"t1\" aria-controls=\"p1\" aria-selected=\"true\">One</button>",
+          "//     <button class=\"ntn-grow-tab\" type=\"button\" role=\"tab\" id=\"t2\" aria-controls=\"p2\" aria-selected=\"false\">Two</button>",
+          "//   </div>",
+          "//   <div class=\"ntn-grow-panels\">",
+          "//     <div class=\"ntn-grow-panel\" role=\"tabpanel\" id=\"p1\" aria-labelledby=\"t1\" tabindex=\"0\">...</div>",
+          "//     <div class=\"ntn-grow-panel\" role=\"tabpanel\" id=\"p2\" aria-labelledby=\"t2\" tabindex=\"0\" inert>...</div>",
+          "//   </div>",
+          "// </div>",
+          "",
+          "// Tabs (the ARIA tabs pattern): the selected tab is the only one in the Tab order; Left, Right, Home and End",
+          "// select and focus; every panel but the selected one is inert. Any number of tabs: the CSS reads the count from",
+          "// --ntn-n and the selected index from --ntn-i, both set here. onSelect(i, from, panels) runs before each switch.",
+          "function tabs(root, onSelect) {",
+          "  const list = root.querySelector('[role=\"tablist\"]');",
+          "  const all = [...list.querySelectorAll('[role=\"tab\"]')];",
+          "  const panels = all.map((t) => document.getElementById(t.getAttribute('aria-controls')));",
+          "  let at = Math.max(0, all.findIndex((t) => t.getAttribute('aria-selected') === 'true'));",
+          "  const mark = () => {",
+          "    all.forEach((t, k) => { t.setAttribute('aria-selected', String(k === at)); t.tabIndex = k === at ? 0 : -1; });",
+          "    panels.forEach((p, k) => { p.inert = k !== at; });",
+          "    root.style.setProperty('--ntn-i', String(at));",
+          "  };",
+          "  root.style.setProperty('--ntn-n', String(all.length));",
+          "  mark();",
+          "  void root.offsetWidth; // start on the tab the markup selects, with no slide on load",
+          "  root.getAnimations({ subtree: true }).forEach((a) => a.finish());",
+          "  const select = (i, focus = false) => {",
+          "    i = (i + all.length) % all.length;",
+          "    if (focus) all[i].focus();",
+          "    if (i === at) return;",
+          "    const from = at;",
+          "    at = i;",
+          "    onSelect?.(i, from, panels);",
+          "    mark();",
+          "  };",
+          "  all.forEach((t, k) => t.addEventListener('click', () => select(k)));",
+          "  list.addEventListener('keydown', (e) => {",
+          "    const k = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];",
+          "    if (k === undefined) return;",
+          "    e.preventDefault();",
+          "    select(k, true);",
+          "  });",
+          "  return { select, next: () => select(at + 1) };",
+          "}",
+          "",
+          "document.querySelectorAll('.ntn-grow').forEach((root) => tabs(root));"
+        ]
+      },
+      "demo": "demo-new-tn-underline-grow",
+      "demoHtml": [
+        "<div class=\"ntn-grow\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div class=\"ntn-grow-list\" role=\"tablist\" aria-label=\"Mail folders\">",
+        "    <button class=\"ntn-grow-tab\" type=\"button\" role=\"tab\" id=\"ntn-grow-t0\" aria-controls=\"ntn-grow-p0\" aria-selected=\"true\">Inbox</button>",
+        "    <button class=\"ntn-grow-tab\" type=\"button\" role=\"tab\" id=\"ntn-grow-t1\" aria-controls=\"ntn-grow-p1\" aria-selected=\"false\" tabindex=\"-1\">Sent</button>",
+        "    <button class=\"ntn-grow-tab\" type=\"button\" role=\"tab\" id=\"ntn-grow-t2\" aria-controls=\"ntn-grow-p2\" aria-selected=\"false\" tabindex=\"-1\">Drafts</button>",
+        "  </div>",
+        "  <div class=\"ntn-grow-panels\">",
+        "    <div class=\"ntn-grow-panel\" role=\"tabpanel\" id=\"ntn-grow-p0\" aria-labelledby=\"ntn-grow-t0\" tabindex=\"0\">Four new messages.</div>",
+        "    <div class=\"ntn-grow-panel\" role=\"tabpanel\" id=\"ntn-grow-p1\" aria-labelledby=\"ntn-grow-t1\" tabindex=\"0\" inert>Sent yesterday: the project brief.</div>",
+        "    <div class=\"ntn-grow-panel\" role=\"tabpanel\" id=\"ntn-grow-p2\" aria-labelledby=\"ntn-grow-t2\" tabindex=\"0\" inert>One draft, not sent.</div>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the line draw on one axis, from scaleX(0) to 1, which the budget allows"
+        },
+        {
+          "title": "Emil Kowalski's skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "set the transform origin to where the motion starts"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: set transform-origin, animate transform only"
+        }
+      ]
+    },
+    {
+      "id": "new-tn-panel-rise",
+      "kind": "tabs-navigation",
+      "name": "Panel rise",
+      "sees": "The new panel fades in rising 4 px into place while the old one fades out a little faster.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 220,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform",
+          "box-shadow",
+          "color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The new panel shows in place at once, and the old one is gone.",
+      "touch": "Nothing is hover-only: a tap selects the tab and the motion runs the same as a click.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Markup: any number of tabs. Mark the selected tab aria-selected=\"true\"; tabs() does the rest.",
+          "// <div class=\"ntn-rise\">",
+          "//   <div class=\"ntn-rise-list\" role=\"tablist\" aria-label=\"Report sections\">",
+          "//     <button class=\"ntn-rise-tab\" type=\"button\" role=\"tab\" id=\"t1\" aria-controls=\"p1\" aria-selected=\"true\">One</button>",
+          "//     <button class=\"ntn-rise-tab\" type=\"button\" role=\"tab\" id=\"t2\" aria-controls=\"p2\" aria-selected=\"false\">Two</button>",
+          "//   </div>",
+          "//   <div class=\"ntn-rise-panels\">",
+          "//     <div class=\"ntn-rise-panel\" role=\"tabpanel\" id=\"p1\" aria-labelledby=\"t1\" tabindex=\"0\">...</div>",
+          "//     <div class=\"ntn-rise-panel\" role=\"tabpanel\" id=\"p2\" aria-labelledby=\"t2\" tabindex=\"0\" inert>...</div>",
+          "//   </div>",
+          "// </div>",
+          "",
+          "// Tabs (the ARIA tabs pattern): the selected tab is the only one in the Tab order; Left, Right, Home and End",
+          "// select and focus; every panel but the selected one is inert. Any number of tabs: the CSS reads the count from",
+          "// --ntn-n and the selected index from --ntn-i, both set here. onSelect(i, from, panels) runs before each switch.",
+          "function tabs(root, onSelect) {",
+          "  const list = root.querySelector('[role=\"tablist\"]');",
+          "  const all = [...list.querySelectorAll('[role=\"tab\"]')];",
+          "  const panels = all.map((t) => document.getElementById(t.getAttribute('aria-controls')));",
+          "  let at = Math.max(0, all.findIndex((t) => t.getAttribute('aria-selected') === 'true'));",
+          "  const mark = () => {",
+          "    all.forEach((t, k) => { t.setAttribute('aria-selected', String(k === at)); t.tabIndex = k === at ? 0 : -1; });",
+          "    panels.forEach((p, k) => { p.inert = k !== at; });",
+          "    root.style.setProperty('--ntn-i', String(at));",
+          "  };",
+          "  root.style.setProperty('--ntn-n', String(all.length));",
+          "  mark();",
+          "  void root.offsetWidth; // start on the tab the markup selects, with no slide on load",
+          "  root.getAnimations({ subtree: true }).forEach((a) => a.finish());",
+          "  const select = (i, focus = false) => {",
+          "    i = (i + all.length) % all.length;",
+          "    if (focus) all[i].focus();",
+          "    if (i === at) return;",
+          "    const from = at;",
+          "    at = i;",
+          "    onSelect?.(i, from, panels);",
+          "    mark();",
+          "  };",
+          "  all.forEach((t, k) => t.addEventListener('click', () => select(k)));",
+          "  list.addEventListener('keydown', (e) => {",
+          "    const k = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];",
+          "    if (k === undefined) return;",
+          "    e.preventDefault();",
+          "    select(k, true);",
+          "  });",
+          "  return { select, next: () => select(at + 1) };",
+          "}",
+          "",
+          "document.querySelectorAll('.ntn-rise').forEach((root) => tabs(root));"
+        ]
+      },
+      "demo": "demo-new-tn-panel-rise",
+      "demoHtml": [
+        "<div class=\"ntn-rise\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div class=\"ntn-rise-list\" role=\"tablist\" aria-label=\"Report sections\">",
+        "    <button class=\"ntn-rise-tab\" type=\"button\" role=\"tab\" id=\"ntn-rise-t0\" aria-controls=\"ntn-rise-p0\" aria-selected=\"true\">Summary</button>",
+        "    <button class=\"ntn-rise-tab\" type=\"button\" role=\"tab\" id=\"ntn-rise-t1\" aria-controls=\"ntn-rise-p1\" aria-selected=\"false\" tabindex=\"-1\">Files</button>",
+        "    <button class=\"ntn-rise-tab\" type=\"button\" role=\"tab\" id=\"ntn-rise-t2\" aria-controls=\"ntn-rise-p2\" aria-selected=\"false\" tabindex=\"-1\">People</button>",
+        "  </div>",
+        "  <div class=\"ntn-rise-panels\">",
+        "    <div class=\"ntn-rise-panel\" role=\"tabpanel\" id=\"ntn-rise-p0\" aria-labelledby=\"ntn-rise-t0\" tabindex=\"0\">Nine checks passed, one needs a look.</div>",
+        "    <div class=\"ntn-rise-panel\" role=\"tabpanel\" id=\"ntn-rise-p1\" aria-labelledby=\"ntn-rise-t1\" tabindex=\"0\" inert>Three files: a brief, a plan, a sheet.</div>",
+        "    <div class=\"ntn-rise-panel\" role=\"tabpanel\" id=\"ntn-rise-p2\" aria-labelledby=\"ntn-rise-t2\" tabindex=\"0\" inert>Four people work on this.</div>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "a lift of 2 to 4 px; enter a little slower than exit"
+        },
+        {
+          "title": "Emil Kowalski's skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "exits faster than entries"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: animate transform and opacity only, honour prefers-reduced-motion"
+        }
+      ]
+    },
+    {
+      "id": "new-tn-direction-slide",
+      "kind": "tabs-navigation",
+      "alsoFits": [
+        "carousels"
+      ],
+      "name": "Direction slide",
+      "sees": "The new panel slides in 24 px from the side of the tab you chose and the old one slides out the other way, so you can tell which way you went (in left-to-right order).",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 260,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 24,
+        "scale": null,
+        "properties": [
+          "transform",
+          "opacity",
+          "box-shadow",
+          "color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The panels swap in place at once, with no slide.",
+      "touch": "Nothing is hover-only: a tap selects the tab and the motion runs the same as a click.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Markup: any number of tabs. Mark the selected tab aria-selected=\"true\"; tabs() does the rest.",
+          "// <div class=\"ntn-dir\">",
+          "//   <div class=\"ntn-dir-list\" role=\"tablist\" aria-label=\"Project stages\">",
+          "//     <button class=\"ntn-dir-tab\" type=\"button\" role=\"tab\" id=\"t1\" aria-controls=\"p1\" aria-selected=\"true\">One</button>",
+          "//     <button class=\"ntn-dir-tab\" type=\"button\" role=\"tab\" id=\"t2\" aria-controls=\"p2\" aria-selected=\"false\">Two</button>",
+          "//   </div>",
+          "//   <div class=\"ntn-dir-panels\">",
+          "//     <div class=\"ntn-dir-panel\" role=\"tabpanel\" id=\"p1\" aria-labelledby=\"t1\" tabindex=\"0\">...</div>",
+          "//     <div class=\"ntn-dir-panel\" role=\"tabpanel\" id=\"p2\" aria-labelledby=\"t2\" tabindex=\"0\" inert>...</div>",
+          "//   </div>",
+          "// </div>",
+          "",
+          "// Tabs (the ARIA tabs pattern): the selected tab is the only one in the Tab order; Left, Right, Home and End",
+          "// select and focus; every panel but the selected one is inert. Any number of tabs: the CSS reads the count from",
+          "// --ntn-n and the selected index from --ntn-i, both set here. onSelect(i, from, panels) runs before each switch.",
+          "function tabs(root, onSelect) {",
+          "  const list = root.querySelector('[role=\"tablist\"]');",
+          "  const all = [...list.querySelectorAll('[role=\"tab\"]')];",
+          "  const panels = all.map((t) => document.getElementById(t.getAttribute('aria-controls')));",
+          "  let at = Math.max(0, all.findIndex((t) => t.getAttribute('aria-selected') === 'true'));",
+          "  const mark = () => {",
+          "    all.forEach((t, k) => { t.setAttribute('aria-selected', String(k === at)); t.tabIndex = k === at ? 0 : -1; });",
+          "    panels.forEach((p, k) => { p.inert = k !== at; });",
+          "    root.style.setProperty('--ntn-i', String(at));",
+          "  };",
+          "  root.style.setProperty('--ntn-n', String(all.length));",
+          "  mark();",
+          "  void root.offsetWidth; // start on the tab the markup selects, with no slide on load",
+          "  root.getAnimations({ subtree: true }).forEach((a) => a.finish());",
+          "  const select = (i, focus = false) => {",
+          "    i = (i + all.length) % all.length;",
+          "    if (focus) all[i].focus();",
+          "    if (i === at) return;",
+          "    const from = at;",
+          "    at = i;",
+          "    onSelect?.(i, from, panels);",
+          "    mark();",
+          "  };",
+          "  all.forEach((t, k) => t.addEventListener('click', () => select(k)));",
+          "  list.addEventListener('keydown', (e) => {",
+          "    const k = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];",
+          "    if (k === undefined) return;",
+          "    e.preventDefault();",
+          "    select(k, true);",
+          "  });",
+          "  return { select, next: () => select(at + 1) };",
+          "}",
+          "",
+          "// The new panel comes in from the side of the chosen tab; the old one leaves the other way.",
+          "// In right-to-left text, flip d (const d = (i > from ? 1 : -1) * (getComputedStyle(root).direction === 'rtl' ? -1 : 1)).",
+          "document.querySelectorAll('.ntn-dir').forEach((root) => tabs(root, (i, from, panels) => {",
+          "  const d = i > from ? 1 : -1;",
+          "  panels[i].style.transition = 'none';",
+          "  panels[i].style.setProperty('--ntn-x', `${d * 24}px`);",
+          "  void panels[i].offsetWidth;",
+          "  panels[i].style.transition = '';",
+          "  panels[from].style.setProperty('--ntn-x', `${-d * 24}px`);",
+          "}));"
+        ]
+      },
+      "demo": "demo-new-tn-direction-slide",
+      "demoHtml": [
+        "<div class=\"ntn-dir\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div class=\"ntn-dir-list\" role=\"tablist\" aria-label=\"Project stages\">",
+        "    <button class=\"ntn-dir-tab\" type=\"button\" role=\"tab\" id=\"ntn-dir-t0\" aria-controls=\"ntn-dir-p0\" aria-selected=\"true\">Plan</button>",
+        "    <button class=\"ntn-dir-tab\" type=\"button\" role=\"tab\" id=\"ntn-dir-t1\" aria-controls=\"ntn-dir-p1\" aria-selected=\"false\" tabindex=\"-1\">Build</button>",
+        "    <button class=\"ntn-dir-tab\" type=\"button\" role=\"tab\" id=\"ntn-dir-t2\" aria-controls=\"ntn-dir-p2\" aria-selected=\"false\" tabindex=\"-1\">Ship</button>",
+        "  </div>",
+        "  <div class=\"ntn-dir-panels\">",
+        "    <div class=\"ntn-dir-panel\" role=\"tabpanel\" id=\"ntn-dir-p0\" aria-labelledby=\"ntn-dir-t0\" tabindex=\"0\">Write down what done looks like.</div>",
+        "    <div class=\"ntn-dir-panel\" role=\"tabpanel\" id=\"ntn-dir-p1\" aria-labelledby=\"ntn-dir-t1\" tabindex=\"0\" inert>Make the smallest version that works.</div>",
+        "    <div class=\"ntn-dir-panel\" role=\"tabpanel\" id=\"ntn-dir-p2\" aria-labelledby=\"ntn-dir-t2\" tabindex=\"0\" inert>Release it and watch what people do.</div>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the rule that travel belongs to things that show where something went"
+        },
+        {
+          "title": "Emil Kowalski's skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "spatial consistency: show where content came from"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: animations interruptible, honour prefers-reduced-motion"
+        }
+      ]
+    },
+    {
+      "id": "new-tn-clip-reveal",
+      "kind": "tabs-navigation",
+      "alsoFits": [
+        "toggles-switches"
+      ],
+      "name": "Clip reveal",
+      "sees": "A solid fill in the text colour slides to the chosen tab, and the label inside it flips to the page colour in exact step with the fill, because the fill is a clipped copy of the whole row.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 250,
+        "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "travelPx": 213,
+        "scale": null,
+        "properties": [
+          "clip-path"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel",
+          "properties"
+        ]
+      },
+      "reducedMotion": "The fill and the flipped label show over the chosen tab at once.",
+      "touch": "Nothing is hover-only: a tap selects the tab and the motion runs the same as a click.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Markup: any number of tabs. Mark the selected tab aria-selected=\"true\"; tabs() does the rest.",
+          "// <div class=\"ntn-clip\">",
+          "//   <div class=\"ntn-clip-list\" role=\"tablist\" aria-label=\"Billing period\">",
+          "//     <button class=\"ntn-clip-tab\" type=\"button\" role=\"tab\" id=\"t1\" aria-controls=\"p1\" aria-selected=\"true\">One</button>",
+          "//     <button class=\"ntn-clip-tab\" type=\"button\" role=\"tab\" id=\"t2\" aria-controls=\"p2\" aria-selected=\"false\">Two</button>",
+          "//     <div class=\"ntn-clip-copy\" aria-hidden=\"true\"><span>One</span><span>Two</span></div> (the labels again, in order)",
+          "//   </div>",
+          "//   <div class=\"ntn-clip-panels\">",
+          "//     <div class=\"ntn-clip-panel\" role=\"tabpanel\" id=\"p1\" aria-labelledby=\"t1\" tabindex=\"0\">...</div>",
+          "//     <div class=\"ntn-clip-panel\" role=\"tabpanel\" id=\"p2\" aria-labelledby=\"t2\" tabindex=\"0\" inert>...</div>",
+          "//   </div>",
+          "// </div>",
+          "",
+          "// Tabs (the ARIA tabs pattern): the selected tab is the only one in the Tab order; Left, Right, Home and End",
+          "// select and focus; every panel but the selected one is inert. Any number of tabs: the CSS reads the count from",
+          "// --ntn-n and the selected index from --ntn-i, both set here. onSelect(i, from, panels) runs before each switch.",
+          "function tabs(root, onSelect) {",
+          "  const list = root.querySelector('[role=\"tablist\"]');",
+          "  const all = [...list.querySelectorAll('[role=\"tab\"]')];",
+          "  const panels = all.map((t) => document.getElementById(t.getAttribute('aria-controls')));",
+          "  let at = Math.max(0, all.findIndex((t) => t.getAttribute('aria-selected') === 'true'));",
+          "  const mark = () => {",
+          "    all.forEach((t, k) => { t.setAttribute('aria-selected', String(k === at)); t.tabIndex = k === at ? 0 : -1; });",
+          "    panels.forEach((p, k) => { p.inert = k !== at; });",
+          "    root.style.setProperty('--ntn-i', String(at));",
+          "  };",
+          "  root.style.setProperty('--ntn-n', String(all.length));",
+          "  mark();",
+          "  void root.offsetWidth; // start on the tab the markup selects, with no slide on load",
+          "  root.getAnimations({ subtree: true }).forEach((a) => a.finish());",
+          "  const select = (i, focus = false) => {",
+          "    i = (i + all.length) % all.length;",
+          "    if (focus) all[i].focus();",
+          "    if (i === at) return;",
+          "    const from = at;",
+          "    at = i;",
+          "    onSelect?.(i, from, panels);",
+          "    mark();",
+          "  };",
+          "  all.forEach((t, k) => t.addEventListener('click', () => select(k)));",
+          "  list.addEventListener('keydown', (e) => {",
+          "    const k = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];",
+          "    if (k === undefined) return;",
+          "    e.preventDefault();",
+          "    select(k, true);",
+          "  });",
+          "  return { select, next: () => select(at + 1) };",
+          "}",
+          "",
+          "// The copy's label colour is --ntn-clip-ink (Canvas, the page colour, unless you set it).",
+          "document.querySelectorAll('.ntn-clip').forEach((root) => tabs(root));"
+        ]
+      },
+      "demo": "demo-new-tn-clip-reveal",
+      "demoHtml": [
+        "<div class=\"ntn-clip\" style=\"inline-size: min(100%, 20rem); --ntn-clip-ink: var(--cat-panel, Canvas)\">",
+        "  <div class=\"ntn-clip-list\" role=\"tablist\" aria-label=\"Billing period\">",
+        "    <button class=\"ntn-clip-tab\" type=\"button\" role=\"tab\" id=\"ntn-clip-t0\" aria-controls=\"ntn-clip-p0\" aria-selected=\"true\">Monthly</button>",
+        "    <button class=\"ntn-clip-tab\" type=\"button\" role=\"tab\" id=\"ntn-clip-t1\" aria-controls=\"ntn-clip-p1\" aria-selected=\"false\" tabindex=\"-1\">Yearly</button>",
+        "    <button class=\"ntn-clip-tab\" type=\"button\" role=\"tab\" id=\"ntn-clip-t2\" aria-controls=\"ntn-clip-p2\" aria-selected=\"false\" tabindex=\"-1\">Lifetime</button>",
+        "    <div class=\"ntn-clip-copy\" aria-hidden=\"true\"><span>Monthly</span><span>Yearly</span><span>Lifetime</span></div>",
+        "  </div>",
+        "  <div class=\"ntn-clip-panels\">",
+        "    <div class=\"ntn-clip-panel\" role=\"tabpanel\" id=\"ntn-clip-p0\" aria-labelledby=\"ntn-clip-t0\" tabindex=\"0\">Billed every month; stop any time.</div>",
+        "    <div class=\"ntn-clip-panel\" role=\"tabpanel\" id=\"ntn-clip-p1\" aria-labelledby=\"ntn-clip-t1\" tabindex=\"0\" inert>Billed once a year; two months free.</div>",
+        "    <div class=\"ntn-clip-panel\" role=\"tabpanel\" id=\"ntn-clip-p2\" aria-labelledby=\"ntn-clip-t2\" tabindex=\"0\" inert>Paid once; yours to keep.</div>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski's skills: emil-design-eng RECIPES.md, tab indicator",
+          "url": "https://github.com/emilkowalski/skills/blob/main/skills/emil-design-eng/RECIPES.md",
+          "licence": "MIT",
+          "took": "the tab indicator recipe: clip a styled copy of the tab row so fill and text colour change in sync (idea and timing, 250 ms ease-in-out; code written anew here)"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the reduced-motion rule: the state still changes, nothing travels"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: decorative copies hidden from assistive tech, honour prefers-reduced-motion"
+        }
+      ]
+    },
+    {
+      "id": "new-tn-hop-dot",
+      "kind": "tabs-navigation",
+      "name": "Hopping dot",
+      "sees": "A small dot under the selected tab hops in an arc to the tab you choose and lands with a little squash.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 300,
+        "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "travelPx": 213,
+        "scale": [
+          0.8,
+          1.25
+        ],
+        "properties": [
+          "transform",
+          "color"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel",
+          "scale-range",
+          "no-keyframes"
+        ]
+      },
+      "reducedMotion": "The dot appears under the chosen tab at once, with no hop.",
+      "touch": "Nothing is hover-only: a tap selects the tab and the motion runs the same as a click.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Markup: any number of tabs. Mark the selected tab aria-selected=\"true\"; tabs() does the rest.",
+          "// <div class=\"ntn-hop\">",
+          "//   <div class=\"ntn-hop-list\" role=\"tablist\" aria-label=\"Sections\">",
+          "//     <button class=\"ntn-hop-tab\" type=\"button\" role=\"tab\" id=\"t1\" aria-controls=\"p1\" aria-selected=\"true\">One</button>",
+          "//     <button class=\"ntn-hop-tab\" type=\"button\" role=\"tab\" id=\"t2\" aria-controls=\"p2\" aria-selected=\"false\">Two</button>",
+          "//     <span class=\"ntn-hop-track\" aria-hidden=\"true\"><span class=\"ntn-hop-dot\"></span></span>",
+          "//   </div>",
+          "//   <div class=\"ntn-hop-panels\">",
+          "//     <div class=\"ntn-hop-panel\" role=\"tabpanel\" id=\"p1\" aria-labelledby=\"t1\" tabindex=\"0\">...</div>",
+          "//     <div class=\"ntn-hop-panel\" role=\"tabpanel\" id=\"p2\" aria-labelledby=\"t2\" tabindex=\"0\" inert>...</div>",
+          "//   </div>",
+          "// </div>",
+          "",
+          "// Tabs (the ARIA tabs pattern): the selected tab is the only one in the Tab order; Left, Right, Home and End",
+          "// select and focus; every panel but the selected one is inert. Any number of tabs: the CSS reads the count from",
+          "// --ntn-n and the selected index from --ntn-i, both set here. onSelect(i, from, panels) runs before each switch.",
+          "function tabs(root, onSelect) {",
+          "  const list = root.querySelector('[role=\"tablist\"]');",
+          "  const all = [...list.querySelectorAll('[role=\"tab\"]')];",
+          "  const panels = all.map((t) => document.getElementById(t.getAttribute('aria-controls')));",
+          "  let at = Math.max(0, all.findIndex((t) => t.getAttribute('aria-selected') === 'true'));",
+          "  const mark = () => {",
+          "    all.forEach((t, k) => { t.setAttribute('aria-selected', String(k === at)); t.tabIndex = k === at ? 0 : -1; });",
+          "    panels.forEach((p, k) => { p.inert = k !== at; });",
+          "    root.style.setProperty('--ntn-i', String(at));",
+          "  };",
+          "  root.style.setProperty('--ntn-n', String(all.length));",
+          "  mark();",
+          "  void root.offsetWidth; // start on the tab the markup selects, with no slide on load",
+          "  root.getAnimations({ subtree: true }).forEach((a) => a.finish());",
+          "  const select = (i, focus = false) => {",
+          "    i = (i + all.length) % all.length;",
+          "    if (focus) all[i].focus();",
+          "    if (i === at) return;",
+          "    const from = at;",
+          "    at = i;",
+          "    onSelect?.(i, from, panels);",
+          "    mark();",
+          "  };",
+          "  all.forEach((t, k) => t.addEventListener('click', () => select(k)));",
+          "  list.addEventListener('keydown', (e) => {",
+          "    const k = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];",
+          "    if (k === undefined) return;",
+          "    e.preventDefault();",
+          "    select(k, true);",
+          "  });",
+          "  return { select, next: () => select(at + 1) };",
+          "}",
+          "",
+          "for (const nav of document.querySelectorAll('.ntn-hop')) {",
+          "  const dot = nav.querySelector('.ntn-hop-dot');",
+          "  tabs(nav, () => { dot.removeAttribute('data-ntn-hop'); void dot.offsetWidth; dot.setAttribute('data-ntn-hop', ''); });",
+          "}"
+        ]
+      },
+      "demo": "demo-new-tn-hop-dot",
+      "demoHtml": [
+        "<div class=\"ntn-hop\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div class=\"ntn-hop-list\" role=\"tablist\" aria-label=\"Sections\">",
+        "    <button class=\"ntn-hop-tab\" type=\"button\" role=\"tab\" id=\"ntn-hop-t0\" aria-controls=\"ntn-hop-p0\" aria-selected=\"true\">Home</button>",
+        "    <button class=\"ntn-hop-tab\" type=\"button\" role=\"tab\" id=\"ntn-hop-t1\" aria-controls=\"ntn-hop-p1\" aria-selected=\"false\" tabindex=\"-1\">Search</button>",
+        "    <button class=\"ntn-hop-tab\" type=\"button\" role=\"tab\" id=\"ntn-hop-t2\" aria-controls=\"ntn-hop-p2\" aria-selected=\"false\" tabindex=\"-1\">Saved</button>",
+        "    <span class=\"ntn-hop-track\" aria-hidden=\"true\"><span class=\"ntn-hop-dot\"></span></span>",
+        "  </div>",
+        "  <div class=\"ntn-hop-panels\">",
+        "    <div class=\"ntn-hop-panel\" role=\"tabpanel\" id=\"ntn-hop-p0\" aria-labelledby=\"ntn-hop-t0\" tabindex=\"0\">Your feed, newest first.</div>",
+        "    <div class=\"ntn-hop-panel\" role=\"tabpanel\" id=\"ntn-hop-p1\" aria-labelledby=\"ntn-hop-t1\" tabindex=\"0\" inert>Find a place, a person or a note.</div>",
+        "    <div class=\"ntn-hop-panel\" role=\"tabpanel\" id=\"ntn-hop-p2\" aria-labelledby=\"ntn-hop-t2\" tabindex=\"0\" inert>Seven saved places.</div>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "delight kept to one hero moment, and a still end state under reduced motion"
+        },
+        {
+          "title": "Emil Kowalski's skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "delight belongs to rare moments: offer it as a choice, not a default"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: honour prefers-reduced-motion, animate transform only"
+        }
+      ]
+    },
+    {
+      "id": "new-tn-stretch",
+      "kind": "tabs-navigation",
+      "name": "Stretchy line",
+      "sees": "The line under the selected tab stretches toward the tab you choose, reaching it first with its leading end, then its tail catches up.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 300,
+        "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "travelPx": 213,
+        "scale": null,
+        "properties": [
+          "clip-path",
+          "color"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel",
+          "properties"
+        ]
+      },
+      "reducedMotion": "The line jumps to the chosen tab at once, with no stretch.",
+      "touch": "Nothing is hover-only: a tap selects the tab and the motion runs the same as a click.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Markup: any number of tabs. Mark the selected tab aria-selected=\"true\"; tabs() does the rest.",
+          "// <div class=\"ntn-stretch\">",
+          "//   <div class=\"ntn-stretch-list\" role=\"tablist\" aria-label=\"Feed\">",
+          "//     <button class=\"ntn-stretch-tab\" type=\"button\" role=\"tab\" id=\"t1\" aria-controls=\"p1\" aria-selected=\"true\">One</button>",
+          "//     <button class=\"ntn-stretch-tab\" type=\"button\" role=\"tab\" id=\"t2\" aria-controls=\"p2\" aria-selected=\"false\">Two</button>",
+          "//     <span class=\"ntn-stretch-line\" aria-hidden=\"true\"></span>",
+          "//   </div>",
+          "//   <div class=\"ntn-stretch-panels\">",
+          "//     <div class=\"ntn-stretch-panel\" role=\"tabpanel\" id=\"p1\" aria-labelledby=\"t1\" tabindex=\"0\">...</div>",
+          "//     <div class=\"ntn-stretch-panel\" role=\"tabpanel\" id=\"p2\" aria-labelledby=\"t2\" tabindex=\"0\" inert>...</div>",
+          "//   </div>",
+          "// </div>",
+          "",
+          "// Tabs (the ARIA tabs pattern): the selected tab is the only one in the Tab order; Left, Right, Home and End",
+          "// select and focus; every panel but the selected one is inert. Any number of tabs: the CSS reads the count from",
+          "// --ntn-n and the selected index from --ntn-i, both set here. onSelect(i, from, panels) runs before each switch.",
+          "function tabs(root, onSelect) {",
+          "  const list = root.querySelector('[role=\"tablist\"]');",
+          "  const all = [...list.querySelectorAll('[role=\"tab\"]')];",
+          "  const panels = all.map((t) => document.getElementById(t.getAttribute('aria-controls')));",
+          "  let at = Math.max(0, all.findIndex((t) => t.getAttribute('aria-selected') === 'true'));",
+          "  const mark = () => {",
+          "    all.forEach((t, k) => { t.setAttribute('aria-selected', String(k === at)); t.tabIndex = k === at ? 0 : -1; });",
+          "    panels.forEach((p, k) => { p.inert = k !== at; });",
+          "    root.style.setProperty('--ntn-i', String(at));",
+          "  };",
+          "  root.style.setProperty('--ntn-n', String(all.length));",
+          "  mark();",
+          "  void root.offsetWidth; // start on the tab the markup selects, with no slide on load",
+          "  root.getAnimations({ subtree: true }).forEach((a) => a.finish());",
+          "  const select = (i, focus = false) => {",
+          "    i = (i + all.length) % all.length;",
+          "    if (focus) all[i].focus();",
+          "    if (i === at) return;",
+          "    const from = at;",
+          "    at = i;",
+          "    onSelect?.(i, from, panels);",
+          "    mark();",
+          "  };",
+          "  all.forEach((t, k) => t.addEventListener('click', () => select(k)));",
+          "  list.addEventListener('keydown', (e) => {",
+          "    const k = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];",
+          "    if (k === undefined) return;",
+          "    e.preventDefault();",
+          "    select(k, true);",
+          "  });",
+          "  return { select, next: () => select(at + 1) };",
+          "}",
+          "",
+          "// The leading end moves first, so the line needs to know the direction.",
+          "document.querySelectorAll('.ntn-stretch').forEach((nav) => tabs(nav, (i, from) => nav.setAttribute('data-ntn-dir', i > from ? 'right' : 'left')));"
+        ]
+      },
+      "demo": "demo-new-tn-stretch",
+      "demoHtml": [
+        "<div class=\"ntn-stretch\" style=\"inline-size: min(100%, 20rem)\">",
+        "  <div class=\"ntn-stretch-list\" role=\"tablist\" aria-label=\"Feed\">",
+        "    <button class=\"ntn-stretch-tab\" type=\"button\" role=\"tab\" id=\"ntn-stretch-t0\" aria-controls=\"ntn-stretch-p0\" aria-selected=\"true\">Latest</button>",
+        "    <button class=\"ntn-stretch-tab\" type=\"button\" role=\"tab\" id=\"ntn-stretch-t1\" aria-controls=\"ntn-stretch-p1\" aria-selected=\"false\" tabindex=\"-1\">Popular</button>",
+        "    <button class=\"ntn-stretch-tab\" type=\"button\" role=\"tab\" id=\"ntn-stretch-t2\" aria-controls=\"ntn-stretch-p2\" aria-selected=\"false\" tabindex=\"-1\">Following</button>",
+        "    <span class=\"ntn-stretch-line\" aria-hidden=\"true\"></span>",
+        "  </div>",
+        "  <div class=\"ntn-stretch-panels\">",
+        "    <div class=\"ntn-stretch-panel\" role=\"tabpanel\" id=\"ntn-stretch-p0\" aria-labelledby=\"ntn-stretch-t0\" tabindex=\"0\">New posts from the last hour.</div>",
+        "    <div class=\"ntn-stretch-panel\" role=\"tabpanel\" id=\"ntn-stretch-p1\" aria-labelledby=\"ntn-stretch-t1\" tabindex=\"0\" inert>What most people read today.</div>",
+        "    <div class=\"ntn-stretch-panel\" role=\"tabpanel\" id=\"ntn-stretch-p2\" aria-labelledby=\"ntn-stretch-t2\" tabindex=\"0\" inert>Posts from the twelve people you follow.</div>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski's skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "clip-path insets as the way to move an indicator without reflow"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "no layout shift: the line is clipped, never resized"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: honour prefers-reduced-motion"
+        }
+      ]
+    },
+    {
+      "id": "new-tn-sticky-shadow",
+      "kind": "tabs-navigation",
+      "name": "Shadow on scroll",
+      "sees": "The navigation bar sticks to the top of its scroll box; once the text scrolls under it, it takes a soft shadow and a hairline, and back at the top they fade away.",
+      "trigger": [
+        "scroll"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "box-shadow",
+          "border-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The shadow and the hairline appear and go at once.",
+      "touch": "The same on touch: it follows the scroll, which a finger drives as well as a wheel.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// Markup: the bar is the first child of the box that scrolls; the bar takes that box's background, so give it one.",
+          "// <div class=\"ntn-shadow\" tabindex=\"0\" role=\"region\" aria-label=\"Guide\">   (a box with a height and overflow: auto)",
+          "//   <nav class=\"ntn-shadow-bar\" aria-label=\"Sections\"><a href=\"/guide\" aria-current=\"page\">Guide</a> ...</nav>",
+          "//   ...the content...",
+          "// </div>",
+          "// For a page header, put the class on <body>, and read window.scrollY in place of box.scrollTop.",
+          "for (const box of document.querySelectorAll('.ntn-shadow')) {",
+          "  const update = () => box.toggleAttribute('data-ntn-scrolled', box.scrollTop > 0);",
+          "  box.addEventListener('scroll', update, { passive: true });",
+          "  update();",
+          "}"
+        ]
+      },
+      "demo": "demo-new-tn-sticky-shadow",
+      "demoHtml": [
+        "<div class=\"ntn-shadow\" tabindex=\"0\" role=\"region\" aria-label=\"Guide\" style=\"inline-size: min(100%, 20rem); block-size: 13rem; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--cat-line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: 10px; background: var(--cat-panel, Canvas)\">",
+        "  <nav class=\"ntn-shadow-bar\" aria-label=\"Guide sections\"><a href=\"#demo-new-tn-sticky-shadow\" aria-current=\"page\">Guide</a><a href=\"#demo-new-tn-sticky-shadow\">Reference</a><a href=\"#demo-new-tn-sticky-shadow\">Changes</a></nav>",
+        "  <p class=\"cat-copy\" style=\"margin: 0.75rem 0.9rem\">Start with one page and one person who will use it.</p>",
+        "  <p class=\"cat-copy\" style=\"margin: 0.75rem 0.9rem\">Write down the one thing they come to do, and make that the first thing they see.</p>",
+        "  <p class=\"cat-copy\" style=\"margin: 0.75rem 0.9rem\">Then take away anything that does not help with it. What is left is your first version.</p>",
+        "  <p class=\"cat-copy\" style=\"margin: 0.75rem 0.9rem\">Show it to them, watch where they stop, and fix that before you add anything new.</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the dark-theme note: shadows vanish dark on dark, so a hairline carries the edge too"
+        },
+        {
+          "title": "Emil Kowalski's skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "state indication: motion that makes a state change legible"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: sticky headers must not cover the focused element (scroll-padding-top); overscroll-behavior: contain on inner scrollers"
+        }
+      ]
+    },
+    {
+      "id": "new-tn-scroll-spy",
+      "kind": "tabs-navigation",
+      "name": "Section marker",
+      "sees": "As the article scrolls, the side list marks the section you are reading: its name turns to the full text colour and a 2 px bar fades in beside it.",
+      "trigger": [
+        "scroll"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "ease",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "color",
+          "border-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The mark moves to the current section at once.",
+      "touch": "The same on touch: it follows the scroll, and a tap on a name scrolls the article there.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Markup: a list of links to the sections, and the box that scrolls (it is the sections' offsetParent).",
+          "// <div class=\"ntn-spy\">",
+          "//   <nav class=\"ntn-spy-toc\" aria-label=\"On this page\"><a href=\"#setup\">Setup</a><a href=\"#usage\">Usage</a> ...</nav>",
+          "//   <div class=\"ntn-spy-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Article\"><section id=\"setup\">...</section> ...</div>",
+          "// </div>",
+          "// A click scrolls the article box; a page-level list can drop the click handler and let the browser scroll.",
+          "for (const box of document.querySelectorAll('.ntn-spy')) {",
+          "  const scroller = box.querySelector('.ntn-spy-scroll');",
+          "  const links = [...box.querySelectorAll('.ntn-spy-toc a')];",
+          "  const sections = links.map((a) => document.getElementById(a.getAttribute('href').slice(1)));",
+          "  const update = () => {",
+          "    let k = 0;",
+          "    sections.forEach((s, i) => { if (s.offsetTop <= scroller.scrollTop + 8) k = i; });",
+          "    if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) k = sections.length - 1;",
+          "    links.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));",
+          "  };",
+          "  links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); scroller.scrollTop = sections[i].offsetTop; update(); }));",
+          "  scroller.addEventListener('scroll', update, { passive: true });",
+          "  update();",
+          "}"
+        ]
+      },
+      "demo": "demo-new-tn-scroll-spy",
+      "demoHtml": [
+        "<div class=\"ntn-spy\" style=\"inline-size: min(100%, 22rem); block-size: 13rem\">",
+        "  <nav class=\"ntn-spy-toc\" aria-label=\"On this page\"><a href=\"#ntn-spy-s0\" aria-current=\"true\">Setup</a><a href=\"#ntn-spy-s1\">Usage</a><a href=\"#ntn-spy-s2\">Limits</a></nav>",
+        "  <div class=\"ntn-spy-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Article\">",
+        "    <section id=\"ntn-spy-s0\" style=\"padding-bottom: 2.5rem\"><h4 style=\"margin: 0 0 0.25rem\">Setup</h4><p class=\"cat-copy\">Copy the folder, then run the install step once. It takes about a minute.</p></section>",
+        "    <section id=\"ntn-spy-s1\" style=\"padding-bottom: 2.5rem\"><h4 style=\"margin: 0 0 0.25rem\">Usage</h4><p class=\"cat-copy\">Point it at a page and it lists what it finds, one line per item, newest first.</p></section>",
+        "    <section id=\"ntn-spy-s2\" style=\"padding-bottom: 2.5rem\"><h4 style=\"margin: 0 0 0.25rem\">Limits</h4><p class=\"cat-copy\">It reads public pages only and stops after two hundred of them.</p></section>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the frequency rule: a mark people see all the time is a tint or a line"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: links for navigation, scroll-margin on heading anchors, honour prefers-reduced-motion"
+        }
+      ]
+    },
+    {
+      "id": "new-tn-follow-highlight",
+      "kind": "tabs-navigation",
+      "name": "Follow highlight",
+      "sees": "A soft highlight fades in behind the link you point at and slides along the bar as the pointer moves between links, then fades when it leaves.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "travelPx": 264,
+        "scale": null,
+        "properties": [
+          "transform",
+          "opacity"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The highlight appears behind the pointed or focused link at once and jumps between links.",
+      "hoverTwin": "Keyboard focus moves the same highlight to the focused link; without the script, the focused link still takes the same tint in place (a CSS rule).",
+      "touch": "On a touch screen the script does nothing (it answers fine mouse pointers only), so a tap leaves no highlight behind.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Markup: links of equal width, any number; the highlight is the first child.",
+          "// <nav class=\"ntn-follow\" aria-label=\"Main\">",
+          "//   <span class=\"ntn-follow-hl\" aria-hidden=\"true\"></span>",
+          "//   <a href=\"/work\" aria-current=\"page\">Work</a><a href=\"/about\">About</a> ...",
+          "// </nav>",
+          "// The highlight follows a mouse pointer (only where the device can hover) and keyboard focus.",
+          "for (const nav of document.querySelectorAll('.ntn-follow')) {",
+          "  const hl = nav.querySelector('.ntn-follow-hl');",
+          "  const links = [...nav.querySelectorAll(':scope > a')];",
+          "  const fine = matchMedia('(hover: hover) and (pointer: fine)');",
+          "  nav.style.setProperty('--ntn-n', String(links.length));",
+          "  const show = (i) => {",
+          "    if (!nav.hasAttribute('data-ntn-on')) {",
+          "      hl.style.transition = 'none'; // first appearance: in place, then fade in",
+          "      nav.style.setProperty('--ntn-i', String(i));",
+          "      void hl.offsetWidth;",
+          "      hl.style.transition = '';",
+          "      nav.setAttribute('data-ntn-on', '');",
+          "    } else nav.style.setProperty('--ntn-i', String(i));",
+          "  };",
+          "  const rest = () => {",
+          "    const f = links.findIndex((a) => a.matches(':focus-visible'));",
+          "    if (f >= 0) show(f); else nav.removeAttribute('data-ntn-on');",
+          "  };",
+          "  links.forEach((a, i) => {",
+          "    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && fine.matches) show(i); });",
+          "    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) show(i); });",
+          "  });",
+          "  nav.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') rest(); });",
+          "  nav.addEventListener('focusout', (e) => {",
+          "    if (!nav.contains(e.relatedTarget) && !(fine.matches && nav.matches(':hover'))) nav.removeAttribute('data-ntn-on');",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-new-tn-follow-highlight",
+      "demoHtml": [
+        "<nav class=\"ntn-follow\" aria-label=\"Main\" style=\"inline-size: min(100%, 22rem)\">",
+        "  <span class=\"ntn-follow-hl\" aria-hidden=\"true\"></span>",
+        "  <a href=\"#demo-new-tn-follow-highlight\" aria-current=\"page\">Work</a><a href=\"#demo-new-tn-follow-highlight\" data-cat-target>About</a><a href=\"#demo-new-tn-follow-highlight\">Notes</a><a href=\"#demo-new-tn-follow-highlight\">Contact</a>",
+        "</nav>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski's skills (emil-design-eng)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "ease-in-out for on-screen movement, and hover motion only on fine pointers"
+        },
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "hover motion only where a pointer can hover, with a keyboard twin"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: hover gated to fine pointers, :focus-visible over :focus"
+        }
+      ]
+    }
+  ]
+}

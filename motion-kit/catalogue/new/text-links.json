@@ -1,0 +1,538 @@
+{
+  "options": [
+    {
+      "id": "new-tl-centre-grow",
+      "kind": "text-links",
+      "name": "Grow from the centre",
+      "sees": "A 2 px line grows outward from the middle of the link to both ends, over its faint resting underline.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 220,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "background-size"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The full line shows at once on hover or focus.",
+      "hoverTwin": "Keyboard focus grows the same line from the centre.",
+      "touch": "On a touch screen the link keeps its resting underline: the motion is set up only where a pointer can hover, so a tap follows the link and leaves nothing drawn.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a text link.",
+          "// <a class=\"ntl-centre\" href=\"/about\">about the studio</a>"
+        ]
+      },
+      "demo": "demo-new-tl-centre-grow",
+      "demoHtml": [
+        "<p class=\"cat-copy\">Read more <a class=\"ntl-centre\" href=\"#demo-new-tl-centre-grow\" data-cat-target>about the studio</a> and how we work.</p>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the line-draw on one axis allowed by the budget, and the 220 ms of the thread underline"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: transition only listed properties, honour prefers-reduced-motion"
+        }
+      ]
+    },
+    {
+      "id": "new-tl-pointer-side",
+      "kind": "text-links",
+      "name": "From the pointer's side",
+      "sees": "The line draws in from whichever side the pointer came in, and pulls away toward the side it leaves.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "background-size"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The full line shows at once on hover or focus, whatever the side.",
+      "hoverTwin": "Keyboard focus draws the line from the start of the link.",
+      "touch": "On a touch screen the script does nothing (it answers mouse pointers only) and the link keeps its resting underline; a tap leaves nothing drawn.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// Draw the line from the side the pointer comes in; take it away toward the side it leaves.",
+          "for (const link of document.querySelectorAll('.ntl-side')) {",
+          "  const side = (e) => {",
+          "    if (e.pointerType !== 'mouse') return;",
+          "    const r = link.getBoundingClientRect();",
+          "    link.dataset.ntlFrom = e.clientX < r.left + r.width / 2 ? 'left' : 'right';",
+          "  };",
+          "  link.addEventListener('pointerenter', side);",
+          "  link.addEventListener('pointerleave', side);",
+          "}"
+        ]
+      },
+      "demo": "demo-new-tl-pointer-side",
+      "demoHtml": [
+        "<p class=\"cat-copy\">Come at <a class=\"ntl-side\" href=\"#demo-new-tl-pointer-side\" data-cat-target>this link from either side</a> and watch where the line starts.</p>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the thread underline as the base line"
+        },
+        {
+          "title": "Emil Kowalski's design engineering skill",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "the idea of motion that answers where the pointer is, kept to a line so it stays quiet"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: hover gated to fine pointers, a keyboard path for every pointer effect"
+        }
+      ]
+    },
+    {
+      "id": "new-tl-tint",
+      "kind": "text-links",
+      "alsoFits": [
+        "rows-lists"
+      ],
+      "name": "Colour only",
+      "sees": "Nothing moves: the faint underline turns solid and a soft tint of the link colour fills in behind the words.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "ease",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "box-shadow",
+          "background-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The tint and the solid line show at once.",
+      "hoverTwin": "Keyboard focus tints the link the same way.",
+      "touch": "On a touch screen the link keeps its resting underline: the motion is set up only where a pointer can hover, so a tap follows the link and leaves nothing drawn.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a text link.",
+          "// <a class=\"ntl-tint\" href=\"/docs/install\">install guide</a>"
+        ]
+      },
+      "demo": "demo-new-tl-tint",
+      "demoHtml": [
+        "<p class=\"cat-copy\">Start with the <a class=\"ntl-tint\" href=\"#demo-new-tl-tint\" data-cat-target>install guide</a>, then come back here.</p>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the budget's frequency rule: things seen all day get a tint or a line, not travel"
+        },
+        {
+          "title": "Emil Kowalski's design engineering skill",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "the frequency table (hover effects: near-imperceptible) and ease for colour changes"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: honour prefers-reduced-motion, transition only listed properties"
+        }
+      ]
+    },
+    {
+      "id": "new-tl-underline-rise",
+      "kind": "text-links",
+      "name": "Underline rises",
+      "sees": "The faint line under the link rises 3 px to meet the words and turns solid.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 3,
+        "scale": null,
+        "properties": [
+          "transform",
+          "opacity"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The line sits close under the words, solid, at once.",
+      "hoverTwin": "Keyboard focus raises the line the same way.",
+      "touch": "On a touch screen the link keeps its resting underline: the motion is set up only where a pointer can hover, so a tap follows the link and leaves nothing drawn.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a text link.",
+          "// <a class=\"ntl-rise\" href=\"/changelog\">the changelog</a> (links that fit on one line)"
+        ]
+      },
+      "demo": "demo-new-tl-underline-rise",
+      "demoHtml": [
+        "<p class=\"cat-copy\">What changed? See <a class=\"ntl-rise\" href=\"#demo-new-tl-underline-rise\" data-cat-target>the changelog</a>.</p>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "a lift of 2 to 4 px, transform and opacity only"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: animate transform and opacity, honour prefers-reduced-motion"
+        }
+      ]
+    },
+    {
+      "id": "new-tl-arrow-nudge",
+      "kind": "text-links",
+      "alsoFits": [
+        "outline-buttons"
+      ],
+      "name": "Arrow nudge",
+      "sees": "The arrow after the words steps 4 px forward, pointing the way, while the words stay still.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 180,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The arrow stands 4 px forward at once.",
+      "hoverTwin": "Keyboard focus moves the arrow forward the same way.",
+      "touch": "On a touch screen the arrow stays put: the nudge is set up only where a pointer can hover, so a tap leaves it where it was.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: the arrow is an inline-block span inside the link, hidden from screen readers.",
+          "// <a class=\"ntl-arrow\" href=\"/work/harbour\">Read the case study<span class=\"ntl-arrow-mark\" aria-hidden=\"true\">→</span></a>",
+          "// In right-to-left text use ← and the CSS moves it the other way (:dir(rtl))."
+        ]
+      },
+      "demo": "demo-new-tl-arrow-nudge",
+      "demoHtml": [
+        "<p class=\"cat-copy\"><a class=\"ntl-arrow\" href=\"#demo-new-tl-arrow-nudge\" data-cat-target>Read the case study<span class=\"ntl-arrow-mark\" aria-hidden=\"true\">→</span></a></p>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "travel of at most 4 px, transform only"
+        },
+        {
+          "title": "Emil Kowalski's design engineering skill",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "a press-and-hover vocabulary where the affordance (the arrow) moves, not the label"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: decorative icons get aria-hidden, animate transform only"
+        }
+      ]
+    },
+    {
+      "id": "new-tl-highlighter",
+      "kind": "text-links",
+      "name": "Highlighter sweep",
+      "sees": "A soft highlight of the link colour sweeps across the words from their start (the left, in left-to-right text), like a marker pen.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 280,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "background-size"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The highlight shows in full at once.",
+      "hoverTwin": "Keyboard focus sweeps the same highlight across the link.",
+      "touch": "On a touch screen the link keeps its resting underline: the motion is set up only where a pointer can hover, so a tap follows the link and leaves nothing drawn.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a text link.",
+          "// <a class=\"ntl-marker\" href=\"/guides/first-week\">your first week</a>",
+          "// The sweep starts at the inline start: the left in left-to-right text, the right in right-to-left (:dir(rtl))."
+        ]
+      },
+      "demo": "demo-new-tl-highlighter",
+      "demoHtml": [
+        "<p class=\"cat-copy\">New here? Read <a class=\"ntl-marker\" href=\"#demo-new-tl-highlighter\" data-cat-target>your first week</a> with us.</p>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "background-size sweeps as the budget-safe way to fill (the fill sweep button)"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: transition only listed properties, honour prefers-reduced-motion"
+        }
+      ]
+    },
+    {
+      "id": "new-tl-wave",
+      "kind": "text-links",
+      "name": "Wave underline",
+      "sees": "The straight underline folds away and a wavy one fades in under the link and ripples once along it.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 900,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 24,
+        "scale": null,
+        "properties": [
+          "background-size",
+          "opacity",
+          "mask-position"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel",
+          "properties",
+          "no-keyframes"
+        ]
+      },
+      "reducedMotion": "The wavy line shows at once and stays still: the ripple does not run.",
+      "hoverTwin": "Keyboard focus shows the wave and runs the same single ripple.",
+      "touch": "On a touch screen the link keeps its straight underline: the wave is set up only where a pointer can hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a text link.",
+          "// <a class=\"ntl-wave\" href=\"/play\">something fun</a> (links that fit on one line)"
+        ]
+      },
+      "demo": "demo-new-tl-wave",
+      "demoHtml": [
+        "<p class=\"cat-copy\">Need a break? Try <a class=\"ntl-wave\" href=\"#demo-new-tl-wave\" data-cat-target>something fun</a>.</p>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the rule that nothing loops forever on its own: the ripple runs once"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: decorative motion stops under prefers-reduced-motion"
+        }
+      ]
+    },
+    {
+      "id": "new-tl-bracket-hug",
+      "kind": "text-links",
+      "alsoFits": [
+        "tabs-navigation"
+      ],
+      "name": "Bracket hug",
+      "sees": "Square brackets spring in from either side and hug the link, settling with a small bounce.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 300,
+        "easing": "linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1)",
+        "travelPx": 3.2,
+        "scale": null,
+        "properties": [
+          "transform",
+          "opacity"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The brackets appear in place at once.",
+      "hoverTwin": "Keyboard focus brings the brackets in the same way.",
+      "touch": "On a touch screen the brackets stay hidden: they are set up only where a pointer can hover, so a tap leaves none behind.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a text link.",
+          "// <a class=\"ntl-hug\" href=\"/work\">See the work</a> (stand-alone links with room either side)"
+        ]
+      },
+      "demo": "demo-new-tl-bracket-hug",
+      "demoHtml": [
+        "<p class=\"cat-lead\"><a class=\"ntl-hug\" href=\"#demo-new-tl-bracket-hug\" data-cat-target>See the work</a></p>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the light spring (--mk-spring) and travel under 4 px"
+        },
+        {
+          "title": "Emil Kowalski's design engineering skill",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "delight kept small and on things people choose to point at"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: decorative content kept from assistive tech, honour prefers-reduced-motion"
+        }
+      ]
+    },
+    {
+      "id": "new-tl-elastic",
+      "kind": "text-links",
+      "name": "Elastic underline",
+      "sees": "A solid line shoots out from the start of the link (the left, in left-to-right text), overshoots its end a little and settles back; on the way out it simply shrinks back.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 460,
+        "easing": "linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1)",
+        "travelPx": 0,
+        "scale": [
+          0,
+          1.07
+        ],
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "The full line shows at once, with no overshoot.",
+      "hoverTwin": "Keyboard focus draws the same springy line.",
+      "touch": "On a touch screen the link keeps its resting underline: the motion is set up only where a pointer can hover, so a tap follows the link and leaves nothing drawn.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: add the class to a text link.",
+          "// <a class=\"ntl-elastic\" href=\"/launch\">the launch notes</a> (links that fit on one line)",
+          "// The line starts at the inline start: the left in left-to-right text, the right in right-to-left (:dir(rtl))."
+        ]
+      },
+      "demo": "demo-new-tl-elastic",
+      "demoHtml": [
+        "<p class=\"cat-copy\">It is out: read <a class=\"ntl-elastic\" href=\"#demo-new-tl-elastic\" data-cat-target>the launch notes</a>.</p>"
+      ],
+      "sources": [
+        {
+          "title": "motion-vocabulary skill (dostal-tools)",
+          "url": "https://github.com/mdostal/dostal-tools/blob/main/skills/motion-vocabulary/SKILL.md",
+          "licence": "MIT",
+          "took": "the light spring (--mk-spring) and its warning: no bounce past the end state in a working tool"
+        },
+        {
+          "title": "Emil Kowalski's design engineering skill",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "springs for things that should feel alive"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules: set transform-origin, honour prefers-reduced-motion"
+        }
+      ]
+    }
+  ]
+}
