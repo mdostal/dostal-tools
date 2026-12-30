@@ -7,25 +7,24 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { chromium } from 'playwright';
+import { formOf, sketchMarkup, suppliesOf } from './copy-host.mjs';
 
 export const JOB_MS = 8000; // the job that does not end in time
 export const LIMIT_MS = 5000; // WCAG 2.2.2
 export const WATCH_MS = 7800; // watch until just before the job ends
 
-const isModule = (js) => /^\s*(import|export)\b/m.test(js);
-/** The markup the use.js comment sketches: its leading comment lines that hold HTML, "…" filled in. */
+// The copy is read the way test/catalogue-copy.test.mjs reads it: the sketch, the form and what your code supplies
+// come from test/copy-host.mjs. The catalogue's own demoHtml is never used: a copy with no sketch fails.
+/**
+ * The markup the use.js comment sketches, read by copy-host.mjs; throws naming the option when there is none. A
+ * repeat ("…" after an element, or "×N") is expanded only by catalogue-copy's host page, so here it fails too.
+ */
 function sketchOf(o) {
-  const lines = [];
-  for (const line of o.use.js.split('\n')) {
-    const m = line.match(/^\s*\/\/ ?(.*)$/);
-    if (!m) break;
-    if (/^\s*</.test(m[1])) lines.push(m[1]);
-    else if (lines.length) break;
-  }
-  return lines.join('\n').replaceAll('…', 'Text');
+  const html = sketchMarkup(o.use?.js ?? '');
+  assert.ok(html.trim(), `${o.id}: its use.js comment sketches no markup, so its copy cannot be run alone`);
+  assert.ok(!html.includes('data-copy-repeat'), `${o.id}: its sketch repeats an element, which this host does not expand`);
+  return html;
 }
-/** What "your code supplies" (named in the use.js comment): the functions the copier writes. */
-const suppliesOf = (o) => [...o.use.js.matchAll(/[Yy]our code supplies ([\w$]+)/g)].map((m) => m[1]);
 
 /**
  * Per-option glue, only where the default does not fit. The default for anything the copy says your code supplies:
@@ -67,9 +66,11 @@ window.watch = (until) => {
 
 export function hostPage(o) {
   const glue = GLUE[o.id] ?? {};
-  const supplies = Object.fromEntries(suppliesOf(o).map((n) => [n, DEFAULT_SUPPLY]));
+  const supplies = Object.fromEntries(suppliesOf(o.use.js).map((n) => [n, DEFAULT_SUPPLY]));
   Object.assign(supplies, glue.supply);
-  const js = isModule(o.use.js) ? `<script type="module" src="/copy/${o.id}.mjs"></script>` : `<script>\n${o.use.js}\n</script>`;
+  const form = formOf(o.use.js);
+  assert.ok(form === 'module' || form === 'classic', `${o.id}: its use.js is ${form}, not a script to run`);
+  const js = form === 'module' ? `<script type="module" src="/copy/${o.id}.mjs"></script>` : `<script>\n${o.use.js}\n</script>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -84,7 +85,7 @@ ${WATCHER}
 </script>
 </head>
 <body>
-${sketchOf(o) || o.demoHtml}
+${sketchOf(o)}
 ${js}
 </body>
 </html>
@@ -102,7 +103,13 @@ export async function startCopies(options) {
     const m = new URL(req.url, 'http://x').pathname.match(/^\/(host|copy)\/([\w-]+)\.(html|mjs)$/);
     const o = m && byId.get(m[2]);
     if (!o) return res.writeHead(404).end('not found');
-    if (m[1] === 'host') return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(hostPage(o));
+    if (m[1] === 'host') {
+      try {
+        return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(hostPage(o));
+      } catch (e) {
+        return res.writeHead(500).end(String(e.message));
+      }
+    }
     return res.writeHead(200, { 'content-type': 'text/javascript' }).end(o.use.js);
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
@@ -139,6 +146,7 @@ export async function loaderStops(o) {
   page.on('pageerror', (e) => errs.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   try {
+    hostPage(o); // a copy that cannot be hosted (no sketch, not a script) fails here, naming the option
     await page.goto(`${base}host/${o.id}.html`);
     assert.deepEqual(errs, [], `${o.id}: the copy loads with no errors`);
     // Start watching and trigger in the same task, so every time counts from the trigger.

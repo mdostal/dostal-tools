@@ -75,6 +75,11 @@ and `test/motion-kit.test.mjs`, `CPU_THROTTLE=<n>` slows Chromium's CPU n times 
 animation n times slower, to stand in for a busy host. The waits are on state, so the tests still pass under both.
 `CATALOGUE_SOURCE=<dir>` runs the floor, the 2.2.2 test, the sweep and the copy test on another source directory.
 
+Where the test builds go: `test/catalogue.test.mjs`, `test/catalogue-new-a2.test.mjs` and the floor (`test/floor.mjs`)
+build the catalogue into a new folder in the system temp folder (`$TMPDIR`, else `/tmp`), a few MB each, and remove it
+when they end; a run that is killed leaves it behind. On a host where `/tmp` is small, shared with other jobs or must
+stay clean, run with `TMPDIR=<scratch dir> npm test`, so the builds land in a folder of your own.
+
 Variables for the copy test (`test/catalogue-copy.test.mjs`): `COPY_ONLY=<id,id>` checks those options only,
 `COPY_CONCURRENCY=<n>` sets how many copies run at a time (default 6), `CATALOGUE_SOURCE=<dir>` reads another source
 directory, and `COPY_TIMING=1` prints how long each copy's checks took and what each script really moved.
@@ -351,8 +356,10 @@ hidden under reduced motion, tabs that are all in the Tab order, and a loader th
 
 `build.mjs <out-dir>` writes the files below. The release is `npm run catalogue:release` (`release.mjs`): it builds
 version 1.0.0 into a scratch folder, and only when that build succeeds swaps it in as `dist/` and as its copy in
-`docs/motion-kit/catalogue/dist/` (a failed build leaves both as they were). `test/catalogue.test.mjs` builds afresh and
-fails when a file in `dist/` differs (a stale build); `tests/test_site.py` fails when the Pages copy differs.
+`docs/motion-kit/catalogue/dist/` (a failed build leaves both as they were). The swap moves both old folders aside,
+renames both new ones in and only then deletes the old ones; if a step fails, both are put back as they were.
+`test/catalogue.test.mjs` builds afresh and fails when a file in `dist/` differs (a stale build); `tests/test_site.py`
+fails when the Pages copy differs.
 
 - `catalogue.json`: `{ schema: 1, kind: 'dostal-motion-catalogue', version, budget, kinds: [{ id, name, core }], options: [Option] }`,
   options in kind order, then seed, harvest, new. The same sources give the same bytes.

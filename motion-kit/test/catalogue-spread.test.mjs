@@ -9,10 +9,13 @@ import { KINDS, LIVELINESS, SOURCE_DIR, loadSources } from '../catalogue/validat
 
 export const SPREAD = { calm: 3, lively: 1, playful: 1 };
 
-/** Per core kind, the liveliness counts that fall short of SPREAD: [{ kind, counts, short: ['calm 2 < 3'] }]. */
-export function spreadProblems(options) {
+/**
+ * Per core kind, the liveliness counts that fall short of SPREAD: [{ kind, counts, short: ['calm 2 < 3'] }].
+ * `kinds` is the kinds counted (the core kinds; a test passes every kind to show what counting the extras would find).
+ */
+export function spreadProblems(options, kinds = KINDS.filter((x) => x.core)) {
   const out = [];
-  for (const k of KINDS.filter((x) => x.core)) {
+  for (const k of kinds) {
     const mine = options.filter((o) => o.kind === k.id);
     const counts = Object.fromEntries(LIVELINESS.map((l) => [l, mine.filter((o) => o.liveliness === l).length]));
     const short = Object.entries(SPREAD).filter(([l, min]) => counts[l] < min).map(([l, min]) => `${l} ${counts[l]} < ${min}`);
@@ -31,10 +34,18 @@ test('every core kind holds at least 3 calm, 1 lively and 1 playful option', () 
   assert.deepEqual(problems, [], `a flat kind:\n${say(problems)}`);
 });
 
-test('extra kinds are not counted (search has no lively option and still passes)', () => {
+test('extra kinds are not counted: every extra kind made all calm still passes', () => {
   const extra = KINDS.filter((k) => !k.core).map((k) => k.id);
-  const onlyExtra = options.filter((o) => extra.includes(o.kind)).map((o) => ({ ...o, liveliness: 'calm' }));
-  assert.deepEqual(spreadProblems(onlyExtra).map((p) => p.kind).filter((k) => extra.includes(k)), []);
+  assert.ok(extra.length > 0, 'there are extra kinds');
+  const flat = options.map((o) => (extra.includes(o.kind) ? { ...o, liveliness: 'calm' } : o));
+  // The planted input is flat: counted like a core kind, each extra kind that has options falls short.
+  const counted = spreadProblems(flat, KINDS).map((p) => p.kind);
+  const flatExtra = extra.filter((k) => flat.some((o) => o.kind === k));
+  assert.ok(flatExtra.length > 0, 'some extra kind has options');
+  assert.deepEqual(flatExtra.filter((k) => !counted.includes(k)), [], 'counted, every flat extra kind would fail');
+  // Not counted: the whole catalogue, with its flat extra kinds, has no problem.
+  const problems = spreadProblems(flat);
+  assert.deepEqual(problems, [], say(problems));
 });
 
 test('a planted core kind with two calm options fails and names the kind', () => {

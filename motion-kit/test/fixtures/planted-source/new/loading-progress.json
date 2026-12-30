@@ -32,7 +32,7 @@
       "use": {
         "js": [
           "// <button type=\"button\" class=\"plx-load\">Load</button> <span class=\"plx-spin\" role=\"status\" aria-label=\"Loading\"></span>",
-          "// Your code supplies fetchReport: returns a promise.",
+          "// Your code supplies fetchReport(): returns a promise.",
           "{",
           "  const go = document.querySelector('.plx-load');",
           "  const spin = document.querySelector('.plx-spin');",

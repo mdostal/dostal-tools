@@ -17,6 +17,12 @@ import { build } from '../catalogue/build.mjs';
 /**
  * Build `source` into a new scratch folder. Returns { out, catalogue, options, page (catalogue.html's text), cardOf }.
  * The build must have no errors.
+ *
+ * The folder is made in os.tmpdir(): $TMPDIR when it is set, else /tmp. It holds a whole catalogue build (a few MB,
+ * one per test file that builds) and stopFloor() removes it; a run that is killed leaves it behind. Set TMPDIR to
+ * a scratch folder of your own (TMPDIR=<scratch dir> npm test) on a host where /tmp is small, shared with other
+ * jobs, or must stay clean, so the builds and anything left over land there. The other catalogue tests that build
+ * (catalogue.test.mjs, catalogue-new-a2.test.mjs) use os.tmpdir() the same way.
  */
 export async function buildFloor(source) {
   const out = mkdtempSync(join(tmpdir(), 'motion-catalogue-page-'));

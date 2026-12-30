@@ -80,7 +80,7 @@ function hslToRgb(h, s, l) {
 
 /**
  * Every colour written in `text`, as { text, rgb }: hex (3, 4, 6 or 8 digits), rgb()/rgba() and hsl()/hsla() in
- * comma or space syntax with or without alpha (hue bare or in deg), and bare HSL channels ("25 100% 35%", as
+ * comma or space syntax with or without alpha (hue bare or in deg, grad, rad or turn; S and L with or without %), and bare HSL channels ("25 100% 35%", as
  * mdostal.com writes its tokens). Alpha is dropped.
  */
 function coloursIn(text) {
@@ -94,8 +94,11 @@ function coloursIn(text) {
   for (const m of text.matchAll(new RegExp(String.raw`rgba?\(\s*${num}(%?)${sep}${num}(%?)${sep}${num}(%?)\s*(?:[,/][^)]*)?\)`, 'gi'))) {
     out.push({ text: m[0], rgb: [1, 3, 5].map((i) => Number(m[i]) * (m[i + 1] ? 2.55 : 1)) });
   }
-  for (const m of text.matchAll(new RegExp(String.raw`hsla?\(\s*${num}(?:deg)?${sep}${num}%${sep}${num}%\s*(?:[,/][^)]*)?\)`, 'gi'))) {
-    out.push({ text: m[0], rgb: hslToRgb(Number(m[1]), Number(m[2]), Number(m[3])) });
+  // hsl(): the hue bare (degrees) or in deg, grad, rad or turn; saturation and lightness with or without % (CSS
+  // Color 4 takes bare numbers, hsl(25 100 35)).
+  const DEG = { '': 1, deg: 1, grad: 0.9, rad: 180 / Math.PI, turn: 360 };
+  for (const m of text.matchAll(new RegExp(String.raw`hsla?\(\s*${num}(deg|grad|rad|turn)?${sep}${num}%?${sep}${num}%?\s*(?:[,/][^)]*)?\)`, 'gi'))) {
+    out.push({ text: m[0], rgb: hslToRgb(Number(m[1]) * DEG[(m[2] ?? '').toLowerCase()], Number(m[3]), Number(m[4])) });
   }
   for (const m of text.matchAll(/(?<![\w.%(-])(\d{1,3}(?:\.\d+)?)\s+(\d{1,3}(?:\.\d+)?)%\s+(\d{1,3}(?:\.\d+)?)%/g)) {
     out.push({ text: m[0], rgb: hslToRgb(Number(m[1]), Number(m[2]), Number(m[3])) });
@@ -531,6 +534,9 @@ describe('the seed', () => {
       '#932c66': '#932c66', '#932C66': '#932c66', 'rgb(147 44 102)': '#932c66', 'rgb(147, 44, 102)': '#932c66', 'rgba(147, 44, 102, 0.5)': '#932c66',
       'rgb(255 107 0 / 40%)': '#ff6b00', 'hsl(326 54% 37%)': '#932c66', 'hsl(326deg, 54%, 37%)': '#932c66', 'hsla(25, 100%, 50%, 1)': '#ff6b00',
       '25 100% 35%': '#b34a00', 'hsl(25 100% 38%)': '#c25100', 'hsl(24 100% 50%)': '#ff6600', '#f60': '#ff6600',
+      // CSS Color 4: bare numbers for S and L, and the hue in turn, rad or grad (326deg = 0.9056turn = 5.69rad = 362.2grad).
+      'hsl(326 54 37)': '#932c66', 'hsl(25 100 35)': '#b34a00', 'hsl(24 100 50 / 0.5)': '#ff6600', 'hsl(0.9056turn 54% 37%)': '#932c66',
+      'hsl(5.69rad 54% 37%)': '#932c66', 'hsl(362.2grad 54 37)': '#932c66', 'HSL(0.0694TURN 100% 50%)': '#ff6b00',
     };
     for (const [colour, site] of Object.entries(planted)) {
       const root = dir('planted-colour');
@@ -538,7 +544,8 @@ describe('the seed', () => {
       const found = siteColourProblems(root);
       assert.deepEqual(found, [`options.css: ${colour} is site colour ${site}`], colour);
     }
-    const greys = 'rgb(0 0 0 / 0.08) rgb(255 255 255 / 0.6) rgb(128 128 128 / 0.2) rgb(14 16 18 / 0.5) rgba(0,0,0,.35) rgba(11,34,40,.12) #fff #000 #1b1d1f #ecebe6 #16181b';
+    const greys = 'rgb(0 0 0 / 0.08) rgb(255 255 255 / 0.6) rgb(128 128 128 / 0.2) rgb(14 16 18 / 0.5) rgba(0,0,0,.35) rgba(11,34,40,.12) #fff #000 #1b1d1f #ecebe6 #16181b'
+      + ' hsl(0 0 50) hsl(210 10 20) hsl(0.5turn 10% 20%) hsl(326 54 70) hsl(326rad 54% 37%)';
     assert.deepEqual(siteColoursIn(greys), []);
   });
 

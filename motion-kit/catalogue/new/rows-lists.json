@@ -222,6 +222,7 @@
           "// <span class=\"visually-hidden\" aria-live=\"polite\" data-say></span>",
           "// The row and its strip share one grid cell; data-deleted swaps them (opacity, 200 ms). Focus moves to Undo,",
           "// and back to Delete; each change is said in the hidden region right after the list.",
+          "// Colours: the rows are --nrl-row-bg (set in its CSS to Canvas, which is light unless the page sets color-scheme: dark); on a dark page set color-scheme: dark or --nrl-row-bg.",
           "{",
           "  // What changed goes to the hidden polite region right after the list (each list has its own).",
           "  const say = (list, text) => { const el = list.nextElementSibling; if (el?.hasAttribute('data-say')) el.textContent = text; };",

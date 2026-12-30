@@ -57,6 +57,7 @@
           "//   <div class=\"mk-swipe-content\">…</div>",
           "//   <div class=\"mk-swipe-actions\"><button type=\"button\">Archive</button></div>",
           "// </div>",
+          "// Colours: the row's face is --mk-swipe-bg (Canvas if unset, which is light unless the page sets color-scheme: dark); on a dark page set color-scheme: dark or --mk-swipe-bg.",
           "import { swipeActions } from './motion-kit.js';",
           "",
           "for (const el of document.querySelectorAll('[data-swipe]')) {",

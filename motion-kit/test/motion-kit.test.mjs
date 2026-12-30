@@ -525,21 +525,38 @@ describe('navigation line', () => {
     assert.equal(await inPage(page, () => document.querySelector('.mk-navline').classList.contains('is-on')), false, 'the new page starts without it');
     await close();
   });
-  test('a fast page, a ctrl-click and an in-page anchor show nothing', async () => {
+  test('a ctrl-click and an in-page anchor show nothing; a plain click shows the line only after its delay, so a fast page shows nothing', async () => {
     const { page, close } = await open();
+    // The link's page answers 204 No Content, so no click leaves this page (nor opens one in a new tab): each
+    // click reaches the kit as it is, not prevented, and the page stays to be read.
+    await page.context().route(/index\.html\?next$/, (route) => route.fulfill({ status: 204 }));
+    // The line's class is set in the click handler itself (the delay is a CSS animation-delay), so a listener
+    // added after the kit's reads it in the same click: whether it is on, its opacity then, and its animation's delay.
     await inPage(page, () => {
-      const a = document.querySelector('#nav-demo');
-      a.addEventListener('click', (e) => e.preventDefault(), { once: true });
-      a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true, button: 0 }));
+      window.lineAt = [];
+      document.addEventListener('click', (e) => {
+        const line = document.querySelector('.mk-navline');
+        const anim = line.getAnimations()[0];
+        window.lineAt.push([e.ctrlKey ? 'ctrl' : 'plain', e.defaultPrevented, line.classList.contains('is-on'), getComputedStyle(line).opacity, anim ? anim.effect.getTiming().delay : null]);
+      });
     });
-    // The line's class is set in the click handler itself (the delay is a CSS animation-delay), so it is read
-    // right after each click, in the same task.
-    assert.equal(await inPage(page, () => document.querySelector('.mk-navline').classList.contains('is-on')), false, 'a ctrl-click shows nothing');
+    await page.locator('#nav-demo').scrollIntoViewIfNeeded();
+    await page.click('#nav-demo', { modifiers: ['Control'], noWaitAfter: true });
+    await page.waitForFunction(() => window.lineAt.length === 1);
+    assert.deepEqual(await inPage(page, () => window.lineAt[0]), ['ctrl', false, false, '0', null], 'a ctrl-click (not prevented) shows nothing');
     const onAfterAnchor = await inPage(page, () => {
       document.querySelector('.afford-card').click();
       return document.querySelector('.mk-navline').classList.contains('is-on');
     });
     assert.equal(onAfterAnchor, false, 'an in-page anchor shows nothing');
+    // The twin: the same link, clicked plainly, turns the line on (so the reading above can see it), still unseen at
+    // the click and for its 120 ms delay: a page that arrives within the delay never shows it.
+    const asked = page.waitForRequest(/index\.html\?next$/);
+    await page.click('#nav-demo', { noWaitAfter: true });
+    await asked;
+    await page.waitForFunction(() => window.lineAt.length === 3);
+    assert.deepEqual(await inPage(page, () => window.lineAt[2]), ['plain', false, true, '0', 120], 'a plain click turns the line on, unseen for 120 ms');
+    assert.equal(new URL(page.url()).search, '', 'the plain click asked for the next page, which answered 204, so this page stayed');
     await close();
   });
 });

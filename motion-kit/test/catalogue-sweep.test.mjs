@@ -18,13 +18,15 @@
 //    .visually-hidden finds it defined in its own CSS;
 //  - every option whose sees or spec differs from the release base (1fda093) has a revised entry in
 //    history-release.json, and each such entry is in its option's merged history. Presence, not position:
-//    history is merged in file read order, so a revised entry need not be the last one.
+//    history is merged in file read order, so a revised entry need not be the last one. A clone without the
+//    base fetches it from origin (--depth=1 in a shallow clone); when it cannot, the check fails, never skips.
 // Each check is also run on planted faults below, so a check that cannot fail fails here.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Script, createContext } from 'node:vm';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { SOURCE_DIR, classesOf, cssRules, loadSources, validateCatalogue } from '../catalogue/validate.mjs';
 
@@ -331,19 +333,44 @@ export function revisedProblems(options, base, release) {
   return out;
 }
 
-/** sees and spec per option at the release base, read with git; null when the base is not in this clone. */
-function baseTexts(rel = 'motion-kit/catalogue') {
-  const git = (...args) => execFileSync('git', args, { cwd: SOURCE_DIR, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-  const at = (path) => git('show', `1fda093:${rel}/${path}`);
+export const RELEASE_BASE = '1fda093610417e0bba724bec64db3f66a4b00b2d';
+
+/**
+ * Make sure commit `sha` is in the clone at `cwd`: when it is missing, fetch it from origin (in a shallow clone
+ * with --depth=1, so the clone stays shallow; else in full). Returns null when it is there, or a message saying
+ * why it cannot be (not a git checkout, no origin, the fetch failed), which the test fails with: it never skips.
+ */
+export function ensureCommit(sha, cwd) {
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const has = () => { try { git('cat-file', '-e', `${sha}^{commit}`); return true; } catch { return false; } };
+  let shallow;
   try {
-    const map = new Map();
-    const names = git('ls-tree', '-r', '--name-only', '--full-tree', '1fda093', `${rel}/`)
-      .split('\n').filter((n) => /\/(seed|harvest|new)\/[\w-]+\.json$/.test(n) && !/\/(history|handoff)-/.test(n));
-    for (const n of names) for (const o of JSON.parse(at(n.slice(rel.length + 1))).options ?? []) map.set(o.id, { sees: o.sees, spec: o.spec });
-    return map;
+    shallow = git('rev-parse', '--is-shallow-repository').trim() === 'true';
   } catch {
-    return null;
+    return `the release base ${sha.slice(0, 7)} cannot be read: ${cwd} is not a git checkout`;
   }
+  if (has()) return null;
+  try {
+    git('fetch', '--quiet', '--no-tags', ...(shallow ? ['--depth=1'] : []), 'origin', sha);
+  } catch (e) {
+    const lines = String(e.stderr || e.message).trim().split('\n');
+    const why = (lines.find((l) => /^fatal:/.test(l)) ?? lines[0]).replace(/^fatal:\s*/, '');
+    return `the release base ${sha.slice(0, 7)} is not in this ${shallow ? 'shallow ' : ''}clone and could not be fetched from origin (${why}); fetch it (git fetch --depth=1 origin ${sha}) or unshallow the clone`;
+  }
+  return has() ? null : `the release base ${sha.slice(0, 7)} is still not in this clone after fetching it from origin`;
+}
+
+/** sees and spec per option at the release base, read with git (fetched first if the clone lacks it). */
+function baseTexts(rel = 'motion-kit/catalogue') {
+  const missing = ensureCommit(RELEASE_BASE, SOURCE_DIR);
+  if (missing) return { missing };
+  const git = (...args) => execFileSync('git', args, { cwd: SOURCE_DIR, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const at = (path) => git('show', `${RELEASE_BASE}:${rel}/${path}`);
+  const map = new Map();
+  const names = git('ls-tree', '-r', '--name-only', '--full-tree', RELEASE_BASE, `${rel}/`)
+    .split('\n').filter((n) => /\/(seed|harvest|new)\/[\w-]+\.json$/.test(n) && !/\/(history|handoff)-/.test(n));
+  for (const n of names) for (const o of JSON.parse(at(n.slice(rel.length + 1))).options ?? []) map.set(o.id, { sees: o.sees, spec: o.spec });
+  return { map };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -370,9 +397,9 @@ describe('every option\'s use.js, as the build sees it (AC3)', () => {
 });
 
 describe('spec and text changes are recorded (decision D5)', () => {
-  test('every option whose sees or spec changed since 1fda093 holds a revised entry, wherever it sits in its history', async (t) => {
-    const base = baseTexts();
-    if (!base) return t.skip('the release base 1fda093 is not in this clone');
+  test('every option whose sees or spec changed since 1fda093 holds a revised entry, wherever it sits in its history', async () => {
+    const { missing, map: base } = baseTexts();
+    assert.equal(missing, undefined, missing);
     assert.ok(base.size >= 150, `the base was read (${base.size} options)`);
     const { options: merged } = await validateCatalogue(SOURCE);
     const file = join(SOURCE, 'history-release.json');
@@ -481,6 +508,18 @@ describe('the sweep catches each planted fault', () => {
     assert.match(revisedProblems([o([pick])], base, { planted: [{ ...entry, picked: true, pickedBy: 'owner' }] }).join('\n'), /is not a revised entry/);
     assert.deepEqual(revisedProblems([o([entry, pick])], base, { planted: [entry] }), [], 'first of two: presence, not position');
     assert.deepEqual(revisedProblems([o([pick, entry])], base, { planted: [entry] }), []);
+  });
+
+  test('a clone without the release base that cannot fetch it fails with a message, never a skip', () => {
+    const repo = mkdtempSync(join(tmpdir(), 'motion-sweep-base-'));
+    try {
+      execFileSync('git', ['init', '-q', repo]);
+      const why = ensureCommit(RELEASE_BASE, repo);
+      assert.match(why ?? '', /^the release base 1fda093 is not in this clone and could not be fetched from origin \(.+\); fetch it/);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+    assert.equal(ensureCommit(RELEASE_BASE, SOURCE_DIR), null, 'this clone has the base (or fetched it)');
   });
 
   test('the reader is not fooled by strings, templates, regexes and comments', () => {

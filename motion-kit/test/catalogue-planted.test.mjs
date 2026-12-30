@@ -29,9 +29,14 @@ const failsNaming = (id, run, want, actual = null) => assert.rejects(run, (e) =>
   return true;
 });
 
+// The planted loader with its markup sketch taken out of its use.js comment: its demoHtml still has the markup, which
+// the 2.2.2 check must not fall back to.
+const keepsGoing = COPIES.find((x) => x.id === 'planted-loader-keeps-going');
+const NO_SKETCH = { ...keepsGoing, id: 'planted-loader-no-sketch', use: { ...keepsGoing.use, js: keepsGoing.use.js.split('\n').filter((l) => !/^\s*\/\/\s*</.test(l)).join('\n') } };
+
 before(async () => {
   await startFloor(built.out);
-  await startCopies(COPIES);
+  await startCopies([...COPIES, NO_SKETCH]);
 });
 after(async () => {
   await stopFloor();
@@ -66,5 +71,10 @@ describe('planted faults: each check fails and names the option', { concurrency:
     const id = 'planted-loader-keeps-going';
     const o = COPIES.find((x) => x.id === id);
     await failsNaming(id, loaderStops(o), new RegExp(`still running ${LIMIT_MS} ms after its trigger`));
+  });
+
+  test('a loader whose use.js sketches no markup fails WCAG 2.2.2 (its demoHtml is never used)', async () => {
+    assert.match(NO_SKETCH.demoHtml, /plx-spin/, 'the demo markup is there to fall back to');
+    await failsNaming(NO_SKETCH.id, loaderStops(NO_SKETCH), /sketches no markup/);
   });
 });
