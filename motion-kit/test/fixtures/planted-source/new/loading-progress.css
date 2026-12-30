@@ -1,0 +1,33 @@
+/* Planted faults for test/catalogue-planted.test.mjs: each option breaks one floor check, which must fail it. */
+
+/* @option planted-loader-keeps-going */
+.plx-spin {
+  display: inline-block;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+/* The planted fault: seven turns of 1100 ms, 7.7 s, with the job not done. */
+.plx-spin.is-on {
+  animation: plx-turn 1100ms linear 7;
+}
+@keyframes plx-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plx-spin.is-on {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .plx-spin.is-on {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plx-spin {
+    transition: none;
+  }
+}

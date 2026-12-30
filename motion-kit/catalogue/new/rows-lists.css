@@ -4,6 +4,9 @@
    (Canvas follows color-scheme; the catalogue's demos set it to the page's panel colour). Rows that insert, delete or reorder change only their own list. */
 
 /* @option new-rows-insert-tint */
+:root {
+  --nrl-row-bg: Canvas; /* your surface colour; Canvas follows color-scheme */
+}
 .nrl-tint {
   display: grid;
   gap: 0.6rem;
@@ -42,6 +45,7 @@ html[data-motion="reduce"] .nrl-tint-row {
 
 /* @option new-rows-insert-glide */
 :root {
+  --nrl-row-bg: Canvas; /* your surface colour; Canvas follows color-scheme */
   --mk-spring: linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1);
 }
 .nrl-glide {
@@ -83,6 +87,21 @@ html[data-motion="reduce"] .nrl-glide-row {
 }
 
 /* @option new-rows-undo-strip */
+:root {
+  --nrl-row-bg: Canvas; /* your surface colour; Canvas follows color-scheme */
+}
+/* Text for screen readers only (the live region in the markup). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .nrl-undo {
   list-style: none;
   margin: 0;
@@ -147,6 +166,21 @@ html[data-motion="reduce"] .nrl-undo-face {
 }
 
 /* @option new-rows-swipe-off */
+:root {
+  --nrl-row-bg: Canvas; /* your surface colour; Canvas follows color-scheme */
+}
+/* Text for screen readers only (the live region in the markup). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .nrl-off {
   list-style: none;
   margin: 0;
@@ -203,6 +237,21 @@ html[data-motion="reduce"] .nrl-off-row {
 }
 
 /* @option new-rows-move-buttons */
+:root {
+  --nrl-row-bg: Canvas; /* your surface colour; Canvas follows color-scheme */
+}
+/* Text for screen readers only (the live region in the markup). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .nrl-move {
   list-style: none;
   margin: 0;
@@ -248,6 +297,9 @@ html[data-motion="reduce"] .nrl-move-row {
 }
 
 /* @option new-rows-first-stagger */
+:root {
+  --nrl-row-bg: Canvas; /* your surface colour; Canvas follows color-scheme */
+}
 .nrl-first {
   display: grid;
   gap: 0.6rem;
@@ -303,6 +355,9 @@ html[data-motion="reduce"] .nrl-first-row {
 }
 
 /* @option new-rows-hover-edge */
+:root {
+  --nrl-row-bg: Canvas; /* your surface colour; Canvas follows color-scheme */
+}
 .nrl-edge {
   list-style: none;
   margin: 0;
@@ -364,6 +419,9 @@ html[data-motion="reduce"] .nrl-edge-row::before {
 }
 
 /* @option new-rows-hover-actions */
+:root {
+  --nrl-row-bg: Canvas; /* your surface colour; Canvas follows color-scheme */
+}
 .nrl-acts {
   list-style: none;
   margin: 0;
@@ -488,6 +546,21 @@ html[data-motion="reduce"] .nrl-pick-opt {
 }
 
 /* @option new-rows-done-drop */
+:root {
+  --nrl-row-bg: Canvas; /* your surface colour; Canvas follows color-scheme */
+}
+/* Text for screen readers only (the live region in the markup). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .nrl-done {
   list-style: none;
   margin: 0;

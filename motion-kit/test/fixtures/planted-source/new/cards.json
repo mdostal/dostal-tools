@@ -1,0 +1,55 @@
+{
+  "options": [
+    {
+      "id": "planted-script-motion",
+      "kind": "cards",
+      "name": "Planted: script motion that ignores data-motion",
+      "sees": "Planted fault: a press nudges the card up 4 px and back in 300 ms with element.animate, which reads only prefers-reduced-motion.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 300,
+        "easing": "ease-out",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "Planted fault: it skips the nudge under prefers-reduced-motion only, never under html[data-motion=\"reduce\"].",
+      "touch": "Nothing changes for touch: it is a planted fault.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <p class=\"plx-card\">A card</p>",
+          "{",
+          "  // Planted fault (test/catalogue-planted.test.mjs): reads only prefers-reduced-motion, never html[data-motion].",
+          "  const card = document.querySelector('.plx-card');",
+          "  card?.addEventListener('click', () => {",
+          "    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;",
+          "    card.animate([{ transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-planted-script-motion",
+      "demoHtml": [
+        "<p class=\"plx-card cat-card\" data-cat-target>A planted card</p>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-kit test fixture (a planted fault, never released)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    }
+  ]
+}

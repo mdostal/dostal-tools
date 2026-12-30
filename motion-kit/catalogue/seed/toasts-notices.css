@@ -55,12 +55,18 @@
   font: inherit;
   cursor: pointer;
 }
-.mk-toast > button:hover {
-  background: color-mix(in srgb, currentColor 10%, transparent);
-}
 .mk-toast > button:focus-visible {
   outline: 2px solid var(--mk-focus, Highlight);
   outline-offset: 1px;
+}
+/* The dismiss button's tint: keyboard focus anywhere, :hover only where a pointer can hover, so a tap never leaves it on. */
+.mk-toasts .mk-toast > button:focus-visible {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) {
+  .mk-toast > button:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
 }
 .mk-toast.is-hidden-in-pile {
   opacity: 0;

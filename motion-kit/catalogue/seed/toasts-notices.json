@@ -37,6 +37,8 @@
       "layout": "changes",
       "use": {
         "js": [
+          "// Paste it as <script type=\"module\"> (the kit is an ES module), next to motion-kit.js and motion-kit.css.",
+          "// <div id=\"toasts\" aria-label=\"Notices\"></div>  (the kit makes it a polite live region)",
           "import { toastStack } from './motion-kit.js';",
           "",
           "const toasts = toastStack(document.querySelector('#toasts'));",

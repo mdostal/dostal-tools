@@ -46,6 +46,18 @@ html[data-motion="reduce"] .nlp-meter-track {
 }
 
 /* @option new-loading-skeleton-handoff */
+/* Text for screen readers only (the live region in the markup). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .nlp-still {
   display: grid;
   gap: 0.75rem;
@@ -117,6 +129,18 @@ html[data-motion="reduce"] .nlp-still-face {
 }
 
 /* @option new-loading-shimmer-capped */
+/* Text for screen readers only (the live region in the markup). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 @keyframes nlp-sheen-pass {
   from {
     transform: translateX(-100%);
@@ -225,6 +249,18 @@ html[data-motion="reduce"] .nlp-sheen[data-state="loading"] .nlp-sheen-bones .nl
 }
 
 /* @option new-loading-breathing-status */
+/* Text for screen readers only (the live region in the markup). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .nlp-breath {
   display: grid;
   gap: 0.9rem;
@@ -294,6 +330,18 @@ html[data-motion="reduce"] .nlp-breath[data-state="saving"].is-dim .nlp-breath-s
 }
 
 /* @option new-loading-button-progress */
+/* Text for screen readers only (the live region in the markup). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .nlp-btnbar {
   inline-size: 13rem;
   min-block-size: 2.75rem;
@@ -576,6 +624,18 @@ html[data-motion="reduce"] .nlp-orbit[data-state="busy"] .nlp-orbit-spin {
 }
 
 /* @option new-loading-steps-line */
+/* Text for screen readers only (the live region in the markup). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .nlp-steps-wrap {
   display: grid;
   gap: 1rem;

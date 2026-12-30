@@ -1,0 +1,211 @@
+{
+  "kit-checkmark-draw": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec durationMs 520 -> 610 (the 90 ms delay included)",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "kit-navigation-line": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec durationMs 1600 -> 1720 (the 120 ms delay included)",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "kit-scroll-peek": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec durationMs 2200 -> 2350 (the 150 ms delay included)",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "h-thumbs-loupe": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: under reduced motion the lens follows the pointer with no transition (it jumps there; nothing glides or eases), where it used to ignore the setting; spec travelPx 0 -> 115 (a 192 by 128 px picture, centre to corner) and transform added; sees states the travel; label trips max-travel",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-tn-indicator-slide": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: sees states that the travel assumes the demo's three tabs in a 320 px row",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-tn-pill-glide": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: sees states that the travel assumes the demo's three tabs in a 320 px row, spring overshoot included",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-tn-clip-reveal": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: sees states that the travel assumes the demo's three tabs in a 320 px row",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-tn-hop-dot": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: sees states that the travel assumes the demo's three tabs in a 320 px row",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-tn-stretch": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: sees states that the travel assumes the demo's three tabs in a 320 px row",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-tn-follow-highlight": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: sees states that the 264 px travel assumes the demo's four links in a 352 px bar",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-dm-menu-glide": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: sees states that the 108 px travel assumes four items",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-loading-shimmer-capped": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec durationMs 1100 -> 3300 (three passes)",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-loading-hop-dots": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec durationMs 900 -> 2040 (two waves plus the 240 ms dot delay)",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-loading-spinner-tick": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec durationMs 800 -> 4800 (six turns)",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-loading-breathing-status": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec properties add script-repeat and durationMs 680 -> 3720 (the breath repeats until about 3.7 s); label trips max-duration, properties and no-keyframes",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-rows-first-stagger": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec durationMs 200 -> 290 (stagger delays included)",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-rows-insert-tint": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec durationMs 320 -> 1220 (the 900 ms hold before the 320 ms fade included); label trips max-duration",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-rows-done-drop": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec durationMs 420 -> 660 (the 240 ms pop before the 420 ms drop included)",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-loading-ink-word": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec durationMs 240 -> 580 (from the last fill step: the pop 240 ms later, held 180 ms, and its 160 ms return); label trips max-duration",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ]
+}

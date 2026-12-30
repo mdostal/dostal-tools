@@ -82,14 +82,17 @@
       "use": {
         "js": [
           "// Draw the line from the side the pointer comes in; take it away toward the side it leaves.",
-          "for (const link of document.querySelectorAll('.ntl-side')) {",
-          "  const side = (e) => {",
-          "    if (e.pointerType !== 'mouse') return;",
-          "    const r = link.getBoundingClientRect();",
-          "    link.dataset.ntlFrom = e.clientX < r.left + r.width / 2 ? 'left' : 'right';",
-          "  };",
-          "  link.addEventListener('pointerenter', side);",
-          "  link.addEventListener('pointerleave', side);",
+          "// <a class=\"ntl-side\" href=\"/notes\">Read the notes</a>",
+          "{",
+          "  for (const link of document.querySelectorAll('.ntl-side')) {",
+          "    const side = (e) => {",
+          "      if (e.pointerType !== 'mouse') return;",
+          "      const r = link.getBoundingClientRect();",
+          "      link.dataset.ntlFrom = e.clientX < r.left + r.width / 2 ? 'left' : 'right';",
+          "    };",
+          "    link.addEventListener('pointerenter', side);",
+          "    link.addEventListener('pointerleave', side);",
+          "  }",
           "}"
         ]
       },

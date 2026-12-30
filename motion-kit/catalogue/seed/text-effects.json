@@ -14,10 +14,11 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Paste it as <script type=\"module\"> (the kit is an ES module), next to motion-kit.js and motion-kit.css.",
+          "// <h1 data-decode>Every screen, mapped.</h1>",
           "import { textDecode, whenVisible } from './motion-kit.js';",
           "",
-          "const title = document.querySelector('h1');",
-          "whenVisible(title, () => textDecode(title));"
+          "for (const title of document.querySelectorAll('[data-decode]')) whenVisible(title, () => textDecode(title));"
         ]
       },
       "demo": "demo-kit-text-decode",

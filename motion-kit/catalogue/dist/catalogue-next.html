@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A page about harbours: motion option catalogue</title>
+<link rel="stylesheet" href="options.css">
+<style>
+  :root { color-scheme: light; --cat-bg: #f6f6f3; --cat-panel: #ffffff; --cat-ink: #1b1d1f; --cat-muted: #52585e; --cat-line: #d6d5cf;
+    --cat-stage: #ecebe6; --cat-focus: #1d4ed8; --cat-fit: #1d6534; --cat-out: #8a3b00; --cat-accent: #2f5d8a; --cat-accent-ink: #ffffff;
+    --cat-danger: #a1271e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cat-bg); color: var(--cat-ink); font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  a { color: var(--cat-accent); }
+  :focus-visible { outline: 2px solid var(--cat-focus); outline-offset: 2px; }
+  .cat-skip { position: absolute; left: -9999px; top: 0; }
+  .cat-skip:focus { left: 1rem; top: 1rem; z-index: 10; background: var(--cat-panel); padding: 0.5rem 0.75rem; }
+  header, main, footer { max-width: 80rem; margin: 0 auto; padding: 0 1.25rem; }
+  header { padding-top: 2rem; display: grid; gap: 0.75rem; }
+  header h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; }
+  header p { margin: 0; max-width: 60rem; color: var(--cat-muted); }
+  .cat-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .cat-rules { margin: 0; padding-left: 1.25rem; color: var(--cat-muted); font-size: 0.92rem; }
+  nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.95rem; }
+  main { display: grid; gap: 2.5rem; padding-top: 1.5rem; padding-bottom: 3rem; }
+  .cat-kind > h2 { margin: 0 0 0.25rem; font-size: 1.35rem; }
+  .cat-kind > p { margin: 0 0 1rem; color: var(--cat-muted); }
+  .cat-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+  .cat-option { min-width: 0; background: var(--cat-panel); border: 1px solid var(--cat-line); border-radius: 12px; padding: 1rem; display: grid; gap: 0.6rem; align-content: start; }
+  .cat-option h3 { margin: 0; font-size: 1.08rem; }
+  .cat-meta, .cat-sees { margin: 0; font-size: 0.92rem; }
+  .cat-meta { color: var(--cat-muted); }
+  .cat-budget { margin: 0; font-size: 0.92rem; font-weight: 600; }
+  .cat-budget.is-fit { color: var(--cat-fit); }
+  .cat-budget.is-out { color: var(--cat-out); }
+  .cat-budget ul { margin: 0.2rem 0 0; padding-left: 1.2rem; font-weight: 400; }
+  .cat-stage { position: relative; block-size: 16rem; overflow: auto; border-radius: 10px; background: var(--cat-stage); color: var(--cat-ink); padding: 1rem; display: grid; place-items: center; }
+  /* A stage a theme switch has turned dark: every page token a demo reads gets a dark value (4.5:1 text, 3:1 lines and focus). */
+  .cat-stage[data-cat-theme='dark'] { background: #16181b; color: #eceae4; --cat-panel: #212428; --cat-line: #3a3f44; --cat-ink: #eceae4;
+    --cat-muted: #a8aeb4; --cat-fit: #7fcf98; --cat-accent: #8ab4e0; --cat-accent-ink: #16181b; --cat-focus: #93c5fd; --cat-danger: #f28b82; }
+  .cat-controls { display: flex; gap: 0.5rem; }
+  .cat-option details { font-size: 0.9rem; }
+  .cat-option summary { cursor: pointer; }
+  .cat-option dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.75rem; margin: 0.5rem 0; }
+  .cat-option dt { font-weight: 600; }
+  .cat-option dd { margin: 0; }
+  pre { margin: 0.5rem 0 0; max-height: 18rem; overflow: auto; background: #f0efea; border: 1px solid var(--cat-line); border-radius: 8px; padding: 0.75rem; font-size: 0.8rem; }
+  footer { padding-bottom: 3rem; color: var(--cat-muted); font-size: 0.9rem; }
+  /* Neutral demo pieces options may use in demoHtml (see README). */
+  .cat-btn { min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--cat-line); border-radius: 8px; background: var(--cat-panel); color: var(--cat-ink); font: inherit; font-weight: 550; cursor: pointer; }
+  .cat-btn-solid { min-height: 2.5rem; padding: 0 1.1rem; border: 1px solid var(--cat-accent); border-radius: 6px; background: var(--cat-accent); color: var(--cat-accent-ink); font: inherit; cursor: pointer; }
+  .cat-btn-line { min-height: 2.5rem; padding: 0 1.1rem; border: 1px solid var(--cat-accent); border-radius: 6px; background: transparent; color: var(--cat-accent); font: inherit; cursor: pointer; }
+  .cat-card { display: grid; gap: 0.25rem; max-width: 18rem; padding: 0.9rem 1rem; border: 1px solid var(--cat-line); border-radius: 8px; background: var(--cat-panel); color: inherit; text-decoration: none; }
+  .cat-panel { display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; background: var(--cat-panel); border: 1px solid var(--cat-line); }
+  .cat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; inline-size: min(100%, 20rem); }
+  .cat-list > li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem 0.4rem 0.75rem; border: 1px solid var(--cat-line); border-radius: 8px; background: var(--cat-panel); }
+  .cat-thumb { display: block; position: relative; inline-size: 12rem; block-size: 8rem; overflow: hidden; border: 1px solid var(--cat-line); border-radius: 6px; }
+  .cat-thumb img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .cat-avatar { inline-size: 2.5rem; block-size: 2.5rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; text-decoration: none; box-shadow: 0 0 0 3px var(--cat-stage); }
+  .cat-stack { display: grid; gap: 0.75rem; justify-items: center; inline-size: 100%; }
+  .cat-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cat-copy { margin: 0; max-inline-size: 22rem; }
+  .cat-big { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.02em; }
+  .cat-lead { margin: 0; font-size: 1.4rem; font-weight: 700; text-align: center; }
+  .cat-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; color: var(--cat-fit); }
+  .cat-checks > li { display: flex; gap: 0.5rem; align-items: center; color: var(--cat-ink); }
+  .cat-checks svg { color: var(--cat-fit); }
+  .cat-toasts { inline-size: min(100%, 20rem); min-block-size: 3.5rem; }
+  .cat-grip { min-inline-size: 2.25rem; min-block-size: 2.25rem; border: 0; border-radius: 6px; background: transparent; color: var(--cat-muted); font: inherit; font-size: 1.1rem; }
+  .cat-list > li:has(.cat-grip) { justify-content: start; }
+  .cat-del { min-block-size: 2rem; border: 0; border-radius: 6px; background: transparent; color: var(--cat-danger); font: inherit; font-weight: 600; padding: 0 0.6rem; cursor: pointer; }
+  .cat-swipes { display: grid; gap: 0.5rem; inline-size: min(100%, 20rem); }
+  .cat-swipe { border: 1px solid var(--cat-line); border-radius: 10px; }
+  .cat-swipe .mk-swipe-content { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0.9rem; }
+  .cat-hint { color: var(--cat-muted); }
+  .cat-act { min-inline-size: 4.75rem; border: 0; font: inherit; font-weight: 600; color: var(--cat-accent-ink); background: var(--cat-accent); }
+  .cat-act.is-danger { background: var(--cat-danger); }
+  .cat-fan { --mk-fan-anchor: 0.5; }
+  .cat-depth-wrap { inline-size: 100%; display: grid; gap: 0.5rem; justify-items: center; --mk-depth-card: 7.5rem; }
+  .cat-depth-wrap > [data-depth] { inline-size: 100%; }
+  .cat-depth-card { aspect-ratio: 4 / 3; border-radius: 10px; display: grid; place-items: end start; padding: 0.6rem; color: #fff; font-weight: 700; }
+  .cat-thumbs { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+  .cat-thumb.is-small { inline-size: 8rem; block-size: 6rem; }
+  /* Kit tokens the demos set: neutral, never a site's brand. */
+  :root { --mk-thread: var(--cat-accent); }
+  .cat-stage { --mk-thread: var(--cat-accent); --mk-toast-bg: var(--cat-panel); --mk-toast-fg: var(--cat-ink); --mk-toast-border: var(--cat-line); --mk-swipe-bg: var(--cat-panel); --mk-focus: var(--cat-focus); }
+  @media (hover: hover) {
+    .cat-btn:hover { border-color: var(--cat-muted); }
+  }
+
+  main { max-width: 46rem; }
+  h1 { inline-size: fit-content; font-size: 2.25rem; line-height: 1.15; margin: 2rem 0 1rem; }
+  main { gap: 1rem; padding-top: 0; }
+  main > h1 { margin-bottom: 0; }
+  .cat-next-block > p { margin: 0; }
+  .cat-next-picture { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; border-radius: 10px; }
+</style>
+<script>
+{
+  const option = new URLSearchParams(location.search).get('option');
+  if (option && ["kit-thread-edge","h-cards-lift","h-cards-spring-lift","h-cards-tilt","h-cards-magnetic","h-cards-shadow","h-cards-ring","h-cards-corner-arrow","h-cards-tint","h-cards-top-bar","h-cards-grow","h-cards-title-underline","kit-bounce","kit-press","h-solid-tint-press","h-solid-lift","h-solid-arrow-nudge","h-solid-glow-ring","h-solid-shine","h-solid-fill-rise","h-solid-spring-grow","ha-new-solid-label-roll","kit-fill-sweep","h-outline-tint","h-outline-border-thicken","h-outline-ring","h-outline-lift","h-outline-fade-fill","h-outline-fill-grow","h-outline-tint-arrow","ha-new-outline-squish","ha-new-outline-trace","kit-thread-underline","new-tl-centre-grow","new-tl-pointer-side","new-tl-tint","new-tl-underline-rise","new-tl-arrow-nudge","new-tl-highlighter","new-tl-wave","new-tl-bracket-hug","new-tl-elastic","kit-image-viewer","h-viewer-settle","h-viewer-sheet","h-viewer-iris","new-viewer-dim-first","new-viewer-blur-up","new-viewer-pop","new-viewer-flip","new-viewer-step","new-viewer-expand","kit-title-morph","kit-navigation-line","h-pages-crossfade","h-pages-rise","h-pages-slide","h-pages-settle","h-pages-wipe","h-pages-blur","h-pages-stagger","h-pages-picture","new-pages-turn","kit-door","kit-scroll-peek","h-thumbs-zoom","h-thumbs-label","h-thumbs-spotlight","h-thumbs-loupe","h-thumbs-dim-icon","h-thumbs-caption","ha-new-thumbs-frame-ring","ha-new-thumbs-stack","h-reveal-fade","h-reveal-rise-8","h-reveal-rise-20","h-reveal-stagger","h-reveal-settle","new-reveal-scale-in","new-reveal-blur-in","new-reveal-spring-pop","new-reveal-tilt-up","new-reveal-line-draw","new-reveal-highlight","kit-theme-wipe","h-theme-wipe-320","new-theme-crossfade","new-theme-stagger","new-theme-dip","new-theme-dissolve","new-theme-top-wipe","new-theme-sweep","new-theme-icon-turn","new-theme-knob","new-loading-stepped-bar","new-loading-skeleton-handoff","new-loading-shimmer-capped","new-loading-breathing-status","new-loading-button-progress","new-loading-panel-line","new-loading-hop-dots","new-loading-spinner-tick","new-loading-steps-line","new-loading-ink-word","kit-drag-lift","kit-swipe-actions","kit-delete-collapse","new-rows-insert-tint","new-rows-insert-glide","new-rows-undo-strip","new-rows-swipe-off","new-rows-move-buttons","new-rows-first-stagger","new-rows-hover-edge","new-rows-hover-actions","new-rows-select-glide","new-rows-done-drop","new-tn-indicator-slide","new-tn-pill-glide","new-tn-fade-swap","new-tn-underline-grow","new-tn-panel-rise","new-tn-direction-slide","new-tn-clip-reveal","new-tn-hop-dot","new-tn-stretch","new-tn-sticky-shadow","new-tn-scroll-spy","new-tn-follow-highlight","new-dm-dialog-fade","new-dm-dialog-rise","new-dm-dialog-zoom","new-dm-drawer-side","new-dm-sheet-bottom","new-dm-dialog-spring","new-dm-menu-origin","new-dm-popover-fade","new-dm-menu-stagger","new-dm-menu-unfold","new-dm-menu-glide","new-dm-menu-bounce","kit-checkmark-draw","new-ff-ring-grow","new-ff-error-calm","new-ff-valid-check","new-ff-validity-tint","new-ff-char-counter","new-ff-hint-focus","new-ff-error-summary","new-ff-error-glow","new-ff-float-label","new-ff-confirm-button","new-ff-strength-meter","new-ff-success-burst","kit-toast-stack","new-toasts-quiet-fade","new-toasts-status-roll","new-toasts-saving-morph","new-toasts-dot-pulse","new-toasts-undo-timer","new-toasts-banner-expand","new-toasts-edge-slide","new-toasts-spring-pop","new-toasts-error-nudge","new-toasts-bell-ring","new-toggles-crossfade","new-toggles-glide","new-toggles-squish","new-toggles-fill","new-toggles-hop","new-search-quiet-focus","new-search-expand","new-search-results-rise","new-search-highlight","new-search-pop","kit-odometer","kit-avatar-fan","kit-carousel-depth","kit-text-decode"].includes(option)) document.documentElement.dataset.catOption = option;
+}
+</script>
+<script type="module" blocking="render">
+import * as kit from './motion-kit.js';
+import d0 from './js/seed-avatars-groups.js';
+import d1 from './js/seed-carousels.js';
+import d2 from './js/seed-counters.js';
+import d3 from './js/seed-form-feedback.js';
+import d4 from './js/seed-images-viewer.js';
+import d5 from './js/seed-page-changes.js';
+import d6 from './js/seed-rows-lists.js';
+import d7 from './js/seed-text-effects.js';
+import d8 from './js/seed-theme-switch.js';
+import d9 from './js/seed-toasts-notices.js';
+import d10 from './js/harvest-cards.js';
+import d11 from './js/harvest-images-viewer.js';
+import d12 from './js/harvest-page-changes.js';
+import d13 from './js/harvest-scroll-reveals.js';
+import d14 from './js/harvest-theme-switch.js';
+import d15 from './js/harvest-thumbnails.js';
+import d16 from './js/new-dialogs-menus.js';
+import d17 from './js/new-form-feedback.js';
+import d18 from './js/new-loading-progress.js';
+import d19 from './js/new-rows-lists.js';
+import d20 from './js/new-search.js';
+import d21 from './js/new-tabs-navigation.js';
+import d22 from './js/new-text-links.js';
+import d23 from './js/new-toasts-notices.js';
+import d24 from './js/new-toggles-switches.js';
+for (const d of [d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11, d12, d13, d14, d15, d16, d17, d18, d19, d20, d21, d22, d23, d24]) for (const demo of Object.values(d)) demo.head?.(kit);
+</script>
+</head>
+<body>
+<main>
+  <h1>A page about harbours</h1>
+  <section class="cat-next-block" data-cat-next-block="1">
+    <p>The page a navigation demo goes to. Go back to see the way back.</p>
+  </section>
+  <section class="cat-next-block" data-cat-next-block="2">
+    <img class="cat-next-picture" data-cat-next-picture src="demo/harbour.svg" width="1200" height="800" alt="A harbour at sunset, wide.">
+  </section>
+  <section class="cat-next-block" data-cat-next-block="3">
+    <p>Boats come in on the evening tide. <a href="catalogue.html" id="cat-back">Back to the catalogue</a></p>
+  </section>
+</main>
+</body>
+</html>

@@ -14,6 +14,8 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Paste it as <script type=\"module\"> (the kit is an ES module), next to motion-kit.js and motion-kit.css.",
+          "// <span id=\"score\">0</span>",
           "import { odometer } from './motion-kit.js';",
           "",
           "const score = document.querySelector('#score');",

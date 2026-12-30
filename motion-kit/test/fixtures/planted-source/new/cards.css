@@ -1,0 +1,11 @@
+/* Planted faults for test/catalogue-planted.test.mjs: each option breaks one floor check, which must fail it. */
+
+/* @option planted-script-motion */
+.plx-card {
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plx-card {
+    transition: none;
+  }
+}

@@ -30,8 +30,10 @@
       "use": {
         "js": [
           "// <button class=\"ntg-fade\" type=\"button\" role=\"switch\" aria-checked=\"false\"><span>Email alerts</span><span data-track aria-hidden=\"true\"><span data-off></span><span data-on></span></span></button>",
-          "for (const sw of document.querySelectorAll('.ntg-fade[role=\"switch\"]')) {",
-          "  sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "{",
+          "  for (const sw of document.querySelectorAll('.ntg-fade[role=\"switch\"]')) {",
+          "    sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "  }",
           "}"
         ]
       },
@@ -89,8 +91,10 @@
       "use": {
         "js": [
           "// <button class=\"ntg-glide\" type=\"button\" role=\"switch\" aria-checked=\"false\"><span>Email alerts</span><span data-track aria-hidden=\"true\"><span data-thumb></span></span></button>",
-          "for (const sw of document.querySelectorAll('.ntg-glide[role=\"switch\"]')) {",
-          "  sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "{",
+          "  for (const sw of document.querySelectorAll('.ntg-glide[role=\"switch\"]')) {",
+          "    sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "  }",
           "}"
         ]
       },
@@ -152,8 +156,10 @@
       "use": {
         "js": [
           "// <button class=\"ntg-squish\" type=\"button\" role=\"switch\" aria-checked=\"false\"><span>Email alerts</span><span data-track aria-hidden=\"true\"><span data-thumb></span></span></button>",
-          "for (const sw of document.querySelectorAll('.ntg-squish[role=\"switch\"]')) {",
-          "  sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "{",
+          "  for (const sw of document.querySelectorAll('.ntg-squish[role=\"switch\"]')) {",
+          "    sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "  }",
           "}"
         ]
       },
@@ -209,8 +215,10 @@
       "use": {
         "js": [
           "// <button class=\"ntg-fill\" type=\"button\" role=\"switch\" aria-checked=\"false\"><span>Email alerts</span><span data-pill aria-hidden=\"true\"><span data-off>Off</span><span data-on>On</span></span></button>",
-          "for (const sw of document.querySelectorAll('.ntg-fill[role=\"switch\"]')) {",
-          "  sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "{",
+          "  for (const sw of document.querySelectorAll('.ntg-fill[role=\"switch\"]')) {",
+          "    sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "  }",
           "}"
         ]
       },
@@ -274,8 +282,10 @@
       "use": {
         "js": [
           "// <button class=\"ntg-hop\" type=\"button\" role=\"switch\" aria-checked=\"false\"><span>Email alerts</span><span data-track aria-hidden=\"true\"><span data-thumb><svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\"><path d=\"M2.5 6.5 5 9l4.5-5.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></span></button>",
-          "for (const sw of document.querySelectorAll('.ntg-hop[role=\"switch\"]')) {",
-          "  sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "{",
+          "  for (const sw of document.querySelectorAll('.ntg-hop[role=\"switch\"]')) {",
+          "    sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));",
+          "  }",
           "}"
         ]
       },

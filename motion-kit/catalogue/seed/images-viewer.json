@@ -14,19 +14,22 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Paste it as <script type=\"module\"> (the kit is an ES module), next to motion-kit.js and motion-kit.css.",
+          "// Mark each picture link that opens in the viewer with data-mk-viewer; other links with pictures (a logo) stay plain links:",
+          "// <a href=\"big.webp\" data-mk-viewer><img src=\"small.webp\" width=\"1200\" height=\"800\" alt=\"…\"></a>",
+          "// <a href=\"tall.webp\" data-mk-viewer data-mk-open=\"spring\"><img src=\"tall-small.webp\" width=\"800\" height=\"1400\" alt=\"…\"></a>",
+          "// data-mk-open on a link picks its opening for that link only. The viewer locks the page's scroll while it is open.",
           "import { imageViewer } from './motion-kit.js';",
           "",
-          "// Every <a href=\"x.webp\"><img …></a> in the root opens in the viewer.",
-          "imageViewer(document);                      // grows out of the thumbnail",
-          "// imageViewer(document, { open: 'spring' }); // spring zoom: lands on a soft spring",
-          "// <a href=\"x.webp\" data-mk-open=\"spring\">   // or per link"
+          "imageViewer(document, { selector: 'a[data-mk-viewer]' });                      // grows out of the thumbnail",
+          "// imageViewer(document, { selector: 'a[data-mk-viewer]', open: 'spring' }); // spring zoom: lands on a soft spring"
         ]
       },
       "demo": "demo-kit-image-viewer",
       "demoHtml": [
         "<div class=\"cat-thumbs\">",
-        "  <a class=\"cat-thumb is-small\" href=\"demo/harbour.svg\" data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>",
-        "  <a class=\"cat-thumb is-small\" href=\"demo/tower.svg\" data-mk-open=\"spring\"><img src=\"demo/tower.svg\" width=\"800\" height=\"1400\" alt=\"A tall tower with lit windows (opens with the spring).\"></a>",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/harbour.svg\" data-mk-viewer data-cat-target><img src=\"demo/harbour.svg\" width=\"1200\" height=\"800\" alt=\"A harbour at sunset with a sailing boat.\"></a>",
+        "  <a class=\"cat-thumb is-small\" href=\"demo/tower.svg\" data-mk-viewer data-mk-open=\"spring\"><img src=\"demo/tower.svg\" width=\"800\" height=\"1400\" alt=\"A tall tower with lit windows (opens with the spring).\"></a>",
         "</div>"
       ],
       "sources": [{ "title": "dostal-tools motion-kit", "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit", "licence": "MIT", "took": "code" }]

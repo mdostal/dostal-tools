@@ -1,6 +1,7 @@
-// Demo for the harvested loupe (story motion-catalogue-harvest-a). The lens follows a mouse directly
-// (it is not animated, so it follows under reduced motion too); keyboard focus, touch and pen show it at
-// the centre. Nothing here touches the DOM when the module is imported.
+// Demo for the harvested loupe (story motion-catalogue-harvest-a). The lens follows a mouse directly;
+// keyboard focus, touch and pen show it at the centre. Under reduced motion (either switch) it still follows
+// the pointer, jumping there with nothing gliding or easing.
+// Nothing here touches the DOM when the module is imported.
 
 const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 
