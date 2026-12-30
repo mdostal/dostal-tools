@@ -5223,7 +5223,7 @@ html[data-motion=&quot;reduce&quot;] .ht-spot-item {
         <div class="cat-controls"><button class="cat-btn" type="button" data-cat-play="h-thumbs-loupe" hidden>Play Loupe</button></div>
         <details>
           <summary>How it behaves, and its code</summary>
-          <dl><dt>Triggers</dt><dd>hover, focus</dd><dt>Timing</dt><dd>120 ms, cubic-bezier(0.2, 0.8, 0.2, 1)</dd><dt>Travel</dt><dd>115 px</dd><dt>Scale</dt><dd>none</dd><dt>Moves</dt><dd>opacity, transform</dd><dt>Reduced motion</dt><dd>The lens appears at once at the centre of the picture and stays there: it does not follow the pointer.</dd><dt>Keyboard twin</dt><dd>Keyboard focus shows the lens at the centre of the picture.</dd><dt>Touch</dt><dd>Touch screens have no hover, so the lens never shows; a tap opens the picture.</dd><dt>Layout</dt><dd>stable: nothing around it moves</dd><dt>Picked</dt><dd>not yet</dd></dl>
+          <dl><dt>Triggers</dt><dd>hover, focus</dd><dt>Timing</dt><dd>120 ms, cubic-bezier(0.2, 0.8, 0.2, 1)</dd><dt>Travel</dt><dd>115 px</dd><dt>Scale</dt><dd>none</dd><dt>Moves</dt><dd>opacity, transform</dd><dt>Reduced motion</dt><dd>The lens appears at once and still follows the pointer, jumping straight to it: nothing glides or eases.</dd><dt>Keyboard twin</dt><dd>Keyboard focus shows the lens at the centre of the picture.</dd><dt>Touch</dt><dd>Touch screens have no hover, so the lens never shows; a tap opens the picture.</dd><dt>Layout</dt><dd>stable: nothing around it moves</dd><dt>Picked</dt><dd>not yet</dd></dl>
           <p>CSS</p><pre><code>:root {
   --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -5266,11 +5266,11 @@ html[data-motion=&quot;reduce&quot;] .ht-loupe-lens {
           <p>JavaScript</p><pre><code>// Add .ht-loupe to a link around a picture, as wide as the picture, and put a lens inside it (the spec's
 // travel is for this 192 by 128 px picture):
 // &lt;a class=&quot;ht-loupe&quot; href=&quot;big.webp&quot; style=&quot;inline-size: 192px&quot;&gt;&lt;img src=&quot;small.webp&quot; width=&quot;192&quot; height=&quot;128&quot; alt=&quot;…&quot;&gt;&lt;span class=&quot;ht-loupe-lens&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;/a&gt;
-// then: the lens follows a mouse pointer (up to half the picture from its centre); keyboard focus, touch,
-// a pen and reduced motion (either switch) keep it at the centre.
+// then: the lens follows a mouse pointer (up to half the picture from its centre); keyboard focus, touch and
+// a pen keep it at the centre. Under reduced motion (either switch) it still follows the pointer: it jumps there,
+// and nothing glides or eases (the CSS never transitions where the lens is, and drops its fade then).
 {
   const fine = () =&gt; matchMedia(&quot;(hover: hover) and (pointer: fine)&quot;).matches;
-  const reduced = () =&gt; matchMedia(&quot;(prefers-reduced-motion: reduce)&quot;).matches || document.documentElement.dataset.motion === &quot;reduce&quot;;
   const loupe = (link, zoom = 2.2) =&gt; {
     const img = link.querySelector(&quot;img&quot;);
     const lens = link.querySelector(&quot;.ht-loupe-lens&quot;);
@@ -5286,7 +5286,6 @@ html[data-motion=&quot;reduce&quot;] .ht-loupe-lens {
     const centre = () =&gt; { const r = link.getBoundingClientRect(); place(r.width / 2, r.height / 2); };
     link.addEventListener(&quot;pointermove&quot;, (e) =&gt; {
       if (e.pointerType !== &quot;mouse&quot; || !fine()) return;
-      if (reduced()) return centre();
       const r = link.getBoundingClientRect();
       place(e.clientX - r.left, e.clientY - r.top);
     });

@@ -537,6 +537,23 @@ Feature: Release the motion option catalogue
       When it is measured
       Then it fails and gives the measured travel
 
+    Scenario Outline: Under reduced motion the loupe keeps its function (decision 2026-12-30)
+      Given h-thumbs-loupe copied alone at 192 x 128 under <switch>
+      When the pointer moves onto the picture
+      Then right after each pointermove the lens centre is at the pointer within 2 px
+      And no animation is running, and the lens is shown at once
+
+      Examples:
+        | switch                         |
+        | prefers-reduced-motion         |
+        | html[data-motion="reduce"]     |
+
+    Scenario: A loupe that holds still or glides under reduced motion fails
+      Given a planted loupe that stays at the centre under reduced motion
+      And a planted loupe that glides to the pointer over 200 ms
+      When each is checked under both reduce switches
+      Then each fails
+
     Scenario: The test is free of the three known artefacts
       Then the root view-transition-name on <html> does not count as an element named at rest
       And the menus keep the wrapper line their sketch starts with

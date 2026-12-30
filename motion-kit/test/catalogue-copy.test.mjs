@@ -1196,6 +1196,71 @@ describe('copy alone: what a script really moves', { concurrency: CONCURRENCY },
 });
 
 // ---------------------------------------------------------------------------------------------------------------
+// The loupe under reduced motion: the lens still follows the pointer, jumping there (accessibility is never a
+// preference, so the lens keeps its function); nothing glides or eases.
+// ---------------------------------------------------------------------------------------------------------------
+const LOUPE = '#copy [class*="loupe"]:not([class*="lens"])';
+const LENS = '#copy [class*="loupe-lens"]';
+/**
+ * Under one reduce switch ('media' or 'data-motion'), move the pointer onto the picture at a few points and,
+ * right after each pointermove, read where the lens's centre is and whether anything runs. Returns problems.
+ */
+async function lensFollowsReduced(c, which) {
+  const ctx = await context(which === 'media' ? { ...DESKTOP, reducedMotion: 'reduce' } : DESKTOP);
+  const tag = which === 'media' ? 'under prefers-reduced-motion' : 'under html[data-motion="reduce"]';
+  try {
+    const vary = `(() => { const e = document.querySelector('${LOUPE.replace(/'/g, "\\'")}'); e.style.inlineSize = '192px'; e.style.blockSize = '128px'; e.style.display = 'block'; })()`;
+    const { page, errs } = await openCopy(ctx, [c], { vary, dataMotion: which === 'data-motion' });
+    const box = await page.locator(LOUPE).first().boundingBox();
+    if (!box) return [`${c.o.id} ${tag}: no ${LOUPE} in the pasted sketch`];
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const P = [];
+    for (const [fx, fy] of [[0.2, 0.25], [0.85, 0.8], [0.5, 0.15], [0.1, 0.9]]) {
+      const x = box.x + box.width * fx;
+      const y = box.y + box.height * fy;
+      await page.mouse.move(x, y);
+      const at = await inPage(page, (sel) => {
+        const lens = document.querySelector(sel);
+        const r = lens.getBoundingClientRect();
+        return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, opacity: getComputedStyle(lens).opacity, running: document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.transitionProperty ?? a.animationName ?? 'animation') };
+      }, LENS);
+      const off = Math.hypot(at.cx - x, at.cy - y);
+      if (off > 2) P.push(`${c.o.id} ${tag}: right after a pointermove to (${Math.round(x - box.x)}, ${Math.round(y - box.y)}) the lens centre is ${off.toFixed(1)} px from the pointer (it must jump there, within 2 px)`);
+      if (at.running.length) P.push(`${c.o.id} ${tag}: something is still running right after the pointermove (${at.running.join(', ')}); nothing may glide or ease`);
+      if (at.opacity !== '1') P.push(`${c.o.id} ${tag}: the lens is not shown at once (opacity ${at.opacity})`);
+    }
+    if (errs.length) P.push(`${c.o.id} ${tag}: page errors ${errs.join('; ')}`);
+    return P;
+  } finally {
+    await ctx.close();
+  }
+}
+
+describe('copy alone: under reduced motion the loupe jumps to the pointer', { concurrency: CONCURRENCY }, () => {
+  if (!ONLY || ONLY.has('h-thumbs-loupe')) {
+    for (const which of ['media', 'data-motion']) {
+      test(`h-thumbs-loupe ${which === 'media' ? 'under prefers-reduced-motion' : 'under html[data-motion="reduce"]'}: the lens centre is at the pointer within 2 px right after a pointermove, with nothing running`, async () => {
+        const P = await lensFollowsReduced(COPIES.get('h-thumbs-loupe'), which);
+        assert.deepEqual(P, [], P.join('\n'));
+      });
+    }
+  }
+  test('planted: a lens that holds still at the centre under reduced motion fails, and so does one that glides there', async () => {
+    const c = COPIES.get('h-thumbs-loupe');
+    const js = c.js.replace('      const r = link.getBoundingClientRect();\n      place(e.clientX - r.left, e.clientY - r.top);',
+      '      if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce") return centre();\n      const r = link.getBoundingClientRect();\n      place(e.clientX - r.left, e.clientY - r.top);');
+    assert.notEqual(js, c.js, 'the planted centre line went in');
+    const held = copyOf({ ...c.o, id: 'planted-loupe-held', use: { ...c.o.use, js } });
+    const glide = copyOf({ ...c.o, id: 'planted-loupe-glide', use: { ...c.o.use, css: `${c.css}\n.ht-loupe-lens { transition: opacity 0s, transform 200ms linear !important; }` } });
+    for (const which of ['media', 'data-motion']) {
+      assert.match((await lensFollowsReduced(held, which)).join('\n'), /px from the pointer/, `held ${which}`);
+      const g = (await lensFollowsReduced(glide, which)).join('\n');
+      assert.match(g, /px from the pointer|still running/, `glide ${which}`);
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
 // Planted faults: each check fails on a small option written to have the fault (and passes its sound twin)
 // ---------------------------------------------------------------------------------------------------------------
 /** A small option as a source would hold it: use.css and use.js (with its markup sketch). */

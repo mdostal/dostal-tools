@@ -36,7 +36,7 @@
     {
       "site": "motion catalogue",
       "date": "2026-12-30",
-      "offeredAs": "revised: the lens holds still at the centre under reduced motion; spec travelPx 0 -> 115 (a 192 by 128 px picture, centre to corner) and transform added; sees states the travel; label trips max-travel",
+      "offeredAs": "revised: under reduced motion the lens follows the pointer with no transition (it jumps there; nothing glides or eases), where it used to ignore the setting; spec travelPx 0 -> 115 (a 192 by 128 px picture, centre to corner) and transform added; sees states the travel; label trips max-travel",
       "picked": false,
       "flags": [
         "revised"
