@@ -1,0 +1,717 @@
+/* Loading and progress options made for the catalogue (story motion-catalogue-new-b1). MIT.
+   Nothing here moves at rest: every demo is started by a person, and every loader is finite: whatever starts
+   it, its motion has ended within five seconds (WCAG 2.2.2). Colours come from currentColor, so each one sits on a light or dark surface. */
+
+/* @option new-loading-stepped-bar */
+.nlp-meter {
+  display: grid;
+  gap: 0.5rem;
+  inline-size: min(100%, 18rem);
+}
+.nlp-meter-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.nlp-meter-pct {
+  display: inline-block;
+  inline-size: 4ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.nlp-meter-track {
+  block-size: 0.5rem;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, currentColor 14%, transparent);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition: background-size 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nlp-meter-track.is-reset {
+  transition: none;
+}
+.nlp-meter-note {
+  margin: 0;
+  font-size: 0.92rem;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nlp-meter-track {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nlp-meter-track {
+  transition: none;
+}
+
+/* @option new-loading-skeleton-handoff */
+.nlp-still {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  inline-size: min(100%, 18rem);
+}
+.nlp-still-card {
+  display: grid;
+  inline-size: 100%;
+  padding: 0.9rem;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 10px;
+}
+.nlp-still-face {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  column-gap: 0.75rem;
+  row-gap: 0.4rem;
+  align-content: start;
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nlp-still-dot {
+  grid-row: span 3;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background-color: color-mix(in srgb, currentColor 14%, transparent);
+}
+.nlp-still-bone {
+  block-size: 0.7rem;
+  margin-block: 0.25rem;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, currentColor 14%, transparent);
+}
+.nlp-still-bone.is-short {
+  inline-size: 45%;
+}
+.nlp-still-bone.is-mid {
+  inline-size: 80%;
+}
+.nlp-still-real {
+  opacity: 0;
+  font-size: 0.92rem;
+}
+.nlp-still-real small {
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+.nlp-still[data-state="loaded"] .nlp-still-bones {
+  opacity: 0;
+}
+.nlp-still[data-state="loaded"] .nlp-still-real {
+  opacity: 1;
+}
+.nlp-still.is-reset .nlp-still-face {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nlp-still-face {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nlp-still-face {
+  transition: none;
+}
+
+/* @option new-loading-shimmer-capped */
+@keyframes nlp-sheen-pass {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.nlp-sheen {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  inline-size: min(100%, 18rem);
+}
+.nlp-sheen-card {
+  display: grid;
+  inline-size: 100%;
+  padding: 0.9rem;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 10px;
+}
+.nlp-sheen-face {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  column-gap: 0.75rem;
+  row-gap: 0.4rem;
+  align-content: start;
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nlp-sheen-dot {
+  grid-row: span 3;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.nlp-sheen-bone,
+.nlp-sheen-bones .nlp-sheen-dot {
+  position: relative;
+  overflow: hidden;
+  background-color: color-mix(in srgb, currentColor 14%, transparent);
+}
+.nlp-sheen-bone {
+  block-size: 0.7rem;
+  margin-block: 0.25rem;
+  border-radius: 4px;
+}
+.nlp-sheen-bone.is-short {
+  inline-size: 45%;
+}
+.nlp-sheen-bone.is-mid {
+  inline-size: 80%;
+}
+.nlp-sheen-bone::after,
+.nlp-sheen-bones .nlp-sheen-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 16%, transparent), transparent);
+}
+/* Three passes at most (3.3 s), then the bones hold still even if the load is still going.
+   State lives in data-state (idle, loading, loaded), so nothing inside the card changes class. */
+.nlp-sheen[data-state="loading"] .nlp-sheen-bone::after,
+.nlp-sheen[data-state="loading"] .nlp-sheen-bones .nlp-sheen-dot::after {
+  animation: nlp-sheen-pass 1100ms ease-in-out 3;
+}
+.nlp-sheen-real .nlp-sheen-dot {
+  background-color: color-mix(in srgb, currentColor 14%, transparent);
+}
+.nlp-sheen-real {
+  opacity: 0;
+  font-size: 0.92rem;
+}
+.nlp-sheen-real small {
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+.nlp-sheen[data-state="loaded"] .nlp-sheen-bones {
+  opacity: 0;
+}
+.nlp-sheen[data-state="loaded"] .nlp-sheen-real {
+  opacity: 1;
+}
+.nlp-sheen.is-reset .nlp-sheen-face {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nlp-sheen-face {
+    transition: none;
+  }
+  .nlp-sheen[data-state="loading"] .nlp-sheen-bone::after,
+  .nlp-sheen[data-state="loading"] .nlp-sheen-bones .nlp-sheen-dot::after {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .nlp-sheen-face {
+  transition: none;
+}
+html[data-motion="reduce"] .nlp-sheen[data-state="loading"] .nlp-sheen-bone::after,
+html[data-motion="reduce"] .nlp-sheen[data-state="loading"] .nlp-sheen-bones .nlp-sheen-dot::after {
+  animation: none;
+}
+
+/* @option new-loading-breathing-status */
+.nlp-breath {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+}
+.nlp-breath-doc {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.nlp-breath-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+}
+.nlp-breath-dot {
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: 50%;
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  transition: opacity 320ms ease-in-out, background-color 160ms ease-out;
+}
+.nlp-breath-words {
+  display: inline-grid;
+}
+.nlp-breath-words > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 320ms ease-in-out;
+}
+.nlp-breath[data-state="idle"] .nlp-breath-idle,
+.nlp-breath[data-state="saving"] .nlp-breath-saving,
+.nlp-breath[data-state="saved"] .nlp-breath-saved {
+  opacity: 1;
+}
+.nlp-breath[data-state="saving"] .nlp-breath-dot,
+.nlp-breath[data-state="saved"] .nlp-breath-dot {
+  background-color: currentColor;
+}
+/* The breath: the script toggles .is-dim every 340 ms while a save runs, and stops when it ends (by 4 s). */
+.nlp-breath.is-dim .nlp-breath-dot,
+.nlp-breath.is-dim .nlp-breath-saving {
+  opacity: 0.35;
+}
+/* Reduced motion: no fades, and a dim state left on (or set by a script that skips the check) holds at full
+   opacity, so it can never blink. */
+@media (prefers-reduced-motion: reduce) {
+  .nlp-breath-dot,
+  .nlp-breath-words > span {
+    transition: none;
+  }
+  .nlp-breath.is-dim .nlp-breath-dot,
+  .nlp-breath[data-state="saving"].is-dim .nlp-breath-saving {
+    opacity: 1;
+  }
+}
+html[data-motion="reduce"] .nlp-breath-dot,
+html[data-motion="reduce"] .nlp-breath-words > span {
+  transition: none;
+}
+html[data-motion="reduce"] .nlp-breath.is-dim .nlp-breath-dot,
+html[data-motion="reduce"] .nlp-breath[data-state="saving"].is-dim .nlp-breath-saving {
+  opacity: 1;
+}
+
+/* @option new-loading-button-progress */
+.nlp-btnbar {
+  inline-size: 13rem;
+  min-block-size: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  background-color: color-mix(in srgb, currentColor 6%, transparent);
+  background-image: linear-gradient(color-mix(in srgb, currentColor 20%, transparent), color-mix(in srgb, currentColor 20%, transparent));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition: background-size 240ms linear, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nlp-btnbar:active {
+  transform: scale(0.97);
+}
+.nlp-btnbar.is-reset {
+  transition: none;
+}
+.nlp-btnbar[aria-disabled="true"] {
+  cursor: progress;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nlp-btnbar {
+    transition: none;
+  }
+  .nlp-btnbar:active {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .nlp-btnbar {
+  transition: none;
+}
+html[data-motion="reduce"] .nlp-btnbar:active {
+  transform: none;
+}
+
+/* @option new-loading-panel-line */
+.nlp-pline {
+  position: relative;
+  overflow: hidden;
+  inline-size: min(100%, 19rem);
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 10px;
+}
+.nlp-pline-bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  block-size: 2px;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  opacity: 0;
+  transition: background-size 240ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms ease-out;
+}
+.nlp-pline-bar.is-on {
+  opacity: 1;
+}
+.nlp-pline-bar.is-reset {
+  transition: none;
+}
+.nlp-pline-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.nlp-pline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.92rem;
+  transition: opacity 160ms ease-out;
+}
+.nlp-pline.is-stale .nlp-pline-list {
+  opacity: 0.55;
+}
+.nlp-pline-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+/* Reduced motion: no line at all; the dimmed list is the still cue that it is loading. */
+@media (prefers-reduced-motion: reduce) {
+  .nlp-pline-bar,
+  .nlp-pline-list {
+    transition: none;
+  }
+  .nlp-pline-bar {
+    display: none;
+  }
+}
+html[data-motion="reduce"] .nlp-pline-bar,
+html[data-motion="reduce"] .nlp-pline-list {
+  transition: none;
+}
+html[data-motion="reduce"] .nlp-pline-bar {
+  display: none;
+}
+
+/* @option new-loading-hop-dots */
+@keyframes nlp-hop-up {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0px);
+  }
+  30% {
+    transform: translateY(-6px);
+  }
+}
+.nlp-hop {
+  display: grid;
+  gap: 0.6rem;
+  inline-size: min(100%, 18rem);
+}
+.nlp-hop-q,
+.nlp-hop-a {
+  padding: 0.55rem 0.8rem;
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+.nlp-hop-q {
+  justify-self: end;
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+.nlp-hop-a {
+  justify-self: start;
+  display: grid;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.nlp-hop-a > * {
+  grid-area: 1 / 1;
+  transition: opacity 160ms ease-out;
+}
+.nlp-hop-text {
+  margin: 0;
+}
+.nlp-hop-dots {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+  opacity: 0;
+}
+.nlp-hop-dots > span {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.6;
+}
+.nlp-hop.is-thinking .nlp-hop-dots {
+  opacity: 1;
+}
+.nlp-hop.is-thinking .nlp-hop-text {
+  opacity: 0;
+}
+/* Two waves (about 2 s), then the dots hold still: they never hop past five seconds. */
+.nlp-hop.is-thinking .nlp-hop-dots > span {
+  animation: nlp-hop-up 900ms cubic-bezier(0.34, 1.56, 0.64, 1) 2;
+}
+.nlp-hop.is-thinking .nlp-hop-dots > span:nth-child(2) {
+  animation-delay: 120ms;
+}
+.nlp-hop.is-thinking .nlp-hop-dots > span:nth-child(3) {
+  animation-delay: 240ms;
+}
+.nlp-hop-ask {
+  justify-self: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nlp-hop-a > * {
+    transition: none;
+  }
+  .nlp-hop.is-thinking .nlp-hop-dots > span,
+  .nlp-hop.is-thinking .nlp-hop-dots > span:nth-child(2),
+  .nlp-hop.is-thinking .nlp-hop-dots > span:nth-child(3) {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .nlp-hop-a > * {
+  transition: none;
+}
+html[data-motion="reduce"] .nlp-hop.is-thinking .nlp-hop-dots > span {
+  animation: none;
+}
+
+/* @option new-loading-spinner-tick */
+@keyframes nlp-orbit-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.nlp-orbit {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  inline-size: min(100%, 18rem);
+}
+.nlp-orbit-svg {
+  overflow: visible;
+}
+.nlp-orbit-track,
+.nlp-orbit-arc,
+.nlp-orbit-tick {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nlp-orbit-track {
+  opacity: 0.16;
+}
+.nlp-orbit-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.nlp-orbit-arc {
+  opacity: 0;
+  stroke-dasharray: 26 100;
+  transition: stroke-dasharray 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nlp-orbit-tick {
+  opacity: 0;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 260ms cubic-bezier(0.23, 1, 0.32, 1) 160ms;
+}
+.nlp-orbit[data-state="busy"] .nlp-orbit-arc,
+.nlp-orbit[data-state="done"] .nlp-orbit-arc,
+.nlp-orbit[data-state="done"] .nlp-orbit-tick {
+  opacity: 1;
+}
+/* Spinning: a quarter arc turns, six turns at most (4.8 s), then holds still. */
+.nlp-orbit[data-state="busy"] .nlp-orbit-spin {
+  animation: nlp-orbit-turn 800ms linear 6;
+}
+/* Done: the arc closes into a ring and the tick draws. */
+.nlp-orbit[data-state="done"] .nlp-orbit-arc {
+  stroke-dasharray: 100 100;
+}
+.nlp-orbit[data-state="done"] .nlp-orbit-tick {
+  stroke-dashoffset: 0;
+}
+.nlp-orbit.is-reset .nlp-orbit-arc,
+.nlp-orbit.is-reset .nlp-orbit-tick {
+  transition: none;
+}
+.nlp-orbit-say {
+  justify-self: stretch;
+  text-align: center;
+  margin: 0;
+  font-size: 0.92rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nlp-orbit-arc,
+  .nlp-orbit-tick {
+    transition: none;
+  }
+  .nlp-orbit[data-state="busy"] .nlp-orbit-spin {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .nlp-orbit-arc,
+html[data-motion="reduce"] .nlp-orbit-tick {
+  transition: none;
+}
+html[data-motion="reduce"] .nlp-orbit[data-state="busy"] .nlp-orbit-spin {
+  animation: none;
+}
+
+/* @option new-loading-steps-line */
+.nlp-steps-wrap {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  inline-size: min(100%, 19rem);
+}
+.nlp-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  inline-size: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.nlp-step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  transition: color 200ms ease-out;
+}
+.nlp-step-dot {
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  border-radius: 50%;
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px currentColor;
+  transition: background-color 200ms ease-out;
+}
+/* The connector from the step before; it draws from the left when this step is reached. */
+.nlp-step-line {
+  position: absolute;
+  top: calc(0.45rem - 1px);
+  right: calc(50% + 0.75rem);
+  inline-size: calc(100% - 1.5rem);
+  block-size: 2px;
+  border-radius: 2px;
+  background-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+.nlp-step-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nlp-step[data-reached],
+.nlp-step[data-done] {
+  color: inherit;
+}
+.nlp-step[data-reached] .nlp-step-line::after {
+  transform: scaleX(1);
+}
+.nlp-step[data-done] .nlp-step-dot {
+  background-color: currentColor;
+}
+.nlp-steps.is-reset .nlp-step,
+.nlp-steps.is-reset .nlp-step-dot,
+.nlp-steps.is-reset .nlp-step-line::after {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nlp-step,
+  .nlp-step-dot,
+  .nlp-step-line::after {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nlp-step,
+html[data-motion="reduce"] .nlp-step-dot,
+html[data-motion="reduce"] .nlp-step-line::after {
+  transition: none;
+}
+
+/* @option new-loading-ink-word */
+.nlp-ink {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  inline-size: min(100%, 18rem);
+}
+.nlp-ink-word {
+  display: grid;
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.nlp-ink-word > span {
+  grid-area: 1 / 1;
+}
+.nlp-ink-base {
+  color: color-mix(in srgb, currentColor 18%, transparent);
+}
+/* The ink: the word's own colour, clipped to its letters, filled from the left. */
+.nlp-ink-fill {
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-size 240ms linear;
+}
+.nlp-ink.is-full .nlp-ink-word {
+  transform: scale(1.04);
+}
+.nlp-ink.is-reset .nlp-ink-fill,
+.nlp-ink.is-reset .nlp-ink-word {
+  transition: none;
+}
+.nlp-ink-note {
+  justify-self: stretch;
+  text-align: center;
+  margin: 0;
+  font-size: 0.92rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nlp-ink-word,
+  .nlp-ink-fill {
+    transition: none;
+  }
+  .nlp-ink.is-full .nlp-ink-word {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .nlp-ink-word,
+html[data-motion="reduce"] .nlp-ink-fill {
+  transition: none;
+}
+html[data-motion="reduce"] .nlp-ink.is-full .nlp-ink-word {
+  transform: none;
+}

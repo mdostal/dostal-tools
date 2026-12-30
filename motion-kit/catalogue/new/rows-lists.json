@@ -1,0 +1,861 @@
+{
+  "options": [
+    {
+      "id": "new-rows-insert-tint",
+      "kind": "rows-lists",
+      "name": "Insert with a fading tint",
+      "sees": "A new row appears at the top at once, softly tinted, and the tint fades away after a moment so the eye finds what arrived.",
+      "trigger": [
+        "change",
+        "press"
+      ],
+      "spec": {
+        "durationMs": 320,
+        "easing": "ease-out",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "background-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The row appears tinted and the tint stays, with no fade, until the next row arrives.",
+      "touch": "Nothing changes for touch: nothing slides, and the list is a live region, so a new row is announced.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// Reduced motion: the user's setting, or <html data-motion=\"reduce\">. element.animate() ignores the CSS",
+          "// `transition: none`, so the script checks both switches itself.",
+          "const still = () => { const m = document.documentElement.dataset.motion; return m === 'reduce' || (m !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches); };",
+          "// Under reduced motion the tint does not fade on a timer: it stays until the next row arrives.",
+          "list.querySelectorAll('.is-new').forEach((r) => r.classList.remove('is-new'));",
+          "const row = document.createElement('li');",
+          "row.className = 'nrl-tint-row is-new'; // arrives tinted, with no transition in",
+          "row.textContent = text;",
+          "list.prepend(row); // the list is aria-live=\"polite\", so the new row is announced",
+          "if (!still()) setTimeout(() => row.classList.remove('is-new'), 900); // then the tint fades in 320 ms"
+        ]
+      },
+      "demo": "demo-new-rows-insert-tint",
+      "demoHtml": [
+        "<div class=\"nrl-tint\" style=\"--nrl-row-bg: var(--cat-panel)\">",
+        "  <button class=\"cat-btn\" type=\"button\" data-cat-target>Add a row</button>",
+        "  <ul class=\"nrl-tint-list\" aria-label=\"Invoices\" aria-live=\"polite\">",
+        "    <li class=\"nrl-tint-row\">Invoice 1041 sent</li>",
+        "    <li class=\"nrl-tint-row\">Invoice 1040 paid</li>",
+        "    <li class=\"nrl-tint-row\">Invoice 1039 sent</li>",
+        "  </ul>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (rules every effect follows, the motion budget)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski, emil-design-eng skill",
+          "url": "https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "idea (high-frequency UI gets near-imperceptible motion)"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (aria-live, keyboard paths, reduced motion, interruptible motion)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-rows-insert-glide",
+      "kind": "rows-lists",
+      "name": "Insert, rows glide down",
+      "sees": "A new row drops in from just above the list while the rows under it glide down with a soft spring to make room.",
+      "trigger": [
+        "change",
+        "press"
+      ],
+      "spec": {
+        "durationMs": 260,
+        "easing": "linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1)",
+        "travelPx": 47,
+        "scale": null,
+        "properties": [
+          "transform",
+          "opacity"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The row is added at once and nothing glides.",
+      "touch": "Nothing changes for touch: the list is a live region, so a new row is announced.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// Reduced motion: the user's setting, or <html data-motion=\"reduce\">. element.animate() ignores the CSS",
+          "// `transition: none`, so the script checks both switches itself.",
+          "const still = () => { const m = document.documentElement.dataset.motion; return m === 'reduce' || (m !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches); };",
+          "// FLIP: note where the rows are, change the list, then play each row from where it was.",
+          "function flip(rows, change, { duration = 240, easing = 'cubic-bezier(0.23, 1, 0.32, 1)' } = {}) {",
+          "  const first = new Map(rows.map((el) => [el, el.getBoundingClientRect().top]));",
+          "  change();",
+          "  if (still()) return;",
+          "  for (const el of rows) {",
+          "    const dy = first.get(el) - el.getBoundingClientRect().top;",
+          "    if (el.isConnected && Math.abs(dy) >= 0.5) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration, easing });",
+          "  }",
+          "}",
+          "",
+          "const row = Object.assign(document.createElement('li'), { className: 'nrl-glide-row is-new', textContent: text });",
+          "flip([...list.children], () => list.prepend(row), { duration: 260, easing: getComputedStyle(document.documentElement).getPropertyValue('--mk-spring').trim() || 'ease-out' });"
+        ]
+      },
+      "demo": "demo-new-rows-insert-glide",
+      "demoHtml": [
+        "<div class=\"nrl-glide\" style=\"--nrl-row-bg: var(--cat-panel)\">",
+        "  <button class=\"cat-btn\" type=\"button\" data-cat-target>Add a task</button>",
+        "  <ul class=\"nrl-glide-list\" aria-label=\"Tasks\" aria-live=\"polite\">",
+        "    <li class=\"nrl-glide-row\">Book the venue</li>",
+        "    <li class=\"nrl-glide-row\">Draft the agenda</li>",
+        "    <li class=\"nrl-glide-row\">Invite the speakers</li>",
+        "  </ul>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, choreograph skill",
+          "url": "https://github.com/emilkowalski/skills/tree/main/skills/choreograph",
+          "licence": "MIT",
+          "took": "idea (the rest of the list follows the lead with smaller motion)"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary (rules every effect follows, the motion budget)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (aria-live, keyboard paths, reduced motion, interruptible motion)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-rows-undo-strip",
+      "kind": "rows-lists",
+      "name": "Delete leaves an undo strip",
+      "sees": "Deleting a row fades it into a quiet strip of the same height that says what was deleted and offers Undo; nothing around it moves.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "background-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The row and the strip swap at once.",
+      "touch": "Nothing changes for touch: Delete and Undo are real buttons; focus moves to Undo, and back to Delete, and each change is announced.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// One polite live region for what changed: <span class=\"visually-hidden\" aria-live=\"polite\" data-say></span>",
+          "const say = (text) => { const el = document.querySelector('[data-say]'); if (el) el.textContent = text; };",
+          "// The row and its strip share one grid cell; data-deleted swaps them (opacity, 200 ms).",
+          "function setDeleted(row, deleted) {",
+          "  const [item, strip] = row.querySelectorAll('.nrl-undo-face');",
+          "  row.toggleAttribute('data-deleted', deleted);",
+          "  item.inert = deleted;",
+          "  strip.inert = !deleted;",
+          "  (deleted ? strip : item).querySelector('button').focus();",
+          "  say(`${deleted ? 'Deleted' : 'Restored'} ${item.querySelector('span').textContent}`);",
+          "}"
+        ]
+      },
+      "demo": "demo-new-rows-undo-strip",
+      "demoHtml": [
+        "<ul class=\"nrl-undo\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Files\">",
+        "  <li class=\"nrl-undo-row\"><div class=\"nrl-undo-face nrl-undo-item\"><span>draft-01.png</span><button class=\"nrl-undo-btn\" type=\"button\" aria-label=\"Delete draft-01.png\" data-cat-target>Delete</button></div><div class=\"nrl-undo-face nrl-undo-gone\" inert><span>Deleted draft-01.png</span><button class=\"nrl-undo-btn\" type=\"button\" aria-label=\"Undo deleting draft-01.png\">Undo</button></div></li>",
+        "  <li class=\"nrl-undo-row\"><div class=\"nrl-undo-face nrl-undo-item\"><span>draft-02.png</span><button class=\"nrl-undo-btn\" type=\"button\" aria-label=\"Delete draft-02.png\">Delete</button></div><div class=\"nrl-undo-face nrl-undo-gone\" inert><span>Deleted draft-02.png</span><button class=\"nrl-undo-btn\" type=\"button\" aria-label=\"Undo deleting draft-02.png\">Undo</button></div></li>",
+        "  <li class=\"nrl-undo-row\"><div class=\"nrl-undo-face nrl-undo-item\"><span>draft-03.png</span><button class=\"nrl-undo-btn\" type=\"button\" aria-label=\"Delete draft-03.png\">Delete</button></div><div class=\"nrl-undo-face nrl-undo-gone\" inert><span>Deleted draft-03.png</span><button class=\"nrl-undo-btn\" type=\"button\" aria-label=\"Undo deleting draft-03.png\">Undo</button></div></li>",
+        "</ul>",
+        "<span class=\"cat-sr\" aria-live=\"polite\" data-say></span>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, choreograph skill",
+          "url": "https://github.com/emilkowalski/skills/tree/main/skills/choreograph",
+          "licence": "MIT",
+          "took": "idea (swapping views in one container is a crossfade)"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (aria-live, keyboard paths, reduced motion, interruptible motion)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary (rules every effect follows, the motion budget)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-rows-swipe-off",
+      "kind": "rows-lists",
+      "name": "Swipe off, then close up",
+      "sees": "Drag a row to the right with a finger or the mouse and it follows; let go past a third of the way (or flick it) and it slides off as it fades, then the rows below glide up to close the gap. Short of that it glides back, and each row's Done button does the same as a swipe.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "travelPx": 340,
+        "scale": null,
+        "properties": [
+          "transform",
+          "opacity"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The row still follows your drag (you are the one moving it), but when it goes it is removed at once, a short drag snaps straight back, and the rows below close up with no glide.",
+      "touch": "Swipe with a finger: the row follows it sideways, and an up-and-down drag still scrolls the page (touch-action: pan-y). Done is a real button for keyboards and for anyone who would rather not swipe; focus moves to the next row's Done (to the list once it is empty), and the change is announced.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// Reduced motion: the user's setting, or <html data-motion=\"reduce\">. element.animate() ignores the CSS",
+          "// `transition: none`, so the script checks both switches itself.",
+          "const still = () => { const m = document.documentElement.dataset.motion; return m === 'reduce' || (m !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches); };",
+          "// FLIP: note where the rows are, change the list, then play each row from where it was.",
+          "function flip(rows, change, { duration = 240, easing = 'cubic-bezier(0.23, 1, 0.32, 1)' } = {}) {",
+          "  const first = new Map(rows.map((el) => [el, el.getBoundingClientRect().top]));",
+          "  change();",
+          "  if (still()) return;",
+          "  for (const el of rows) {",
+          "    const dy = first.get(el) - el.getBoundingClientRect().top;",
+          "    if (el.isConnected && Math.abs(dy) >= 0.5) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration, easing });",
+          "  }",
+          "}",
+          "// One polite live region for what changed: <span class=\"visually-hidden\" aria-live=\"polite\" data-say></span>",
+          "const say = (text) => { const el = document.querySelector('[data-say]'); if (el) el.textContent = text; };",
+          "",
+          "async function finish(row) {",
+          "  if (row.classList.contains('is-leaving')) return; // already on its way out",
+          "  const list = row.parentElement;",
+          "  const rows = [...list.children];",
+          "  const stay = rows.filter((r) => r !== row && !r.classList.contains('is-leaving'));",
+          "  const next = stay.find((r) => rows.indexOf(r) > rows.indexOf(row)) ?? stay.at(-1);",
+          "  if (row.contains(document.activeElement)) (next?.querySelector('button') ?? list).focus(); // the list has tabindex=\"-1\"",
+          "  row.classList.add('is-leaving'); // slides off to the right as it fades, 220 ms",
+          "  row.inert = true;",
+          "  say(`${row.firstElementChild.textContent}: done`);",
+          "  if (!still()) await new Promise((ok) => setTimeout(ok, 220));",
+          "  flip([...list.children].filter((r) => !r.classList.contains('is-leaving')), () => row.remove());",
+          "}",
+          "",
+          "// The swipe: the row follows the pointer; let go past a third of its width, or flick, and it leaves.",
+          "// Short of that it glides back (the CSS transition). A drag that starts on a button is left to the button.",
+          "function swipeable(list) {",
+          "  list.addEventListener('pointerdown', (e) => {",
+          "    const row = e.target.closest('li');",
+          "    if (!row || !e.isPrimary || e.button !== 0 || e.target.closest('button') || row.classList.contains('is-leaving')) return;",
+          "    if (e.pointerType === 'mouse') e.preventDefault(); // no text selection while dragging",
+          "    const x0 = e.clientX;",
+          "    const y0 = e.clientY;",
+          "    let dx = 0;",
+          "    let v = 0;",
+          "    let last = { x: x0, t: e.timeStamp };",
+          "    let dragging = false;",
+          "    const onMove = (ev) => {",
+          "      if (ev.pointerId !== e.pointerId) return;",
+          "      const d = ev.clientX - x0;",
+          "      if (!dragging) {",
+          "        if (Math.abs(d) < 6 || Math.abs(d) < Math.abs(ev.clientY - y0)) return;",
+          "        dragging = true;",
+          "        row.setPointerCapture(ev.pointerId);",
+          "        row.classList.add('is-dragging'); // no transition while it follows the pointer",
+          "      }",
+          "      v = (ev.clientX - last.x) / Math.max(1, ev.timeStamp - last.t);",
+          "      last = { x: ev.clientX, t: ev.timeStamp };",
+          "      dx = d > 0 ? d : d / 4; // a little give to the left",
+          "      row.style.transform = `translateX(${dx}px)`;",
+          "    };",
+          "    const onEnd = (ev) => {",
+          "      if (ev.pointerId !== e.pointerId) return;",
+          "      removeEventListener('pointermove', onMove);",
+          "      removeEventListener('pointerup', onEnd);",
+          "      removeEventListener('pointercancel', onEnd);",
+          "      if (!dragging) return;",
+          "      row.classList.remove('is-dragging');",
+          "      row.style.transform = ''; // from where it was let go: off to the right, or back home",
+          "      const flick = v > 0.4 && dx > 24 && ev.timeStamp - last.t < 100; // still moving fast when let go",
+          "      if (ev.type === 'pointerup' && (dx > row.offsetWidth / 3 || flick)) finish(row);",
+          "    };",
+          "    addEventListener('pointermove', onMove); // on the window, so a gesture that ends off the row still ends",
+          "    addEventListener('pointerup', onEnd);",
+          "    addEventListener('pointercancel', onEnd);",
+          "  });",
+          "}",
+          "",
+          "for (const list of document.querySelectorAll('.nrl-off')) {",
+          "  swipeable(list);",
+          "  list.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) finish(b.closest('li')); });",
+          "}"
+        ]
+      },
+      "demo": "demo-new-rows-swipe-off",
+      "demoHtml": [
+        "<ul class=\"nrl-off\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Inbox\" tabindex=\"-1\">",
+        "  <li class=\"nrl-off-row\"><span>Reply to Sam</span><button class=\"nrl-off-btn\" type=\"button\" aria-label=\"Done: Reply to Sam\" data-cat-target>Done</button></li>",
+        "  <li class=\"nrl-off-row\"><span>Review the invoice</span><button class=\"nrl-off-btn\" type=\"button\" aria-label=\"Done: Review the invoice\">Done</button></li>",
+        "  <li class=\"nrl-off-row\"><span>Book a room</span><button class=\"nrl-off-btn\" type=\"button\" aria-label=\"Done: Book a room\">Done</button></li>",
+        "  <li class=\"nrl-off-row\"><span>File the receipts</span><button class=\"nrl-off-btn\" type=\"button\" aria-label=\"Done: File the receipts\">Done</button></li>",
+        "</ul>",
+        "<span class=\"cat-sr\" aria-live=\"polite\" data-say></span>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, choreograph skill",
+          "url": "https://github.com/emilkowalski/skills/tree/main/skills/choreograph",
+          "licence": "MIT",
+          "took": "idea (an element that leaves stops taking space; exits are shorter)"
+        },
+        {
+          "title": "Emil Kowalski, emil-design-eng skill",
+          "url": "https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "timing (ease-out, exit faster than enter)"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (aria-live, keyboard paths, reduced motion, interruptible motion)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-rows-move-buttons",
+      "kind": "rows-lists",
+      "name": "Move up and down, rows trade places",
+      "sees": "Pressing a row's up or down arrow makes it and its neighbour glide past each other into their new places in a fifth of a second.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "travelPx": 46,
+        "scale": null,
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The two rows swap at once, with no glide.",
+      "touch": "Nothing changes for touch: the arrows are real buttons with names, focus stays on the arrow you pressed, and each move is announced (a keyboard alternative to dragging).",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// Reduced motion: the user's setting, or <html data-motion=\"reduce\">. element.animate() ignores the CSS",
+          "// `transition: none`, so the script checks both switches itself.",
+          "const still = () => { const m = document.documentElement.dataset.motion; return m === 'reduce' || (m !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches); };",
+          "// FLIP: note where the rows are, change the list, then play each row from where it was.",
+          "function flip(rows, change, { duration = 240, easing = 'cubic-bezier(0.23, 1, 0.32, 1)' } = {}) {",
+          "  const first = new Map(rows.map((el) => [el, el.getBoundingClientRect().top]));",
+          "  change();",
+          "  if (still()) return;",
+          "  for (const el of rows) {",
+          "    const dy = first.get(el) - el.getBoundingClientRect().top;",
+          "    if (el.isConnected && Math.abs(dy) >= 0.5) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration, easing });",
+          "  }",
+          "}",
+          "// One polite live region for what changed: <span class=\"visually-hidden\" aria-live=\"polite\" data-say></span>",
+          "const say = (text) => { const el = document.querySelector('[data-say]'); if (el) el.textContent = text; };",
+          "",
+          "// Move the neighbour, not the row, so the pressed button keeps its focus.",
+          "function move(row, dir) {",
+          "  const other = dir < 0 ? row.previousElementSibling : row.nextElementSibling;",
+          "  if (!other) return;",
+          "  const list = row.parentElement;",
+          "  flip([...list.children], () => (dir < 0 ? row.after(other) : row.before(other)), { duration: 200 });",
+          "  say(`${row.querySelector('.nrl-move-name').textContent} moved to ${[...list.children].indexOf(row) + 1} of ${list.children.length}`);",
+          "}"
+        ]
+      },
+      "demo": "demo-new-rows-move-buttons",
+      "demoHtml": [
+        "<ol class=\"nrl-move\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Running order\">",
+        "  <li class=\"nrl-move-row\"><span class=\"nrl-move-name\">Welcome</span><span class=\"nrl-move-btns\"><button class=\"nrl-move-btn\" type=\"button\" data-up aria-label=\"Move Welcome up\" data-cat-target>&#8593;</button><button class=\"nrl-move-btn\" type=\"button\" data-down aria-label=\"Move Welcome down\">&#8595;</button></span></li>",
+        "  <li class=\"nrl-move-row\"><span class=\"nrl-move-name\">Keynote</span><span class=\"nrl-move-btns\"><button class=\"nrl-move-btn\" type=\"button\" data-up aria-label=\"Move Keynote up\">&#8593;</button><button class=\"nrl-move-btn\" type=\"button\" data-down aria-label=\"Move Keynote down\">&#8595;</button></span></li>",
+        "  <li class=\"nrl-move-row\"><span class=\"nrl-move-name\">Panel</span><span class=\"nrl-move-btns\"><button class=\"nrl-move-btn\" type=\"button\" data-up aria-label=\"Move Panel up\">&#8593;</button><button class=\"nrl-move-btn\" type=\"button\" data-down aria-label=\"Move Panel down\">&#8595;</button></span></li>",
+        "  <li class=\"nrl-move-row\"><span class=\"nrl-move-name\">Lunch</span><span class=\"nrl-move-btns\"><button class=\"nrl-move-btn\" type=\"button\" data-up aria-label=\"Move Lunch up\">&#8593;</button><button class=\"nrl-move-btn\" type=\"button\" data-down aria-label=\"Move Lunch down\">&#8595;</button></span></li>",
+        "</ol>",
+        "<span class=\"cat-sr\" aria-live=\"polite\" data-say></span>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, animation-vocabulary skill",
+          "url": "https://github.com/emilkowalski/skills/tree/main/skills/animation-vocabulary",
+          "licence": "MIT",
+          "took": "idea (drag to reorder, the others shift to make room)"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (aria-live, keyboard paths, reduced motion, interruptible motion)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary (rules every effect follows, the motion budget)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-rows-first-stagger",
+      "kind": "rows-lists",
+      "alsoFits": [
+        "search"
+      ],
+      "name": "First paint only, short stagger",
+      "sees": "When the list first appears its rows fade in and rise 4 px one after another, all in by about 300 ms; rows added later appear with no motion.",
+      "trigger": [
+        "load"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The rows are there at once, with no fade and no rise.",
+      "touch": "Nothing changes for touch. It is CSS (@starting-style) plus one line of script that marks the list settled after its first paint, so rows added later never animate.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// After the first paint has played, mark the list settled: rows added later appear with no motion.",
+          "requestAnimationFrame(() => setTimeout(() => { list.dataset.settled = ''; }, 400));"
+        ]
+      },
+      "demo": "demo-new-rows-first-stagger",
+      "demoHtml": [
+        "<div class=\"nrl-first\" style=\"--nrl-row-bg: var(--cat-panel)\">",
+        "  <ul class=\"nrl-first-list\" aria-label=\"Recent files\">",
+        "    <li class=\"nrl-first-row\"><span>brief.md</span><small>2 min</small></li>",
+        "    <li class=\"nrl-first-row\"><span>budget.xlsx</span><small>1 h</small></li>",
+        "    <li class=\"nrl-first-row\"><span>notes.txt</span><small>today</small></li>",
+        "    <li class=\"nrl-first-row\"><span>plan.pdf</span><small>Mon</small></li>",
+        "  </ul>",
+        "  <button class=\"cat-btn\" type=\"button\" data-cat-target>Draw the list again</button>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, choreograph skill",
+          "url": "https://github.com/emilkowalski/skills/tree/main/skills/choreograph",
+          "licence": "MIT",
+          "took": "timing (30 to 80 ms apart, delays that shrink, all in under 300 ms; never on high-frequency updates)"
+        },
+        {
+          "title": "Emil Kowalski, emil-design-eng skill",
+          "url": "https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary (rules every effect follows, the motion budget)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-rows-hover-edge",
+      "kind": "rows-lists",
+      "name": "Edge line on hover",
+      "sees": "Pointing at a row draws a thin line down its left edge and tints it faintly, quick enough for a list you scan all day.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "transform",
+          "background-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The line and the tint appear at once.",
+      "hoverTwin": "Keyboard focus draws the same line and tint, on any device.",
+      "touch": "No hover on touch screens, so a tap never leaves a row marked; the row is a link and opens on tap.",
+      "layout": "stable",
+      "demo": "demo-new-rows-hover-edge",
+      "demoHtml": [
+        "<ul class=\"nrl-edge\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Reports\">",
+        "  <li><a class=\"nrl-edge-row\" href=\"#demo-new-rows-hover-edge\" data-cat-target><span>March report</span><small>12 pages</small></a></li>",
+        "  <li><a class=\"nrl-edge-row\" href=\"#demo-new-rows-hover-edge\"><span>April report</span><small>9 pages</small></a></li>",
+        "  <li><a class=\"nrl-edge-row\" href=\"#demo-new-rows-hover-edge\"><span>May report</span><small>15 pages</small></a></li>",
+        "</ul>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-vocabulary (rules every effect follows, the motion budget)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski, emil-design-eng skill",
+          "url": "https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "rules (frequency decides how much motion)"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (aria-live, keyboard paths, reduced motion, interruptible motion)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-rows-hover-actions",
+      "kind": "rows-lists",
+      "name": "Actions appear on hover",
+      "sees": "A row's Rename and Share buttons fade in and slide 4 px into place when you point at the row, and the row tints; with a mouse they stay out of the way otherwise.",
+      "trigger": [
+        "hover",
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform",
+          "background-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The buttons and the tint appear at once, with no slide.",
+      "hoverTwin": "Keyboard focus anywhere in the row (its name or either button) shows the buttons and tints the row, on any device.",
+      "touch": "On touch screens the buttons are always shown, so nothing hides behind a hover a finger cannot make; a tap leaves nothing behind.",
+      "layout": "stable",
+      "demo": "demo-new-rows-hover-actions",
+      "demoHtml": [
+        "<ul class=\"nrl-acts\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Documents\">",
+        "  <li class=\"nrl-acts-row\"><a class=\"nrl-acts-name\" href=\"#demo-new-rows-hover-actions\" data-cat-target>Q3 plan</a><span class=\"nrl-acts-tools\"><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Rename Q3 plan\">Rename</button><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Share Q3 plan\">Share</button></span></li>",
+        "  <li class=\"nrl-acts-row\"><a class=\"nrl-acts-name\" href=\"#demo-new-rows-hover-actions\">Hiring notes</a><span class=\"nrl-acts-tools\"><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Rename Hiring notes\">Rename</button><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Share Hiring notes\">Share</button></span></li>",
+        "  <li class=\"nrl-acts-row\"><a class=\"nrl-acts-name\" href=\"#demo-new-rows-hover-actions\">Style guide</a><span class=\"nrl-acts-tools\"><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Rename Style guide\">Rename</button><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Share Style guide\">Share</button></span></li>",
+        "</ul>"
+      ],
+      "sources": [
+        {
+          "title": "Vercel Web Interface Guidelines (aria-live, keyboard paths, reduced motion, interruptible motion)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary (rules every effect follows, the motion budget)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski, emil-design-eng skill",
+          "url": "https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "idea (hover only where a pointer can hover)"
+        }
+      ]
+    },
+    {
+      "id": "new-rows-select-glide",
+      "kind": "rows-lists",
+      "name": "A highlight glides to the chosen row",
+      "sees": "One rounded highlight sits behind the chosen row; picking another row with a click or the arrow keys makes it glide there with a soft spring.",
+      "trigger": [
+        "press",
+        "change"
+      ],
+      "spec": {
+        "durationMs": 240,
+        "easing": "linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1)",
+        "travelPx": 148,
+        "scale": null,
+        "properties": [
+          "transform",
+          "color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The highlight jumps to the chosen row.",
+      "touch": "A tap picks a row; nothing depends on hover. It is a listbox: Tab reaches the chosen row, the arrow keys, Home and End move the choice.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// One mark behind the list; --nrl-pick-y moves it (the CSS glides it with the spring).",
+          "function choose(box, option, focus = false) {",
+          "  for (const o of box.querySelectorAll('[role=\"option\"]')) {",
+          "    o.setAttribute('aria-selected', String(o === option));",
+          "    o.tabIndex = o === option ? 0 : -1;",
+          "  }",
+          "  const mark = box.querySelector('.nrl-pick-mark');",
+          "  mark.style.setProperty('--nrl-pick-h', `${option.offsetHeight}px`);",
+          "  mark.style.setProperty('--nrl-pick-y', `${option.offsetTop}px`);",
+          "  if (focus) option.focus();",
+          "}",
+          "",
+          "// A listbox: a click or tap picks; the arrow keys, Home and End move the choice and the focus with it.",
+          "for (const box of document.querySelectorAll('.nrl-pick')) {",
+          "  const options = () => [...box.querySelectorAll('[role=\"option\"]')];",
+          "  const mark = box.querySelector('.nrl-pick-mark');",
+          "  mark.style.transition = 'none'; // put the mark under the chosen option at once, with no glide",
+          "  choose(box, box.querySelector('[aria-selected=\"true\"]') ?? options()[0]);",
+          "  void mark.offsetWidth;",
+          "  mark.style.transition = '';",
+          "  box.addEventListener('click', (e) => { const o = e.target.closest('[role=\"option\"]'); if (o) choose(box, o, true); });",
+          "  box.addEventListener('keydown', (e) => {",
+          "    const all = options();",
+          "    const at = all.findIndex((o) => o.getAttribute('aria-selected') === 'true');",
+          "    const to = { ArrowDown: Math.min(at + 1, all.length - 1), ArrowUp: Math.max(at - 1, 0), Home: 0, End: all.length - 1 }[e.key];",
+          "    if (to === undefined) return;",
+          "    e.preventDefault();",
+          "    choose(box, all[to], true);",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-new-rows-select-glide",
+      "demoHtml": [
+        "<div class=\"nrl-pick\">",
+        "  <div class=\"nrl-pick-mark\" aria-hidden=\"true\"></div>",
+        "  <div class=\"nrl-pick-list\" role=\"listbox\" aria-label=\"Plan\">",
+        "    <div class=\"nrl-pick-opt\" role=\"option\" aria-selected=\"true\" tabindex=\"0\" data-cat-target><span>Starter</span><span>Free</span></div>",
+        "    <div class=\"nrl-pick-opt\" role=\"option\" aria-selected=\"false\" tabindex=\"-1\"><span>Team</span><span>$12</span></div>",
+        "    <div class=\"nrl-pick-opt\" role=\"option\" aria-selected=\"false\" tabindex=\"-1\"><span>Business</span><span>$30</span></div>",
+        "    <div class=\"nrl-pick-opt\" role=\"option\" aria-selected=\"false\" tabindex=\"-1\"><span>Enterprise</span><span>Talk to us</span></div>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, emil-design-eng skill",
+          "url": "https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "idea (one indicator that moves between items, springs for things that should feel alive)"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (aria-live, keyboard paths, reduced motion, interruptible motion)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary (rules every effect follows, the motion budget)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-rows-done-drop",
+      "kind": "rows-lists",
+      "name": "Done: strike, pop and drop",
+      "sees": "Ticking a task draws a line through it while the row pops up a little, then it drops below the open tasks with a small bounce as the others rise.",
+      "trigger": [
+        "press",
+        "change"
+      ],
+      "spec": {
+        "durationMs": 420,
+        "easing": "linear(0, 0.25 8%, 0.7 19%, 1.06 32%, 1.1 40%, 1.05 52%, 0.99 66%, 1)",
+        "travelPx": 145,
+        "scale": [
+          0.997,
+          1.033
+        ],
+        "properties": [
+          "transform",
+          "box-shadow",
+          "color"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The line appears at once and the row moves below the open tasks with no pop, bounce or glide.",
+      "touch": "Nothing changes for touch: each task is a real checkbox with its label, focus stays on it as the row moves, and the move is announced.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// Reduced motion: the user's setting, or <html data-motion=\"reduce\">. element.animate() ignores the CSS",
+          "// `transition: none`, so the script checks both switches itself.",
+          "const still = () => { const m = document.documentElement.dataset.motion; return m === 'reduce' || (m !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches); };",
+          "// FLIP: note where the rows are, change the list, then play each row from where it was.",
+          "function flip(rows, change, { duration = 240, easing = 'cubic-bezier(0.23, 1, 0.32, 1)' } = {}) {",
+          "  const first = new Map(rows.map((el) => [el, el.getBoundingClientRect().top]));",
+          "  change();",
+          "  if (still()) return;",
+          "  for (const el of rows) {",
+          "    const dy = first.get(el) - el.getBoundingClientRect().top;",
+          "    if (el.isConnected && Math.abs(dy) >= 0.5) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration, easing });",
+          "  }",
+          "}",
+          "// One polite live region for what changed: <span class=\"visually-hidden\" aria-live=\"polite\" data-say></span>",
+          "const say = (text) => { const el = document.querySelector('[data-say]'); if (el) el.textContent = text; };",
+          "",
+          "// The strike is CSS (:has(:checked)). Ticking pops the row (.is-lifted, scale 1.03) while the strike draws,",
+          "// then drops it below the open tasks with a small bounce; unticking lifts it back to the end of the open ones.",
+          "// Move the other rows, not the ticked one, so its checkbox keeps focus.",
+          "const DROP = 'linear(0, 0.25 8%, 0.7 19%, 1.06 32%, 1.1 40%, 1.05 52%, 0.99 66%, 1)';",
+          "const isDone = (r) => r.querySelector('input').checked;",
+          "const reorder = (row) => () => {",
+          "  const rows = [...list.children];",
+          "  const at = rows.indexOf(row);",
+          "  if (isDone(row)) row.before(...rows.filter((r, i) => r !== row && i > at && !isDone(r)));",
+          "  else row.after(...rows.filter((r, i) => r !== row && i < at && isDone(r)));",
+          "};",
+          "const turns = new WeakMap(); // the latest tick or untick of each row wins",
+          "list.addEventListener('change', async (e) => {",
+          "  const row = e.target.closest('li');",
+          "  const turn = (turns.get(row) ?? 0) + 1;",
+          "  turns.set(row, turn);",
+          "  const name = row.querySelector('.nrl-done-text').textContent;",
+          "  say(e.target.checked ? `${name}: done, moved below the open tasks` : `${name}: open again`);",
+          "  if (!e.target.checked) {",
+          "    row.classList.remove('is-lifted');",
+          "    return flip([...list.children], reorder(row));",
+          "  }",
+          "  if (still()) return reorder(row)();",
+          "  row.classList.add('is-lifted');",
+          "  await new Promise((ok) => setTimeout(ok, 240));",
+          "  if (turns.get(row) !== turn) return undefined; // toggled again during the pop: the newer turn finishes it",
+          "  row.classList.remove('is-lifted');",
+          "  const first = new Map([...list.children].map((r) => [r, r.getBoundingClientRect().top]));",
+          "  reorder(row)();",
+          "  for (const r of list.children) {",
+          "    const dy = first.get(r) - r.getBoundingClientRect().top;",
+          "    if (r === row) r.animate([{ transform: `translateY(${dy}px) scale(1.03)` }, { transform: 'none' }], { duration: 420, easing: DROP });",
+          "    else if (Math.abs(dy) >= 0.5) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });",
+          "  }",
+          "  return undefined;",
+          "});"
+        ]
+      },
+      "demo": "demo-new-rows-done-drop",
+      "demoHtml": [
+        "<ul class=\"nrl-done\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Today\">",
+        "  <li class=\"nrl-done-row\"><label class=\"nrl-done-label\"><input class=\"nrl-done-box\" type=\"checkbox\" data-cat-target><span class=\"nrl-done-text\">Water the plants</span></label></li>",
+        "  <li class=\"nrl-done-row\"><label class=\"nrl-done-label\"><input class=\"nrl-done-box\" type=\"checkbox\"><span class=\"nrl-done-text\">Call the bank</span></label></li>",
+        "  <li class=\"nrl-done-row\"><label class=\"nrl-done-label\"><input class=\"nrl-done-box\" type=\"checkbox\"><span class=\"nrl-done-text\">Post the parcel</span></label></li>",
+        "  <li class=\"nrl-done-row\"><label class=\"nrl-done-label\"><input class=\"nrl-done-box\" type=\"checkbox\"><span class=\"nrl-done-text\">Pay the rent</span></label></li>",
+        "</ul>",
+        "<span class=\"cat-sr\" aria-live=\"polite\" data-say></span>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, emil-design-eng skill",
+          "url": "https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng",
+          "licence": "MIT",
+          "took": "idea (a spring with a little bounce for something that should feel alive)"
+        },
+        {
+          "title": "Emil Kowalski, choreograph skill",
+          "url": "https://github.com/emilkowalski/skills/tree/main/skills/choreograph",
+          "licence": "MIT",
+          "took": "idea (the lead moves furthest, the rest follow)"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (aria-live, keyboard paths, reduced motion, interruptible motion)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary (rules every effect follows, the motion budget)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,565 @@
+/* Row and list options made for the catalogue (story motion-catalogue-new-b1). MIT.
+   Rows sit on var(--nrl-row-bg, Canvas) so a row passing over another while the list moves stays readable;
+   set --nrl-row-bg to your surface colour
+   (Canvas follows color-scheme; the catalogue's demos set it to the page's panel colour). Rows that insert, delete or reorder change only their own list. */
+
+/* @option new-rows-insert-tint */
+.nrl-tint {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  inline-size: min(100%, 19rem);
+}
+.nrl-tint-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  inline-size: 100%;
+  font-size: 0.92rem;
+}
+.nrl-tint-row {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 8px;
+  background-color: var(--nrl-row-bg, Canvas);
+  transition: background-color 320ms ease-out;
+}
+/* A new row arrives tinted (no transition in), holds it a moment, then the tint fades out. */
+.nrl-tint-row.is-new {
+  background-color: color-mix(in srgb, currentColor 14%, var(--nrl-row-bg, Canvas));
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nrl-tint-row {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nrl-tint-row {
+  transition: none;
+}
+
+/* @option new-rows-insert-glide */
+:root {
+  --mk-spring: linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1);
+}
+.nrl-glide {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  inline-size: min(100%, 19rem);
+}
+.nrl-glide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  inline-size: 100%;
+  font-size: 0.92rem;
+}
+.nrl-glide-row {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 8px;
+  background-color: var(--nrl-row-bg, Canvas);
+  transition: opacity 200ms ease-out, transform 260ms var(--mk-spring);
+}
+/* The new row drops in from just above; the rows below glide down to make room (the script, FLIP). */
+@starting-style {
+  .nrl-glide-row.is-new {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nrl-glide-row {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nrl-glide-row {
+  transition: none;
+}
+
+/* @option new-rows-undo-strip */
+.nrl-undo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  inline-size: min(100%, 19rem);
+  font-size: 0.92rem;
+}
+.nrl-undo-row {
+  display: grid;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 8px;
+  background-color: var(--nrl-row-bg, Canvas);
+  transition: background-color 200ms ease-out;
+}
+/* The row and its undo strip share one grid cell, so deleting never moves the rows around it. */
+.nrl-undo-face {
+  grid-area: 1 / 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.25rem 0.2rem 0.75rem;
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nrl-undo-gone {
+  opacity: 0;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+.nrl-undo-row[data-deleted] {
+  background-color: color-mix(in srgb, currentColor 6%, var(--nrl-row-bg, Canvas));
+}
+.nrl-undo-row[data-deleted] .nrl-undo-item {
+  opacity: 0;
+}
+.nrl-undo-row[data-deleted] .nrl-undo-gone {
+  opacity: 1;
+}
+.nrl-undo-btn {
+  min-block-size: 2rem;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nrl-undo-row,
+  .nrl-undo-face {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nrl-undo-row,
+html[data-motion="reduce"] .nrl-undo-face {
+  transition: none;
+}
+
+/* @option new-rows-swipe-off */
+.nrl-off {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  inline-size: min(100%, 19rem);
+  overflow-x: clip;
+  font-size: 0.92rem;
+}
+.nrl-off-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.25rem 0.2rem 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 8px;
+  background-color: var(--nrl-row-bg, Canvas);
+  touch-action: pan-y;
+  cursor: grab;
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 220ms ease-out;
+}
+/* While a finger or the mouse drags it, the row follows with no transition (the script sets its translateX). */
+.nrl-off-row.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+  transition: none;
+}
+/* Let go far enough, or press Done: the row slides off to the right; then it leaves the list and the rows
+   below glide up (FLIP). Short of that it glides back to its place. */
+.nrl-off-row.is-leaving {
+  transform: translateX(110%);
+  opacity: 0;
+}
+.nrl-off-btn {
+  min-block-size: 2rem;
+  padding: 0 0.7rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 6px;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nrl-off-row {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nrl-off-row {
+  transition: none;
+}
+
+/* @option new-rows-move-buttons */
+.nrl-move {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  inline-size: min(100%, 19rem);
+  font-size: 0.92rem;
+}
+/* The trade itself is a script (FLIP, 200 ms); the rows only need a surface so they read as they pass. */
+.nrl-move-row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.25rem 0.2rem 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 8px;
+  background-color: var(--nrl-row-bg, Canvas);
+}
+.nrl-move-btns {
+  display: flex;
+  gap: 0.15rem;
+}
+.nrl-move-btn {
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nrl-move-row {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nrl-move-row {
+  transition: none;
+}
+
+/* @option new-rows-first-stagger */
+.nrl-first {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  inline-size: min(100%, 19rem);
+}
+.nrl-first-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+  inline-size: 100%;
+  font-size: 0.92rem;
+}
+.nrl-first-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 8px;
+  background-color: var(--nrl-row-bg, Canvas);
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nrl-first-row small {
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+/* Delays that shrink as the list goes on; all in by 300 ms. Only the list's first paint animates: once the
+   script marks it data-settled, rows added later appear with no motion. */
+.nrl-first-row:nth-child(2) {
+  transition-delay: 40ms;
+}
+.nrl-first-row:nth-child(3) {
+  transition-delay: 70ms;
+}
+.nrl-first-row:nth-child(n + 4) {
+  transition-delay: 90ms;
+}
+@starting-style {
+  .nrl-first-list:not([data-settled]) > .nrl-first-row {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nrl-first-row {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nrl-first-row {
+  transition: none;
+}
+
+/* @option new-rows-hover-edge */
+.nrl-edge {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  inline-size: min(100%, 19rem);
+  font-size: 0.92rem;
+}
+.nrl-edge-row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem 0.55rem 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  background-color: var(--nrl-row-bg, Canvas);
+  transition: background-color 160ms ease-out;
+}
+.nrl-edge-row::before {
+  content: "";
+  position: absolute;
+  inset: 0.45rem auto 0.45rem 0.35rem;
+  inline-size: 2px;
+  border-radius: 2px;
+  background-color: currentColor;
+  transform: scaleY(0);
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nrl-edge-row small {
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+.nrl-edge-row:focus-visible {
+  background-color: color-mix(in srgb, currentColor 6%, var(--nrl-row-bg, Canvas));
+}
+.nrl-edge-row:focus-visible::before {
+  transform: scaleY(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nrl-edge-row:hover {
+    background-color: color-mix(in srgb, currentColor 6%, var(--nrl-row-bg, Canvas));
+  }
+  .nrl-edge-row:hover::before {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nrl-edge-row,
+  .nrl-edge-row::before {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nrl-edge-row,
+html[data-motion="reduce"] .nrl-edge-row::before {
+  transition: none;
+}
+
+/* @option new-rows-hover-actions */
+.nrl-acts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  inline-size: min(100%, 19rem);
+  font-size: 0.92rem;
+}
+.nrl-acts-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.25rem 0.2rem 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 8px;
+  background-color: var(--nrl-row-bg, Canvas);
+  transition: background-color 160ms ease-out;
+}
+.nrl-acts-name {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.nrl-acts-tools {
+  display: flex;
+  gap: 0.15rem;
+  transition: opacity 160ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nrl-acts-btn {
+  min-block-size: 2rem;
+  padding: 0 0.55rem;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+/* Keyboard: focus anywhere in the row shows its actions and tints it, on any device. */
+.nrl-acts-row:has(:focus-visible) {
+  background-color: color-mix(in srgb, currentColor 6%, var(--nrl-row-bg, Canvas));
+}
+.nrl-acts-row:has(:focus-visible) .nrl-acts-tools {
+  opacity: 1;
+  transform: none;
+}
+/* With a mouse the actions wait for the pointer; on touch screens they are always there. */
+@media (hover: hover) and (pointer: fine) {
+  .nrl-acts-tools {
+    opacity: 0;
+    transform: translateX(4px);
+  }
+  .nrl-acts-row:hover {
+    background-color: color-mix(in srgb, currentColor 6%, var(--nrl-row-bg, Canvas));
+  }
+  .nrl-acts-row:hover .nrl-acts-tools {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nrl-acts-row,
+  .nrl-acts-tools {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nrl-acts-row,
+html[data-motion="reduce"] .nrl-acts-tools {
+  transition: none;
+}
+
+/* @option new-rows-select-glide */
+:root {
+  --mk-spring: linear(0, 0.21 6%, 0.62 15%, 0.9 24%, 1.04 33%, 1.07 40%, 1.04 50%, 1.01 62%, 1);
+}
+.nrl-pick {
+  position: relative;
+  inline-size: min(100%, 19rem);
+  font-size: 0.92rem;
+}
+/* One mark for the whole list; the script sets --nrl-pick-y (and the height) from the chosen row. */
+.nrl-pick-mark {
+  position: absolute;
+  inset: 0 0 auto 0;
+  block-size: var(--nrl-pick-h, 2.5rem);
+  border-radius: 8px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 40%, transparent);
+  transform: translateY(var(--nrl-pick-y, 0px));
+  transition: transform 240ms var(--mk-spring);
+  pointer-events: none;
+}
+.nrl-pick-list {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+}
+.nrl-pick-opt {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  cursor: pointer;
+  transition: color 160ms ease-out;
+}
+.nrl-pick-opt[aria-selected="true"] {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nrl-pick-mark,
+  .nrl-pick-opt {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .nrl-pick-mark,
+html[data-motion="reduce"] .nrl-pick-opt {
+  transition: none;
+}
+
+/* @option new-rows-done-drop */
+.nrl-done {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  inline-size: min(100%, 19rem);
+  font-size: 0.92rem;
+}
+.nrl-done-row {
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 8px;
+  background-color: var(--nrl-row-bg, Canvas);
+  box-shadow: 0 0 0 0 transparent;
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 160ms ease-out;
+}
+/* While the strike draws, the checked row pops up a little; then the script drops it below the open tasks. */
+.nrl-done-row.is-lifted {
+  position: relative;
+  z-index: 1;
+  transform: scale(1.03);
+  box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.4);
+}
+.nrl-done-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+.nrl-done-box {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  margin: 0;
+  accent-color: currentColor;
+}
+.nrl-done-text {
+  position: relative;
+  transition: color 200ms ease-out;
+}
+.nrl-done-text::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto 0;
+  block-size: 2px;
+  border-radius: 2px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nrl-done-row:has(.nrl-done-box:checked) .nrl-done-text {
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+.nrl-done-row:has(.nrl-done-box:checked) .nrl-done-text::after {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nrl-done-row,
+  .nrl-done-text,
+  .nrl-done-text::after {
+    transition: none;
+  }
+  .nrl-done-row.is-lifted {
+    transform: none;
+  }
+}
+html[data-motion="reduce"] .nrl-done-row,
+html[data-motion="reduce"] .nrl-done-text,
+html[data-motion="reduce"] .nrl-done-text::after {
+  transition: none;
+}
+html[data-motion="reduce"] .nrl-done-row.is-lifted {
+  transform: none;
+}
