@@ -137,6 +137,7 @@ html[data-motion="reduce"] .hc-tilt:focus-visible {
 }
 /* The script sets transform and box-shadow inline, only where a fine pointer can hover. */
 .hc-magnet {
+  display: inline-block; /* a transform does nothing on an inline link; a block card keeps its own display */
   transition: transform 140ms var(--mk-ease-out), box-shadow 140ms var(--mk-ease-out);
 }
 .hc-magnet:focus-visible {
