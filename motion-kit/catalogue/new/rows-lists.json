@@ -10,7 +10,7 @@
         "press"
       ],
       "spec": {
-        "durationMs": 320,
+        "durationMs": 1220,
         "easing": "ease-out",
         "travelPx": 0,
         "scale": null,
@@ -20,8 +20,10 @@
       },
       "liveliness": "calm",
       "budget": {
-        "fits": true,
-        "trips": []
+        "fits": false,
+        "trips": [
+          "max-duration"
+        ]
       },
       "reducedMotion": "The row appears tinted and the tint stays, with no fade, until the next row arrives.",
       "touch": "Nothing changes for touch: nothing slides, and the list is a live region, so a new row is announced.",
@@ -830,7 +832,7 @@
         "change"
       ],
       "spec": {
-        "durationMs": 420,
+        "durationMs": 660,
         "easing": "linear(0, 0.25 8%, 0.7 19%, 1.06 32%, 1.1 40%, 1.05 52%, 0.99 66%, 1)",
         "travelPx": 145,
         "scale": [

@@ -15,12 +15,18 @@
 //  - every snippet with code has a comment line that sketches its markup (// <tag ...>);
 //  - a snippet that reads prefers-reduced-motion also reads html[data-motion="reduce"];
 //  - no copyable CSS or script reads a catalogue page token (--cat-*), and a sketch that uses
-//    .visually-hidden finds it defined in its own CSS.
+//    .visually-hidden finds it defined in its own CSS;
+//  - every option whose sees or spec differs from the release base (1fda093) has a revised entry in
+//    history-release.json, and each such entry is in its option's merged history. Presence, not position:
+//    history is merged in file read order, so a revised entry need not be the last one.
 // Each check is also run on planted faults below, so a check that cannot fail fails here.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Script, createContext } from 'node:vm';
-import { SOURCE_DIR, classesOf, cssRules, loadSources } from '../catalogue/validate.mjs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { SOURCE_DIR, classesOf, cssRules, loadSources, validateCatalogue } from '../catalogue/validate.mjs';
 
 const SOURCE = process.env.CATALOGUE_SOURCE || SOURCE_DIR;
 
@@ -299,6 +305,47 @@ export function sweep(options) {
   };
 }
 
+/** A revised entry (decision D5). */
+export const isRevised = (h) => h?.site === 'motion catalogue' && h.date === '2026-12-30' && /^revised: \S/.test(h.offeredAs ?? '')
+  && h.picked === false && h.pickedBy === undefined && Array.isArray(h.flags) && h.flags.includes('revised');
+
+/**
+ * Options whose sees or spec changed against `base` (id -> { sees, spec }) with no revised entry in their merged
+ * history, and revised entries in `release` (history-release.json) that are malformed or missing from their option.
+ */
+export function revisedProblems(options, base, release) {
+  const out = [];
+  const byId = new Map(options.map((o) => [o.id, o]));
+  for (const o of options) {
+    const b = base.get(o.id);
+    if (!b) continue;
+    const what = [b.sees !== o.sees && 'sees', JSON.stringify(b.spec) !== JSON.stringify(o.spec) && 'spec'].filter(Boolean);
+    if (what.length && !(o.history ?? []).some(isRevised)) out.push(`"${o.id}": its ${what.join(' and ')} changed since the release base, and its history holds no revised entry`);
+  }
+  for (const [id, list] of Object.entries(release)) {
+    for (const h of list) {
+      if (!isRevised(h)) out.push(`"${id}": history-release.json entry ${JSON.stringify(h)} is not a revised entry (site "motion catalogue", date 2026-12-30, offeredAs "revised: <what>", picked false, flags ["revised"])`);
+      else if (!(byId.get(id)?.history ?? []).some((x) => JSON.stringify(x) === JSON.stringify(h))) out.push(`"${id}": its revised entry is not in its merged history`);
+    }
+  }
+  return out;
+}
+
+/** sees and spec per option at the release base, read with git; null when the base is not in this clone. */
+function baseTexts(rel = 'motion-kit/catalogue') {
+  const git = (...args) => execFileSync('git', args, { cwd: SOURCE_DIR, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const at = (path) => git('show', `1fda093:${rel}/${path}`);
+  try {
+    const map = new Map();
+    const names = git('ls-tree', '-r', '--name-only', '--full-tree', '1fda093', `${rel}/`)
+      .split('\n').filter((n) => /\/(seed|harvest|new)\/[\w-]+\.json$/.test(n) && !/\/(history|handoff)-/.test(n));
+    for (const n of names) for (const o of JSON.parse(at(n.slice(rel.length + 1))).options ?? []) map.set(o.id, { sees: o.sees, spec: o.spec });
+    return map;
+  } catch {
+    return null;
+  }
+}
+
 // ---------------------------------------------------------------------------------------------------
 // The catalogue
 // ---------------------------------------------------------------------------------------------------
@@ -320,6 +367,19 @@ describe('every option\'s use.js, as the build sees it (AC3)', () => {
   test('every script sketches its markup in its comment', () => assert.deepEqual(found.sketch, []));
   test('a script that reads prefers-reduced-motion also reads html[data-motion="reduce"]', () => assert.deepEqual(found.reduced, []));
   test('copyable code reads no catalogue page token and defines the hidden-text class it sketches', () => assert.deepEqual(found.standAlone, []));
+});
+
+describe('spec and text changes are recorded (decision D5)', () => {
+  test('every option whose sees or spec changed since 1fda093 holds a revised entry, wherever it sits in its history', async (t) => {
+    const base = baseTexts();
+    if (!base) return t.skip('the release base 1fda093 is not in this clone');
+    assert.ok(base.size >= 150, `the base was read (${base.size} options)`);
+    const { options: merged } = await validateCatalogue(SOURCE);
+    const file = join(SOURCE, 'history-release.json');
+    const release = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+    console.log(`# catalogue.revised_entries = ${Object.keys(release).length}`);
+    assert.deepEqual(revisedProblems(merged, base, release), []);
+  });
 });
 
 // ---------------------------------------------------------------------------------------------------
@@ -409,6 +469,18 @@ describe('the sweep catches each planted fault', () => {
     names(run({ id: 'planted', use: { js: SKETCH, css: '.pl-own { color: var(--cat-ink, #111); }' } }).standAlone);
     names(run(plant('{\n}', { use: { js: `${SKETCH}\n// <span class="visually-hidden" aria-live="polite"></span>\n{\n}`, css: CSS } })).standAlone);
     assert.deepEqual(run(plant('{\n}', { use: { js: `${SKETCH}\n// <span class="visually-hidden" aria-live="polite"></span>\n{\n}`, css: `${CSS}\n.pl-own .visually-hidden, .visually-hidden { position: absolute; }` } })).standAlone, []);
+  });
+
+  test('a changed spec with no revised entry fails; a revised entry anywhere in the history passes', () => {
+    const base = new Map([['planted', { sees: 'It fades.', spec: { durationMs: 200 } }]]);
+    const entry = { site: 'motion catalogue', date: '2026-12-30', offeredAs: 'revised: spec durationMs 200 -> 300', picked: false, flags: ['revised'] };
+    const pick = { site: 'tools hub', date: '2026-12-22', offeredAs: 'C', picked: true, pickedBy: 'owner' };
+    const o = (history) => ({ id: 'planted', sees: 'It fades.', spec: { durationMs: 300 }, history });
+    assert.match(revisedProblems([o([pick])], base, {}).join('\n'), /"planted": its spec changed/);
+    assert.match(revisedProblems([o([pick])], base, { planted: [entry] }).join('\n'), /"planted": its revised entry is not in its merged history/);
+    assert.match(revisedProblems([o([pick])], base, { planted: [{ ...entry, picked: true, pickedBy: 'owner' }] }).join('\n'), /is not a revised entry/);
+    assert.deepEqual(revisedProblems([o([entry, pick])], base, { planted: [entry] }), [], 'first of two: presence, not position');
+    assert.deepEqual(revisedProblems([o([pick, entry])], base, { planted: [entry] }), []);
   });
 
   test('the reader is not fooled by strings, templates, regexes and comments', () => {

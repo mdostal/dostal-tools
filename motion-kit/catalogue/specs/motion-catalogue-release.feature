@@ -552,7 +552,8 @@ Feature: Release the motion option catalogue
 
     Scenario: A revised entry
       Given an option whose sees or spec changed in this release
-      Then its history ends with an entry with site "motion catalogue", date 2026-12-30, offeredAs "revised: <what>", picked false and flags ["revised"]
+      Then its history holds an entry with site "motion catalogue", date 2026-12-30, offeredAs "revised: <what>", picked false and flags ["revised"]
+      And the entry may sit anywhere in that history: history is merged in file read order, so the tests check presence, not position
       And a seed option's entry is in motion-kit/catalogue/history-release.json, never in seed/
 
     Scenario: A revised entry is not a pick

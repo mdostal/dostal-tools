@@ -871,7 +871,7 @@
         "press"
       ],
       "spec": {
-        "durationMs": 240,
+        "durationMs": 580,
         "easing": "linear",
         "travelPx": 0,
         "scale": [
@@ -885,8 +885,10 @@
       },
       "liveliness": "playful",
       "budget": {
-        "fits": true,
-        "trips": []
+        "fits": false,
+        "trips": [
+          "max-duration"
+        ]
       },
       "reducedMotion": "The ink jumps to each value and there is no pop; in the demo the word is full at once.",
       "touch": "Nothing changes for touch: Publish is a real button; the word is a progressbar with its value, and the letters stay real text.",

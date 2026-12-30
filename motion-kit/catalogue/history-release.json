@@ -174,5 +174,38 @@
         "revised"
       ]
     }
+  ],
+  "new-rows-insert-tint": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec durationMs 320 -> 1220 (the 900 ms hold before the 320 ms fade included); label trips max-duration",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-rows-done-drop": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec durationMs 420 -> 660 (the 240 ms pop before the 420 ms drop included)",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
+  ],
+  "new-loading-ink-word": [
+    {
+      "site": "motion catalogue",
+      "date": "2026-12-30",
+      "offeredAs": "revised: spec durationMs 240 -> 580 (from the last fill step: the pop 240 ms later, held 180 ms, and its 160 ms return); label trips max-duration",
+      "picked": false,
+      "flags": [
+        "revised"
+      ]
+    }
   ]
 }
