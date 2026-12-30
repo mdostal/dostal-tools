@@ -27,6 +27,9 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put the class on each block that may reveal (a block above the fold never hides):",
+          "// <section class=\"rvl-fade\">…</section>",
+          "// <section class=\"rvl-fade\">…</section>",
           "{",
           "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
           "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
@@ -112,6 +115,9 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put the class on each block that may reveal (a block above the fold never hides):",
+          "// <section class=\"rvl-rise8\">…</section>",
+          "// <section class=\"rvl-rise8\">…</section>",
           "{",
           "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
           "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
@@ -198,6 +204,9 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put the class on each block that may reveal (a block above the fold never hides):",
+          "// <section class=\"rvl-rise20\">…</section>",
+          "// <section class=\"rvl-rise20\">…</section>",
           "{",
           "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
           "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
@@ -276,6 +285,13 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put the class on each block that may reveal; blocks that scroll in together go one after another (a block",
+          "// above the fold never hides):",
+          "// <ul>",
+          "//   <li class=\"rvl-stagger\">…</li>",
+          "//   <li class=\"rvl-stagger\">…</li>",
+          "//   <li class=\"rvl-stagger\">…</li>",
+          "// </ul>",
           "{",
           "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
           "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
@@ -359,6 +375,9 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put the class on each block that may reveal (a block above the fold never hides):",
+          "// <section class=\"rvl-settle\">…</section>",
+          "// <section class=\"rvl-settle\">…</section>",
           "{",
           "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
           "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
@@ -445,6 +464,9 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put the class on each block that may reveal (a block above the fold never hides):",
+          "// <section class=\"rvl-scale\">…</section>",
+          "// <section class=\"rvl-scale\">…</section>",
           "{",
           "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
           "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
@@ -530,6 +552,9 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put the class on each block that may reveal (a block above the fold never hides):",
+          "// <section class=\"rvl-blur\">…</section>",
+          "// <section class=\"rvl-blur\">…</section>",
           "{",
           "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
           "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
@@ -619,6 +644,9 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put the class on each block that may reveal (a block above the fold never hides):",
+          "// <section class=\"rvl-pop\">…</section>",
+          "// <section class=\"rvl-pop\">…</section>",
           "{",
           "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
           "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
@@ -705,6 +733,9 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put the class on each block that may reveal (a block above the fold never hides):",
+          "// <section class=\"rvl-tilt\">…</section>",
+          "// <section class=\"rvl-tilt\">…</section>",
           "{",
           "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
           "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
@@ -781,6 +812,9 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put the class on each heading whose rule draws in (a heading above the fold shows its rule at once):",
+          "// <h2 class=\"rvl-line\">…</h2>",
+          "// <h2 class=\"rvl-line\">…</h2>",
           "{",
           "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
           "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",
@@ -860,6 +894,9 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put the class on each sentence that takes the highlight (one above the fold has it at once):",
+          "// <p><span class=\"rvl-mark\">…</span></p>",
+          "// <p><span class=\"rvl-mark\">…</span></p>",
           "{",
           "  // Hide only what starts below the fold, and reveal it as it scrolls in: when a quarter of it is in view, or,",
           "  // for a block taller than the window, as soon as it enters. Nothing hides without the script, and nothing",

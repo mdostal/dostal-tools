@@ -33,10 +33,15 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// No class to place: the wipe is a View Transition of the whole window, typed thsw-wipe, and the circle is set here.",
+          "// <div data-theme=\"light\">  (a panel, or put data-theme on <html>)",
+          "//   <p>…</p>",
+          "//   <button type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"wipe\">Dark theme</button>",
+          "// </div>",
+          "// Each data-thsw-toggle=\"wipe\" button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "// Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "// Its value names this option: another theme option on the page uses its own value, so one click is handled once.",
           "{",
-          "  // No class to place: the wipe is a View Transition of the whole window, typed thsw-wipe, and the circle is set here.",
-          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
-          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
           "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
           "  // Where the circle starts: the pointer, or (a key press) the middle of the toggle.",
           "  const origin = (e, el) => {",
@@ -44,7 +49,7 @@
           "    const r = el.getBoundingClientRect();",
           "    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };",
           "  };",
-          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle=\"wipe\"]')) {",
           "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
           "    const apply = () => {",
           "      const dark = scope.dataset.theme !== 'dark';",
@@ -74,7 +79,7 @@
       "demoHtml": [
         "<div class=\"cat-panel\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
         "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
-        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"wipe\" data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
         "</div>"
       ],
       "sources": [
@@ -120,11 +125,16 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put class thsw-fade on the panel or <html> whose theme changes; its colours are the theme's.",
+          "// <div class=\"thsw-fade\" data-theme=\"light\">  (a panel, or the <html> element itself)",
+          "//   <p>…</p>",
+          "//   <button type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"fade\">Dark theme</button>",
+          "// </div>",
+          "// Each data-thsw-toggle=\"fade\" button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "// Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "// Its value names this option: another theme option on the page uses its own value, so one click is handled once.",
           "{",
-          "  // Put class thsw-fade on the panel or <html> whose theme changes; its colours are the theme's.",
-          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
-          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
-          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle=\"fade\"]')) {",
           "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
           "    const apply = () => {",
           "      const dark = scope.dataset.theme !== 'dark';",
@@ -140,7 +150,7 @@
       "demoHtml": [
         "<div class=\"thsw-fade\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
         "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
-        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"fade\" data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
         "</div>"
       ],
       "sources": [
@@ -187,11 +197,17 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put class thsw-stagger on the panel or <html> whose theme changes; cards carry thsw-stagger-card.",
+          "// <div class=\"thsw-stagger\" data-theme=\"light\">",
+          "//   <div class=\"thsw-stagger-card\">…</div>",
+          "//   <div class=\"thsw-stagger-card\">…</div>",
+          "//   <button type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"stagger\">Dark theme</button>",
+          "// </div>",
+          "// Each data-thsw-toggle=\"stagger\" button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "// Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "// Its value names this option: another theme option on the page uses its own value, so one click is handled once.",
           "{",
-          "  // Put class thsw-stagger on the panel or <html> whose theme changes; cards carry thsw-stagger-card.",
-          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
-          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
-          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle=\"stagger\"]')) {",
           "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
           "    const apply = () => {",
           "      const dark = scope.dataset.theme !== 'dark';",
@@ -208,7 +224,7 @@
         "<div class=\"thsw-stagger\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
         "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
         "  <div class=\"thsw-stagger-card\" style=\"padding: 0.6rem 0.75rem; border-radius: 8px\">A card on the page.</div>",
-        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"stagger\" data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
         "</div>"
       ],
       "sources": [
@@ -255,12 +271,17 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put class thsw-dip on the panel or <html> whose theme changes; data-dip dims its children while the theme flips.",
+          "// <div class=\"thsw-dip\" data-theme=\"light\">  (a panel, or the <html> element itself)",
+          "//   <p>…</p>",
+          "//   <button type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"dip\">Dark theme</button>",
+          "// </div>",
+          "// Each data-thsw-toggle=\"dip\" button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "// Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "// Its value names this option: another theme option on the page uses its own value, so one click is handled once.",
           "{",
-          "  // Put class thsw-dip on the panel or <html> whose theme changes; data-dip dims its children while the theme flips.",
-          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
-          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
           "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
-          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle=\"dip\"]')) {",
           "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
           "    const apply = () => {",
           "      const dark = scope.dataset.theme !== 'dark';",
@@ -283,7 +304,7 @@
       "demoHtml": [
         "<div class=\"thsw-dip\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
         "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
-        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"dip\" data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
         "</div>"
       ],
       "sources": [
@@ -327,12 +348,17 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put class thsw-dissolve on the panel or <html> whose theme changes; the type scopes the option's CSS.",
+          "// <div class=\"thsw-dissolve\" data-theme=\"light\">  (a panel, or the <html> element itself)",
+          "//   <p>…</p>",
+          "//   <button type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"dissolve\">Dark theme</button>",
+          "// </div>",
+          "// Each data-thsw-toggle=\"dissolve\" button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "// Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "// Its value names this option: another theme option on the page uses its own value, so one click is handled once.",
           "{",
-          "  // Put class thsw-dissolve on the panel or <html> whose theme changes; the type scopes the option's CSS.",
-          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
-          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
           "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
-          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle=\"dissolve\"]')) {",
           "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
           "    const apply = () => {",
           "      const dark = scope.dataset.theme !== 'dark';",
@@ -355,7 +381,7 @@
       "demoHtml": [
         "<div class=\"thsw-dissolve\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
         "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
-        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"dissolve\" data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
         "</div>"
       ],
       "sources": [
@@ -399,12 +425,17 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put class thsw-topwipe on the panel or <html> whose theme changes; the type scopes the option's CSS.",
+          "// <div class=\"thsw-topwipe\" data-theme=\"light\">  (a panel, or the <html> element itself)",
+          "//   <p>…</p>",
+          "//   <button type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"topwipe\">Dark theme</button>",
+          "// </div>",
+          "// Each data-thsw-toggle=\"topwipe\" button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "// Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "// Its value names this option: another theme option on the page uses its own value, so one click is handled once.",
           "{",
-          "  // Put class thsw-topwipe on the panel or <html> whose theme changes; the type scopes the option's CSS.",
-          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
-          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
           "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
-          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle=\"topwipe\"]')) {",
           "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
           "    const apply = () => {",
           "      const dark = scope.dataset.theme !== 'dark';",
@@ -427,7 +458,7 @@
       "demoHtml": [
         "<div class=\"thsw-topwipe\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
         "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
-        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"topwipe\" data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
         "</div>"
       ],
       "sources": [
@@ -467,11 +498,16 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put class thsw-sweep on the panel or <html> whose theme changes; the sweep is its background-size, so on <html> only the text colour fades: use a wrapper for the sweep.",
+          "// <div class=\"thsw-sweep\" data-theme=\"light\">  (a panel, or the <html> element itself)",
+          "//   <p>…</p>",
+          "//   <button type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"sweep\">Dark theme</button>",
+          "// </div>",
+          "// Each data-thsw-toggle=\"sweep\" button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "// Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "// Its value names this option: another theme option on the page uses its own value, so one click is handled once.",
           "{",
-          "  // Put class thsw-sweep on the panel or <html> whose theme changes; the sweep is its background-size, so on <html> only the text colour fades: use a wrapper for the sweep.",
-          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
-          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
-          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle=\"sweep\"]')) {",
           "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
           "    const apply = () => {",
           "      const dark = scope.dataset.theme !== 'dark';",
@@ -487,7 +523,7 @@
       "demoHtml": [
         "<div class=\"thsw-sweep\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
         "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
-        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
+        "  <button class=\"cat-btn\" type=\"button\" aria-pressed=\"false\" data-thsw-toggle=\"sweep\" data-cat-target style=\"min-inline-size: 8.5rem; background: transparent; color: inherit; border-color: currentColor\">Dark theme</button>",
         "</div>"
       ],
       "sources": [
@@ -531,11 +567,18 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put class thsw-turn on the panel or <html> whose theme changes; the icon is an inline SVG with class thsw-turn-icon, its sun and moon thsw-turn-sun and thsw-turn-moon.",
+          "// <div class=\"thsw-turn\" data-theme=\"light\">",
+          "//   <p>…</p>",
+          "//   <button type=\"button\" aria-label=\"Dark theme\" aria-pressed=\"false\" data-thsw-toggle=\"turn\">",
+          "//     <svg class=\"thsw-turn-icon\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><g class=\"thsw-turn-sun\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/></g><path class=\"thsw-turn-moon\" transform=\"rotate(180 12 12)\" d=\"M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z\" fill=\"currentColor\"/></svg>",
+          "//   </button>",
+          "// </div>",
+          "// Each data-thsw-toggle=\"turn\" button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "// Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "// Its value names this option: another theme option on the page uses its own value, so one click is handled once.",
           "{",
-          "  // Put class thsw-turn on the panel or <html> whose theme changes; the icon is an inline SVG with class thsw-turn-icon, its sun and moon thsw-turn-sun and thsw-turn-moon.",
-          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
-          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
-          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle=\"turn\"]')) {",
           "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
           "    const apply = () => {",
           "      const dark = scope.dataset.theme !== 'dark';",
@@ -551,7 +594,7 @@
       "demoHtml": [
         "<div class=\"thsw-turn\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
         "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
-        "  <button class=\"cat-btn\" type=\"button\" aria-label=\"Dark theme\" aria-pressed=\"false\" data-thsw-toggle data-cat-target style=\"display: grid; place-items: center; min-inline-size: 2.75rem; padding: 0; background: transparent; color: inherit; border-color: currentColor\">",
+        "  <button class=\"cat-btn\" type=\"button\" aria-label=\"Dark theme\" aria-pressed=\"false\" data-thsw-toggle=\"turn\" data-cat-target style=\"display: grid; place-items: center; min-inline-size: 2.75rem; padding: 0; background: transparent; color: inherit; border-color: currentColor\">",
         "    <svg class=\"thsw-turn-icon\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><g class=\"thsw-turn-sun\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/></g><path class=\"thsw-turn-moon\" transform=\"rotate(180 12 12)\" d=\"M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z\" fill=\"currentColor\"/></svg>",
         "  </button>",
         "</div>"
@@ -600,11 +643,17 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Put class thsw-knob on the panel or <html> whose theme changes; the switch is the button with class thsw-knob-switch and role=\"switch\" below.",
+          "// <div class=\"thsw-knob\" data-theme=\"light\">",
+          "//   <p>…</p>",
+          "//   <button class=\"thsw-knob-switch\" type=\"button\" role=\"switch\" aria-checked=\"false\" aria-label=\"Dark theme\" data-thsw-toggle=\"knob\"></button>",
+          "//   <span aria-hidden=\"true\">Dark theme</span>",
+          "// </div>",
+          "// Each data-thsw-toggle=\"knob\" button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
+          "// Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
+          "// Its value names this option: another theme option on the page uses its own value, so one click is handled once.",
           "{",
-          "  // Put class thsw-knob on the panel or <html> whose theme changes; the switch is <button class=\"thsw-knob-switch\" type=\"button\" role=\"switch\" aria-checked=\"false\" aria-label=\"Dark theme\" data-thsw-toggle></button>.",
-          "  // Each [data-thsw-toggle] button flips the theme (data-theme) of the nearest element that has one, a panel or <html>.",
-          "  // Its name stays \"Dark theme\": aria-pressed (aria-checked on a role=\"switch\") says whether dark is on.",
-          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle]')) {",
+          "  for (const toggle of document.querySelectorAll('[data-thsw-toggle=\"knob\"]')) {",
           "    const scope = toggle.closest('[data-theme]') ?? document.documentElement;",
           "    const apply = () => {",
           "      const dark = scope.dataset.theme !== 'dark';",
@@ -621,7 +670,7 @@
         "<div class=\"thsw-knob\" data-theme=\"light\" style=\"display: grid; gap: 0.5rem; justify-items: start; padding: 1rem; border-radius: 10px; border: 1px solid #a9a8a2; inline-size: min(100%, 18rem)\">",
         "  <p class=\"cat-copy\">This panel follows its own theme.</p>",
         "  <span style=\"display: flex; gap: 0.6rem; align-items: center\">",
-        "    <button class=\"thsw-knob-switch\" type=\"button\" role=\"switch\" aria-checked=\"false\" aria-label=\"Dark theme\" data-thsw-toggle data-cat-target></button>",
+        "    <button class=\"thsw-knob-switch\" type=\"button\" role=\"switch\" aria-checked=\"false\" aria-label=\"Dark theme\" data-thsw-toggle=\"knob\" data-cat-target></button>",
         "    <span aria-hidden=\"true\">Dark theme</span>",
         "  </span>",
         "</div>"

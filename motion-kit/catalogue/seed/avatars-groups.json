@@ -31,9 +31,15 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Paste it as <script type=\"module\"> (the kit is an ES module), next to motion-kit.js and motion-kit.css.",
+          "// <ul id=\"reviewers\">",
+          "//   <li><a href=\"/people/a\">…</a></li>",
+          "//   <li><a href=\"/people/b\">…</a></li>",
+          "//   <li><a href=\"/people/c\">…</a></li>",
+          "// </ul>",
+          "// The group keeps its open width.",
           "import { avatarFan } from './motion-kit.js';",
           "",
-          "// <ul id=\"reviewers\"><li><a href=\"/people/a\">…</a></li>…</ul>; the group keeps its open width.",
           "avatarFan(document.querySelector('#reviewers'));"
         ]
       },

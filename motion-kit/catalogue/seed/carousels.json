@@ -14,11 +14,19 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Paste it as <script type=\"module\"> (the kit is an ES module), next to motion-kit.js and motion-kit.css.",
+          "// <div id=\"cases\" role=\"group\" aria-label=\"Case studies\">",
+          "//   <div>…</div>",
+          "//   <div>…</div>",
+          "//   <div>…</div>",
+          "// </div>",
+          "// <button type=\"button\" id=\"cases-prev\" aria-label=\"Previous case\">‹</button>",
+          "// <button type=\"button\" id=\"cases-next\" aria-label=\"Next case\">›</button>",
           "import { carouselDepth } from './motion-kit.js';",
           "",
           "const track = carouselDepth(document.querySelector('#cases'));",
-          "nextButton.addEventListener('click', track.next);",
-          "prevButton.addEventListener('click', track.prev);"
+          "document.querySelector('#cases-next').addEventListener('click', track.next);",
+          "document.querySelector('#cases-prev').addEventListener('click', track.prev);"
         ]
       },
       "demo": "demo-kit-carousel-depth",

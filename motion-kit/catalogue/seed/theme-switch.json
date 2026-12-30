@@ -14,11 +14,16 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Paste it as <script type=\"module\"> (the kit is an ES module), next to motion-kit.js and motion-kit.css.",
+          "// <button type=\"button\" id=\"theme-wipe\" aria-pressed=\"false\">Dark theme</button>",
+          "// It flips data-theme on <html>; its name stays \"Dark theme\" and aria-pressed says whether dark is on.",
           "import { themeWipe } from './motion-kit.js';",
           "",
+          "const toggle = document.querySelector('#theme-wipe');",
           "toggle.addEventListener('click', (e) => themeWipe(() => {",
           "  const root = document.documentElement;",
           "  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';",
+          "  toggle.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));",
           "}, { from: e }));"
         ]
       },

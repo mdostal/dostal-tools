@@ -14,11 +14,18 @@
       "layout": "changes",
       "use": {
         "js": [
+          "// Paste it as <script type=\"module\"> (the kit is an ES module), next to motion-kit.js and motion-kit.css.",
+          "// Each <li> has a <button data-mk-handle> to drag it by:",
+          "// <ul id=\"tasks\">",
+          "//   <li><button type=\"button\" data-mk-handle aria-label=\"Move\">↕</button><span>Write the brief</span></li>",
+          "//   <li><button type=\"button\" data-mk-handle aria-label=\"Move\">↕</button><span>Crawl the site</span></li>",
+          "// </ul>",
+          "// Your code supplies save(from, to): it stores the new order (from and to are row indexes).",
           "import { dragLift } from './motion-kit.js';",
           "",
-          "// Each <li> has a <button data-mk-handle> to drag it by.",
-          "dragLift(document.querySelector('#tasks'));",
-          "document.querySelector('#tasks').addEventListener('mk-reorder', (e) => save(e.detail.from, e.detail.to));"
+          "const tasks = document.querySelector('#tasks');",
+          "dragLift(tasks);",
+          "tasks.addEventListener('mk-reorder', (e) => save(e.detail.from, e.detail.to));"
         ]
       },
       "demo": "demo-kit-drag-lift",
@@ -45,11 +52,17 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Paste it as <script type=\"module\"> (the kit is an ES module), next to motion-kit.js and motion-kit.css.",
+          "// <div data-swipe>",
+          "//   <div class=\"mk-swipe-content\">…</div>",
+          "//   <div class=\"mk-swipe-actions\"><button type=\"button\">Archive</button></div>",
+          "// </div>",
           "import { swipeActions } from './motion-kit.js';",
           "",
-          "// <div class=\"row\"><div class=\"mk-swipe-content\">…</div><div class=\"mk-swipe-actions\"><button>Archive</button></div></div>",
-          "const row = swipeActions(document.querySelector('.row'));",
-          "row.close();"
+          "for (const el of document.querySelectorAll('[data-swipe]')) {",
+          "  const row = swipeActions(el);",
+          "  el.querySelectorAll('.mk-swipe-actions button').forEach((b) => b.addEventListener('click', () => row.close()));",
+          "}"
         ]
       },
       "demo": "demo-kit-swipe-actions",
@@ -75,14 +88,21 @@
       "layout": "changes",
       "use": {
         "js": [
+          "// Paste it as <script type=\"module\"> (the kit is an ES module), next to motion-kit.js and motion-kit.css.",
+          "// <ul data-del>",
+          "//   <li><span>draft-01.png</span><button type=\"button\">Delete</button></li>",
+          "//   <li><span>draft-02.png</span><button type=\"button\">Delete</button></li>",
+          "// </ul>",
           "import { deleteCollapse } from './motion-kit.js';",
           "",
-          "button.addEventListener('click', async () => {",
-          "  const row = button.closest('li');",
-          "  const next = row.nextElementSibling?.querySelector('button');",
-          "  await deleteCollapse(row);",
-          "  next?.focus();",
-          "});"
+          "for (const button of document.querySelectorAll('[data-del] li > button')) {",
+          "  button.addEventListener('click', async () => {",
+          "    const row = button.closest('li');",
+          "    const next = row.nextElementSibling?.querySelector('button') ?? row.previousElementSibling?.querySelector('button');",
+          "    await deleteCollapse(row);",
+          "    next?.focus();",
+          "  });",
+          "}"
         ]
       },
       "demo": "demo-kit-delete-collapse",

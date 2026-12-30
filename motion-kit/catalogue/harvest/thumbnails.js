@@ -1,8 +1,9 @@
-// Demo for the harvested loupe (story motion-catalogue-harvest-a). The lens follows a mouse directly
-// (it is not animated, so it follows under reduced motion too); keyboard focus, touch and pen show it at
-// the centre. Nothing here touches the DOM when the module is imported.
+// Demo for the harvested loupe (story motion-catalogue-harvest-a). The lens follows a mouse directly;
+// keyboard focus, touch, pen and reduced motion (either switch) show it at the centre.
+// Nothing here touches the DOM when the module is imported.
 
 const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
 
 /** A round lens that shows the picture under the pointer `zoom` times larger. */
 function loupe(link, zoom = 2.2) {
@@ -23,6 +24,7 @@ function loupe(link, zoom = 2.2) {
   };
   link.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || !fine()) return;
+    if (reduced()) return centre();
     const r = link.getBoundingClientRect();
     place(e.clientX - r.left, e.clientY - r.top);
   });

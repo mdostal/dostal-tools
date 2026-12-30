@@ -14,11 +14,13 @@
       "layout": "stable",
       "use": {
         "js": [
-          "<!-- On both pages, in <head>: the call must run before the first render. -->",
-          "<script type=\"module\" blocking=\"render\">",
-          "  import { titleMorph } from './motion-kit.js';",
-          "  titleMorph(); // cards: a[data-mk-morph] with a <strong>, <h2> or <h3> title; next page: main h1",
-          "</script>"
+          "// On both pages, in <head>, paste it as <script type=\"module\" blocking=\"render\">: it is render-blocking, because",
+          "// the call must run before the first render.",
+          "// <a href=\"/harbours\" data-mk-morph><strong>A page about harbours</strong></a>  (the card, on this page)",
+          "// <main><h1>A page about harbours</h1></main>  (the heading, on the next page)",
+          "import { titleMorph } from './motion-kit.js';",
+          "",
+          "titleMorph(); // cards: a[data-mk-morph] with a <strong>, <h2> or <h3> title; next page: main h1"
         ]
       },
       "demo": "demo-kit-title-morph",
@@ -32,7 +34,7 @@
       "name": "Navigation line",
       "sees": "A thin line grows along the top of the window while the next page loads, only if the load takes longer than 120 ms; a fast page shows nothing.",
       "trigger": ["navigate"],
-      "spec": { "durationMs": 1600, "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)", "travelPx": 0, "scale": null, "properties": ["transform", "opacity"] },
+      "spec": { "durationMs": 1720, "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)", "travelPx": 0, "scale": null, "properties": ["transform", "opacity"] },
       "liveliness": "calm",
       "budget": { "fits": false, "trips": ["max-duration", "scale-range", "no-keyframes", "reduced-motion"] },
       "reducedMotion": "The line appears after the same delay, at a fixed length, without growing.",
@@ -40,6 +42,8 @@
       "layout": "stable",
       "use": {
         "js": [
+          "// Paste it as <script type=\"module\"> (the kit is an ES module), next to motion-kit.js and motion-kit.css.",
+          "// <a href=\"/next\">The next page</a>  (any same-origin link: there is no markup to add)",
           "import { navProgress } from './motion-kit.js';",
           "",
           "navProgress(); // same-origin links only; new tabs, downloads, image links and in-page anchors are left alone"

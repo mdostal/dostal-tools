@@ -24,7 +24,7 @@
       "name": "Scroll peek",
       "sees": "Resting the pointer on a cropped screenshot of a tall page pans the picture slowly from its top to its bottom, so there is clearly more below the fold; leaving pans it back.",
       "trigger": ["hover", "focus"],
-      "spec": { "durationMs": 2200, "easing": "ease-in-out", "travelPx": 0, "scale": null, "properties": ["object-position"] },
+      "spec": { "durationMs": 2350, "easing": "ease-in-out", "travelPx": 0, "scale": null, "properties": ["object-position"] },
       "liveliness": "calm",
       "budget": { "fits": false, "trips": ["max-duration", "properties"] },
       "reducedMotion": "The picture stays at its top.",
