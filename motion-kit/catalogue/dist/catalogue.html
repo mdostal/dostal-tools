@@ -8584,6 +8584,7 @@ html[data-motion='reduce'] .mk-swipe-content {
 //   &lt;div class=&quot;mk-swipe-content&quot;&gt;…&lt;/div&gt;
 //   &lt;div class=&quot;mk-swipe-actions&quot;&gt;&lt;button type=&quot;button&quot;&gt;Archive&lt;/button&gt;&lt;/div&gt;
 // &lt;/div&gt;
+// Colours: the row's face is --mk-swipe-bg (Canvas if unset, which is light unless the page sets color-scheme: dark); on a dark page set color-scheme: dark or --mk-swipe-bg.
 import { swipeActions } from './motion-kit.js';
 
 for (const el of document.querySelectorAll('[data-swipe]')) {
@@ -8910,6 +8911,7 @@ html[data-motion=&quot;reduce&quot;] .nrl-undo-face {
 // &lt;span class=&quot;visually-hidden&quot; aria-live=&quot;polite&quot; data-say&gt;&lt;/span&gt;
 // The row and its strip share one grid cell; data-deleted swaps them (opacity, 200 ms). Focus moves to Undo,
 // and back to Delete; each change is said in the hidden region right after the list.
+// Colours: the rows are --nrl-row-bg (set in its CSS to Canvas, which is light unless the page sets color-scheme: dark); on a dark page set color-scheme: dark or --nrl-row-bg.
 {
   // What changed goes to the hidden polite region right after the list (each list has its own).
   const say = (list, text) =&gt; { const el = list.nextElementSibling; if (el?.hasAttribute('data-say')) el.textContent = text; };
