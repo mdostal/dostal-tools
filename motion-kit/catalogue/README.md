@@ -365,7 +365,8 @@ differs on purpose in these places, which a later kit release can take back:
   `.mk-peek:focus-visible img`, and a lift on `.mk-door:focus-visible`. The link, peek and door twins sit
   outside `(hover: hover)`, so a keyboard on a touch screen sees them.
 - The toast stack and the avatar fan open on `:hover` only inside `@media (hover: hover)` (focus opens them
-  anywhere), so a tap never leaves them open.
+  anywhere), so a tap never leaves them open. The toast's dismiss button tints on `:hover` only inside it too,
+  with a `.mk-toasts .mk-toast > button:focus-visible` twin outside it.
 - Reduced-motion blocks list each selector with `transition: none` instead of `!important`, which Ariadne's
   guard reads as a reduced-motion block; the bounce and the scroll peek also stop their hover transitions.
 - The navigation line falls back to `currentColor`, not the kit's thread colour, and the demo pictures are the

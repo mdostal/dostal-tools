@@ -26,6 +26,15 @@
       "reducedMotion": "The blue border and the ring are there at once when the field has focus.",
       "touch": "There is no hover: a tap focuses the field and the same feedback shows, and nothing is left behind when focus moves on.",
       "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: put the class on the form; each field inside takes the growing focus ring.",
+          "// <form class=\"ff-ring\">",
+          "//   <label>Name <input type=\"text\"></label>",
+          "//   <label>Email <input type=\"email\"></label>",
+          "// </form>"
+        ]
+      },
       "demo": "demo-new-ff-ring-grow",
       "demoHtml": [
         "<form class=\"ff-ring\" action=\"#demo-new-ff-ring-grow\">",
@@ -408,6 +417,16 @@
       "reducedMotion": "The hint darkens and the arrow is in place at once.",
       "touch": "There is no hover: a tap focuses the field and the same feedback shows, and nothing is left behind when focus moves on. The hint is readable before focus too, so nothing is hidden from a person who never focuses the field.",
       "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: the hint under the field shows its arrow when the field has focus; aria-describedby ties it to the field.",
+          "// <div class=\"ff-hint\">",
+          "//   <label for=\"site-address\">Site address</label>",
+          "//   <input id=\"site-address\" type=\"url\" placeholder=\"https://\" aria-describedby=\"site-address-hint\">",
+          "//   <p class=\"ff-hint-text\" id=\"site-address-hint\"><span class=\"ff-hint-icon\" aria-hidden=\"true\">→</span> Start with https:// so we can reach it.</p>",
+          "// </div>"
+        ]
+      },
       "demo": "demo-new-ff-hint-focus",
       "demoHtml": [
         "<div class=\"ff-hint\">",
@@ -657,6 +676,17 @@
       "reducedMotion": "The label jumps to its small place above the text at once.",
       "touch": "There is no hover: a tap focuses the field and the same feedback shows, and nothing is left behind when focus moves on. The label never disappears, so the field keeps its name while you type.",
       "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: the label sits in the field and floats up when the field has focus or a value. Keep placeholder=\" \" (a space): the CSS reads :placeholder-shown.",
+          "// <div class=\"ff-float\">",
+          "//   <div class=\"ff-float-field\">",
+          "//     <input id=\"project-name\" type=\"text\" placeholder=\" \">",
+          "//     <label for=\"project-name\">Project name</label>",
+          "//   </div>",
+          "// </div>"
+        ]
+      },
       "demo": "demo-new-ff-float-label",
       "demoHtml": [
         "<div class=\"ff-float\">",

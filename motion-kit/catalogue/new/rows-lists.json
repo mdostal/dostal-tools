@@ -628,6 +628,15 @@
       "hoverTwin": "Keyboard focus draws the same line and tint, on any device.",
       "touch": "No hover on touch screens, so a tap never leaves a row marked; the row is a link and opens on tap.",
       "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: each row is a link; its edge bar shows on hover (where the device can hover) and on keyboard focus.",
+          "// <ul class=\"nrl-edge\" aria-label=\"Reports\">",
+          "//   <li><a class=\"nrl-edge-row\" href=\"/reports/march\"><span>March report</span><small>12 pages</small></a></li>",
+          "//   <li><a class=\"nrl-edge-row\" href=\"/reports/april\"><span>April report</span><small>9 pages</small></a></li>",
+          "// </ul>"
+        ]
+      },
       "demo": "demo-new-rows-hover-edge",
       "demoHtml": [
         "<ul class=\"nrl-edge\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Reports\">",
@@ -686,6 +695,15 @@
       "hoverTwin": "Keyboard focus anywhere in the row (its name or either button) shows the buttons and tints the row, on any device.",
       "touch": "On touch screens the buttons are always shown, so nothing hides behind a hover a finger cannot make; a tap leaves nothing behind.",
       "layout": "stable",
+      "use": {
+        "js": [
+          "// CSS only: each row's tools show on hover (where the device can hover) and whenever focus is inside the row.",
+          "// <ul class=\"nrl-acts\" aria-label=\"Documents\">",
+          "//   <li class=\"nrl-acts-row\"><a class=\"nrl-acts-name\" href=\"/docs/q3-plan\">Q3 plan</a><span class=\"nrl-acts-tools\"><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Rename Q3 plan\">Rename</button><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Share Q3 plan\">Share</button></span></li>",
+          "//   <li class=\"nrl-acts-row\"><a class=\"nrl-acts-name\" href=\"/docs/hiring\">Hiring notes</a><span class=\"nrl-acts-tools\"><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Rename Hiring notes\">Rename</button><button class=\"nrl-acts-btn\" type=\"button\" aria-label=\"Share Hiring notes\">Share</button></span></li>",
+          "// </ul>"
+        ]
+      },
       "demo": "demo-new-rows-hover-actions",
       "demoHtml": [
         "<ul class=\"nrl-acts\" style=\"--nrl-row-bg: var(--cat-panel)\" aria-label=\"Documents\">",
