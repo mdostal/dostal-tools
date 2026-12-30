@@ -1,0 +1,888 @@
+{
+  "options": [
+    {
+      "id": "new-ff-ring-grow",
+      "kind": "form-feedback",
+      "name": "Focus ring that grows",
+      "sees": "When a field takes focus its border turns blue and a soft ring grows out around it over 160 ms; it shrinks back when focus leaves.",
+      "trigger": [
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "box-shadow",
+          "border-color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The blue border and the ring are there at once when the field has focus.",
+      "touch": "There is no hover: a tap focuses the field and the same feedback shows, and nothing is left behind when focus moves on.",
+      "layout": "stable",
+      "demo": "demo-new-ff-ring-grow",
+      "demoHtml": [
+        "<form class=\"ff-ring\" action=\"#demo-new-ff-ring-grow\">",
+        "  <label>Name <input type=\"text\" autocomplete=\"off\" data-cat-target></label>",
+        "  <label>Email <input type=\"email\" autocomplete=\"off\"></label>",
+        "</form>"
+      ],
+      "sources": [
+        {
+          "title": "Vercel Web Interface Guidelines (visible focus with :focus-visible; never remove the outline without a replacement)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski, skills (100 to 160 ms for feedback)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "timing"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-ff-error-calm",
+      "kind": "form-feedback",
+      "name": "Calm error, no shake",
+      "sees": "On a failed save the field's border turns red and a short fix-it message fades in under it, rising 4 px, while focus goes to the field; nothing shakes.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform",
+          "border-color",
+          "box-shadow"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The red border and the message appear at once.",
+      "touch": "A tap on Save shows the same error and focuses the field; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <form novalidate><label for=\"email\">Email</label><input id=\"email\" type=\"email\">",
+          "//   <p class=\"ff-calm-msg\" id=\"email-msg\">Add the part after the @, like ana@example.com.</p><button>Save</button></form>",
+          "// (wrap them in .ff-calm). The message has its space kept, so nothing moves when it shows.",
+          "// form, input and the like are your own elements; the block keeps this code's own names to itself.",
+          "{",
+          "  form.addEventListener('submit', (e) => {",
+          "    e.preventDefault();",
+          "    if (input.checkValidity() && input.value) return save();",
+          "    input.setAttribute('aria-invalid', 'true');",
+          "    input.setAttribute('aria-describedby', 'email-msg');",
+          "    input.focus(); // focus the first error",
+          "  });",
+          "  input.addEventListener('input', () => {",
+          "    if (input.checkValidity()) { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-new-ff-error-calm",
+      "demoHtml": [
+        "<form class=\"ff-calm\" novalidate>",
+        "  <label for=\"ff-calm-i\">Email</label>",
+        "  <input id=\"ff-calm-i\" type=\"email\" value=\"ana@\" autocomplete=\"off\">",
+        "  <p class=\"ff-calm-msg\" id=\"ff-calm-m\">Add the part after the @, like ana@example.com.</p>",
+        "  <button class=\"cat-btn\" type=\"submit\">Save</button>",
+        "</form>"
+      ],
+      "sources": [
+        {
+          "title": "Vercel Web Interface Guidelines (errors inline next to fields, focus the first error on submit, messages say how to fix it)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski, skills (motion that tells, not decorates; no shake)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-ff-valid-check",
+      "kind": "form-feedback",
+      "name": "Inline valid tick",
+      "sees": "The moment the email typed is complete, a small green tick fades in at the end of the field, sliding 4 px into place.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 4,
+        "scale": [
+          0.96,
+          1
+        ],
+        "properties": [
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The tick appears at once when the email is complete.",
+      "touch": "Typing on a phone shows the same tick; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <span class=\"ff-check-box\"><input type=\"email\"><svg class=\"ff-check-mark\" aria-hidden=\"true\">…</svg></span>",
+          "// <p class=\"ff-check-status\" role=\"status\"></p>   (says it in words too)",
+          "// form, input and the like are your own elements; the block keeps this code's own names to itself.",
+          "{",
+          "  const EMAIL = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$/;",
+          "  input.addEventListener('input', () => {",
+          "    const ok = EMAIL.test(input.value);",
+          "    if (ok === input.hasAttribute('data-valid')) return;",
+          "    input.toggleAttribute('data-valid', ok);",
+          "    status.textContent = ok ? 'The email looks right.' : '';",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-new-ff-valid-check",
+      "demoHtml": [
+        "<div class=\"ff-check\">",
+        "  <label for=\"ff-check-i\">Work email</label>",
+        "  <span class=\"ff-check-box\">",
+        "    <input id=\"ff-check-i\" type=\"email\" placeholder=\"name@example.com\" autocomplete=\"off\" data-cat-target>",
+        "    <svg class=\"ff-check-mark\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M4.5 10.5l3.5 3.5 7.5-8\"/></svg>",
+        "  </span>",
+        "  <p class=\"ff-check-status\" role=\"status\"></p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Vercel Web Interface Guidelines (validation updates announced politely (aria-live))",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski, skills (small, quick confirmation; transform and opacity only)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-ff-validity-tint",
+      "kind": "form-feedback",
+      "name": "Validity colour change",
+      "sees": "While a password is typed, the field's underline and its hint stay grey, then turn green with a tick the moment it is long enough; leaving it too short turns them red with a cross.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "border-color",
+          "box-shadow",
+          "color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The colours and the tick or cross change at once.",
+      "touch": "Typing on a phone shows the same colours; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <input type=\"password\" aria-describedby=\"hint\"><p class=\"ff-tint-hint\" id=\"hint\">At least 8 characters</p>",
+          "// form, input and the like are your own elements; the block keeps this code's own names to itself.",
+          "{",
+          "  const judge = (leaving) => {",
+          "    const n = input.value.length;",
+          "    const state = n >= 8 ? 'ok' : n && (leaving || input.dataset.state === 'bad') ? 'bad' : '';",
+          "    if (state) input.dataset.state = state; else delete input.dataset.state;",
+          "    if (state === 'bad') input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');",
+          "  };",
+          "  input.addEventListener('input', () => judge(false));",
+          "  input.addEventListener('blur', () => judge(true));",
+          "}"
+        ]
+      },
+      "demo": "demo-new-ff-validity-tint",
+      "demoHtml": [
+        "<div class=\"ff-tint\">",
+        "  <label for=\"ff-tint-i\">New password</label>",
+        "  <input id=\"ff-tint-i\" type=\"password\" autocomplete=\"new-password\" aria-describedby=\"ff-tint-h\" data-cat-target>",
+        "  <p class=\"ff-tint-hint\" id=\"ff-tint-h\">At least 8 characters</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Vercel Web Interface Guidelines (colour is never the only signal: a tick or a cross goes with it)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-ff-char-counter",
+      "kind": "form-feedback",
+      "name": "Character counter",
+      "sees": "Under the box a thin line fills as you type and the count of characters left ticks down; it turns amber near the limit and red past it.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "background-size",
+          "color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The line and the colour jump to the new count at once.",
+      "touch": "Typing on a phone updates it the same way; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <textarea aria-describedby=\"count\"></textarea><p class=\"ff-count-n\" id=\"count\" data-max=\"80\"></p>",
+          "// <p class=\"ff-count-sr\" aria-live=\"polite\"></p>   (speaks only when the band changes)",
+          "// form, input and the like are your own elements; the block keeps this code's own names to itself.",
+          "{",
+          "  const max = Number(count.dataset.max);",
+          "  let said = '';",
+          "  const show = () => {",
+          "    const left = max - area.value.length;",
+          "    const band = left < 0 ? 'over' : left <= 20 ? 'low' : '';",
+          "    count.textContent = left < 0 ? `${-left} over the limit` : `${left} left`;",
+          "    count.style.backgroundSize = `${Math.min(100, (area.value.length / max) * 100)}% 2px`;",
+          "    if (band) count.dataset.left = band; else delete count.dataset.left;",
+          "    if (band !== said) sr.textContent = band === 'over' ? 'Over the limit.' : band === 'low' ? `${left} characters left.` : '';",
+          "    said = band;",
+          "  };",
+          "  area.addEventListener('input', show);",
+          "  show();",
+          "}"
+        ]
+      },
+      "demo": "demo-new-ff-char-counter",
+      "demoHtml": [
+        "<div class=\"ff-count\">",
+        "  <label for=\"ff-count-i\">Short description</label>",
+        "  <textarea id=\"ff-count-i\" rows=\"3\" aria-describedby=\"ff-count-c\" data-cat-target></textarea>",
+        "  <p class=\"ff-count-n\" id=\"ff-count-c\" data-max=\"80\">80 left</p>",
+        "  <p class=\"ff-count-sr\" aria-live=\"polite\"></p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Vercel Web Interface Guidelines (validation updates announced politely (aria-live))",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-ff-hint-focus",
+      "kind": "form-feedback",
+      "name": "Hint lights up",
+      "sees": "The help line under a field reads in a softer grey until the field has focus; then it darkens to full contrast and its arrow slides 3 px in.",
+      "trigger": [
+        "focus"
+      ],
+      "spec": {
+        "durationMs": 160,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 3,
+        "scale": null,
+        "properties": [
+          "color",
+          "opacity",
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The hint darkens and the arrow is in place at once.",
+      "touch": "There is no hover: a tap focuses the field and the same feedback shows, and nothing is left behind when focus moves on. The hint is readable before focus too, so nothing is hidden from a person who never focuses the field.",
+      "layout": "stable",
+      "demo": "demo-new-ff-hint-focus",
+      "demoHtml": [
+        "<div class=\"ff-hint\">",
+        "  <label for=\"ff-hint-i\">Site address</label>",
+        "  <input id=\"ff-hint-i\" type=\"url\" placeholder=\"https://\" autocomplete=\"off\" aria-describedby=\"ff-hint-h\" data-cat-target>",
+        "  <p class=\"ff-hint-text\" id=\"ff-hint-h\"><span class=\"ff-hint-icon\" aria-hidden=\"true\">→</span> Start with https:// so we can reach it.</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Vercel Web Interface Guidelines (visible focus with :focus-visible; never remove the outline without a replacement)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-ff-error-summary",
+      "kind": "form-feedback",
+      "name": "Error summary that takes focus",
+      "sees": "When Continue finds empty fields, a box above the form tints in with a 4 px rise and takes focus, listing each problem as a link to its field, and those fields turn red.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 4,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "transform",
+          "background-color",
+          "border-color",
+          "box-shadow"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "The summary and the red fields appear at once, and focus still moves to the summary.",
+      "touch": "A tap on Continue shows the same summary; a tap on a problem focuses its field. There is no hover.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// <div class=\"ff-sum-box\" role=\"group\" tabindex=\"-1\" aria-labelledby=\"problems-title\"><p class=\"ff-sum-title\" id=\"problems-title\"></p>",
+          "//   <ul class=\"ff-sum-list\"><li id=\"first-problem\"><a href=\"#first\">…</a></li>…</ul></div>",
+          "// The box keeps its space; a fixed problem's line is hidden, so the list inside it can get shorter.",
+          "// form, input and the like are your own elements; the block keeps this code's own names to itself.",
+          "{",
+          "  form.addEventListener('submit', (e) => {",
+          "    e.preventDefault();",
+          "    const bad = fields.filter((f) => !f.value.trim());",
+          "    fields.forEach((f, i) => {",
+          "      if (!bad.includes(f)) { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); return; }",
+          "      f.setAttribute('aria-invalid', 'true');",
+          "      f.setAttribute('aria-describedby', links[i].parentElement.id); // its own line in the summary",
+          "    });",
+          "    if (!bad.length) return save();",
+          "    links.forEach((a, i) => { a.parentElement.hidden = !bad.includes(fields[i]); });",
+          "    title.textContent = bad.length === 1 ? '1 thing to fix' : `${bad.length} things to fix`;",
+          "    box.toggleAttribute('data-show', true);",
+          "    box.focus(); // a screen reader reads the summary first",
+          "  });",
+          "  links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); fields[i].focus(); }));",
+          "}"
+        ]
+      },
+      "demo": "demo-new-ff-error-summary",
+      "demoHtml": [
+        "<form class=\"ff-sum\" novalidate>",
+        "  <div class=\"ff-sum-box\" id=\"ff-sum-box\" role=\"group\" tabindex=\"-1\" aria-labelledby=\"ff-sum-t\">",
+        "    <p class=\"ff-sum-title\" id=\"ff-sum-t\">2 things to fix</p>",
+        "    <ul class=\"ff-sum-list\">",
+        "      <li id=\"ff-sum-a-e\"><a href=\"#ff-sum-a\">Enter a first name</a></li>",
+        "      <li id=\"ff-sum-b-e\"><a href=\"#ff-sum-b\">Enter a last name</a></li>",
+        "    </ul>",
+        "  </div>",
+        "  <div class=\"ff-sum-row\">",
+        "    <label>First name <input id=\"ff-sum-a\" type=\"text\" autocomplete=\"off\"></label>",
+        "    <label>Last name <input id=\"ff-sum-b\" type=\"text\" autocomplete=\"off\"></label>",
+        "  </div>",
+        "  <button class=\"cat-btn\" type=\"submit\">Continue</button>",
+        "</form>"
+      ],
+      "sources": [
+        {
+          "title": "Vercel Web Interface Guidelines (errors inline next to fields, focus the first error on submit, messages say how to fix it)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-ff-error-glow",
+      "kind": "form-feedback",
+      "name": "Error glow",
+      "sees": "On a failed submit the field's ring flares out wide in red for 120 ms, then settles to a firm red outline over 180 ms, and the message fades in under it.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 300,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "box-shadow",
+          "border-color",
+          "opacity"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "There is no flare: the firm red outline and the message appear at once.",
+      "touch": "A tap on Join shows the same error and focuses the field; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// As the calm error, plus the flare: on a failed submit",
+          "// form, input and the like are your own elements; the block keeps this code's own names to itself.",
+          "{",
+          "  input.setAttribute('aria-invalid', 'true');",
+          "  if (!(matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce')) {",
+          "    input.toggleAttribute('data-flare', true);                      // flare wide",
+          "    setTimeout(() => input.removeAttribute('data-flare'), 120);     // then settle",
+          "  }",
+          "  input.focus();",
+          "}"
+        ]
+      },
+      "demo": "demo-new-ff-error-glow",
+      "demoHtml": [
+        "<form class=\"ff-glow\" novalidate>",
+        "  <label for=\"ff-glow-i\">Invite code</label>",
+        "  <input id=\"ff-glow-i\" type=\"text\" value=\"K7Q2\" autocomplete=\"off\">",
+        "  <p class=\"ff-glow-msg\" id=\"ff-glow-m\">That code has 4 characters; it needs 8 letters or digits.</p>",
+        "  <button class=\"cat-btn\" type=\"submit\">Join</button>",
+        "</form>"
+      ],
+      "sources": [
+        {
+          "title": "Vercel Web Interface Guidelines (errors inline next to fields, focus the first error on submit, messages say how to fix it)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-ff-float-label",
+      "kind": "form-feedback",
+      "name": "Floating label",
+      "sees": "A field's name sits inside the empty box like a placeholder; on focus it shrinks to 80 % and floats 10 px up to sit above what you type, and it stays there once the field is filled.",
+      "trigger": [
+        "focus",
+        "change"
+      ],
+      "spec": {
+        "durationMs": 180,
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "travelPx": 10,
+        "scale": [
+          0.8,
+          1
+        ],
+        "properties": [
+          "transform",
+          "color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-travel",
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "The label jumps to its small place above the text at once.",
+      "touch": "There is no hover: a tap focuses the field and the same feedback shows, and nothing is left behind when focus moves on. The label never disappears, so the field keeps its name while you type.",
+      "layout": "stable",
+      "demo": "demo-new-ff-float-label",
+      "demoHtml": [
+        "<div class=\"ff-float\">",
+        "  <div class=\"ff-float-field\">",
+        "    <input id=\"ff-float-i\" type=\"text\" placeholder=\" \" autocomplete=\"off\" data-cat-target>",
+        "    <label for=\"ff-float-i\">Project name</label>",
+        "  </div>",
+        "  <div class=\"ff-float-field\">",
+        "    <input id=\"ff-float-j\" type=\"text\" placeholder=\" \" value=\"Harbour survey\" autocomplete=\"off\">",
+        "    <label for=\"ff-float-j\">Client</label>",
+        "  </div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Vercel Web Interface Guidelines (every control keeps a real label)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski, skills (under 300 ms for UI)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "timing"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-ff-confirm-button",
+      "kind": "form-feedback",
+      "name": "Button that confirms",
+      "sees": "Pressing Save slides its label up out of sight as \"Saving…\" slides in and a soft fill sweeps across the button; then \"Saved ✓\" slides in and the button turns green.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 700,
+        "easing": "linear",
+        "travelPx": 14,
+        "scale": null,
+        "properties": [
+          "background-size",
+          "transform",
+          "opacity",
+          "background-color",
+          "border-color",
+          "color"
+        ]
+      },
+      "liveliness": "lively",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel"
+        ]
+      },
+      "reducedMotion": "The button goes straight to \"Saved ✓\" in green, with no sweep and no sliding.",
+      "touch": "A tap does the same; there is no hover. The button keeps its size in every state, and the result is announced.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <button class=\"ff-confirm-btn\"><span class=\"ff-confirm-label\" data-step=\"idle\">Save changes</span>",
+          "//   <span class=\"ff-confirm-label\" data-step=\"busy\" aria-hidden=\"true\">Saving…</span>",
+          "//   <span class=\"ff-confirm-label\" data-step=\"done\" aria-hidden=\"true\">Saved ✓</span></button>",
+          "// <p class=\"ff-confirm-status\" role=\"status\"></p>",
+          "// form, input and the like are your own elements; the block keeps this code's own names to itself.",
+          "{",
+          "  const to = (state) => {",
+          "    if (state) button.dataset.state = state; else delete button.dataset.state;",
+          "    for (const s of steps) s.setAttribute('aria-hidden', String(s.dataset.step !== (state || 'idle')));",
+          "    button.setAttribute('aria-disabled', String(state === 'busy'));",
+          "    status.textContent = state === 'busy' ? 'Saving.' : state === 'done' ? 'Saved.' : '';",
+          "  };",
+          "  form.addEventListener('submit', async (e) => {",
+          "    e.preventDefault();",
+          "    if (button.dataset.state === 'busy') return;",
+          "    to('busy');",
+          "    try {",
+          "      await save();    // your request",
+          "      to('done');",
+          "    } catch {",
+          "      to('');          // back to Save, so it can be tried again; show the error your way",
+          "    }",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-new-ff-confirm-button",
+      "demoHtml": [
+        "<form class=\"ff-confirm\" novalidate>",
+        "  <label>Display name <input type=\"text\" value=\"Harbour team\" autocomplete=\"off\"></label>",
+        "  <button class=\"ff-confirm-btn\" type=\"submit\" data-cat-target>",
+        "    <span class=\"ff-confirm-label\" data-step=\"idle\">Save changes</span>",
+        "    <span class=\"ff-confirm-label\" data-step=\"busy\" aria-hidden=\"true\">Saving…</span>",
+        "    <span class=\"ff-confirm-label\" data-step=\"done\" aria-hidden=\"true\">Saved ✓</span>",
+        "  </button>",
+        "  <p class=\"ff-confirm-status\" role=\"status\"></p>",
+        "</form>"
+      ],
+      "sources": [
+        {
+          "title": "Vercel Web Interface Guidelines (the submit button shows progress while the request runs)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "Emil Kowalski, skills (the button itself confirms; label swap)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-ff-strength-meter",
+      "kind": "form-feedback",
+      "name": "Springy strength meter",
+      "sees": "As a password gets stronger, four bars light up one by one, each popping up on a little spring and shifting from red through amber to green, with a word that says how strong it is.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 480,
+        "easing": "linear(0, 0.3 8%, 0.78 18%, 1.08 28%, 1.13 34%, 1.08 42%, 0.99 56%, 1.01 70%, 1)",
+        "travelPx": 0,
+        "scale": [
+          0.3,
+          1.09
+        ],
+        "properties": [
+          "transform",
+          "background-color"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "The bars light and change colour at once, with no spring; the word says the same.",
+      "touch": "Typing on a phone does the same; there is no hover.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <input type=\"password\" aria-describedby=\"strength\"><div class=\"ff-meter-bars\" aria-hidden=\"true\"><span></span>×4</div>",
+          "// <p class=\"ff-meter-word\" id=\"strength\">Type a password</p>",
+          "// form, input and the like are your own elements; the block keeps this code's own names to itself.",
+          "{",
+          "  const WORDS = ['Type a password', 'Weak', 'Fair', 'Good', 'Strong'];",
+          "  input.addEventListener('input', () => {",
+          "    const v = input.value;",
+          "    const level = v ? [v.length >= 8, /\\d/.test(v), /[^A-Za-z0-9]/.test(v) || /[A-Z]/.test(v), v.length >= 14].filter(Boolean).length || 1 : 0;",
+          "    bars.dataset.level = String(level);",
+          "    [...bars.children].forEach((b, i) => b.toggleAttribute('data-on', i < level));",
+          "    word.textContent = WORDS[level];",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-new-ff-strength-meter",
+      "demoHtml": [
+        "<div class=\"ff-meter\">",
+        "  <label for=\"ff-meter-i\">Password</label>",
+        "  <input id=\"ff-meter-i\" type=\"password\" autocomplete=\"new-password\" aria-describedby=\"ff-meter-w\" data-cat-target>",
+        "  <div class=\"ff-meter-bars\" aria-hidden=\"true\"><span></span><span></span><span></span><span></span></div>",
+        "  <p class=\"ff-meter-word\" id=\"ff-meter-w\">Type a password</p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, skills (a spring for a moment the person caused)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        },
+        {
+          "title": "Vercel Web Interface Guidelines (colour is never the only signal: a word goes with it)",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "licence": "MIT",
+          "took": "rules"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "new-ff-success-burst",
+      "kind": "form-feedback",
+      "name": "Success burst",
+      "sees": "On a successful subscribe a green tick pops in beside the button on a spring while six small dots burst out of it and fade, like a tiny firework; a bad email gets a plain red message instead.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 520,
+        "easing": "linear(0, 0.3 8%, 0.78 18%, 1.08 28%, 1.13 34%, 1.08 42%, 0.99 56%, 1.01 70%, 1)",
+        "travelPx": 16,
+        "scale": [
+          0.4,
+          1.08
+        ],
+        "properties": [
+          "transform",
+          "opacity",
+          "border-color",
+          "box-shadow"
+        ]
+      },
+      "liveliness": "playful",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "max-travel",
+          "scale-range"
+        ]
+      },
+      "reducedMotion": "The tick is simply there and the dots never show; a bad email's message appears at once.",
+      "touch": "A tap on Subscribe does the same; there is no hover, and the result is announced.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <span class=\"ff-burst-badge\" aria-hidden=\"true\"><svg>…</svg><i class=\"ff-burst-dot\" style=\"--ff-dx: 0px; --ff-dy: -16px\"></i>×6</span>",
+          "// <p class=\"ff-burst-msg\" id=\"email-error\">Enter an email like name@example.com.</p> (shown by .ff-burst:has(input[aria-invalid=\"true\"]))",
+          "// on a bad email, no burst: the field turns red, names its message and takes focus",
+          "// form, input and the like are your own elements; the block keeps this code's own names to itself.",
+          "{",
+          "  input.setAttribute('aria-invalid', 'true');",
+          "  input.setAttribute('aria-describedby', 'email-error');",
+          "  input.focus();",
+          "}",
+          "// on success:",
+          "{",
+          "  input.removeAttribute('aria-invalid');",
+          "  input.removeAttribute('aria-describedby');",
+          "  status.textContent = 'Subscribed.';",
+          "  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce') badge.dataset.phase = 'done';",
+          "  else {",
+          "    badge.dataset.phase = 'fly';     // dots at the centre",
+          "    badge.getBoundingClientRect();",
+          "    badge.dataset.phase = 'done';    // they fly out and fade as the tick springs in",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-new-ff-success-burst",
+      "demoHtml": [
+        "<form class=\"ff-burst\" novalidate>",
+        "  <label for=\"ff-burst-i\">Email for updates</label>",
+        "  <div class=\"ff-burst-row\">",
+        "    <input id=\"ff-burst-i\" type=\"email\" value=\"ana@example.com\" autocomplete=\"off\">",
+        "    <button class=\"cat-btn-solid\" type=\"submit\">Subscribe</button>",
+        "    <span class=\"ff-burst-badge\" aria-hidden=\"true\">",
+        "      <svg viewBox=\"0 0 20 20\"><path d=\"M4.5 10.5l3.5 3.5 7.5-8\"/></svg>",
+        "      <i class=\"ff-burst-dot\" style=\"--ff-dx: 0px; --ff-dy: -16px\"></i>",
+        "      <i class=\"ff-burst-dot\" style=\"--ff-dx: 14px; --ff-dy: -8px\"></i>",
+        "      <i class=\"ff-burst-dot\" style=\"--ff-dx: 14px; --ff-dy: 8px\"></i>",
+        "      <i class=\"ff-burst-dot\" style=\"--ff-dx: 0px; --ff-dy: 16px\"></i>",
+        "      <i class=\"ff-burst-dot\" style=\"--ff-dx: -14px; --ff-dy: 8px\"></i>",
+        "      <i class=\"ff-burst-dot\" style=\"--ff-dx: -14px; --ff-dy: -8px\"></i>",
+        "    </span>",
+        "  </div>",
+        "  <p class=\"ff-burst-msg\" id=\"ff-burst-m\">Enter an email like name@example.com.</p>",
+        "  <p class=\"ff-burst-status\" role=\"status\"></p>",
+        "</form>"
+      ],
+      "sources": [
+        {
+          "title": "Emil Kowalski, skills (celebrate a moment the person caused, once, briefly)",
+          "url": "https://github.com/emilkowalski/skills",
+          "licence": "MIT",
+          "took": "idea"
+        },
+        {
+          "title": "dostal-tools motion-vocabulary: the budget and the rules every effect follows",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/skills/motion-vocabulary",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    }
+  ]
+}
