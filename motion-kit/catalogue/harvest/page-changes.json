@@ -6,7 +6,8 @@
       "name": "Crossfade",
       "sees": "The old page fades into the new one in 200 ms; nothing moves, and the header outside the changing part holds still.",
       "trigger": [
-        "change"
+        "change",
+        "navigate"
       ],
       "spec": {
         "durationMs": 200,
@@ -32,6 +33,10 @@
       "layout": "changes",
       "use": {
         "js": [
+          "// <main class=\"pgc-fade-page\">",
+          "//   <h1>…</h1>",
+          "//   <a href=\"tides.html\">…</a>",
+          "// </main>",
           "{",
           "  // Put class pgc-fade-page on the part of the page that changes (main, say): the header outside it holds still.",
           "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
@@ -71,6 +76,7 @@
         "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
         "    <a href=\"#demo-h-pages-crossfade\" data-pgc-go>← Back to harbours</a>",
         "  </div>",
+        "  <p class=\"cat-copy\" style=\"margin: 0.5rem 0 0\"><a href=\"catalogue-next.html?option=h-pages-crossfade\">Open the next page for real →</a></p>",
         "</div>"
       ],
       "sources": [
@@ -94,7 +100,8 @@
       "name": "Rise in",
       "sees": "The old page fades out in 100 ms while the new one fades in rising 8 px, over 240 ms; the header holds still.",
       "trigger": [
-        "change"
+        "change",
+        "navigate"
       ],
       "spec": {
         "durationMs": 240,
@@ -122,6 +129,10 @@
       "layout": "changes",
       "use": {
         "js": [
+          "// <main class=\"pgc-rise-page\">",
+          "//   <h1>…</h1>",
+          "//   <a href=\"tides.html\">…</a>",
+          "// </main>",
           "{",
           "  // Put class pgc-rise-page on the part of the page that changes (main, say): the header outside it holds still.",
           "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
@@ -161,6 +172,7 @@
         "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
         "    <a href=\"#demo-h-pages-rise\" data-pgc-go>← Back to harbours</a>",
         "  </div>",
+        "  <p class=\"cat-copy\" style=\"margin: 0.5rem 0 0\"><a href=\"catalogue-next.html?option=h-pages-rise\">Open the next page for real →</a></p>",
         "</div>"
       ],
       "sources": [
@@ -184,7 +196,8 @@
       "name": "Directional slide",
       "sees": "Going forward, the old page slides 24 px to the left as it fades and the new one comes in from the right; going back reverses it. 280 ms.",
       "trigger": [
-        "change"
+        "change",
+        "navigate"
       ],
       "spec": {
         "durationMs": 280,
@@ -212,6 +225,10 @@
       "layout": "changes",
       "use": {
         "js": [
+          "// <main class=\"pgc-slide-page\">",
+          "//   <h1>…</h1>",
+          "//   <a href=\"tides.html\">…</a>",
+          "// </main>",
           "{",
           "  // Put class pgc-slide-page on the part of the page that changes (main, say): the header outside it holds still.",
           "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
@@ -255,6 +272,7 @@
         "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
         "    <a href=\"#demo-h-pages-slide\" data-pgc-go>← Back to harbours</a>",
         "  </div>",
+        "  <p class=\"cat-copy\" style=\"margin: 0.5rem 0 0\"><a href=\"catalogue-next.html?option=h-pages-slide\">Open the next page for real →</a></p>",
         "</div>"
       ],
       "sources": [
@@ -278,7 +296,8 @@
       "name": "Settle",
       "sees": "The old page shrinks to 98 % as it fades and the new one fades in over it, in 240 ms.",
       "trigger": [
-        "change"
+        "change",
+        "navigate"
       ],
       "spec": {
         "durationMs": 240,
@@ -308,6 +327,10 @@
       "layout": "changes",
       "use": {
         "js": [
+          "// <main class=\"pgc-settle-page\">",
+          "//   <h1>…</h1>",
+          "//   <a href=\"tides.html\">…</a>",
+          "// </main>",
           "{",
           "  // Put class pgc-settle-page on the part of the page that changes (main, say): the header outside it holds still.",
           "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
@@ -347,6 +370,7 @@
         "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
         "    <a href=\"#demo-h-pages-settle\" data-pgc-go>← Back to harbours</a>",
         "  </div>",
+        "  <p class=\"cat-copy\" style=\"margin: 0.5rem 0 0\"><a href=\"catalogue-next.html?option=h-pages-settle\">Open the next page for real →</a></p>",
         "</div>"
       ],
       "sources": [
@@ -364,7 +388,8 @@
       "name": "Wipe down",
       "sees": "The new page is uncovered from the top down over the old one, in 320 ms.",
       "trigger": [
-        "change"
+        "change",
+        "navigate"
       ],
       "spec": {
         "durationMs": 320,
@@ -390,6 +415,10 @@
       "layout": "changes",
       "use": {
         "js": [
+          "// <main class=\"pgc-wipe-page\">",
+          "//   <h1>…</h1>",
+          "//   <a href=\"tides.html\">…</a>",
+          "// </main>",
           "{",
           "  // Put class pgc-wipe-page on the part of the page that changes (main, say): the header outside it holds still.",
           "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
@@ -429,6 +458,7 @@
         "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
         "    <a href=\"#demo-h-pages-wipe\" data-pgc-go>← Back to harbours</a>",
         "  </div>",
+        "  <p class=\"cat-copy\" style=\"margin: 0.5rem 0 0\"><a href=\"catalogue-next.html?option=h-pages-wipe\">Open the next page for real →</a></p>",
         "</div>"
       ],
       "sources": [
@@ -446,7 +476,8 @@
       "name": "Blur fade",
       "sees": "The old page blurs 4 px as it fades and the new one comes into focus, in 240 ms.",
       "trigger": [
-        "change"
+        "change",
+        "navigate"
       ],
       "spec": {
         "durationMs": 240,
@@ -473,6 +504,10 @@
       "layout": "changes",
       "use": {
         "js": [
+          "// <main class=\"pgc-blur-page\">",
+          "//   <h1>…</h1>",
+          "//   <a href=\"tides.html\">…</a>",
+          "// </main>",
           "{",
           "  // Put class pgc-blur-page on the part of the page that changes (main, say): the header outside it holds still.",
           "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
@@ -512,6 +547,7 @@
         "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
         "    <a href=\"#demo-h-pages-blur\" data-pgc-go>← Back to harbours</a>",
         "  </div>",
+        "  <p class=\"cat-copy\" style=\"margin: 0.5rem 0 0\"><a href=\"catalogue-next.html?option=h-pages-blur\">Open the next page for real →</a></p>",
         "</div>"
       ],
       "sources": [
@@ -529,7 +565,8 @@
       "name": "Stagger",
       "sees": "The blocks of the new page fade in one after another, 40 ms apart, 200 ms each, while the old ones fade out in 120 ms.",
       "trigger": [
-        "change"
+        "change",
+        "navigate"
       ],
       "spec": {
         "durationMs": 280,
@@ -555,6 +592,11 @@
       "layout": "changes",
       "use": {
         "js": [
+          "// <main>",
+          "//   <h1 class=\"pgc-stagger-1\">…</h1>",
+          "//   <p class=\"pgc-stagger-2\">…</p>",
+          "//   <p class=\"pgc-stagger-3\"><a href=\"tides.html\">…</a></p>",
+          "// </main>",
           "{",
           "  // Put class pgc-stagger-1, pgc-stagger-2 and pgc-stagger-3 on the part of the page that changes (main, say): the header outside it holds still.",
           "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
@@ -594,6 +636,7 @@
         "    <p class=\"cat-copy pgc-stagger-2\">The sea comes in twice a day.</p>",
         "    <p class=\"pgc-stagger-3\" style=\"margin: 0\"><a href=\"#demo-h-pages-stagger\" data-pgc-go>← Back to harbours</a></p>",
         "  </div>",
+        "  <p class=\"cat-copy\" style=\"margin: 0.5rem 0 0\"><a href=\"catalogue-next.html?option=h-pages-stagger\">Open the next page for real →</a></p>",
         "</div>"
       ],
       "sources": [
@@ -611,7 +654,8 @@
       "name": "Picture morph",
       "sees": "The card's picture grows into the next page's wide picture in 400 ms while the rest crossfades; going back, it shrinks into the card again.",
       "trigger": [
-        "change"
+        "change",
+        "navigate"
       ],
       "spec": {
         "durationMs": 400,
@@ -646,6 +690,10 @@
       "layout": "changes",
       "use": {
         "js": [
+          "// <main class=\"pgc-picture-page\">",
+          "//   <a href=\"harbours.html\"><img class=\"pgc-picture-pic\" src=\"harbour.jpg\" alt=\"…\"></a>",
+          "// </main>",
+          "// On the page a card opens, its big picture carries class pgc-picture-pic too.",
           "{",
           "  // Put class pgc-picture-page on the part of the page that changes (main, say): the header outside it holds still.",
           "  // Put pgc-picture-pic on each card's picture and on the big picture of the page it opens.",
@@ -701,6 +749,7 @@
         "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
         "    <a href=\"#demo-h-pages-picture\" data-pgc-go>← Back to harbours</a>",
         "  </div>",
+        "  <p class=\"cat-copy\" style=\"margin: 0.5rem 0 0\"><a href=\"catalogue-next.html?option=h-pages-picture\">Open the next page for real →</a></p>",
         "</div>"
       ],
       "sources": [
@@ -718,7 +767,8 @@
       "name": "Page turn",
       "sees": "The old page turns away on its left edge like a book page, and the new one turns in after it: 240 ms each, 480 ms in all.",
       "trigger": [
-        "change"
+        "change",
+        "navigate"
       ],
       "spec": {
         "durationMs": 480,
@@ -747,6 +797,10 @@
       "layout": "changes",
       "use": {
         "js": [
+          "// <main class=\"pgc-turn-page\">",
+          "//   <h1>…</h1>",
+          "//   <a href=\"tides.html\">…</a>",
+          "// </main>",
           "{",
           "  // Put class pgc-turn-page on the part of the page that changes (main, say): the header outside it holds still.",
           "  // A block, so it can sit next to other options' scripts; plain <script> or type=\"module\" both work.",
@@ -786,6 +840,7 @@
         "    <p class=\"cat-copy\">The sea comes in twice a day.</p>",
         "    <a href=\"#demo-new-pages-turn\" data-pgc-go>← Back to harbours</a>",
         "  </div>",
+        "  <p class=\"cat-copy\" style=\"margin: 0.5rem 0 0\"><a href=\"catalogue-next.html?option=new-pages-turn\">Open the next page for real →</a></p>",
         "</div>"
       ],
       "sources": [

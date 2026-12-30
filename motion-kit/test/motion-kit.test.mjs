@@ -17,9 +17,23 @@ after(async () => {
   server?.close();
 });
 
+// A busy host, emulated: CPU_THROTTLE=<n> slows Chromium's CPU n times (Emulation.setCPUThrottlingRate) and
+// ANIM_SLOW=<n> plays every animation n times slower (Animation.setPlaybackRate). The waits below hold under both:
+// each waits for the state the test then checks, never for a fixed time.
+const THROTTLE = Number(process.env.CPU_THROTTLE) || 0;
+const SLOW = Number(process.env.ANIM_SLOW) || 0;
+async function newPage(ctx) {
+  const page = await ctx.newPage();
+  if (THROTTLE > 1 || SLOW > 1) {
+    const cdp = await ctx.newCDPSession(page);
+    if (THROTTLE > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
+    if (SLOW > 1) await cdp.send('Animation.enable').then(() => cdp.send('Animation.setPlaybackRate', { playbackRate: 1 / SLOW }));
+  }
+  return page;
+}
 async function open({ reduce = false, width = 1280, height = 900 } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: reduce ? 'reduce' : 'no-preference' });
-  const page = await ctx.newPage();
+  const page = await newPage(ctx);
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -28,6 +42,15 @@ async function open({ reduce = false, width = 1280, height = 900 } = {}) {
 }
 const inPage = (page, fn, arg) => page['eval' + 'uate'](fn, arg);
 const running = (page) => inPage(page, () => document.getAnimations().filter((a) => a.playState === 'running').length);
+/** Wait until nothing on the page (or in `sel`) is animating, two frames on, so a transition a change starts is seen. */
+async function idle(page, sel = null) {
+  await inPage(page, () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await page.waitForFunction((s) => {
+    const anims = s ? document.querySelector(s)?.getAnimations({ subtree: true }) ?? [] : document.getAnimations();
+    return anims.every((a) => a.playState !== 'running');
+  }, sel);
+}
+const imgStill = (page) => idle(page, '.mk-v-img');
 const xOf = (page, row) => page.$eval(row, (r) => parseFloat(r.style.getPropertyValue('--mk-x')) || 0);
 
 describe('the demo page', () => {
@@ -35,7 +58,7 @@ describe('the demo page', () => {
     test(`loads at ${width} px in the ${theme} theme with no errors and no sideways overflow`, async () => {
       const { page, errors, close } = await open({ width });
       await inPage(page, (t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(300);
+      await idle(page);
       const overflow = await inPage(page, () => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.equal(overflow, 0, 'no horizontal scroll');
       assert.deepEqual(errors, []);
@@ -249,7 +272,7 @@ describe('carousel depth', () => {
   test('one card is in the centre and sharp; ArrowRight brings the next one there', async () => {
     const { page, close } = await open();
     await page.$eval('#depth', (t) => t.scrollIntoView());
-    await page.waitForTimeout(100);
+    await page.waitForFunction(() => document.querySelectorAll('#depth [data-mk-centre]').length > 0);
     assert.equal(await page.$$eval('#depth [data-mk-centre]', (c) => c.map((x) => x.textContent).join()), 'Ariadne');
     await page.focus('#depth');
     await page.keyboard.press('ArrowRight');
@@ -298,18 +321,21 @@ describe('image viewer', () => {
     const thumb = await link.locator('img').boundingBox();
     const anim = await inPage(page, () => document.querySelector('.mk-v-img').getAnimations().length);
     assert.ok(anim > 0, 'the picture animates in');
-    await page.waitForTimeout(450);
+    await imgStill(page);
     const big = await page.locator('.mk-v-img').boundingBox();
     assert.ok(big.width > thumb.width, 'the picture ends larger than its thumbnail');
     assert.equal(await page.textContent('.mk-v-count'), '1 of 4');
     assert.equal(await inPage(page, () => document.activeElement.classList.contains('mk-v-close')), true, 'focus starts on Close');
     await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(350);
+    // step() fades the picture out, swaps it (the count with it), then fades the next one in.
+    await page.waitForFunction(() => document.querySelector('.mk-v-count')?.textContent === '2 of 4');
+    await imgStill(page);
     assert.equal(await page.textContent('.mk-v-count'), '2 of 4');
     assert.match(await page.textContent('.mk-v-cap'), /Tower/);
     assert.equal(await page.getAttribute('.mk-v-orig', 'href'), new URL('demo/tower.svg', page.url()).href);
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(400);
+    // shut() plays its closing animations, then closes the dialog and moves focus: wait for both.
+    await page.waitForFunction(() => !document.querySelector('dialog.mk-viewer')?.open && document.activeElement?.getAttribute('href') === 'demo/tower.svg');
     assert.equal(await isOpen(page), false);
     assert.equal(await inPage(page, () => document.activeElement?.getAttribute('href')), 'demo/tower.svg', 'focus goes back to the link of the picture last shown');
     assert.equal(await inPage(page, () => document.documentElement.classList.contains('mk-viewer-open')), false, 'the page scrolls again');
@@ -347,7 +373,7 @@ describe('image viewer', () => {
     const link = page.locator('#h-viewer ~ .viewer-demo a').nth(1);
     await link.scrollIntoViewIfNeeded();
     await link.click();
-    await page.waitForTimeout(450);
+    await imgStill(page);
     const fit = await page.locator('.mk-v-img').boundingBox();
     assert.ok(fit.height < 700, 'it fits the screen first');
     await page.locator('.mk-v-img').click();
@@ -402,13 +428,13 @@ describe('pointer affordances', () => {
     await page.locator('.afford-card').scrollIntoViewIfNeeded();
     assert.equal(await sy(page, '.afford-card'), 0, 'no thread at rest');
     await page.hover('.afford-card');
-    await page.waitForTimeout(300);
+    await idle(page, '.afford-card');
     assert.equal(await ty(page, '.afford-card'), -2);
     assert.equal(await sy(page, '.afford-card'), 1, 'the thread is drawn');
     const b = await page.locator('#press-demo').boundingBox();
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
-    await page.waitForTimeout(150);
+    await idle(page, '#press-demo');
     assert.equal(await page.$eval('#press-demo', (e) => new DOMMatrix(getComputedStyle(e).transform).a), 0.97);
     await page.mouse.up();
     await close();
@@ -418,17 +444,17 @@ describe('pointer affordances', () => {
     await page.focus('.afford-card');
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Tab');
-    await page.waitForTimeout(300);
+    await idle(page, '.afford-card');
     assert.equal(await sy(page, '.afford-card'), 1);
     await close();
   });
   test('on a touch screen nothing hovers, so a tap leaves no card stuck in its hover state', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-    const page = await ctx.newPage();
+    const page = await newPage(ctx);
     await page.goto(url);
     await page.locator('.afford-card').scrollIntoViewIfNeeded();
     await page.locator('.afford-card').tap();
-    await page.waitForTimeout(300);
+    await idle(page, '.afford-card');
     assert.equal(await ty(page, '.afford-card'), 0);
     // With no hover to reveal it, a picture link's "View larger" label is always shown.
     const label = await inPage(page, () => getComputedStyle(document.querySelector('a.mk-door'), '::after').opacity);
@@ -440,20 +466,20 @@ describe('pointer affordances', () => {
     await page.locator('#bounce-demo').scrollIntoViewIfNeeded();
     await page.hover('#bounce-demo');
     assert.match(await page.$eval('#bounce-demo', (e) => getComputedStyle(e).transitionTimingFunction), /linear\(/, 'the hop rides the spring');
-    await page.waitForTimeout(500);
+    await idle(page, '#bounce-demo');
     assert.equal(await ty(page, '#bounce-demo'), -2);
     await page.mouse.down();
-    await page.waitForTimeout(150);
+    await idle(page, '#bounce-demo');
     const m = await page.$eval('#bounce-demo', (e) => new DOMMatrix(getComputedStyle(e).transform));
     assert.deepEqual([m.a, m.d], [0.96, 0.94]);
     await page.mouse.up();
     const sx = (sel) => page.$eval(sel, (e) => new DOMMatrix(getComputedStyle(e, '::before').transform).a);
     assert.equal(await sx('#sweep-demo'), 0, 'no fill at rest');
     await page.hover('#sweep-demo');
-    await page.waitForTimeout(350);
+    await idle(page, '#sweep-demo');
     assert.equal(await sx('#sweep-demo'), 1, 'filled');
     await page.mouse.down();
-    await page.waitForTimeout(150);
+    await idle(page, '#sweep-demo');
     assert.equal(await page.$eval('#sweep-demo', (e) => new DOMMatrix(getComputedStyle(e).transform).a), 0.98);
     await page.mouse.up();
     await close();
@@ -464,7 +490,7 @@ describe('pointer affordances', () => {
     const pos = () => page.$eval('#peek-demo img', (e) => getComputedStyle(e).objectPosition);
     assert.equal(await pos(), '50% 0%');
     await page.hover('#peek-demo');
-    await page.waitForTimeout(2600);
+    await idle(page, '#peek-demo');
     assert.equal(await pos(), '50% 100%');
     await close();
   });
@@ -506,9 +532,14 @@ describe('navigation line', () => {
       a.addEventListener('click', (e) => e.preventDefault(), { once: true });
       a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true, button: 0 }));
     });
-    await page.click('.afford-card');
-    await page.waitForTimeout(250);
-    assert.equal(await inPage(page, () => document.querySelector('.mk-navline').classList.contains('is-on')), false);
+    // The line's class is set in the click handler itself (the delay is a CSS animation-delay), so it is read
+    // right after each click, in the same task.
+    assert.equal(await inPage(page, () => document.querySelector('.mk-navline').classList.contains('is-on')), false, 'a ctrl-click shows nothing');
+    const onAfterAnchor = await inPage(page, () => {
+      document.querySelector('.afford-card').click();
+      return document.querySelector('.mk-navline').classList.contains('is-on');
+    });
+    assert.equal(onAfterAnchor, false, 'an in-page anchor shows nothing');
     await close();
   });
 });
@@ -530,11 +561,15 @@ describe('title morph', () => {
     await page.locator('.morph-card').scrollIntoViewIfNeeded();
     await page.click('.morph-card');
     await page.waitForURL(/morph\.html$/);
-    await page.waitForTimeout(500);
+    // The init script writes the record when the next page's transition is ready: wait for it, not for a time.
+    await page.waitForFunction(() => sessionStorage.getItem('mk-morph') !== null);
     assert.equal(await inPage(page, () => sessionStorage.getItem('mk-morph')), JSON.stringify(['H1:A page about harbours']));
+    await inPage(page, () => sessionStorage.removeItem('mk-morph'));
     await page.goBack();
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => sessionStorage.getItem('mk-morph') !== null);
     assert.equal(await inPage(page, () => sessionStorage.getItem('mk-morph')), JSON.stringify(['STRONG:A page about harbours']));
+    // The name is cleared when the transition finishes.
+    await page.waitForFunction(() => document.querySelector('.morph-card strong')?.style.viewTransitionName === '', null, { timeout: 5000 }).catch(() => {});
     assert.equal(await inPage(page, () => document.querySelector('.morph-card strong').style.viewTransitionName), '', 'the name is cleared afterwards');
     await close();
   });
