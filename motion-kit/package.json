@@ -14,7 +14,7 @@
     "demo": "node test/serve.mjs",
     "catalogue:validate": "node catalogue/validate.mjs",
     "catalogue:build": "node catalogue/build.mjs",
-    "catalogue:release": "rm -rf catalogue/dist && node catalogue/build.mjs catalogue/dist --version 1.0.0 && rm -rf ../docs/motion-kit/catalogue/dist && mkdir -p ../docs/motion-kit/catalogue && cp -R catalogue/dist ../docs/motion-kit/catalogue/dist"
+    "catalogue:release": "node catalogue/release.mjs"
   },
   "devDependencies": {
     "playwright": "1.64.1"

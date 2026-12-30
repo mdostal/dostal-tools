@@ -1,0 +1,80 @@
+{
+  "options": [
+    {
+      "id": "planted-tabs-all-tabbable",
+      "kind": "tabs-navigation",
+      "name": "Planted: every tab in the Tab order",
+      "sees": "Planted fault: the selected tab is shown in bold at once, and every tab stays in the Tab order.",
+      "trigger": [
+        "change"
+      ],
+      "spec": {
+        "durationMs": 0,
+        "easing": "linear",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "color"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": true,
+        "trips": []
+      },
+      "reducedMotion": "Nothing moves.",
+      "touch": "Nothing changes for touch: it is a planted fault.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <div class=\"plx-tabs\">",
+          "//   <div role=\"tablist\" aria-label=\"Views\"><button class=\"plx-tab\" type=\"button\" role=\"tab\" id=\"plx-t0\" aria-controls=\"plx-p0\" aria-selected=\"true\">One</button>\u2026</div>",
+          "//   <div class=\"plx-panel\" role=\"tabpanel\" id=\"plx-p0\" aria-labelledby=\"plx-t0\" tabindex=\"0\">\u2026</div>",
+          "// </div>",
+          "{",
+          "  // Planted fault (test/catalogue-planted.test.mjs): every tab stays in the Tab order (tabIndex 0).",
+          "  for (const root of document.querySelectorAll('.plx-tabs')) {",
+          "    const all = [...root.querySelectorAll('[role=\"tab\"]')];",
+          "    const panels = all.map((t) => document.getElementById(t.getAttribute('aria-controls')));",
+          "    let at = Math.max(0, all.findIndex((t) => t.getAttribute('aria-selected') === 'true'));",
+          "    const mark = () => {",
+          "      all.forEach((t, k) => { t.setAttribute('aria-selected', String(k === at)); t.tabIndex = 0; });",
+          "      panels.forEach((p, k) => { p.inert = k !== at; });",
+          "    };",
+          "    const select = (i) => { at = (i + all.length) % all.length; all[at].focus(); mark(); };",
+          "    all.forEach((t, k) => t.addEventListener('click', () => select(k)));",
+          "    root.querySelector('[role=\"tablist\"]').addEventListener('keydown', (e) => {",
+          "      const k = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];",
+          "      if (k === undefined) return;",
+          "      e.preventDefault();",
+          "      select(k);",
+          "    });",
+          "    mark();",
+          "  }",
+          "}"
+        ]
+      },
+      "demo": "demo-planted-tabs-all-tabbable",
+      "demoHtml": [
+        "<div class=\"plx-tabs\">",
+        "  <div role=\"tablist\" aria-label=\"Planted views\">",
+        "    <button class=\"plx-tab\" type=\"button\" role=\"tab\" id=\"plx-t0\" aria-controls=\"plx-p0\" aria-selected=\"true\">One</button>",
+        "    <button class=\"plx-tab\" type=\"button\" role=\"tab\" id=\"plx-t1\" aria-controls=\"plx-p1\" aria-selected=\"false\">Two</button>",
+        "    <button class=\"plx-tab\" type=\"button\" role=\"tab\" id=\"plx-t2\" aria-controls=\"plx-p2\" aria-selected=\"false\">Three</button>",
+        "  </div>",
+        "  <div class=\"plx-panel\" role=\"tabpanel\" id=\"plx-p0\" aria-labelledby=\"plx-t0\" tabindex=\"0\">Panel one.</div>",
+        "  <div class=\"plx-panel\" role=\"tabpanel\" id=\"plx-p1\" aria-labelledby=\"plx-t1\" tabindex=\"0\" inert>Panel two.</div>",
+        "  <div class=\"plx-panel\" role=\"tabpanel\" id=\"plx-p2\" aria-labelledby=\"plx-t2\" tabindex=\"0\" inert>Panel three.</div>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-kit test fixture (a planted fault, never released)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    }
+  ]
+}

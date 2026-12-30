@@ -1,0 +1,69 @@
+/* Planted faults for test/catalogue-planted.test.mjs: each option breaks one floor check, which must fail it. */
+
+/* @option planted-pages-lost-type */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+html:active-view-transition-type(plx-lost) .plx-lost-page {
+  view-transition-name: plx-lost-page;
+}
+html:active-view-transition-type(plx-lost)::view-transition-group(plx-lost-page),
+html:active-view-transition-type(plx-lost)::view-transition-old(plx-lost-page),
+html:active-view-transition-type(plx-lost)::view-transition-new(plx-lost-page) {
+  animation-duration: 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:active-view-transition-type(plx-lost)::view-transition-group(*),
+  html:active-view-transition-type(plx-lost)::view-transition-old(*),
+  html:active-view-transition-type(plx-lost)::view-transition-new(*) {
+    animation: none;
+  }
+}
+html[data-motion="reduce"]:active-view-transition-type(plx-lost)::view-transition-group(*),
+html[data-motion="reduce"]:active-view-transition-type(plx-lost)::view-transition-old(*),
+html[data-motion="reduce"]:active-view-transition-type(plx-lost)::view-transition-new(*) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plx-lost-page {
+    transition: none;
+  }
+}
+
+/* @option planted-pages-hidden-end */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+html:active-view-transition-type(plx-hide) .plx-hide-page {
+  view-transition-name: plx-hide-page;
+}
+html:active-view-transition-type(plx-hide)::view-transition-group(plx-hide-page),
+html:active-view-transition-type(plx-hide)::view-transition-old(plx-hide-page),
+html:active-view-transition-type(plx-hide)::view-transition-new(plx-hide-page) {
+  animation-duration: 200ms;
+}
+/* The planted fault: the hook takes this class off only when the transition runs. */
+.plx-hide-start {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:active-view-transition-type(plx-hide)::view-transition-group(*),
+  html:active-view-transition-type(plx-hide)::view-transition-old(*),
+  html:active-view-transition-type(plx-hide)::view-transition-new(*) {
+    animation: none;
+  }
+}
+html[data-motion="reduce"]:active-view-transition-type(plx-hide)::view-transition-group(*),
+html[data-motion="reduce"]:active-view-transition-type(plx-hide)::view-transition-old(*),
+html[data-motion="reduce"]:active-view-transition-type(plx-hide)::view-transition-new(*) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plx-hide-page {
+    transition: none;
+  }
+}

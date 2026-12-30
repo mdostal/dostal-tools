@@ -1,0 +1,14 @@
+/* Planted faults for test/catalogue-planted.test.mjs: each option breaks one floor check, which must fail it. */
+
+/* @option planted-tabs-all-tabbable */
+.plx-tab[aria-selected="true"] {
+  font-weight: 700;
+}
+.plx-panel[inert] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plx-tab {
+    transition: none;
+  }
+}

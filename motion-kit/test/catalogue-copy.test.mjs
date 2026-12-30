@@ -35,6 +35,8 @@ const KIT_JS = readFileSync(new URL('../motion-kit.js', import.meta.url), 'utf8'
 const KIT_CSS = readFileSync(new URL('../motion-kit.css', import.meta.url), 'utf8');
 const CONCURRENCY = Number(process.env.COPY_CONCURRENCY) || 6;
 const TIMING = !!process.env.COPY_TIMING;
+/** How long a promised announcement may take to land in its live region (a wait on that state, bounded). */
+const ANNOUNCE_MAX_MS = 2000;
 
 // Kit tokens (motion-kit.css :root), the kit hooks a block may read with a fallback (README), and what the kit sets.
 const KIT_TOKENS = new Set([...KIT_CSS.slice(0, KIT_CSS.indexOf('}')).matchAll(/(--mk-[\w-]+)\s*:/g)].map((m) => m[1]));
@@ -466,7 +468,8 @@ async function normalChecks(ctx, c, theme, P) {
 
     // A promised announcement lands in a live region that was there before the text changed.
     if (c.promises.length) {
-      await page.waitForTimeout(400);
+      // Wait for the text to land in a live region that was there first, at most ANNOUNCE_MAX_MS.
+      await page.waitForFunction(() => window.__copy.live.some((l) => l.text && l.inRegion && l.regionWasThere), null, { timeout: ANNOUNCE_MAX_MS, polling: 50 }).catch(() => {});
       const live = await inPage(page, () => { window.__copy.stopLive(); return window.__copy.live; });
       const said = live.filter((l) => l.text && l.inRegion && l.regionWasThere);
       if (!said.length) {

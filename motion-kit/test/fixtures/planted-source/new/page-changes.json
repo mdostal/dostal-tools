@@ -1,0 +1,106 @@
+{
+  "options": [
+    {
+      "id": "planted-pages-lost-type",
+      "kind": "page-changes",
+      "name": "Planted: A lost type",
+      "sees": "A lost type: its hook adds the type plx-lost at pageswap and forgets it at pagereveal.",
+      "trigger": [
+        "navigate"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "linear",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "view-transition"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties",
+          "no-keyframes",
+          "no-view-transitions"
+        ]
+      },
+      "reducedMotion": "The new page shows at once: the hook skips the transition.",
+      "touch": "Nothing changes for touch: it is a planted fault.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// <main class=\"plx-lost-page\">\u2026</main>",
+          "// The page-to-page half is the demo's head() hook (test/fixtures/planted-source/new/page-changes.js)."
+        ]
+      },
+      "demo": "demo-planted-pages-lost-type",
+      "demoHtml": [
+        "<div class=\"cat-panel plx-lost-page\">",
+        "  <p class=\"cat-copy\"><a href=\"catalogue-next.html?option=planted-pages-lost-type\">Open the next page for real \u2192</a></p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-kit test fixture (a planted fault, never released)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    },
+    {
+      "id": "planted-pages-hidden-end",
+      "kind": "page-changes",
+      "name": "Planted: A hidden end state",
+      "sees": "A hidden end state: under reduced motion its hook skips the transition and leaves the next page's main hidden.",
+      "trigger": [
+        "navigate"
+      ],
+      "spec": {
+        "durationMs": 200,
+        "easing": "linear",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "opacity",
+          "view-transition"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "properties",
+          "no-keyframes",
+          "no-view-transitions"
+        ]
+      },
+      "reducedMotion": "Planted fault: the hook skips the transition but leaves the next page's main at opacity 0.",
+      "touch": "Nothing changes for touch: it is a planted fault.",
+      "layout": "changes",
+      "use": {
+        "js": [
+          "// <main class=\"plx-hide-page\">\u2026</main>",
+          "// The page-to-page half is the demo's head() hook (test/fixtures/planted-source/new/page-changes.js)."
+        ]
+      },
+      "demo": "demo-planted-pages-hidden-end",
+      "demoHtml": [
+        "<div class=\"cat-panel plx-hide-page\">",
+        "  <p class=\"cat-copy\"><a href=\"catalogue-next.html?option=planted-pages-hidden-end\">Open the next page for real \u2192</a></p>",
+        "</div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-kit test fixture (a planted fault, never released)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    }
+  ]
+}

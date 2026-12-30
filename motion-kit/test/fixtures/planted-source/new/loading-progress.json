@@ -1,0 +1,60 @@
+{
+  "options": [
+    {
+      "id": "planted-loader-keeps-going",
+      "kind": "loading-progress",
+      "name": "Planted: a loader that keeps going",
+      "sees": "Planted fault: a ring turns seven times 1100 ms (7.7 s) while the job runs, so it still moves after 5 s.",
+      "trigger": [
+        "press"
+      ],
+      "spec": {
+        "durationMs": 1100,
+        "easing": "linear",
+        "travelPx": 0,
+        "scale": null,
+        "properties": [
+          "transform"
+        ]
+      },
+      "liveliness": "calm",
+      "budget": {
+        "fits": false,
+        "trips": [
+          "max-duration",
+          "no-keyframes",
+          "no-rotate-skew-3d"
+        ]
+      },
+      "reducedMotion": "The ring does not turn.",
+      "touch": "Nothing changes for touch: it is a planted fault.",
+      "layout": "stable",
+      "use": {
+        "js": [
+          "// <button type=\"button\" class=\"plx-load\">Load</button> <span class=\"plx-spin\" role=\"status\" aria-label=\"Loading\"></span>",
+          "// Your code supplies fetchReport: returns a promise.",
+          "{",
+          "  const go = document.querySelector('.plx-load');",
+          "  const spin = document.querySelector('.plx-spin');",
+          "  go?.addEventListener('click', async () => {",
+          "    spin.classList.add('is-on');",
+          "    try { await fetchReport(); } finally { spin.classList.remove('is-on'); }",
+          "  });",
+          "}"
+        ]
+      },
+      "demo": "demo-planted-loader-keeps-going",
+      "demoHtml": [
+        "<div class=\"cat-panel\"><button type=\"button\" class=\"plx-load cat-btn\" data-cat-target>Load</button> <span class=\"plx-spin\" role=\"status\" aria-label=\"Loading\"></span></div>"
+      ],
+      "sources": [
+        {
+          "title": "dostal-tools motion-kit test fixture (a planted fault, never released)",
+          "url": "https://github.com/mdostal/dostal-tools/tree/main/motion-kit",
+          "licence": "MIT",
+          "took": "rules"
+        }
+      ]
+    }
+  ]
+}

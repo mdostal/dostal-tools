@@ -27,7 +27,7 @@ motion-kit/
     <tier>/history-<name>.json   the same, kept by the lane that fills the tier (both places are read)
     <tier>/handoff-<name>.json   a lane's notes for the next lane: not read by validate or build
     dist/                        the release build (npm run catalogue:release); never edited by hand
-    validate.mjs, build.mjs, README.md, specs/
+    validate.mjs, build.mjs, release.mjs, README.md, specs/
 ```
 
 Lanes that fill `harvest/` and `new/` in parallel each add their own files there: `<kind>.json` (+ `.css`,
@@ -66,12 +66,18 @@ The test files (`npm test` runs them all):
 | `test/catalogue-wcag222.test.mjs` | loaders stop or pause within 5 s (WCAG 2.2.2, Chromium) |
 | `test/catalogue-sweep.test.mjs` | every `use.js`, read without a browser |
 | `test/catalogue-copy.test.mjs` | each option's copyable code alone and beside others (Chromium) |
+| `test/catalogue-planted.test.mjs` | the floor's reduced, typed View Transition and tabs checks, and the 2.2.2 check, each fail on a planted source in `test/fixtures/planted-source/` (Chromium) |
 | `test/motion-kit.test.mjs` | the kit demo page (Chromium) |
 
 Variables for the browser floor: `CATALOGUE_ONLY=<id,id>` runs the per-option tests for those options only (for
 planted-fault runs), and `CATALOGUE_CONCURRENCY=<n>` sets how many options run at a time (default 4). For the floor
 and `test/motion-kit.test.mjs`, `CPU_THROTTLE=<n>` slows Chromium's CPU n times and `ANIM_SLOW=<n>` plays every
 animation n times slower, to stand in for a busy host. The waits are on state, so the tests still pass under both.
+`CATALOGUE_SOURCE=<dir>` runs the floor, the 2.2.2 test, the sweep and the copy test on another source directory.
+
+Variables for the copy test (`test/catalogue-copy.test.mjs`): `COPY_ONLY=<id,id>` checks those options only,
+`COPY_CONCURRENCY=<n>` sets how many copies run at a time (default 6), `CATALOGUE_SOURCE=<dir>` reads another source
+directory, and `COPY_TIMING=1` prints how long each copy's checks took and what each script really moved.
 
 `--min-per-kind` (default 10) counts options by their own `kind`, not `alsoFits`. By default it applies to
 the fifteen core kinds only; the extra kinds have no minimum. `--kinds a,b` narrows it to the kinds named
@@ -295,7 +301,8 @@ happens, and the floor test checks that it does.
 The test builds the catalogue, serves it, and checks every demo in Chromium:
 
 - **Reduced motion:** 50 ms after its trigger (Play, hover, press or navigation) the demo is at its end
-  state and nothing is running.
+  state and nothing is running. The 50 ms is the rule itself, not a wait: "at once" means within 50 ms, so the
+  test looks once at 50 ms, and again 1000 ms later to see that nothing changed.
 - **Keyboard,** on a desktop and on a touch screen with a keyboard: Tab from the option's heading lands
   inside the demo with `:focus-visible`; for a hover option the demo then looks different from rest
   (outlines aside): the twin shows.
@@ -312,7 +319,8 @@ Each option is checked on `catalogue.html?only=<id>`, a page that keeps only tha
 and marks the page `data-cat-only="missing"`, which fails). Four options run at a time; each option's own checks
 run one after another. One test still loads the whole page. Reduced motion is checked twice: under
 `prefers-reduced-motion: reduce` and under `html[data-motion="reduce"]` with no preference. Waits are on state
-(an animation finished, a dialog closed), not on fixed times.
+(an animation finished, a dialog closed, an announcement in its live region, at most 2 s), not on fixed times; the
+fixed looks are the rules themselves (the reduced-motion snapshot at 50 ms, and 5 s for WCAG 2.2.2).
 
 Beside it:
 
@@ -333,12 +341,17 @@ Beside it:
 
 Each check was shown to catch a planted fault: a twin removed or kept inside `(hover: hover)`, a hover
 outside it, a reduced-motion selector typo, a demo that pushes the page, a press that grows its button, and
-a demo that does nothing.
+a demo that does nothing. `test/catalogue-planted.test.mjs` keeps five of them in the repo, as a small source
+directory (`test/fixtures/planted-source/`) that the floor's own checks and the 2.2.2 check run on and must fail,
+naming the option: script motion that reads only `prefers-reduced-motion` (still running under
+`html[data-motion="reduce"]`), a page change whose `pagereveal` drops its type, one that leaves the next page's main
+hidden under reduced motion, tabs that are all in the Tab order, and a loader that turns seven times 1100 ms.
 
 ## The built files
 
-`build.mjs <out-dir>` writes the files below. The release is `npm run catalogue:release`: it builds into `dist/` at
-version 1.0.0 and copies that folder to `docs/motion-kit/catalogue/dist/`. `test/catalogue.test.mjs` builds afresh and
+`build.mjs <out-dir>` writes the files below. The release is `npm run catalogue:release` (`release.mjs`): it builds
+version 1.0.0 into a scratch folder, and only when that build succeeds swaps it in as `dist/` and as its copy in
+`docs/motion-kit/catalogue/dist/` (a failed build leaves both as they were). `test/catalogue.test.mjs` builds afresh and
 fails when a file in `dist/` differs (a stale build); `tests/test_site.py` fails when the Pages copy differs.
 
 - `catalogue.json`: `{ schema: 1, kind: 'dostal-motion-catalogue', version, budget, kinds: [{ id, name, core }], options: [Option] }`,
