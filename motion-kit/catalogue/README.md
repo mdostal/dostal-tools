@@ -66,6 +66,7 @@ The test files (`npm test` runs them all):
 | `test/catalogue-wcag222.test.mjs` | loaders stop or pause within 5 s (WCAG 2.2.2, Chromium) |
 | `test/catalogue-sweep.test.mjs` | every `use.js`, read without a browser |
 | `test/catalogue-copy.test.mjs` | each option's copyable code alone and beside others (Chromium) |
+| `test/catalogue-copy-behaviour.test.mjs` | what some copies promise to do: switches flip, Clear refocuses, the notice dismiss chain and cap, the undo timer holds and times out (Chromium) |
 | `test/catalogue-planted.test.mjs` | the floor's reduced, typed View Transition and tabs checks, and the 2.2.2 check, each fail on a planted source in `test/fixtures/planted-source/` (Chromium) |
 | `test/motion-kit.test.mjs` | the kit demo page (Chromium) |
 
@@ -80,8 +81,9 @@ build the catalogue into a new folder in the system temp folder (`$TMPDIR`, else
 when they end; a run that is killed leaves it behind. On a host where `/tmp` is small, shared with other jobs or must
 stay clean, run with `TMPDIR=<scratch dir> npm test`, so the builds land in a folder of your own.
 
-Variables for the copy test (`test/catalogue-copy.test.mjs`): `COPY_ONLY=<id,id>` checks those options only,
-`COPY_CONCURRENCY=<n>` sets how many copies run at a time (default 6), `CATALOGUE_SOURCE=<dir>` reads another source
+Variables for the copy tests (`test/catalogue-copy.test.mjs`, `test/catalogue-copy-behaviour.test.mjs`; their shared
+harness is `test/copy-harness.mjs`): `COPY_ONLY=<id,id>` checks those options only,
+`COPY_CONCURRENCY=<n>` sets how many copies run at a time (default 8), `CATALOGUE_SOURCE=<dir>` reads another source
 directory, and `COPY_TIMING=1` prints how long each copy's checks took and what each script really moved.
 
 `--min-per-kind` (default 10) counts options by their own `kind`, not `alsoFits`. By default it applies to

@@ -7,12 +7,18 @@
 //  - The floor on the copy: under prefers-reduced-motion and under html[data-motion="reduce"] it is at its end state
 //    50 ms after its trigger with nothing running; a hover has its keyboard twin and a tap leaves no stuck hover; the
 //    boxes outside it hold still (after it too for a layout: stable option); at normal motion it moves; no page errors.
+//    A dialog, menu, popover or viewer is closed and hidden 50 ms after Escape there too, focus back on its opener.
+//    (The 50 ms start once the copy's pictures have loaded or have a box: a picture on its way is not motion.)
 //  - Promised announcements land in a live region that was there first; screen-reader text is visually hidden.
 //  - Focus that comes back after a dialog, menu, popover, viewer or notice closes comes from the copy's own focus()
-//    call (not the browser's <dialog> restore), and never lands on <body>.
-//  - Every var() a block reads has a source. Form fields are readable on the dark host.
+//    call (not the browser's <dialog> restore), and never lands on <body>: after Escape, after its Close button when
+//    a mouse press opened it with focus left on <body>, and after a press on a modal dialog's backdrop. An option of
+//    these kinds that has an opener must open (a stepper has none).
+//  - Every var() a block reads has a source. Form fields are readable on the light and dark host (the border itself 3:1).
 //  - Varied markup (four tabs, a second tab selected, a fifth link, three and nine menu items); three options and the
-//    logo on one page, as classic scripts and as modules; what a script really moves against spec.travelPx.
+//    logo on one page, as classic scripts and as modules; what a script really moves against spec.travelPx, sampled
+//    until nothing moves. A menu wraps, Home and End, Tab out, a press outside and a pick close it, and its whole
+//    opening fits spec.durationMs with nine items. What options promise to do is catalogue-copy-behaviour.test.mjs.
 //  - Planted faults (fixtures at the end) prove the checks fail.
 // Free of three artefacts of the earlier copy checks: <html>'s own `root` view-transition name is not "named at rest";
 // the sketch's wrapper line is kept; a menu is held to what its use.js says (opens below its button, no flip), not to
@@ -20,372 +26,12 @@
 // CATALOGUE_SOURCE=<dir> runs it on another source directory; COPY_ONLY=<id,id> on some options only.
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { chromium } from 'playwright';
-import { SOURCE_DIR, loadSources } from '../catalogue/validate.mjs';
-import { PICTURE, classesIn, formOf, hostPage, sketchLines, sketchMarkup, suppliesOf, varReads, varSets, withGlue } from './copy-host.mjs';
+import { ALL, ALLOWED_ON_LEAVE, ANNOUNCE_MAX_MS, CONCURRENCY, COPIES, DESKTOP, FOCUSABLE, KIT_CSS, KIT_HOOKS, KIT_JS, KIT_SETS, KIT_TOKENS, ONLY, OPTIONS, PAGES, RETRY, TIMING, TOUCH, context, copyOf, diff, drive, driveOf, glueOf, hostBoxes, inPage, insideLayout, layoutDiff, lines, look, namedAtRest, openCopy, planted, running, scriptOf, settle, startBrowser, stopBrowser, tabInto, targetOf, unpastable, varProblems, visibleSrText, nextPath } from './copy-harness.mjs';
+import { hostPage, sketchMarkup, suppliesOf, withGlue } from './copy-host.mjs';
 
-const SOURCE = process.env.CATALOGUE_SOURCE || SOURCE_DIR;
-const ONLY = process.env.COPY_ONLY ? new Set(process.env.COPY_ONLY.split(',')) : null;
-const { options: ALL, errors: loadErrors } = await loadSources(SOURCE);
-assert.deepEqual(loadErrors, [], 'the sources load');
-const OPTIONS = ALL.filter((o) => !ONLY || ONLY.has(o.id));
-const BY_ID = new Map(ALL.map((o) => [o.id, o]));
-const KIT_JS = readFileSync(new URL('../motion-kit.js', import.meta.url), 'utf8');
-const KIT_CSS = readFileSync(new URL('../motion-kit.css', import.meta.url), 'utf8');
-const CONCURRENCY = Number(process.env.COPY_CONCURRENCY) || 6;
-const TIMING = !!process.env.COPY_TIMING;
-/** How long a promised announcement may take to land in its live region (a wait on that state, bounded). */
-const ANNOUNCE_MAX_MS = 2000;
+before(startBrowser);
+after(stopBrowser);
 
-// Kit tokens (motion-kit.css :root), the kit hooks a block may read with a fallback (README), and what the kit sets.
-const KIT_TOKENS = new Set([...KIT_CSS.slice(0, KIT_CSS.indexOf('}')).matchAll(/(--mk-[\w-]+)\s*:/g)].map((m) => m[1]));
-const KIT_HOOKS = new Set(['--mk-toast-bg', '--mk-toast-fg', '--mk-toast-border', '--mk-focus', '--mk-error']);
-const KIT_SETS = varSets(KIT_JS);
-
-// ---------------------------------------------------------------------------------------------------------------
-// Glue: only where a sketch is a fragment. Each entry says why. `pre` binds the free identifiers the snippet says
-// "your code supplies" (left out when the snippet declares the name itself, or its comment says
-// "Your code supplies name(...)": the host page stubs those); `post` is the call your code makes, registered as
-// window.__copyDrive; `markup` adds what the sketch leaves to your page, left out when `has` matches the sketch;
-// `supply` is a stub that does what the comment says your code does (calls back), where the plain stub is not
-// enough; `drive` says how a person sets it off when the trigger alone does not say (default: from spec trigger);
-// `unless` drops the whole entry when the snippet wires itself. Nothing here edits the copy.
-// ---------------------------------------------------------------------------------------------------------------
-const NOTIFY = (call) => ({ drive: 'call', post: `window.__copyDrive = () => ${call};`, why: 'a notice is sent by your code: the call is the one the snippet exports' });
-const GLUE = [
-  [/^new-toasts-(quiet-fade|dot-pulse|edge-slide|spring-pop|bell-ring)$/, NOTIFY("notify('Draft saved')")],
-  ['new-toasts-undo-timer', NOTIFY("undoable('Row deleted', () => {})")],
-  ['new-toasts-banner-expand', NOTIFY("showBanner('The service is back')")],
-  ['new-toasts-error-nudge', NOTIFY("failed('Could not save', () => {})")],
-  ['new-toasts-status-roll', NOTIFY("say('Synced just now')")],
-  ['new-toasts-saving-morph', { drive: 'call', post: 'window.__copyDrive = () => { saving(); requestAnimationFrame(saved); };', why: 'your code calls saving() and saved() around a save' }],
-  ['new-ff-error-calm', { pre: { form: "document.querySelector('#copy form')", input: "document.querySelector('#copy input')", save: '() => {}' }, drive: { type: 'ana', press: 'Enter' }, why: 'form, input and save() are your own' }],
-  ['new-ff-valid-check', { pre: { input: "document.querySelector('#copy input')", status: "document.querySelector('#copy [role=status]')" }, drive: { type: 'ana@example.com' }, why: 'input and status are your own elements' }],
-  ['new-ff-validity-tint', { pre: { input: "document.querySelector('#copy input')" }, drive: { type: 'longenough' }, why: 'input is your own element' }],
-  ['new-ff-char-counter', { pre: { area: "document.querySelector('#copy textarea')", count: "document.querySelector('#copy [data-max]')", sr: "document.querySelector('#copy [aria-live]')" }, drive: { type: 'x'.repeat(66) }, why: 'the textarea, counter and live line are your own elements' }],
-  ['new-ff-strength-meter', { pre: { input: "document.querySelector('#copy input')", bars: "document.querySelector('#copy [class*=bars]')", word: "document.querySelector('#copy [id=strength]')" }, drive: { type: 'Harbour-lights-2026' }, why: 'input, bars and word are your own elements' }],
-  ['new-ff-confirm-button', { has: /<form\b/, markup: (m) => `<form>${m}</form>`, pre: { form: "document.querySelector('#copy form')", button: "document.querySelector('#copy form button')", steps: "[...document.querySelectorAll('#copy [data-step]')]", status: "document.querySelector('#copy [role=status]')", save: '() => Promise.resolve()' }, drive: 'click', why: 'the form and save() are your own' }],
-  ['new-ff-error-summary', { has: /<form\b/, markup: (m) => `<form><label>Name <input id="first"></label> <button>Send</button></form>${m}`, pre: { form: "document.querySelector('#copy form')", fields: "[...document.querySelectorAll('#copy form input')]", links: "[...document.querySelectorAll('#copy .ff-sum-list a')].slice(0, 1)", title: "document.querySelector('#copy [id=problems-title]')", box: "document.querySelector('#copy [role=group]')", save: '() => {}' }, drive: { target: '#copy form button', how: 'click' }, why: 'the form and its fields are your own (the sketch is the summary only)' }],
-  ['new-ff-success-burst', { has: /<input\b/, markup: (m) => `<label>Email <input type="email"></label>${m}`, pre: { input: "document.querySelector('#copy input')", badge: "document.querySelector('#copy [class*=badge]')", status: "document.querySelector('#copy [role=status]') ?? document.createElement('p')" }, drive: { type: 'ana@example.com', press: 'Enter' }, why: 'it bursts on a good email: the test types one and sends the form' }],
-  ['new-loading-stepped-bar', { has: /pct/, markup: (m) => `${m}<span class="pct" style="display: inline-block; inline-size: 5ch">0%</span>`, pre: { track: "document.querySelector('#copy [role=progressbar]')", pct: "document.querySelector('#copy .pct')", upload: 'new EventTarget()' }, post: "window.__copyDrive = () => upload.dispatchEvent(Object.assign(new Event('progress'), { lengthComputable: true, loaded: 60, total: 100 }));", drive: 'call', why: 'upload is your request; pct is your label' }],
-  ['new-loading-steps-line', { supply: { publishSteps: "(step) => new Promise((ok) => { const q = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce' ? 0 : 150; let k = 0; const next = () => { if (k >= 6) return ok(); step(k >> 1, !!(k & 1)); k++; setTimeout(next, q); }; next(); })" }, why: 'your publishSteps(step) calls step(i, done) as each of the three steps is reached and done: the stub does that, 150 ms apart (at once under reduced motion)' }],
-  ['kit-toast-stack', { post: "toasts.push('Second notice', { timeout: 0 }); toasts.push('Third notice', { timeout: 0 }); window.__copyDrive = () => toasts.push('Sample notice', { timeout: 0 });", drive: 'call', why: 'your code pushes the notices (toasts.push, as the snippet shows): a pile of three to fan out, and one more as the trigger; they stay until dismissed, so the 5 s timeout does not end the pile mid-check' }],
-  ['kit-swipe-actions', { drive: { dx: -140, target: '#copy .mk-swipe-content' }, why: 'a swipe is a drag on the row' }],
-  [/^new-search-(results-rise|highlight|pop)$/, { drive: { type: 'sam' }, why: 'it reacts to typing' }],
-  ['new-rows-undo-strip', { unless: /addEventListener\(\s*['"]click/, post: "for (const row of document.querySelectorAll('.nrl-undo-row')) row.addEventListener('click', (e) => { if (e.target.closest('button')) setDeleted(row, !row.hasAttribute('data-deleted')); });", drive: { how: 'click', target: '#copy .nrl-undo-item button' }, why: 'the snippet gives setDeleted(row, deleted); your page calls it from Delete and Undo' }],
-  ['new-loading-breathing-status', { unless: /addEventListener\(\s*['"]click/, post: "window.__copyDrive = () => { const box = document.querySelector('.nlp-breath'); return save(box, () => new Promise((ok) => setTimeout(ok, 900))); };", drive: 'call', why: 'the snippet gives save(box, doSave); your page calls it with its own save' }],
-  ['new-tn-sticky-shadow', { markup: (m) => m.replace('class="ntn-shadow"', 'class="ntn-shadow" style="block-size: 180px; overflow: auto; background: Canvas"'), drive: { scrollBox: '#copy [role=region]' }, why: 'the sketch asks for "a box with a height and overflow: auto": the test gives the box both' }],
-  ['new-tn-scroll-spy', { markup: (m) => m.replace(/<template data-copy-repeat="items"><\/template><\/nav>/, '</nav>').replace(/<section id="setup">Sample text<\/section><template data-copy-repeat="items"><\/template>/, '<section id="setup"><p>Setup</p>' + '<p>Sample text.</p>'.repeat(14) + '</section><section id="usage"><p>Usage</p>' + '<p>Sample text.</p>'.repeat(14) + '</section>').replace('class="ntn-spy-scroll"', 'class="ntn-spy-scroll" style="block-size: 200px"'), drive: { scrollBox: '#copy [role=region]' }, why: 'the sketch names two sections and "…": the test writes both out, in a box with a height' }],
-];
-const glueOf = (id, js = '') => {
-  const g = GLUE.find(([k]) => (typeof k === 'string' ? k === id : k.test(id)))?.[1] ?? {};
-  if (g.unless?.test(js)) return {}; // a snippet that wires itself needs no call from your code
-  const supplied = new Set(suppliesOf(js));
-  const pre = g.pre && Object.fromEntries(Object.entries(g.pre).filter(([k]) => !supplied.has(k)));
-  const markup = g.markup && g.has?.test(sketchMarkup(js)) ? undefined : g.markup;
-  return { ...g, pre, markup };
-};
-
-// ---------------------------------------------------------------------------------------------------------------
-// The copy of one option
-// ---------------------------------------------------------------------------------------------------------------
-const PROMISES = /\bannounc(?:e|es|ed|ing)\b|\breads? out\b|\bspoken\b|\bscreen readers? (?:hear|say)/i;
-function copyOf(o) {
-  const js = o.use?.js;
-  const form = formOf(js);
-  const glue = glueOf(o.id, js);
-  let markup = sketchMarkup(js);
-  if (markup && glue.markup) markup = glue.markup(markup);
-  return {
-    o, js, form, glue, markup,
-    css: o.use?.css ?? '',
-    classes: [...classesIn(o.use?.css ?? '')],
-    promises: [o.touch, o.sees, o.reducedMotion].filter((t) => typeof t === 'string' && PROMISES.test(t)),
-  };
-}
-const COPIES = new Map(ALL.map((o) => [o.id, copyOf(o)]));
-
-/** Why an option cannot be pasted at all (no browser needed), or ''. */
-function unpastable(c) {
-  if (c.form === 'none') return 'it has no use.js, so there is no markup sketch to paste (a CSS-only option carries a comment-only use.js that sketches its markup)';
-  if (c.form === 'html') return 'its use.js is an HTML <script> tag, not JavaScript in one of the three forms (block, module, comment)';
-  if (!c.markup) return 'its use.js comment sketches no markup a person could paste (a `// <tag ...>` line)';
-  return '';
-}
-
-const scriptOf = (c, as = 'own') => {
-  if (c.form !== 'classic' && c.form !== 'module') return [];
-  return [{ key: c.o.id, code: withGlue(c.js, c.glue), module: c.form === 'module' || as === 'module' }];
-};
-
-/** Problems with the var() reads of a block (static): each needs a source. */
-function varProblems(c) {
-  const css = c.css;
-  const js = c.js ?? '';
-  const reads = varReads(css + '\n' + js);
-  const sets = new Set([...varSets(css), ...varSets(js), ...varSets(c.markup ?? ''), ...varSets(sketchLines(js).join('\n'))]);
-  const kit = /from\s+['"]\.\/motion-kit\.js['"]/.test(js) ? KIT_SETS : new Set();
-  const wild = [...sets, ...kit].filter((s) => s.endsWith('*')).map((s) => s.slice(0, -1));
-  const out = [];
-  for (const [name, fallback] of reads) {
-    if (name.startsWith('--cat-')) { out.push(`${name} is a catalogue page token: a copy must not read it`); continue; }
-    if (fallback || sets.has(name) || kit.has(name) || KIT_TOKENS.has(name) || KIT_HOOKS.has(name) || wild.some((w) => name.startsWith(w))) continue;
-    out.push(`${name} is read with no fallback and nothing sets it (not in the block, its use.js, its sketch, the kit it calls, nor a kit token)`);
-  }
-  return out;
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Browser
-// ---------------------------------------------------------------------------------------------------------------
-let browser;
-before(async () => { browser = await chromium.launch(); });
-after(async () => { await browser?.close(); });
-
-const DESKTOP = { viewport: { width: 1000, height: 720 } };
-const TOUCH = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
-const PAGES = new Map();
-let pageN = 0;
-const ALLOWED_ON_LEAVE = /ViewTransition opt-in disabled|Transition was aborted because of invalid state/;
-
-async function context(opts = DESKTOP) {
-  const ctx = await browser.newContext(opts);
-  ctx.setDefaultTimeout(6000);
-  await ctx.route('http://copy.test/**', async (route) => {
-    const url = new URL(route.request().url());
-    const p = url.pathname;
-    if (PAGES.has(p)) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: PAGES.get(p) });
-    if (p.endsWith('/motion-kit.js')) return route.fulfill({ contentType: 'text/javascript', body: KIT_JS });
-    if (p.endsWith('/logo.svg')) return route.fulfill({ contentType: 'image/svg+xml', body: PICTURE(40, 40) });
-    // Pictures: a thumbnail size, a big one for big.* and the viewer's picture, a tall page for a scroll peek.
-    if (/\.(webp|jpe?g|png|svg|avif|gif)$/.test(p)) return route.fulfill({ contentType: 'image/svg+xml', body: /\/page\./.test(p) ? PICTURE(320, 960) : /\/(big|x)\./.test(p) ? PICTURE(1200, 800) : PICTURE(320, 214) });
-    if (p === '/favicon.ico') return route.fulfill({ status: 204, body: '' });
-    return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><meta charset="utf-8"><title>${p}</title><h1>${p}</h1>` });
-  });
-  return ctx;
-}
-
-/**
- * Open a host page with `copies` pasted in (each in its own section, scripts in order) and return helpers.
- * `defer`: leave the scripts for `run()` (for an option whose trigger is the page load or the content entering).
- */
-async function openCopy(ctx, copies, { theme = 'light', dataMotion = false, as = 'own', items = 4, vary = null, defer = false, later = false, spacer = 0, gap = 0 } = {}) {
-  const page = await ctx.newPage();
-  const errs = [];
-  page.on('pageerror', (e) => errs.push(String(e.message ?? e)));
-  page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  const path = `/host/${++pageN}.html`;
-  PAGES.set(path, hostPage({ theme, dataMotion, spacer, gap, later, supply: Object.assign({}, ...copies.map((c) => c.glue.supply ?? {})), css: copies.map((c) => c.css).join('\n'), sections: copies.map((c) => ({ id: c.o.id, markup: c.markup })), supplies: copies.flatMap((c) => suppliesOf(c.js)) }));
-  await page.goto(`http://copy.test${path}`);
-  await inPage(page, (n) => window.__copy.expandRepeats(n), items);
-  if (vary) await inPage(page, vary);
-  const scripts = copies.flatMap((c) => scriptOf(c, as));
-  const run = () => inPage(page, (s) => window.__copy.run(s), scripts);
-  if (!defer) await run();
-  return { page, errs, run, close: () => { PAGES.delete(path); return page.close(); } };
-}
-const inPage = (page, fn, arg) => page['eval' + 'uate'](fn, arg);
-
-/** The look of one option's own elements: its section, and what it added to the end of <body> (by its classes in a group). */
-const look = (page, id, { outline = false, owned = null, shown = false } = {}) => inPage(page, ({ id, outline, owned, shown }) => {
-  const sec = document.querySelector(`[data-copy="${id}"]`);
-  const at = sec.getBoundingClientRect();
-  const added = [];
-  for (let e = document.getElementById('host-foot').nextElementSibling; e; e = e.nextElementSibling) {
-    if (/^(SCRIPT|TEMPLATE|STYLE)$/.test(e.tagName)) continue;
-    if (owned && ![...e.classList].some((k) => owned.includes(k))) continue;
-    added.push(e, ...e.querySelectorAll('*'));
-  }
-  const props = ['transform', 'translate', 'scale', 'rotate', 'opacity', 'visibility', 'display', 'color', 'backgroundColor', 'backgroundSize', 'backgroundPosition', 'boxShadow', 'clipPath', 'objectPosition', 'filter', 'borderTopColor', 'strokeDashoffset', ...(outline ? ['outlineStyle', 'outlineColor'] : [])];
-  const pick = (s) => props.map((p) => s[p]).join('|');
-  // `shown`: only what can be seen (a hidden panel's resting transform is not a look).
-  const els = [...sec.querySelectorAll('*'), ...added].filter((el) => !shown || el.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
-  return els.map((el) => {
-    const r = el.getBoundingClientRect();
-    const o = sec.contains(el) ? at : { x: 0, y: 0 };
-    // Not rendered (display: none): no box, so no position (its 0,0 rect would follow the section around).
-    const box = el.getClientRects().length ? [Math.round(r.x - o.x), Math.round(r.y - o.y), Math.round(r.width), Math.round(r.height)] : ['-', '-', '-', '-'];
-    return [el.tagName, el.getAttribute('class') ?? '', ...box,
-      pick(getComputedStyle(el)), pick(getComputedStyle(el, '::before')), pick(getComputedStyle(el, '::after')),
-      Math.round(el.scrollLeft), Math.round(el.scrollTop), el.open ?? '', el.childElementCount ? '' : el.textContent.trim().slice(0, 60)].join(';');
-  });
-}, { id, outline, owned, shown });
-
-const running = (page) => inPage(page, () => document.getAnimations().filter((a) => a.playState === 'running').length);
-
-async function settle(page, id, { max = 5000, owned = null } = {}) {
-  const t0 = Date.now();
-  let prev = '';
-  let last;
-  while (Date.now() - t0 < max) {
-    last = await look(page, id, { owned });
-    const key = JSON.stringify(last);
-    if (key === prev && (await running(page)) === 0) return last;
-    prev = key;
-    await page.waitForTimeout(100);
-  }
-  return last;
-}
-
-/** Boxes (page coordinates) of the host's own elements, and of the other sections: `before` the copy and `after` it. */
-const hostBoxes = (page, id) => inPage(page, (id) => {
-  const sec = document.querySelector(`[data-copy="${id}"]`);
-  const box = (el) => { const r = el.getBoundingClientRect(); return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.dataset.copy ? `[${el.dataset.copy}]` : ''} ${Math.round(r.x + scrollX)},${Math.round(r.y + scrollY)} ${Math.round(r.width)}x${Math.round(r.height)}`; };
-  const host = [...document.querySelectorAll('#host-head, #host-head *, #host-spacer, #host-foot, #host-foot *, [data-copy]')].filter((e) => e !== sec);
-  const pos = (e) => (sec.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_PRECEDING ? 'before' : 'after');
-  return { before: host.filter((e) => pos(e) === 'before').map(box), after: host.filter((e) => pos(e) === 'after').map(box) };
-}, id);
-
-const insideLayout = (page, id) => inPage(page, (id) => {
-  const sec = document.querySelector(`[data-copy="${id}"]`);
-  const at = (el) => {
-    let x = 0; let y = 0; let e = el;
-    while (e && e !== sec && e !== document.body) {
-      x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent;
-      if (e && e !== sec && e !== document.body) { x += e.clientLeft; y += e.clientTop; }
-    }
-    return `${x},${y}`;
-  };
-  // Keyed by the element itself: a class that changes is not a layout change, and an element the script adds
-  // and later removes (a letter span) is not one either; what is compared is where the lasting elements sit.
-  const C = window.__copy;
-  C.layoutKeys ??= new WeakMap();
-  const out = {};
-  for (const el of sec.querySelectorAll('*')) {
-    if (!(el instanceof HTMLElement) || el.offsetParent === null) continue;
-    if (!C.layoutKeys.has(el)) C.layoutKeys.set(el, `${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').split(' ')[0]}#${C.layoutKeys.n = (C.layoutKeys.n ?? 0) + 1}`);
-    out[C.layoutKeys.get(el)] = `${at(el)} ${el.offsetWidth}x${el.offsetHeight}`;
-  }
-  return out;
-}, id);
-const layoutDiff = (a, b) => Object.keys(a).filter((k) => k in b && a[k] !== b[k]).slice(0, 3).map((k) => `${k.replace(/#\d+$/, '')} at ${a[k]}\n    became ${b[k]}`).join('\n  ');
-
-const diff = (a, b) => [...a.map((x, i) => (x === b[i] ? null : `${x}\n    became ${b[i] ?? '(gone)'}`)), ...b.slice(a.length).map((x) => `(new) ${x}`)].filter(Boolean).slice(0, 3).join('\n  ');
-const RETRY = new Set(['press', 'click', 'change', 'hover', 'focus']);
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([type=hidden]), textarea, select, summary, [tabindex]:not([tabindex="-1"])';
-
-/**
- * The element a person acts on: the glue's target, else a choice not yet chosen (a person picks another tab,
- * option or radio; the chosen one does nothing), else the focusable elements of the copy that show, in order.
- * `nth` picks the next candidate when the first does nothing on its own (the first row's "move up").
- */
-const CHOICE = '[role="tab"][aria-selected="false"], [role="option"][aria-selected="false"], [role="radio"][aria-checked="false"], input[type="radio"]:not(:checked)';
-const targetOf = (page, c, sel, nth = 0) => inPage(page, ({ id, sel, FOCUSABLE, CHOICE, nth }) => {
-  const sec = document.querySelector(`[data-copy="${id}"]`);
-  // Buttons and links before fields (a press on a text field is no press), and "next"/"down" before
-  // "previous"/"up" (the first row's Move up and a carousel's Previous do nothing at the start, by design).
-  const back = (e) => /\b(prev|previous|back|up|earlier)\b|[‹←↑]/i.test(`${e.getAttribute('aria-label') ?? ''} ${e.textContent}`);
-  const pressable = [...sec.querySelectorAll('button:not([disabled]), [role="button"], a[href], summary, input[type="submit"], input[type="button"], input[type="checkbox"], input[type="radio"]')];
-  const all = sel ? [...document.querySelectorAll(sel)] : [...new Set([...sec.querySelectorAll(CHOICE), ...pressable.filter((e) => !back(e)), ...pressable, ...sec.querySelectorAll(FOCUSABLE)])];
-  const shows = all.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[inert]'); });
-  // What a person can reach first: a control another element covers (a notice behind the pile) comes last.
-  const reach = (e) => { const r = e.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return true; const h = document.elementFromPoint(x, y); return !h || e === h || e.contains(h) || (e.labels && [...e.labels].some((l) => l.contains(h))); };
-  const el = [...shows.filter(reach), ...shows.filter((e) => !reach(e))][nth];
-  if (!el) return null;
-  document.querySelectorAll('[data-copy-target]').forEach((e) => e.removeAttribute('data-copy-target'));
-  el.setAttribute('data-copy-target', '');
-  return '[data-copy-target]';
-}, { id: c.o.id, sel, FOCUSABLE, CHOICE, nth });
-
-/** How the option is set off: from the glue, else from its trigger. */
-function driveOf(c) {
-  const g = c.glue.drive;
-  const t = c.o.trigger;
-  // Leaving the page with a transition across documents (page changes, kit-title-morph): seen on the next page.
-  if (t.includes('navigate') && /@view-transition\b/.test(c.css) && !g) return { how: 'crossdoc' };
-  if (g && typeof g === 'object') {
-    if (g.scrollBox) return { how: 'scrollBox', target: g.scrollBox };
-    if (g.type) return { how: 'type', text: g.type, press: g.press, target: g.target };
-    if (g.dx) return { how: 'drag', dx: g.dx, target: g.target };
-    return { how: g.how, target: g.target };
-  }
-  if (typeof g === 'string') return { how: g };
-  if (t.includes('hover')) return { how: 'hover' };
-  if (t.includes('scroll') && !t.includes('press')) return { how: 'scroll' };
-  if (t.includes('press')) return { how: 'press' };
-  if (t.includes('focus')) return { how: 'focus' };
-  // A change with no control in the sketch is your code's change: the snippet makes it as it runs (a count that rolls).
-  if (t.includes('change') && !CONTROL.test(c.markup ?? '')) return { how: 'inject' };
-  if (t.includes('change')) return { how: 'change' };
-  if (t.includes('enter') || t.includes('load')) return { how: 'inject' };
-  // Leaving the page: a transition across documents is seen on the next page; otherwise the click (held) shows it.
-  if (t.includes('navigate')) return { how: /@view-transition\b/.test(c.css) ? 'crossdoc' : 'navigate' };
-  return { how: 'none' };
-}
-
-const CONTROL = /<(?:a\s[^>]*href|button|input|select|textarea|summary)\b|\btabindex="0"|contenteditable/;
-
-/** Tab from #before until focus is on `sel` (or anywhere inside the copy when sel is null). */
-async function tabInto(page, id, sel = null) {
-  await page.focus('#before');
-  for (let k = 0; k < 12; k++) {
-    await page.keyboard.press('Tab');
-    const ok = await inPage(page, ({ id, sel }) => {
-      const a = document.activeElement;
-      return sel ? a?.matches(sel) : !!a?.closest(`[data-copy="${id}"]`) || (a !== document.body && !a?.closest('#host-head, #host-foot'));
-    }, { id, sel });
-    if (ok) return true;
-  }
-  return false;
-}
-
-/** Set the option off the way a person would; returns a function that lets go (for a press). */
-async function drive(page, c, d, { wait = true, run } = {}) {
-  const id = c.o.id;
-  const none = async () => {};
-  if (d.how === 'inject') { const p = run(); if (wait) await p; return none; }
-  if (d.how === 'call') { if (wait) await inPage(page, () => window.__copyDrive()); else await inPage(page, () => void window.__copyDrive()); return none; }
-  if (d.how === 'scroll') { await inPage(page, (id) => document.querySelector(`[data-copy="${id}"]`).scrollIntoView({ block: 'center' }), id); return none; }
-  if (d.how === 'scrollBox') { await inPage(page, (s) => { const b = document.querySelector(s); b.scrollTop = Math.min(160, b.scrollHeight); }, d.target); return none; }
-  const sel = await targetOf(page, c, d.target, d.nth ?? 0);
-  if (!sel) throw new Error(d.nth ? 'no further control' : 'the copy has nothing to act on (no control that shows)');
-  if (d.how === 'hover') { await page.hover(sel); return none; }
-  if (d.how === 'focus') { await tabInto(page, id, sel); return none; }
-  if (d.how === 'click' || d.how === 'navigate') { await page.click(sel); return none; } // navigate: the link is held
-  if (d.how === 'type') { await page.click(sel); await page.keyboard.type(d.text, { delay: 5 }); if (d.press) await page.keyboard.press(d.press); return none; }
-  if (d.how === 'drag') {
-    const r = await page.locator(sel).boundingBox();
-    await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
-    await page.mouse.down();
-    for (let k = 1; k <= 8; k++) await page.mouse.move(r.x + r.width / 2 + (d.dx * k) / 8, r.y + r.height / 2);
-    await page.mouse.up();
-    return none;
-  }
-  if (d.how === 'change') {
-    const tab = await inPage(page, (id) => {
-      document.querySelectorAll('[data-copy-tab]').forEach((e) => e.removeAttribute('data-copy-tab'));
-      const t = document.querySelector(`[data-copy="${id}"] [role="tab"][aria-selected="false"]`);
-      if (!t) return null;
-      t.setAttribute('data-copy-tab', '');
-      return '[data-copy-tab]';
-    }, id);
-    if (tab) { await page.click(tab); return none; }
-    if (await page.locator(sel).evaluate((e) => e.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])'))) {
-      await page.click(sel);
-      await page.keyboard.type('Sample', { delay: 5 });
-      return none;
-    }
-    await page.click(sel);
-    return none;
-  }
-  if (d.how === 'press') {
-    await page.hover(sel);
-    await page.mouse.down();
-    return async () => { await page.mouse.up(); };
-  }
-  throw new Error(`no way to set it off (trigger ${c.o.trigger.join(', ')}, drive ${d.how})`);
-}
-
-/** Elements other than <html> that carry a view-transition-name at rest (html's own `root` from the UA sheet is not one). */
-const namedAtRest = (page) => inPage(page, () => [...document.querySelectorAll('body, body *')]
-  .filter((e) => getComputedStyle(e).viewTransitionName !== 'none')
-  .map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''} (${getComputedStyle(e).viewTransitionName})`));
-
-/** Screen-reader-only text that shows on screen: an element whose class says visually hidden but is not. */
-const visibleSrText = (page, id) => inPage(page, (id) => [...document.querySelectorAll(`[data-copy="${id}"] [class*="visually-hidden"], [data-copy="${id}"] [class*="sr-only"]`)]
-  .filter((e) => !window.__copy.visuallyHidden(e))
-  .map((e) => { const r = e.getBoundingClientRect(); return `${e.tagName.toLowerCase()}.${e.getAttribute('class')} shows as ${Math.round(r.width)}x${Math.round(r.height)} px`; }), id);
 
 // ---------------------------------------------------------------------------------------------------------------
 // The floor on one copy, on one host
@@ -478,8 +124,9 @@ async function normalChecks(ctx, c, theme, P) {
       }
     }
 
-    // Focus that comes back after it closes is the copy's own focus() call, never <body>.
-    if (OPENS.has(c.o.kind) && !inject) P.push(...await focusReturn(page, c));
+    // Focus that comes back after it closes is the copy's own focus() call, never <body>. Where focus goes does not
+    // depend on the host's colours: checked on the light host only.
+    if (OPENS.has(c.o.kind) && !inject && theme === 'light') P.push(...await focusReturn(page, c));
     if (c.o.kind === 'toasts-notices' && d.how === 'call') P.push(...await noticeFocus(page, c));
 
     if (errs.length) P.push(`page errors: ${errs.slice(0, 3).join(' | ')}`);
@@ -488,38 +135,181 @@ async function normalChecks(ctx, c, theme, P) {
   }
 }
 
-/** Open with the keyboard, close with Escape: where focus lands and who put it there. */
+/**
+ * Whether an option of an opening kind opens something: its copy shows a dialog, a popover or an expanded state. A
+ * stepper (new-viewer-step) changes things in place and has none of them; every other copy of these kinds must open.
+ */
+const OPENER = /showModal|\.show\(\)|\bpopover\b|aria-haspopup|aria-expanded/;
+const opensSomething = (c) => OPENER.test(`${c.markup}\n${c.js ?? ''}`);
+
+/**
+ * What is open now, in the page: each open dialog, popover, and the panel an expanded control names, with whether
+ * it is a modal dialog and whether it opened in place (the panel holds its own opener, as an expanding figure does).
+ */
+const openNow = (page) => inPage(page, () => {
+  const opener = document.querySelector('[data-copy-target]');
+  const out = [];
+  for (const d of document.querySelectorAll('dialog[open]')) out.push({ el: d, modal: d.matches(':modal') });
+  for (const p of document.querySelectorAll(':popover-open')) out.push({ el: p, modal: false });
+  for (const b of document.querySelectorAll('[aria-expanded="true"]')) {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    out.push({ el: p ?? b, modal: false, inPlace: !p || p.contains(b) });
+  }
+  document.querySelectorAll('[data-copy-panel]').forEach((e) => e.removeAttribute('data-copy-panel'));
+  out.forEach((o) => o.el.setAttribute('data-copy-panel', ''));
+  return { open: out.length > 0, modal: out.some((o) => o.modal), inPlace: out.length > 0 && out.every((o) => o.inPlace), focusIn: out.some((o) => o.el.contains(document.activeElement) && document.activeElement !== opener) };
+});
+
+/** After it was closed: is anything still open or showing, and where is focus (and did the copy's own focus() put it there)? */
+function afterCloseNow() {
+  const a = document.activeElement;
+  const opener = document.querySelector('[data-copy-target]');
+  const panels = [...document.querySelectorAll('[data-copy-panel]')];
+  const shows = panels.filter((p) => (p.tagName === 'DIALOG' ? p.open : p.checkVisibility({ opacityProperty: true, visibilityProperty: true })));
+  return {
+    stillOpen: !!document.querySelector('dialog[open], [aria-expanded="true"], :popover-open'),
+    shows: shows.map((p) => `${p.tagName.toLowerCase()}.${p.getAttribute('class') ?? ''}`),
+    body: a === document.body || a === null, back: a === opener, what: a?.outerHTML.slice(0, 80) ?? 'null',
+    byCall: window.__copy.focusCalls.some((f) => f.el === a),
+  };
+}
+const afterClose = (page) => inPage(page, afterCloseNow);
+/**
+ * Press Escape and read afterCloseNow() 50 ms later by the page's own clock (from the keydown), not the test's. A
+ * <dialog> that its code closed within the 50 ms gets its close event (the browser queues it, and may run a timer
+ * first): focus is read once that event has run, right after the copy's own close handlers.
+ */
+async function escapeThen50(page) {
+  await inPage(page, (src) => {
+    const snap = (0, eval)(`(${src})`);
+    const C = window.__copy;
+    C.focusCalls = [];
+    const dialogs = [...document.querySelectorAll('dialog[data-copy-panel]')];
+    const fired = new Set();
+    // Registered after the copy's own listeners, so it runs after them.
+    for (const d of dialogs) d.addEventListener('close', () => fired.add(d), { once: true });
+    addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      C.at50 = new Promise((ok) => setTimeout(() => {
+        const s = snap();
+        const waiting = dialogs.filter((d) => !d.open && !fired.has(d));
+        if (s.stillOpen || !waiting.length) return ok(s);
+        const t0 = performance.now();
+        const poll = () => (waiting.every((d) => fired.has(d)) || performance.now() - t0 > 1000 ? ok(snap()) : setTimeout(poll, 0));
+        poll();
+      }, 50));
+    }, { capture: true, once: true });
+  }, String(afterCloseNow));
+  await page.keyboard.press('Escape');
+  return inPage(page, () => window.__copy.at50);
+}
+
+const focusProblems = (r, how) => {
+  if (r.stillOpen) return [`${how} did not close it`];
+  if (r.body) return [`after ${how}, focus landed on <body>`];
+  if (!r.back) return [`after ${how}, focus went to ${r.what}, not back to its opener`];
+  if (!r.byCall) return [`after ${how}, focus came back to the opener without a focus() call from the copy (the browser's own <dialog> restore)`];
+  return [];
+};
+
+/** In the page: the control that closes what is open (its Close button, else, in a menu, an item), marked; or null. */
+const markCloser = (page) => inPage(page, () => {
+  document.querySelectorAll('[data-copy-closer]').forEach((e) => e.removeAttribute('data-copy-closer'));
+  const panels = [...document.querySelectorAll('[data-copy-panel]')];
+  const shows = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[inert]'); };
+  const named = (e) => /\b(close|dismiss|cancel|done)\b|^[×✕✖]$/i.test(`${e.getAttribute('aria-label') ?? ''} ${e.textContent.trim()}`.trim());
+  const all = panels.flatMap((p) => [...p.querySelectorAll('button, [role="button"], [role="menuitem"]')]).filter(shows);
+  const el = all.find((e) => e.matches('[data-close]')) ?? all.find(named) ?? all.find((e) => e.matches('[role="menuitem"]'));
+  if (!el) return null;
+  el.setAttribute('data-copy-closer', '');
+  return '[data-copy-closer]';
+});
+
+/**
+ * A point on the open modal dialog's backdrop: where a press lands on the dialog itself (its ::backdrop, or its own
+ * padding) or on a bare layer inside it (a scrim, the viewer's stage), not on its content.
+ */
+const backdropPoint = (page) => inPage(page, () => {
+  const dlg = document.querySelector('dialog[open]:modal');
+  if (!dlg) return null;
+  const bare = (h) => h === dlg || (dlg.contains(h) && /^(DIV|SECTION|SPAN)$/.test(h.tagName) && !h.closest('button, a, [role="button"], input, label') && ![...h.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && !h.querySelector('img, button, a, p, h1, h2, h3, input'));
+  const W = innerWidth; const H = innerHeight;
+  const pts = [[4, 4], [W - 4, 4], [4, H - 4], [W - 4, H - 4], [W / 2, 4], [W / 2, H - 4], [4, H / 2], [W - 4, H / 2]];
+  for (let i = 1; i < 6; i++) for (let j = 1; j < 6; j++) pts.push([(W * i) / 6, (H * j) / 6]);
+  const ok = pts.filter(([x, y]) => bare(document.elementFromPoint(x, y)));
+  return ok.find(([x, y]) => document.elementFromPoint(x, y) === dlg) ?? ok[0] ?? null;
+});
+
+/**
+ * Focus that comes back after it closes, three ways. (1) Opened from the keyboard, closed with Escape. (2) Opened with
+ * a mouse press that leaves focus on <body> (its mousedown is prevented, as Safari leaves a clicked button unfocused),
+ * closed with its Close button (a menu: an item). (3) For a modal dialog, opened that way again and closed with a press
+ * on its backdrop. Each time focus must be on the opener, put there by the copy's own focus() call.
+ */
 async function focusReturn(page, c) {
   const P = [];
   const id = c.o.id;
-  await inPage(page, () => document.activeElement?.blur());
-  await page.mouse.move(1, 1);
-  await settle(page, id);
+  if (!opensSomething(c)) return P; // a stepper: nothing opens
+  // From a fresh page: the floor's own trigger may have left it open.
+  await page.reload();
+  await inPage(page, (n) => window.__copy.expandRepeats(n), 4);
+  await inPage(page, (s) => window.__copy.run(s), scriptOf(c));
+  const reset = async () => {
+    await inPage(page, () => document.activeElement?.blur());
+    await page.mouse.move(1, 1);
+    await settle(page, id);
+  };
+  await reset();
   const sel = await targetOf(page, c, null);
-  if (!sel || !(await tabInto(page, id, sel))) return P;
+  if (!sel) return ['its opener: the copy has no control that shows'];
+  if (!(await tabInto(page, id, sel))) return ['its opener is not reached by Tab from the control before the copy'];
   await page.keyboard.press('Enter');
   await settle(page, id);
-  const opened = await inPage(page, () => {
-    const a = document.activeElement;
-    const opener = document.querySelector('[data-copy-target]');
-    const open = document.querySelector('dialog[open], [aria-expanded="true"], :popover-open');
-    return { moved: a !== opener && a !== document.body, open: !!open };
-  });
-  if (!opened.open) return P; // not an opener (a stepper, an in-place expand)
-  if (!opened.moved) P.push('Enter on its opener opened it, but focus did not move into it');
+  const kb = await openNow(page);
+  if (!kb.open) return ['Enter on its opener did not open it'];
+  if (kb.inPlace) return P; // it opens in place, around its opener: focus stays where it is
+  if (!kb.focusIn) P.push('Enter on its opener opened it, but focus did not move into it');
   await inPage(page, () => { window.__copy.focusCalls = []; });
   await page.keyboard.press('Escape');
   await settle(page, id);
   await page.waitForTimeout(100);
-  const r = await inPage(page, () => {
-    const a = document.activeElement;
+  P.push(...focusProblems(await afterClose(page), 'Escape'));
+
+  // A mouse open that leaves focus on <body>.
+  await reset();
+  await inPage(page, () => {
     const opener = document.querySelector('[data-copy-target]');
-    return { body: a === document.body || a === null, back: a === opener, what: a?.outerHTML.slice(0, 80) ?? 'null', byCall: window.__copy.focusCalls.some((f) => f.el === a), stillOpen: !!document.querySelector('dialog[open], [aria-expanded="true"], :popover-open') };
+    if (!opener.__copyNoFocus) opener.addEventListener('mousedown', (opener.__copyNoFocus = (e) => e.preventDefault()), true);
   });
-  if (r.stillOpen) P.push('Escape did not close it');
-  else if (r.body) P.push('after Escape, focus landed on <body>');
-  else if (!r.back) P.push(`after Escape, focus went to ${r.what}, not back to its opener`);
-  else if (!r.byCall) P.push('focus came back to the opener without a focus() call from the copy (the browser\'s own <dialog> restore)');
+  const mouseOpen = async () => {
+    await reset();
+    await page.click(sel);
+    await settle(page, id);
+    const s = await openNow(page);
+    if (!s.open) P.push('a mouse press on its opener (focus left on <body>) did not open it');
+    return s;
+  };
+  let s = await mouseOpen();
+  if (!s.open) return P;
+  const closer = await markCloser(page);
+  if (!closer) P.push('opened with the mouse, it has no Close button (nor a menu item) to close it with');
+  else {
+    await inPage(page, () => { window.__copy.focusCalls = []; });
+    await page.click(closer);
+    await settle(page, id);
+    await page.waitForTimeout(100);
+    P.push(...focusProblems(await afterClose(page), 'its Close button (opened with the mouse, focus on <body>)'));
+  }
+  if (!s.modal) return P;
+  s = await mouseOpen();
+  if (!s.open) return P;
+  const at = await backdropPoint(page);
+  if (!at) return [...P, 'opened with the mouse, the modal dialog shows no backdrop to press'];
+  await inPage(page, () => { window.__copy.focusCalls = []; });
+  await page.mouse.click(at[0], at[1]);
+  await settle(page, id);
+  await page.waitForTimeout(100);
+  P.push(...focusProblems(await afterClose(page), `a press on its backdrop at (${Math.round(at[0])}, ${Math.round(at[1])}) (opened with the mouse, focus on <body>)`));
   return P;
 }
 
@@ -563,8 +353,21 @@ async function noticeFocus(page, c) {
   return P;
 }
 
-/** Reduced motion, one switch: 50 ms after its trigger it is at its end state with nothing running. */
-async function reducedChecks(ctx, c, theme, which, P) {
+/**
+ * Wait (at most `max` ms) until each picture of the copy (in its section, or in what it added to <body>) has loaded
+ * or has a box: a picture the trigger just pointed at a new file is loading, not moving.
+ */
+const imagesReady = (page, id, max = 2000) => page.waitForFunction((id) => {
+  const imgs = [...document.querySelectorAll(`[data-copy="${id}"] img`)];
+  for (let e = document.getElementById('host-foot').nextElementSibling; e; e = e.nextElementSibling) imgs.push(...(e.tagName === 'IMG' ? [e] : e.querySelectorAll('img')));
+  return imgs.every((i) => !i.getAttribute('src') || i.complete || (i.getBoundingClientRect().width > 0 && i.getBoundingClientRect().height > 0));
+}, id, { timeout: max, polling: 'raf' }).catch(() => {});
+
+/**
+ * Reduced motion, one switch: 50 ms after its trigger it is at its end state with nothing running; a dialog, menu,
+ * popover or viewer is closed and hidden 50 ms after Escape, focus back on its opener by the copy's focus().
+ */
+async function reducedChecks(ctx, c, theme, which, P, { waitImages = true } = {}) {
   const d = driveOf(c);
   const id = c.o.id;
   const inject = d.how === 'inject';
@@ -578,6 +381,7 @@ async function reducedChecks(ctx, c, theme, which, P) {
     // its end state is looked at after 300 ms; everything else after 50 ms.
     const first = d.how === 'navigate' ? 300 : 50;
     const phase = async (when) => {
+      if (waitImages) await imagesReady(page, id); // a picture still loading is not motion: the 50 ms start once it has a box
       await page.waitForTimeout(first);
       const [now, busy] = [await look(page, id), await running(page)];
       await page.waitForTimeout(1000);
@@ -590,6 +394,17 @@ async function reducedChecks(ctx, c, theme, which, P) {
       await release();
     }
     await phase(d.how === 'press' ? 'letting go' : 'its trigger');
+    // Closing is at once too: 50 ms after Escape it is closed and hidden, and focus is back on its opener through
+    // the copy's own focus() call.
+    if (OPENS.has(c.o.kind) && opensSomething(c)) {
+      const s = await openNow(page);
+      if (!s.open) P.push(`${tag}: its trigger did not open it`);
+      else if (!s.inPlace) {
+        const r = await escapeThen50(page);
+        if (r.shows.length && !r.stillOpen) P.push(`${tag}: 50 ms after Escape it still shows (${r.shows.join(', ')})`);
+        for (const x of focusProblems(r, 'Escape')) P.push(`${tag}: ${x.replace(/^Escape did not close it$/, 'Escape did not close it within 50 ms').replace(/^after Escape,/, '50 ms after Escape,')}`);
+      }
+    }
     if (errs.length) P.push(`${tag}: page errors: ${errs.slice(0, 3).join(' | ')}`);
   } finally {
     await close();
@@ -609,7 +424,7 @@ async function crossDocChecks(ctx, c, theme, which, P) {
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e.message ?? e)));
-  const path = `/host/${++pageN}.html`;
+  const path = nextPath();
   PAGES.set(path, html);
   try {
     await page.goto(`http://copy.test${path}`);
@@ -660,7 +475,7 @@ async function touchChecks(c, theme, P) {
   }
 }
 
-/** Dark host: form field text 4.5:1, borders and states 3:1, message text 4.5:1. */
+/** Light and dark host: form field text 4.5:1, the field's own border 3:1 against what is around it, message text 4.5:1. */
 const CONTRAST = String.raw`(() => {
   const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const parse = (s) => {
@@ -680,8 +495,8 @@ const CONTRAST = String.raw`(() => {
     if (text < 4.5) out.push(el.tagName.toLowerCase() + ' text ' + text.toFixed(2) + ':1');
     const around = bgOf(el.parentElement);
     const edge = parseFloat(s.borderBottomWidth) > 0 ? ratio(over(parse(s.borderBottomColor), around), around) : 0;
-    const fill = ratio(bg, around);
-    if (Math.max(edge, fill) < 3) out.push(el.tagName.toLowerCase() + ' edge ' + Math.max(edge, fill).toFixed(2) + ':1 against the page');
+    // The border itself (WCAG 1.4.11): a fill that differs from the page does not stand in for it.
+    if (edge < 3) out.push(el.tagName.toLowerCase() + (parseFloat(s.borderBottomWidth) > 0 ? ' border ' + edge.toFixed(2) + ':1 against what is around it' : ' has no border'));
   }
   for (const el of document.querySelectorAll('#copy p, #copy label, #copy li, #copy span')) {
     if (!el.textContent.trim() || el.childElementCount || window.__copy.visuallyHidden(el) || getComputedStyle(el).visibility === 'hidden' || +getComputedStyle(el).opacity < 0.5 || el.closest('[aria-hidden=true]')) continue;
@@ -694,16 +509,16 @@ const CONTRAST = String.raw`(() => {
   return out;
 })()`;
 
-async function darkFieldChecks(ctx, c, P) {
-  const { page, close } = await openCopy(ctx, [c], { theme: 'dark' });
+async function fieldChecks(ctx, c, theme, P) {
+  const { page, close } = await openCopy(ctx, [c], { theme });
   try {
     await settle(page, c.o.id);
     const atRest = await inPage(page, CONTRAST);
     const d = driveOf(c);
-    if (d.how !== 'inject') { try { const r = await drive(page, c, d, { wait: true }); await r(); } catch {} }
+    if (d.how !== 'inject') { try { const r = await drive(page, c, d, { wait: true }); await r(); } catch (e) { P.push(`${theme} host: contrast after setting it off: ${e.message}`); } }
     await settle(page, c.o.id);
     const after = await inPage(page, CONTRAST);
-    for (const x of new Set([...atRest, ...after])) P.push(`dark host: ${x} (needs 4.5:1 for text, 3:1 for a field's edge)`);
+    for (const x of new Set([...atRest, ...after])) P.push(`${theme} host: ${x} (needs 4.5:1 for text, 3:1 for a field's border)`);
   } finally {
     await close();
   }
@@ -728,7 +543,7 @@ async function floor(c, theme) {
       timed('reduce-data', reducedChecks(ctx, c, theme, 'data-motion', P)),
     ];
     if (c.o.trigger.includes('hover')) parts.push(timed('touch', touchChecks(c, theme, P)));
-    if (theme === 'dark' && c.o.kind === 'form-feedback') parts.push(timed('dark-fields', darkFieldChecks(ctx, c, P)));
+    if (c.o.kind === 'form-feedback') parts.push(timed('fields', fieldChecks(ctx, c, theme, P)));
     const done = await Promise.allSettled(parts);
     for (const r of done) if (r.status === 'rejected') P.push(`the check broke: ${r.reason?.message ?? r.reason}`);
   } finally {
@@ -958,8 +773,26 @@ async function menuProblems(c, n, { nearBottom = true } = {}) {
     if (!wrap.inWrapper) P.push('the menu and its button are not inside the wrapper the sketch starts with');
     if (nearBottom) await inPage(page, () => { document.getElementById('host-spacer').style.height = `${innerHeight - 160}px`; });
     await tabInto(page, c.o.id, '[aria-haspopup="menu"]');
+    // Every animation that plays inside the copy while it opens, with when it ends (its delay included).
+    await inPage(page, (id) => {
+      const sec = document.querySelector(`[data-copy="${id}"]`);
+      const C = window.__copy;
+      C.openAnims = new Set();
+      C.watching = true;
+      const look = () => { if (!C.watching) return; for (const a of document.getAnimations()) if (sec.contains(a.effect?.target)) C.openAnims.add(a); requestAnimationFrame(look); };
+      addEventListener('keydown', look, { capture: true, once: true });
+    }, c.o.id);
     await page.keyboard.press('Enter');
     await settle(page, c.o.id);
+    const opening = await inPage(page, () => {
+      const C = window.__copy;
+      C.watching = false;
+      const ends = [...C.openAnims].map((a) => a.effect.getComputedTiming().endTime);
+      return { n: ends.length, end: ends.length ? Math.max(...ends) : 0 };
+    });
+    if (TIMING) console.log(`opening ${c.o.id} ${n} items: ${opening.n} animations, the last ends at ${Math.round(opening.end)} ms`);
+    // The whole opening (the last item's delay and its own run) fits the spec's duration, however many items.
+    if (opening.end > c.o.spec.durationMs + 1) P.push(`with ${n} items its opening lasts ${Math.round(opening.end)} ms (its last animation ends then), past its spec.durationMs ${c.o.spec.durationMs}`);
     const s = await inPage(page, () => {
       const b = document.querySelector('#copy [aria-haspopup="menu"]');
       const m = document.getElementById(b.getAttribute('aria-controls'));
@@ -979,17 +812,63 @@ async function menuProblems(c, n, { nearBottom = true } = {}) {
     await page.keyboard.press('End');
     const end = await inPage(page, () => [...document.querySelectorAll('#copy [role="menuitem"]')].indexOf(document.activeElement));
     if (end !== n - 1) P.push(`End moves focus to item ${end + 1}, not ${n}`);
+    const at = () => inPage(page, () => [...document.querySelectorAll('#copy [role="menuitem"]')].indexOf(document.activeElement));
+    await page.keyboard.press('ArrowDown');
+    const wrapDown = await at();
+    if (wrapDown !== 0) P.push(`ArrowDown on the last item moves focus to item ${wrapDown + 1}, not back to the first (it does not wrap)`);
+    await page.keyboard.press('ArrowUp');
+    const wrapUp = await at();
+    if (wrapUp !== n - 1) P.push(`ArrowUp on the first item moves focus to item ${wrapUp + 1}, not to the last, ${n} (it does not wrap)`);
+    await page.keyboard.press('Home');
+    const home = await at();
+    if (home !== 0) P.push(`Home moves focus to item ${home + 1}, not 1`);
+    // After it closes: closed, the menu hidden, and focus (where it must come back) on the button by the copy's focus().
+    const closed = (how, { focusBack = true } = {}) => inPage(page, () => {
+      const b = document.querySelector('#copy [aria-haspopup="menu"]');
+      const m = document.getElementById(b.getAttribute('aria-controls'));
+      const a = document.activeElement;
+      return { back: a === b, body: a === document.body || !a, inMenu: m.contains(a), what: a?.outerHTML.slice(0, 60), byCall: window.__copy.focusCalls.some((f) => f.el === b), expanded: b.getAttribute('aria-expanded'), shows: m.checkVisibility({ opacityProperty: true, visibilityProperty: true }) };
+    }).then((r) => {
+      const out = [];
+      if (r.expanded !== 'false') out.push(`${how} does not close it (aria-expanded ${r.expanded})`);
+      else if (r.shows) out.push(`after ${how} the menu still shows`);
+      if (focusBack) {
+        if (r.body) out.push(`after ${how}, focus landed on <body>`);
+        else if (!r.back) out.push(`after ${how}, focus is not back on the button (it is on ${r.what})`);
+        else if (!r.byCall) out.push(`after ${how}, focus came back to the button without a focus() call from the copy`);
+      } else if (r.body || r.inMenu) out.push(`after ${how}, focus is ${r.body ? 'on <body>' : 'still inside the closed menu'}`);
+      return out;
+    });
     await inPage(page, () => { window.__copy.focusCalls = []; });
     await page.keyboard.press('Escape');
     await settle(page, c.o.id);
-    const back = await inPage(page, () => {
-      const b = document.querySelector('#copy [aria-haspopup="menu"]');
-      return { back: document.activeElement === b, body: document.activeElement === document.body, byCall: window.__copy.focusCalls.some((f) => f.el === b), expanded: b.getAttribute('aria-expanded') };
-    });
-    if (back.expanded !== 'false') P.push('Escape does not close it');
-    if (back.body) P.push('after Escape, focus landed on <body>');
-    else if (!back.back) P.push('after Escape, focus is not back on the button');
-    else if (!back.byCall) P.push('focus came back to the button without a focus() call from the copy');
+    P.push(...await closed('Escape'));
+    // Open it again (from the keyboard, or with a click), first closing what a fault left open.
+    const expanded = () => inPage(page, () => document.querySelector('#copy [aria-haspopup="menu"]').getAttribute('aria-expanded'));
+    const reopen = async (how) => {
+      if ((await expanded()) === 'true') { await page.focus('#copy [aria-haspopup="menu"]'); await page.click('#copy [aria-haspopup="menu"]'); await settle(page, c.o.id); }
+      if ((await expanded()) === 'true') return false;
+      if (how === 'key') { await page.focus('#copy [aria-haspopup="menu"]'); await page.keyboard.press('Enter'); } else await page.click('#copy [aria-haspopup="menu"]');
+      await settle(page, c.o.id);
+      return (await expanded()) === 'true';
+    };
+    // Tab out of the open menu: it closes and focus moves on to the next control.
+    if (!(await reopen('key'))) return [...P, 'Enter on the button does not open it again'];
+    await page.keyboard.press('Tab');
+    await settle(page, c.o.id);
+    P.push(...await closed('Tab from an item', { focusBack: false }));
+    // A press outside it closes it (focus goes where the person pressed: not back to the button).
+    if (!(await reopen('click'))) return [...P, 'a click on the button does not open it'];
+    const outside = await inPage(page, () => { const r = document.getElementById('host-head').getBoundingClientRect(); return [Math.round(r.right - 4), Math.round(r.top + r.height / 2)]; });
+    await page.mouse.click(outside[0], outside[1]);
+    await settle(page, c.o.id);
+    P.push(...await closed('a press outside it', { focusBack: false }).then((x) => x.filter((m) => !/focus is on <body>/.test(m))));
+    // Picking an item with the mouse closes it, and focus goes back to the button.
+    if (!(await reopen('click'))) return [...P, 'a click on the button does not open it'];
+    await inPage(page, () => { window.__copy.focusCalls = []; });
+    await page.click('#copy [role="menuitem"] >> nth=1');
+    await settle(page, c.o.id);
+    P.push(...await closed('picking an item'));
     if (errs.length) P.push(`page errors: ${errs.join(' | ')}`);
   } finally {
     await ctx.close();
@@ -1092,12 +971,20 @@ async function groupProblems(copies, as) {
   return P;
 }
 
+/** The ids a group names that are not options of the catalogue (a renamed or dropped option), as `group: id`. */
+const missingGroupIds = (groups) => groups.flatMap(([name, ids]) => ids.filter((id) => !COPIES.has(id)).map((id) => `${name}: ${id}`));
+
 describe('copy alone: three options and a logo on one page', { concurrency: CONCURRENCY }, () => {
+  test('every option a group names is in the catalogue (a missing one fails; it is not dropped from the group)', () => {
+    assert.deepEqual(missingGroupIds(GROUPS), []);
+    assert.deepEqual(missingGroupIds([['planted', ['h-viewer-settle', 'planted-no-such-option']]]), ['planted: planted-no-such-option'], 'planted: a group naming an option that does not exist is caught');
+  });
   for (const [name, ids] of GROUPS) {
     if (ONLY && !ids.some((id) => ONLY.has(id))) continue;
     for (const as of ['classic', 'module']) {
       test(`${name}, as ${as} scripts`, async () => {
-        const P = await groupProblems(ids.map((id) => COPIES.get(id)).filter(Boolean), as);
+        assert.deepEqual(missingGroupIds([[name, ids]]), [], 'the group names options that exist');
+        const P = await groupProblems(ids.map((id) => COPIES.get(id)), as);
         assert.deepEqual(P, [], report(`${name} (${as})`, P));
       });
     }
@@ -1107,8 +994,33 @@ describe('copy alone: three options and a logo on one page', { concurrency: CONC
 // ---------------------------------------------------------------------------------------------------------------
 // What a script really moves, measured per frame, against spec.travelPx (+1 px)
 // ---------------------------------------------------------------------------------------------------------------
-/** Sample the box of `sel` every frame while `act` runs; the largest edge travel from the first box. */
-async function travel(page, sel, act) {
+/**
+ * In the page: resolve once nothing animates and the box of `sel` has held still for 6 frames in a row, or after `max`
+ * ms (then `timedOut`). How long a move lasts is the option's: a fixed wait would cut a long or late one short.
+ */
+const quiet = (page, sel, max = 4000) => inPage(page, ({ sel, max }) => new Promise((ok) => {
+  const el = document.querySelector(sel);
+  const t0 = performance.now();
+  let still = 0;
+  let last = '';
+  const frame = () => {
+    const r = el.getBoundingClientRect();
+    const key = [r.left, r.top, r.right, r.bottom].map((v) => v.toFixed(2)).join();
+    const busy = document.getAnimations().some((a) => a.playState === 'running');
+    still = !busy && key === last ? still + 1 : 0;
+    last = key;
+    if (still >= 6) return ok({ timedOut: false, ms: Math.round(performance.now() - t0) });
+    if (performance.now() - t0 > max) return ok({ timedOut: true, ms: Math.round(performance.now() - t0) });
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}), { sel, max });
+
+/**
+ * Sample the box of `sel` every frame while `act` runs and after it, until nothing animates (at most `max` ms); the
+ * largest edge travel from the first box.
+ */
+async function travel(page, sel, act, { max = 4000 } = {}) {
   await inPage(page, (sel) => {
     const el = document.querySelector(sel);
     const at = () => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, r.left + r.width / 2, r.top + r.height / 2]; };
@@ -1119,8 +1031,8 @@ async function travel(page, sel, act) {
     requestAnimationFrame(tick);
   }, sel);
   await act();
-  await page.waitForTimeout(400);
-  return inPage(page, () => {
+  const q = await quiet(page, sel, max);
+  return inPage(page, (q) => {
     const C = window.__copy;
     C.sampling = false;
     const [b0] = C.boxes;
@@ -1130,8 +1042,8 @@ async function travel(page, sel, act) {
       edge = Math.max(edge, ...[0, 1, 2, 3].map((i) => Math.abs(b[i] - b0[i])));
       centre = Math.max(centre, Math.hypot(b[4] - b0[4], b[5] - b0[5]));
     }
-    return { edge: +edge.toFixed(2), centre: +centre.toFixed(2), frames: C.boxes.length };
-  });
+    return { edge: +edge.toFixed(2), centre: +centre.toFixed(2), frames: C.boxes.length, settled: !q.timedOut, ms: q.ms };
+  }, q);
 }
 
 const MOVERS = {
@@ -1161,18 +1073,17 @@ async function measureMover(c, m) {
       await settle(page, c.o.id);
       await page.keyboard.press('Home');
       await settle(page, c.o.id);
-      t = await travel(page, m.sel, async () => { await page.keyboard.press('End'); await page.waitForTimeout(500); });
+      t = await travel(page, m.sel, () => page.keyboard.press('End'));
     } else {
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.waitForTimeout(200);
+      await quiet(page, m.sel);
       t = await travel(page, m.sel, async () => {
         const [x, y] = m.how === 'corner' ? [box.x + box.width - 1, box.y + box.height - 1] : [box.x + box.width - 1, box.y + box.height / 2];
         await page.mouse.move(x, y, { steps: 12 });
-        await page.waitForTimeout(500);
       });
     }
     if (process.env.COPY_TIMING) console.log(`travel ${c.o.id} ${JSON.stringify(t)}`);
-    return { travel: t[m.measure], errs };
+    return { travel: t[m.measure], settled: t.settled, ms: t.ms, errs };
   } finally {
     await ctx.close();
   }
@@ -1187,6 +1098,7 @@ describe('copy alone: what a script really moves', { concurrency: CONCURRENCY },
       assert.equal(why, '', `${id}: ${why}`);
       const r = await measureMover(c, m);
       assert.equal(r.problem, undefined, `${id}: ${r.problem}`);
+      assert.ok(r.settled, `${id}: still moving ${r.ms} ms after the pointer (or key) stopped`);
       assert.ok(r.travel <= c.o.spec.travelPx + 1, `${id}: it moves ${r.travel} px, its spec says travelPx ${c.o.spec.travelPx}`);
       // A spec that promises travel must get some: a transform on an inline box (an <a> left inline) never shows.
       if (c.o.spec.travelPx > 0) assert.ok(r.travel > 0.5, `${id}: it does not move at all on the pasted page (spec travelPx ${c.o.spec.travelPx}); is the element left inline, where a transform does not apply?`);
@@ -1263,47 +1175,113 @@ describe('copy alone: under reduced motion the loupe jumps to the pointer', { co
 // ---------------------------------------------------------------------------------------------------------------
 // Planted faults: each check fails on a small option written to have the fault (and passes its sound twin)
 // ---------------------------------------------------------------------------------------------------------------
-/** A small option as a source would hold it: use.css and use.js (with its markup sketch). */
-function planted(id, { css = '', js, kind = 'cards', trigger = ['press'], layout = 'stable', touch = 'Nothing changes for touch.', spec = {} }) {
-  return copyOf({ id, kind, name: id, sees: 'A planted option.', trigger, layout, touch, reducedMotion: 'Shown at once.', spec: { durationMs: 140, easing: 'ease-out', travelPx: 4, scale: null, properties: ['transform'], ...spec }, use: { css, js } });
-}
-const lines = (...l) => l.join('\n');
 
-const DIALOG = (closeFocus) => planted(`planted-dialog-${closeFocus ? 'sound' : 'native'}`, {
+/**
+ * A small modal dialog. `back`: how focus goes back when it closes: 'call' (the copy calls focus() on what had focus,
+ * or the opener when that was <body>), 'native' (left to the browser's own restore) or 'active' (whatever had focus,
+ * <body> after a mouse press that left it there). `closeMs`: how long its close waits, a number, or 'motion' (150 ms,
+ * none under reduced motion). `backdrop`: a press on the backdrop closes it. `tabbable`, `opens`: its opener is in the
+ * tab order, and opens it.
+ */
+const DLG = (id, { back = 'call', closeMs = 'motion', backdrop = true, tabbable = true, opens = true } = {}) => planted(id, {
   kind: 'dialogs-menus',
-  css: '.x-dlg { padding: 16px; }',
+  css: '.x-dlg { padding: 16px; } .x-dlg::backdrop { background: rgb(0 0 0 / 0.3); }',
   js: lines(
-    '// <button type="button" id="x-open" aria-haspopup="dialog" aria-controls="x-dlg">Open</button>',
-    '// <dialog class="x-dlg" id="x-dlg"><button type="button" data-close>Close</button></dialog>',
+    `// <button type="button" id="x-open" aria-haspopup="dialog" aria-controls="x-dlg"${tabbable ? '' : ' tabindex="-1"'}>Open</button>`,
+    '// <dialog class="x-dlg" id="x-dlg"><p>Sample text</p><button type="button" data-close>Close</button></dialog>',
     '{',
     "  const opener = document.querySelector('#x-open');",
     "  const dlg = document.getElementById('x-dlg');",
-    "  opener.addEventListener('click', () => dlg.showModal());",
-    closeFocus ? "  dlg.addEventListener('close', () => opener.focus());" : '  // focus back is left to the browser',
+    "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+    '  let from = opener;',
+    opens ? "  opener.addEventListener('click', () => { const a = document.activeElement; from = back === 'active' ? a : a && a !== document.body ? a : opener; dlg.showModal(); });".replace("back === 'active'", String(back === 'active')) : '  // the opener opens nothing',
+    `  const close = () => setTimeout(() => dlg.close(), ${closeMs === 'motion' ? 'reduce() ? 0 : 150' : closeMs});`,
+    "  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });",
+    "  dlg.querySelector('[data-close]').addEventListener('click', close);",
+    backdrop ? "  dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });" : '  // a press on the backdrop does nothing',
+    back === 'native' ? '  // focus back is left to the browser' : "  dlg.addEventListener('close', () => from.focus());",
+    '}'),
+});
+const DIALOG = (closeFocus) => DLG(`planted-dialog-${closeFocus ? 'sound' : 'native'}`, { back: closeFocus ? 'call' : 'native' });
+
+/** A popover under its button; `hideMs`: how long it still shows after closing, a number, or 'motion' (none under reduced motion). */
+const POPOVER = (id, hideMs = 'motion') => planted(id, {
+  kind: 'dialogs-menus',
+  css: '.x-pop-panel { display: none; padding: 8px; border: 1px solid; } .x-pop-panel[data-shown] { display: block; }',
+  js: lines(
+    '// <div class="x-pop"><button type="button" id="x-pop-b" aria-haspopup="dialog" aria-expanded="false" aria-controls="x-pop-p">Info</button>',
+    '// <div class="x-pop-panel" id="x-pop-p" role="dialog" aria-label="Info"><p>Sample text</p><button type="button" data-close>Close</button></div></div>',
+    '{',
+    "  const b = document.querySelector('#x-pop-b');",
+    "  const p = document.getElementById(b.getAttribute('aria-controls'));",
+    "  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';",
+    '  let hide;',
+    "  const open = () => { clearTimeout(hide); b.setAttribute('aria-expanded', 'true'); p.toggleAttribute('data-shown', true); p.querySelector('button').focus(); };",
+    `  const close = () => { b.setAttribute('aria-expanded', 'false'); b.focus(); hide = setTimeout(() => p.removeAttribute('data-shown'), ${hideMs === 'motion' ? 'reduce() ? 0 : 150' : hideMs}); };`,
+    "  b.addEventListener('click', () => (b.getAttribute('aria-expanded') === 'true' ? close() : open()));",
+    "  p.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });",
+    "  p.querySelector('[data-close]').addEventListener('click', close);",
     '}'),
 });
 
-const MENU = (css) => planted('planted-menu', {
+/** A viewer whose picture comes from a slow line (400 ms); `fade`: once it arrives it fades in over 400 ms, under reduced motion too. */
+const SLOW_VIEWER = (id, fade) => planted(id, {
+  kind: 'images-viewer',
+  css: lines('.x-imv img { display: block; }', fade ? '.x-imv img { opacity: 0; transition: opacity 400ms; } .x-imv img.is-in { opacity: 1; }' : ''),
+  js: lines(
+    '// <a href="slow-big.svg" data-x-imv><img src="small.webp" width="120" height="80" alt="A picture"></a>',
+    '{',
+    "  const dlg = Object.assign(document.createElement('dialog'), { className: 'x-imv' });",
+    "  const img = Object.assign(document.createElement('img'), { alt: '' });",
+    "  const close = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Close' });",
+    '  dlg.append(img, close);',
+    '  document.body.append(dlg);',
+    '  let from;',
+    fade ? "  img.addEventListener('load', () => img.classList.add('is-in'));" : '',
+    "  for (const a of document.querySelectorAll('a[data-x-imv]')) a.addEventListener('click', (e) => { e.preventDefault(); from = a; img.src = a.href; dlg.showModal(); close.focus(); });",
+    "  close.addEventListener('click', () => dlg.close());",
+    "  dlg.addEventListener('cancel', (e) => { e.preventDefault(); dlg.close(); });",
+    "  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });",
+    "  dlg.addEventListener('close', () => from?.focus());",
+    '}'),
+});
+
+/** A form field whose input has `css` (its border, fill and text colour). */
+const FIELD = (id, css) => planted(id, {
+  kind: 'form-feedback', trigger: ['focus'],
+  css: `.${id} input { padding: 4px 6px; ${css} }`,
+  js: `// <label class="${id}">Email <input type="email"></label>`,
+});
+
+/**
+ * A menu under its button. Faults: `noWrap` (ArrowDown and ArrowUp stop at the ends), `noTab` (Tab leaves it open),
+ * `noOutside` (a press outside leaves it open), `noPick` (an item does nothing), `pickNoFocus` (an item closes it,
+ * focus left where it falls), `items` (a CSS animation on each item, delayed by its --dm-i).
+ */
+const MENU = (css, { noWrap = false, noTab = false, noOutside = false, noPick = false, pickNoFocus = false, items = '' } = {}) => planted('planted-menu', {
   kind: 'dialogs-menus',
-  css: lines('.x-wrap { position: relative; display: inline-block; }', '.x-menu { position: absolute; left: 0; margin: 0; padding: 4px; list-style: none; background: #fff; }', '.x-menu[hidden] { display: none; }', css),
+  css: lines('.x-wrap { position: relative; display: inline-block; }', '.x-menu { position: absolute; left: 0; margin: 0; padding: 4px; list-style: none; background: #fff; }', '.x-menu[hidden] { display: none; }', items, css),
   js: lines(
     '// <div class="x-wrap">',
     '//   <button type="button" id="x-menu-button" aria-haspopup="menu" aria-expanded="false" aria-controls="x-menu">Actions</button>',
-    '//   <ul class="x-menu" id="x-menu" role="menu" hidden><li role="none"><button type="button" role="menuitem" tabindex="-1">…</button></li>…</ul>',
+    '//   <ul class="x-menu" id="x-menu" role="menu" hidden><li role="none"><button type="button" role="menuitem" tabindex="-1" style="--dm-i: 0">…</button></li>…</ul>',
     '// </div>',
     '// It opens below its button and does not flip at the viewport edge.',
     '{',
     "  const b = document.querySelector('#x-menu-button');",
     "  const m = document.getElementById(b.getAttribute('aria-controls'));",
     "  const items = () => [...m.querySelectorAll('[role=menuitem]')];",
-    "  const set = (on) => { m.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (on) items()[0].focus(); else b.focus(); };",
+    "  const set = (on, refocus = true) => { m.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (on) items()[0].focus(); else if (refocus) b.focus(); };",
     "  b.addEventListener('click', () => set(m.hidden));",
     "  m.addEventListener('keydown', (e) => {",
     "    const all = items(); const at = all.indexOf(document.activeElement);",
     "    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[e.key];",
     "    if (e.key === 'Escape') return set(false);",
-    "    if (to !== undefined) { e.preventDefault(); all[(to + all.length) % all.length].focus(); }",
+    noTab ? '' : "    if (e.key === 'Tab') return setTimeout(() => set(false, false));",
+    `    if (to !== undefined) { e.preventDefault(); all[${noWrap ? 'Math.max(0, Math.min(all.length - 1, to))' : '(to + all.length) % all.length'}].focus(); }`,
     '  });',
+    noOutside ? '' : "  document.addEventListener('pointerdown', (e) => { if (!m.hidden && !m.contains(e.target) && !b.contains(e.target)) set(false, false); });",
+    noPick ? '' : `  m.addEventListener('click', (e) => { if (e.target.closest('[role=menuitem]')) set(false${pickNoFocus ? ', false' : ''}); });`,
     '}'),
 });
 const unwrapped = (c) => ({ ...c, markup: sketchMarkup(c.js.split('\n').filter((l) => !/x-wrap|^\/\/ <\/div>/.test(l)).join('\n')) });
@@ -1341,6 +1319,93 @@ describe('copy alone: planted faults are caught', { concurrency: CONCURRENCY }, 
     } finally {
       await ctx.close();
     }
+  });
+
+  test('focus back after a mouse open from <body>, its Close button and its backdrop: each fault fails, the sound dialog passes', async () => {
+    const ctx = await context();
+    try {
+      const cases = [
+        [DLG('x-dlg-sound'), null],
+        [DLG('x-dlg-active', { back: 'active' }), /after its Close button \(opened with the mouse, focus on <body>\), focus landed on <body>/],
+        [DLG('x-dlg-nobackdrop', { backdrop: false }), /a press on its backdrop at \(\d+, \d+\) \(opened with the mouse, focus on <body>\) did not close it/],
+        [DLG('x-dlg-untabbable', { tabbable: false }), /its opener is not reached by Tab/],
+        [DLG('x-dlg-opensnothing', { opens: false }), /Enter on its opener did not open it/],
+      ];
+      for (const [c, want] of cases) {
+        const { page, close } = await openCopy(ctx, [c]);
+        const P = await focusReturn(page, c);
+        if (want) assert.match(P.join('\n'), want, c.o.id);
+        else assert.deepEqual(P, [], c.o.id);
+        await close();
+      }
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('under reduced motion, closing late, focus left to the browser, or a panel that still shows 50 ms after Escape fails; the sound twins pass', async () => {
+    const ctx = await context({ ...DESKTOP, reducedMotion: 'no-preference' });
+    const rctx = await context({ ...DESKTOP, reducedMotion: 'reduce' });
+    try {
+      const both = async (c) => { const P = []; await reducedChecks(rctx, c, 'light', 'media', P); await reducedChecks(ctx, c, 'light', 'data-motion', P); return P; };
+      assert.deepEqual(await both(DLG('x-rdlg-sound')), []);
+      assert.deepEqual(await both(POPOVER('x-rpop-sound')), []);
+      const late = (await both(DLG('x-rdlg-late', { closeMs: 300 }))).join('\n');
+      assert.match(late, /under prefers-reduced-motion: Escape did not close it within 50 ms/);
+      assert.match(late, /under html\[data-motion="reduce"\]: Escape did not close it within 50 ms/);
+      assert.match((await both(DLG('x-rdlg-native', { back: 'native' }))).join('\n'), /50 ms after Escape, focus came back to the opener without a focus\(\) call from the copy/);
+      assert.match((await both(POPOVER('x-rpop-lingers', 300))).join('\n'), /50 ms after Escape it still shows \(div\.x-pop-panel\)/);
+    } finally {
+      await ctx.close();
+      await rctx.close();
+    }
+  });
+
+  test('a picture on a slow line is waited for before the 50 ms (S1); a fade that still runs once it arrives fails', async () => {
+    const rctx = await context({ ...DESKTOP, reducedMotion: 'reduce' });
+    try {
+      const run = async (c, opts) => { const P = []; await reducedChecks(rctx, c, 'light', 'media', P, opts); return P; };
+      assert.deepEqual(await run(SLOW_VIEWER('x-slow-sound', false)), [], 'it is at its end state once its picture is in');
+      assert.match((await run(SLOW_VIEWER('x-slow-sound-nowait', false), { waitImages: false })).join('\n'), /not at its end state 50 ms after letting go/, 'without the wait, the same sound viewer would fail: the wait is what S1 adds');
+      assert.match((await run(SLOW_VIEWER('x-slow-fade', true))).join('\n'), /still running 50 ms after|not at its end state 50 ms after/);
+    } finally {
+      await rctx.close();
+    }
+  });
+
+  test('a field border under 3:1 fails on the host where it is faint, a fill is no border, and the sound field passes on both hosts', async () => {
+    const ctx = await context();
+    try {
+      const run = async (c) => { const P = []; for (const theme of ['light', 'dark']) await fieldChecks(ctx, c, theme, P); return P; };
+      assert.deepEqual(await run(FIELD('x-field-sound', 'border: 1px solid #8a8f98; background: transparent; color: inherit;')), []);
+      const faint = await run(FIELD('x-field-faint-light', 'border: 1px solid #cccccc; background: transparent; color: inherit;'));
+      assert.match(faint.join('\n'), /light host: input border 1\.\d+:1/);
+      assert.doesNotMatch(faint.join('\n'), /dark host/, 'on the dark host the same border is clear');
+      const dark = await run(FIELD('x-field-faint-dark', 'border: 1px solid #444444; background: transparent; color: inherit;'));
+      assert.match(dark.join('\n'), /dark host: input border 1\.\d+:1/);
+      assert.doesNotMatch(dark.join('\n'), /light host/);
+      assert.match((await run(FIELD('x-field-fill', 'border: 0; background: #555; color: #fff;'))).join('\n'), /light host: input has no border/, 'a dark fill on the light page no longer stands in for the border');
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('a menu that does not wrap, stays open on Tab, a press outside or a pick, or loses focus on a pick fails; a long stagger fails at nine items', async () => {
+    const sound = MENU('.x-menu { top: 100%; }');
+    assert.deepEqual(await menuProblems(sound, 9), [], 'the sound menu passes with nine items');
+    const cases = [
+      [{ noWrap: true }, /ArrowDown on the last item moves focus to item 4, not back to the first \(it does not wrap\)[\s\S]*ArrowUp on the first item/],
+      [{ noTab: true }, /Tab from an item does not close it/],
+      [{ noOutside: true }, /a press outside it does not close it/],
+      [{ noPick: true }, /picking an item does not close it/],
+      [{ pickNoFocus: true }, /after picking an item, focus (landed on <body>|is not back on the button)/],
+    ];
+    const got = await Promise.all(cases.map(([f]) => menuProblems(MENU('.x-menu { top: 100%; }', f), 4)));
+    cases.forEach(([f, want], k) => assert.match(got[k].join('\n'), want, JSON.stringify(f)));
+    // Each item 80 ms, item k delayed 30 ms a step: uncapped the ninth ends at 320 ms; capped at the third, at 140 ms.
+    const stagger = (cap) => MENU('.x-menu { top: 100%; }', { items: `@keyframes x-in { from { opacity: 0; } } .x-menu:not([hidden]) [role="menuitem"] { animation: x-in 80ms both; }\n${Array.from({ length: 8 }, (_, k) => `.x-menu li:nth-child(${k + 2}) [role="menuitem"] { animation-delay: ${Math.min(k + 1, cap) * 30}ms; }`).join('\n')}` });
+    assert.match((await menuProblems(stagger(8), 9)).join('\n'), /with 9 items its opening lasts 320 ms .* past its spec\.durationMs 140/);
+    assert.deepEqual(await menuProblems(stagger(2), 9), [], 'a stagger capped at the third item fits 140 ms');
   });
 
   test('a notice whose dismiss sends focus to an opener that was <body> fails', async () => {
@@ -1389,6 +1454,20 @@ describe('copy alone: planted faults are caught', { concurrency: CONCURRENCY }, 
     const r = await measureMover(c, { sel: '#copy .x-mag', measure: 'centre', how: 'corner' });
     assert.ok(r.travel > c.o.spec.travelPx + 1, `the planted card moved ${r.travel} px; the check needs it to be over ${c.o.spec.travelPx + 1}`);
     assert.ok(r.travel > 5 && r.travel < 6, `about 4 x sqrt(2) = 5.66 px at the corner, measured ${r.travel}`);
+  });
+
+  test('travel is sampled until nothing moves: a late move past the spec fails, a late move within it passes, one that never stops fails', async () => {
+    const late = (id, px, extra = '') => planted(id, {
+      trigger: ['hover', 'focus'],
+      css: `.${id} { display: block; inline-size: 240px; block-size: 140px; border: 1px solid; transition: transform 200ms linear 900ms; } ${extra}`,
+      js: lines(`// <a class="${id}" href="/cases/harbour">A case study</a>`, '{', `  for (const card of document.querySelectorAll('.${id}')) card.addEventListener('pointermove', (e) => { const r = card.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5; card.style.transform = \`translateX(\${x * 2 * ${px}}px)\`; });`, '}'),
+    });
+    const far = await measureMover(late('x-late-far', 12), { sel: '#copy .x-late-far', measure: 'edge', how: 'corner' });
+    assert.ok(far.settled && far.travel > 10, `a move that starts 900 ms late is measured to its end (${far.travel} px after ${far.ms} ms); a fixed 900 ms window saw none of it`);
+    const near = await measureMover(late('x-late-near', 3), { sel: '#copy .x-late-near', measure: 'edge', how: 'corner' });
+    assert.ok(near.settled && near.travel > 2 && near.travel <= 4 + 1, `a late move within travelPx 4 passes (${near.travel} px)`);
+    const spin = await measureMover(late('x-late-spin', 3, '@keyframes x-spin { to { rotate: 1turn; } } .x-late-spin { animation: x-spin 1s linear infinite; }'), { sel: '#copy .x-late-spin', measure: 'edge', how: 'corner' });
+    assert.equal(spin.settled, false, 'a card that never stops moving is reported as still moving');
   });
 
   test('an element named at rest is caught, and <html>\'s own root name is not (artefact a)', async () => {
