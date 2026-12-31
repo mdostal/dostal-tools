@@ -76,18 +76,20 @@ ariadne measure <RUN_DIR> --json > <RUN_DIR>/scores.json
 ariadne chart <RUN_DIR> --out <RUN_DIR>/chart
 
 # 5. UI judge: missing named transitions (motion options), the pre-launch compliance check and the CTA check
-#    (its CTA part), all suggestions outside the score; writes <RUN_DIR>/tools-judge.json
+#    (its CTA part), all suggestions outside the score; writes tools-judge.json
 ariadne judge <RUN_DIR>                    # --no-compliance, --no-motion, --no-cta turn a part off
 #    The compliance part renders the site signed out in its own headless browser, outside the crawl's safety
 #    layers (GETs only, never fills or submits): pass --no-compliance where that is not wanted.
 
 # 6. Motion offer: which motion kinds the site has, and up to ten catalogue options per kind, ranked;
-#    writes <RUN_DIR>/motion-offer.json
+#    writes motion-offer.json
 ariadne motion offer <RUN_DIR>             # --kinds k1,k2 offers exactly those kinds; --per-kind N (default 10)
 ```
 
-Run 5 and 6 after the digest, so the judge's CTA part can use the contrast pass's primary-styled actions and the
-offer can tell solid from outline buttons. `ariadne summarize <RUN_DIR>` shows the judge's file after the dead clicks.
+Both write their file next to `graph.json`: with a crawl set (several viewports), one file in each member run, and
+they read `contrast.json` and `measures.json` from that member run, not from the set folder. Run 5 and 6 after the
+digest, so the judge's CTA part can use the contrast pass's primary-styled actions and the offer can tell solid from
+outline buttons. `ariadne summarize <RUN_DIR>` shows the judge's file after the dead clicks.
 
 Declare the primary flows in the config's `measure.flows`. A flow that ends on a screen uses `goal.route`; a flow that ends on a result on the same screen (a preview starts, a check runs, a status line or toast appears, a toggle flips, an "Install" link jumps to `#quickstart`) uses `goal.result` with its `finalAction`, so the crawl presses it and counts its steps and time-to-result instead of reporting it "not found". See [kit/README.md](kit/README.md#result-goals-flows-that-end-on-a-result-not-a-route).
 
@@ -105,7 +107,7 @@ Evaluate `<RUN_DIR>/measures.md`, `<RUN_DIR>/contrast.json`, key flow walkthroug
 - **After Pass 2 (Visual Craft, Intentional Motion & Delight):**
   - Elevate typography hierarchy, spacing rhythm, card/table density, and visual cohesion.
   - Add crisp, purposeful motion from the offer, not from hand-built options pages:
-    - Open `<RUN_DIR>/motion-offer.json` (from step 6): for each kind the site has, the ranked catalogue options,
+    - Open each member run's `motion-offer.json` (from step 6): for each kind the site has, the ranked catalogue options,
       each with its demo id, its budget label, its rank and where it was picked before. Their live demos are on the
       catalogue page. Ask the person about the kinds it lists as "ask the
       person", then re-run it with `--kinds` naming every kind to offer (it replaces the offered set).

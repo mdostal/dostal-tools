@@ -98,11 +98,25 @@ describe('the catalogue facts in the text are the release\'s', () => {
 
   test('the offer facts match Ariadne\'s docs/motion-offer.md (when ARIADNE_DIR is set)', { skip: !process.env.ARIADNE_DIR && 'ARIADNE_DIR not set' }, () => {
     const doc = readFileSync(join(process.env.ARIADNE_DIR, 'docs/motion-offer.md'), 'utf8');
+    const flat = (t) => t.replace(/\s+/g, ' ');
     assert.match(doc, /default 10\)/, 'the --per-kind default');
-    for (const kind of ['cards', 'thumbnails', 'images-viewer', 'scroll-reveals', 'theme-switch', 'toasts-notices', 'loading-progress']) {
-      assert.match(doc, new RegExp('`' + kind + '`'), kind);
+    assert.match(read(OVERHAUL), /--per-kind N \(default 10\)/);
+    // The skill's "ask the person" kinds, by its words, and the doc's ids for them.
+    const ask = { cards: 'cards', thumbnails: 'thumbnails', 'images-viewer': 'images', 'scroll-reveals': 'reveals', 'theme-switch': 'theme', 'toasts-notices': 'toasts', 'loading-progress': 'loading' };
+    const docAsk = flat(doc).match(/\*\*`ask-the-person`\*\*: .*?Listed without options/)[0];
+    const skillAsk = flat(read(VOCAB)).match(/Kinds the crawl cannot show \(([^)]*)\)/)[1];
+    for (const [id, word] of Object.entries(ask)) {
+      assert.match(docAsk, new RegExp('`' + id + '`'), `doc: ${id}`);
+      assert.match(skillAsk, new RegExp('\\b' + word + '\\b'), `skill: ${word}`);
     }
+    assert.match(docAsk, /every extra kind/);
+    assert.match(skillAsk, /the extra kinds/);
+    assert.equal(docAsk.match(/`[a-z-]+`/g).length - 1, Object.keys(ask).length, 'the doc lists another ask-the-person kind');
+    // The ranking order: the doc's numbered keys and the skill's sentence, in the same order.
+    const keys = [...flat(doc.slice(doc.indexOf('## Ranking'))).matchAll(/\d\. \*\*([^*]+)\*\*/g)].map((m) => m[1].replace(/:$/, ''));
+    assert.deepEqual(keys.slice(0, 4), ['Your house defaults', 'Picked elsewhere', 'Panel mean', 'Liveliness']);
     assert.match(doc, /Liveliness\*\*: `calm`, then `lively`, then `playful`/);
+    assert.match(flat(read(VOCAB)), /ranked by your own house defaults, then picks elsewhere, then the panel's mean, then calm before lively before playful/);
   });
 });
 

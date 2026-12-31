@@ -1,8 +1,8 @@
 # Story motion-intake-docs (Ariadne epic motion-grading rev 4.2, slice S9, decision D24), the dostal-tools half.
 # The docs of the motion intake: motion-vocabulary points to the catalogue and names the one budget behind its
 # labels; ariadne-ui-overhaul's step 2 runs `ariadne judge` and `ariadne motion offer` instead of hand-built
-# options pages; REGISTRY.yaml lists the catalogue. The dostal-tools-internal half (motion-transitions and
-# cta-check skills) and the Ariadne half (CHANGELOG, README) are their own PRs.
+# options pages; REGISTRY.yaml lists the catalogue. The dostal-tools-internal half and the Ariadne half
+# (CHANGELOG, README) are their own PRs.
 # The story: Ariadne .pHive/epics/motion-grading/stories/motion-intake-docs.yaml (3 acceptance criteria).
 # Tests: motion-kit/test/intake-docs.test.mjs (the skill text, no browser), tests/test_site.py (the registry).
 

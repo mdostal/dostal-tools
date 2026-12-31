@@ -19,7 +19,8 @@ When a site needs motion, do not hand-build an options page: the option sets alr
 179 options in fifteen core kinds (cards, solid and outline buttons, text links, images and the viewer, page
 changes, thumbnails, scroll reveals, the theme switch, loading, rows and lists, tabs and navigation, dialogs and
 menus, form feedback, toasts) and six extra kinds, each core kind with at least ten options. Every option has a
-live demo, its code, what it does under reduced motion, its keyboard and touch behaviour, and a label saying
+live demo, its code, what it does under reduced motion, how it behaves on touch (and its keyboard twin when it
+reacts to hover), and a label saying
 whether it fits the house budget (below). The release build is `motion-kit/catalogue/dist/catalogue.json` and
 `catalogue.html` (tag `motion-catalogue-v1`), and the Pages copy is
 [docs/motion-kit/catalogue/dist/catalogue.html](../../docs/motion-kit/catalogue/dist/catalogue.html). The
@@ -30,8 +31,8 @@ Ariadne pins a release of it. On a site Ariadne has crawled:
 - **`ariadne motion offer <run>`** works out which kinds the site has from the stored crawl and offers up to ten
   catalogue options per kind, ranked by your own house defaults, then picks elsewhere, then the panel's mean,
   then calm before lively before playful. Kinds the crawl cannot show (cards, thumbnails, images, reveals,
-  theme, toasts, loading, and the extra kinds) are listed as "ask the person"; `--kinds` offers the ones the
-  person names. People pick in the offer, and the picks are applied in Ariadne. See Ariadne's [docs/motion-offer.md](https://github.com/mdostal/ariadne/blob/dev/docs/motion-offer.md).
+  theme, toasts, loading, and the extra kinds) are listed as "ask the person"; `--kinds` offers the kinds the
+  person names (it replaces the offered set, so name the detected kinds too). People pick in the offer, and the picks are applied in Ariadne. See Ariadne's [docs/motion-offer.md](https://github.com/mdostal/ariadne/blob/dev/docs/motion-offer.md).
 - **`ariadne judge <run>`** lists where named transitions are missing (motion options, suggestions only) and
   runs the CTA check as its CTA part: main actions whose whole label is generic ("Learn more", "Get started"),
   each with a hint for a better label. A CTA refusal marks that part failed and never fails the judge. See
