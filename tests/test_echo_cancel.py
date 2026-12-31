@@ -4,14 +4,17 @@ The last class runs a private, silent PipeWire (no sound cards, own sockets), so
 sound is touched. It is skipped where PipeWire or WirePlumber is missing.
 """
 import json
+import math
 import os
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,7 +29,7 @@ TEMPLATE = (ROOT / "echo-cancel" / "echo-cancel.conf.in").read_text()
 def graph(links=(), sink="speaker", mic_channels=("FL", "FR"), meter=False):
     names = {1: "mic", 2: "speaker", 3: on_demand.CAPTURE, 4: on_demand.REFERENCE, 5: on_demand.SOURCE, 6: "app", 7: "headset"}
     objects = [{"id": i, "type": "PipeWire:Interface:Node",
-                "info": {"props": {"node.name": n, **({"stream.monitor": True} if meter and n == "app" else {})}}}
+                "info": {"props": {"node.name": n, **({"media.class": "Audio/Source"} if n in ("mic", on_demand.SOURCE) else {}), **({"stream.monitor": True} if meter and n == "app" else {})}}}
                for i, n in names.items()]
 
     def port(node, out, channel, index):
@@ -75,8 +78,11 @@ class Plan(unittest.TestCase):
         add, _ = on_demand.plan(graph(APP, mic_channels=("MONO",)), "mic", True)
         self.assertLessEqual({(10, 30), (10, 31)}, add)
 
-    def test_missing_microphone_connects_nothing_to_it(self):
-        add, _ = on_demand.plan(graph(APP), "unplugged", True)
+    def test_a_missing_microphone_is_replaced_by_another(self):
+        self.assertEqual(on_demand.plan(graph(APP), "unplugged", True)[0], FULL)
+
+    def test_without_any_microphone_only_the_speakers_are_connected(self):
+        add, _ = on_demand.plan(graph(APP, mic_channels=()), "mic", True)
         self.assertEqual(add, {(20, 40), (21, 41)})
 
     def test_level_meters_do_not_count(self):
@@ -98,6 +104,11 @@ class Config(unittest.TestCase):
         smallest = int(on_demand.re.search(r"^[^#]*min-quantum\s*=\s*(\d+)", conf, on_demand.re.M).group(1))
         self.assertLess(smallest, on_demand.BLOCK)
         self.assertGreater(2 * smallest, on_demand.BLOCK)      # the next buffer size up no longer fits
+
+    def test_unquoted_names_and_an_own_autoconnect_are_understood(self):
+        text = TEMPLATE.replace('"echo-cancel-capture"', "echo-cancel-capture node.autoconnect = true")
+        self.assertEqual(on_demand.prepare(text).count("node.autoconnect = false"), 2)
+        self.assertNotIn("autoconnect = true", on_demand.prepare(text))
 
     def test_a_config_without_the_inputs_is_refused(self):
         with self.assertRaises(ValueError):
@@ -166,12 +177,27 @@ class Live(unittest.TestCase):
                     "XDG_CONFIG_HOME": str(self.dir / "config"), "DBUS_SESSION_BUS_ADDRESS": "unix:path=/nonexistent"}
         self.env.pop("PIPEWIRE_REMOTE", None)
         (self.dir / "server.conf").write_text(SERVER)
-        (self.dir / "ec.conf").write_text(TEMPLATE.replace("@MIC@", "lab-mic").replace("@MIC_LABEL@", "Test mic"))
         self.start("pipewire", "-c", str(self.dir / "server.conf"))
         self.until(lambda: (self.dir / "pipewire-0").exists(), "server")
         self.start("wireplumber", "-p", "policy")
         self.start("pipewire-pulse")
         self.until(lambda: "lab-speaker" in self.out("pactl", "get-default-sink"), "default sink")
+        with wave.open(str(self.dir / "tone.wav"), "wb") as w:      # stands in for a voice on the microphone
+            w.setparams((2, 2, 48000, 0, "NONE", ""))
+            second = b"".join(struct.pack("<hh", *[int(8000 * math.sin(2 * math.pi * 440 * i / 48000))] * 2) for i in range(48000))
+            w.writeframes(second * 30)
+        self.start("pw-play", "-P", '{ node.autoconnect = false node.name = "tone" }', str(self.dir / "tone.wav"))
+        for side in ("FL", "FR"):
+            self.until(lambda: self.link(f"tone:output_{side}", f"lab-mic:input_{side}"), "tone on the microphone")
+        self.run_tool()
+
+    def link(self, *ports):
+        return subprocess.run(("pw-link", *ports), env=self.env, capture_output=True).returncode == 0
+
+    def run_tool(self, mic="lab-mic"):
+        # Without noise suppression, which would remove a steady tone.
+        (self.dir / "ec.conf").write_text(TEMPLATE.replace("@MIC@", mic).replace("@MIC_LABEL@", "Test mic").replace(
+            "monitor.mode = true", "monitor.mode = true aec.args = { webrtc.noise_suppression = false webrtc.gain_control = false }"))
         self.tool = self.start(sys.executable, str(ROOT / "echo-cancel" / "on_demand.py"), str(self.dir / "ec.conf"))
         self.until(lambda: self.state(on_demand.SOURCE), "cleaned microphone")
 
@@ -210,6 +236,46 @@ class Live(unittest.TestCase):
         self.until(lambda: self.state(on_demand.CAPTURE) != "running", "disconnected", on_demand.HOLD + 4)
         self.assertEqual(self.state("lab-speaker"), "running")
         self.assertIsNotNone(self.state(on_demand.SOURCE))     # apps can still find the microphone
+
+    def record(self, seconds):
+        """The loudest sample an app records from the cleaned microphone."""
+        path = self.dir / "r.wav"
+        rec = self.start("pw-record", "--target", on_demand.SOURCE, "--format", "s16", str(path))
+        time.sleep(seconds)
+        rec.send_signal(signal.SIGINT)
+        rec.wait(5)
+        with wave.open(str(path)) as w:
+            data = w.readframes(w.getnframes())
+        return max(map(abs, struct.unpack(f"<{len(data) // 2}h", data)), default=0)
+
+    def test_the_voice_arrives(self):
+        self.assertGreater(self.record(1.5), 2000)
+
+    def test_the_voice_arrives_when_the_chosen_microphone_is_unplugged(self):
+        self.tool.terminate()
+        self.tool.wait(6)
+        self.run_tool(mic="not-there")
+        self.assertGreater(self.record(1.5), 2000)
+
+    def test_it_stays_connected_for_a_moment_after_a_long_recording(self):
+        self.record(on_demand.POLL + 1.5)
+        time.sleep(1.5)
+        self.assertEqual(self.state(on_demand.CAPTURE), "running")
+        self.until(lambda: self.state(on_demand.CAPTURE) != "running", "disconnected", on_demand.HOLD + 2)
+
+    def test_it_gives_up_when_it_cannot_see_the_sound_system(self):
+        self.tool.terminate()
+        self.tool.wait(6)
+        broken = self.dir / "bin"
+        broken.mkdir()
+        (broken / "pw-dump").write_text("#!/bin/sh\nexit 1\n")
+        (broken / "pw-dump").chmod(0o755)
+        path = self.env["PATH"]
+        self.env["PATH"] = f"{broken}:{path}"
+        self.tool = self.start(sys.executable, str(ROOT / "echo-cancel" / "on_demand.py"), str(self.dir / "ec.conf"))
+        self.env["PATH"] = path
+        self.assertEqual(self.tool.wait(10), 1)
+        self.until(lambda: self.state(on_demand.SOURCE) is None, "microphone gone")
 
     def test_stopping_it_takes_the_cleaned_microphone_away(self):
         self.tool.terminate()

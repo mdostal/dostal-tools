@@ -79,7 +79,7 @@ the hub's overview warns too. The usual cause is a login where PipeWire asked be
 that right directly, so it lasts across restarts. Every program you run may then ask for realtime priority too.
 The installer also sets PipeWire's smallest buffer to 512 samples in
 `~/.config/pipewire/pipewire.conf.d/50-dostal-tools.conf`, which adds a few milliseconds of delay for apps that
-ask for less. Delete that file if you need the lowest delay, for example for live music.
+ask for less. Set the number in that file to 32 if you need the lowest delay, for example for live music.
 
 ### Requirements
 

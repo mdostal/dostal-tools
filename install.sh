@@ -29,6 +29,7 @@ if [ "${1:-}" = "--uninstall" ]; then
   systemctl --user stop dostal-tools.service speaker-eq.service 2>/dev/null || true
   rm -f "${links[@]}"; systemctl --user daemon-reload
   echo "Removed the user-level links. Settings in $STATE and anything installed with sudo were left alone."
+  echo "The sound buffer is back to normal after the next login, or: systemctl --user restart pipewire pipewire-pulse"
   if [ -e "$LIMITS" ]; then echo "To take the sound priority away too: sudo rm $LIMITS"; fi
   exit 0
 fi
@@ -36,8 +37,11 @@ fi
 fill() { sed -e "s|@REPO@|$R|g" -e "s|@BIN@|$BIN_DIR|g" -e "s|@USER@|${USER:-$(id -un)}|g" -e "s|@CAMERA_FLIP@|$R/camera-flip/camera-flip|g" "$1"; }
 
 audio_priority() {    # takes effect at the next login, or right away for services started after this
-  local tmp manager; tmp="$(mktemp)"
-  fill "$R/echo-cancel/audio-priority.conf.in" > "$tmp"
+  local tmp manager user hard; user="$(id -un)"; hard="$(ulimit -Hr)"
+  if [ "$(id -u)" = 0 ]; then echo "Run this as yourself, not with sudo. It asks for the password itself." >&2; exit 1; fi
+  if ! [[ "$user" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]]; then echo "Cannot put the user name '$user' in a limits file." >&2; exit 1; fi
+  if [ ! -e "$LIMITS" ] && { [ "$hard" = unlimited ] || [ "$hard" -ge 95 ]; }; then echo "Your user already has the sound priority right."; return; fi
+  tmp="$(mktemp)"; sed "s|@USER@|$user|g" "$R/echo-cancel/audio-priority.conf.in" > "$tmp"
   $SUDO install -D -m 644 "$tmp" "$LIMITS"; rm -f "$tmp"
   manager="$(systemctl show "user@$(id -u).service" -p MainPID --value 2>/dev/null || true)"
   if [ "${manager:-0}" != 0 ]; then $SUDO prlimit --pid "$manager" --rtprio=95:95 --nice=31:31 || true; fi
@@ -76,10 +80,10 @@ ln -sfn "$GEN/plasmoid/$WIDGET"              "$DATA/plasma/plasmoids/$WIDGET"
 if [ -e "$STATE/echo-cancel.conf" ]; then
   ln -sfn "$R/echo-cancel/echo-cancel.service" "$UNITS/echo-cancel.service"
   ln -sfn "$R/echo-cancel/echo-cancel.service" "$UNITS/pipewire.service.wants/echo-cancel.service"
-  if [ ! -e "$PWCONF" ]; then
-    mkdir -p "${PWCONF%/*}"; cp "$R/echo-cancel/steady-buffer.conf" "$PWCONF"
-    echo "The steadier sound buffer starts with the next login, or: systemctl --user restart pipewire pipewire-pulse"
-  fi
+fi
+if [ ! -e "$PWCONF" ]; then
+  mkdir -p "${PWCONF%/*}"; cp "$R/echo-cancel/steady-buffer.conf" "$PWCONF"
+  echo "The steadier sound buffer starts with the next login, or: systemctl --user restart pipewire pipewire-pulse"
 fi
 systemctl --user daemon-reload
 [ -e "$STATE/echo-cancel.conf" ] && systemctl --user restart echo-cancel.service || true

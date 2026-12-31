@@ -15,6 +15,7 @@ import json
 import os
 import re
 import selectors
+import shutil
 import signal
 import subprocess
 import sys
@@ -25,14 +26,16 @@ from pathlib import Path
 CAPTURE, REFERENCE, SOURCE = "echo-cancel-capture", "echo-cancel-reference", "echo-cancel-source"
 HOLD = 3.0       # seconds to stay connected after the last app stops, so a quick mute or reconnect costs nothing
 BLOCK = 960      # 20 ms at 48 kHz. Has to be longer than the sound buffer (see steady-buffer.conf), or the voice gets gaps
+TRIES = 6        # stop after this many looks in a row that failed or found links missing
 POLL = 5.0       # look again this often, in case an event was missed
 EVENTS = re.compile(r"on source-output|'(new|remove)' on (sink|source|card) |on server")
 
 
 def prepare(text):
     """The user's config with automatic connecting turned off for the two inputs, and a block size if it has none."""
+    text = re.sub(r"\bnode\.autoconnect\s*=\s*\w+", "", text)
     for name in (CAPTURE, REFERENCE):
-        text, n = re.subn(rf'(node\.name\s*=\s*"{name}")(?!\s*node\.autoconnect)', r"\1 node.autoconnect = false", text)
+        text, n = re.subn(rf'(node\.name\s*=\s*("?){name}\2)(?![\w-])', r"\1 node.autoconnect = false", text)
         if n != 1:
             raise ValueError(f"the config needs exactly one node named {name}")
     if "node.latency" not in text:
@@ -41,7 +44,7 @@ def prepare(text):
 
 
 def microphone(text):
-    m = re.search(r'target\.object\s*=\s*"([^"]+)"', text)
+    m = re.search(r'target\.object\s*=\s*"?([^"\s}]+)', text)
     if not m:
         raise ValueError("the config names no microphone (target.object)")
     return m.group(1)
@@ -75,6 +78,15 @@ class Graph:
     def ports_of(self, node, out):
         return sorted((p for p in self.ports if p["node"] == node and p["out"] == out), key=lambda p: p["index"])
 
+    def microphone(self, wanted):
+        """The wanted microphone, or the best other one when it is not there."""
+        node = self.node(wanted)
+        if node is not None and self.ports_of(node, True):
+            return node
+        others = [i for i, p in self.nodes.items() if str(p.get("media.class", "")).startswith("Audio/Source")
+                  and p.get("node.name") != SOURCE and self.ports_of(i, True)]
+        return max(others, key=lambda i: int(self.nodes[i].get("priority.session") or 0), default=None)
+
     def recording(self):
         """Is an app recording from the cleaned microphone? Level meters do not count."""
         source = self.node(SOURCE)
@@ -92,11 +104,11 @@ def pair(outs, ins):
 def plan(graph, mic, connect):
     """(links to add, links to remove) as (output port, input port) pairs."""
     want, have = set(), set()
-    for stream, device in ((CAPTURE, mic), (REFERENCE, graph.sink)):
+    for stream, device in ((CAPTURE, graph.microphone(mic)), (REFERENCE, graph.node(graph.sink))):
         node = graph.node(stream)
         have |= {(op, ip) for _, op, b, ip in graph.links if b == node}
         if connect:
-            want |= pair(graph.ports_of(graph.node(device), True), graph.ports_of(node, False))
+            want |= pair(graph.ports_of(device, True), graph.ports_of(node, False))
     return want - have, have - want
 
 
@@ -120,13 +132,16 @@ def apply(add, remove):
 
 
 def main(path):
+    missing = [t for t in ("pipewire", "pw-dump", "pw-link", "pactl") if not shutil.which(t)]
+    if missing:
+        raise ValueError("not installed: " + ", ".join(missing))
     text = Path(path).read_text()
     mic = microphone(text)
     folder = tempfile.TemporaryDirectory(prefix="echo-cancel-", dir=os.environ.get("XDG_RUNTIME_DIR"))
     conf = Path(folder.name) / "echo-cancel.conf"
     conf.write_text(prepare(text))
     child = subprocess.Popen(["pipewire", "-c", str(conf)])
-    listener, connected, last_use, stopping = None, False, 0.0, []
+    listener, connected, idle_since, trouble, using, stopping = None, False, None, 0, None, []
     for s in (signal.SIGTERM, signal.SIGINT):
         signal.signal(s, lambda *_: stopping.append(1))
     waker = os.pipe2(os.O_NONBLOCK | os.O_CLOEXEC)
@@ -142,21 +157,32 @@ def main(path):
                                             env={**os.environ, "LC_ALL": "C"})
                 os.set_blocking(listener.stdout.fileno(), False)
                 sel.register(listener.stdout, selectors.EVENT_READ)
-            graph, now = dump(), time.monotonic()
+            graph, now, settled = dump(), time.monotonic(), False
             if graph:
                 if graph.recording():
-                    last_use = now
-                    use = True
+                    idle_since, use = None, True
                 else:
-                    use = connected and now - last_use < HOLD
+                    idle_since = idle_since or now
+                    use = connected and now - idle_since < HOLD
                 add, remove = plan(graph, mic, use)
-                if add or remove:
+                settled = not (add or remove)
+                if not settled:
                     apply(add, remove)
+                source = graph.nodes.get(graph.microphone(mic), {}).get("node.name")
+                if use and source != using:
+                    print(f"listening to {source}" if source else "no microphone found", flush=True)
+                    using = source
                 if use != connected:
                     connected = use
                     print("connected: an app is using the microphone" if use else "disconnected: nothing is recording", flush=True)
             # Wait for something that can matter. Volume changes and new playback are skipped.
-            until = time.monotonic() + (0.5 if connected and last_use < now else POLL)
+            # Look again soon after a change, to see that it worked. Give up when it keeps failing: without this
+            # program apps get the plain microphone, with it they would record silence.
+            trouble = 0 if settled else trouble + 1
+            if trouble > TRIES:
+                print("cannot connect the microphone, giving up", file=sys.stderr, flush=True)
+                return 1
+            until = time.monotonic() + (0.3 if trouble else 0.5 if connected and idle_since else POLL)
             while not stopping and (left := until - time.monotonic()) > 0:
                 relevant = False
                 for key, _ in sel.select(left):

@@ -483,7 +483,7 @@ async function refresh() {
   }));
   levels.push(!out ? tile("spk", "bad", "No output", "No speakers or headphones are set as the default.")
     : out.mute ? tile("spk", "bad", "Muted", out.desc + " is muted.")
-    : s.priority.state === "lost" ? tile("spk", "warn", "May crackle", s.priority.text)
+    : s.priority?.state === "lost" ? tile("spk", "warn", "May crackle", s.priority.text)
     : tile("spk", "good", "Playing on " + out.volume + "%", out.desc));
 
   const src = s.sources.find(x => x.default);
