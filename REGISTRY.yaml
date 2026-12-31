@@ -142,6 +142,24 @@
       ]
     },
     {
+      "id": "motion-catalogue",
+      "name": "Motion option catalogue",
+      "category": "web-ui",
+      "path": "motion-kit/catalogue/",
+      "entrypoint": "motion-kit/catalogue/dist/catalogue.html (data: motion-kit/catalogue/dist/catalogue.json; budget: motion-kit/budget.json)",
+      "summary": "One public catalogue of motion options by kind: 179 options in fifteen core kinds (ten or more each) and six extra kinds, each with a live demo, its code, reduced-motion, keyboard and touch notes, its history and a label against the house budget (motion-kit/budget.json, Ariadne's UI motion guard as data). Released as tag motion-catalogue-v1; Ariadne pins it, and ariadne motion offer ranks its options for a crawled site so people can pick.",
+      "tags": [
+        "motion",
+        "animation",
+        "ui",
+        "catalogue",
+        "options",
+        "budget",
+        "ariadne",
+        "reduced-motion"
+      ]
+    },
+    {
       "id": "walkthrough-video",
       "name": "Narrated walkthrough video",
       "category": "media",
@@ -178,13 +196,15 @@
     {
       "id": "ariadne-ui-overhaul",
       "path": "skills/ariadne-ui-overhaul/SKILL.md",
-      "summary": "Three measured crawl-improve-verify passes with a 30-persona panel, for an app and its GitHub Pages site.",
+      "summary": "Three measured crawl-improve-verify passes with a 30-persona panel, for an app and its GitHub Pages site; each pass runs ariadne judge (motion options, compliance and its CTA part) and ariadne motion offer (options from motion-kit/catalogue/) instead of hand-built options pages.",
       "name": "Ariadne UI overhaul",
       "category": "web-ui",
       "tags": [
         "ariadne",
         "ui",
-        "persona-panel"
+        "persona-panel",
+        "motion",
+        "cta"
       ],
       "entrypoint": "skills/ariadne-ui-overhaul/SKILL.md"
     },
@@ -194,13 +214,15 @@
       "category": "skill",
       "path": "skills/motion-vocabulary/",
       "entrypoint": "skills/motion-vocabulary/SKILL.md",
-      "summary": "Named UI transitions, page pieces and scroll effects with when to use each, the reduced-motion fallback, a motion budget, library choices (platform first, Motion, AutoAnimate, PhotoSwipe) and a reference implementation in motion-kit/.",
+      "summary": "Named UI transitions, page pieces and scroll effects with when to use each, the reduced-motion fallback, the option catalogue (motion-kit/catalogue/, ranked per site by ariadne motion offer; ariadne judge's CTA part for labels), the house budget behind its labels (motion-kit/budget.json) and the wider advice for marketing pages with where it differs, library choices (platform first, Motion, AutoAnimate, PhotoSwipe) and a reference implementation in motion-kit/.",
       "tags": [
         "motion",
         "animation",
         "ui",
         "design",
-        "skill"
+        "skill",
+        "catalogue",
+        "budget"
       ]
     },
     {
