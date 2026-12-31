@@ -40,6 +40,15 @@
       ]
     },
     {
+      "id": "ariadne-review",
+      "name": "Ariadne review round",
+      "category": "web-ui",
+      "path": "https://github.com/mdostal/ariadne",
+      "entrypoint": "ariadne review --config <file> --repo <name> (in a clone of mdostal/ariadne; example configs/reviews/2026-12-31.json)",
+      "summary": "One Ariadne review-round command: start the servers named in a config file, run N passes, check, and write the report. Targets, dates and change notes come from the config, not from a copied script.",
+      "tags": ["ariadne", "review", "review-round", "ui", "audit"]
+    },
+    {
       "id": "hub",
       "name": "Desktop AV hub",
       "category": "desktop-av",
