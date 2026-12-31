@@ -1,0 +1,143 @@
+// Story motion-intake-docs (dostal-tools half): the motion skills point to the catalogue, the offer and the
+// judge's CTA part, and motion-vocabulary names the one budget and marks its wider advice.
+// The behaviour is in catalogue/specs/motion-intake-docs.feature. No browser.
+// The private package's transition names are checked from the private repo's own test (they may not be
+// written here); this file checks the public skills never name the package or its repo beyond what was there.
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+const VOCAB = 'skills/motion-vocabulary/SKILL.md';
+const OVERHAUL = 'skills/ariadne-ui-overhaul/SKILL.md';
+const budget = JSON.parse(read('motion-kit/budget.json'));
+const rule = (id) => budget.rules.find((r) => r.id === id);
+
+// The text between a heading and the next heading of the same or a higher level (outside code fences).
+function section(text, heading) {
+  const lines = text.split('\n');
+  const start = lines.findIndex((l) => l.trim() === heading);
+  assert.ok(start >= 0, `heading "${heading}" not found`);
+  const level = heading.match(/^#+/)[0].length;
+  let fenced = false;
+  const end = lines.findIndex((l, i) => {
+    if (/^\s*```/.test(l)) fenced = !fenced;
+    return i > start && !fenced && /^#+ /.test(l) && l.match(/^#+/)[0].length <= level;
+  });
+  return lines.slice(start, end < 0 ? undefined : end).join('\n');
+}
+
+describe('AC1: each skill names the catalogue path, ariadne motion offer and ariadne judge\'s CTA part', () => {
+  for (const file of [VOCAB, OVERHAUL]) {
+    test(file, () => {
+      const s = read(file);
+      assert.match(s, /\]\(\.\.\/\.\.\/motion-kit\/catalogue\/[^)]*\)/, 'links motion-kit/catalogue/');
+      assert.match(s, /`ariadne motion offer[ `]/, 'names ariadne motion offer');
+      assert.match(s, /`ariadne judge[ `]/, 'names ariadne judge');
+      assert.match(s, /CTA part/, 'names the judge\'s CTA part');
+      assert.match(s, /people pick in the offer,? and the picks are applied in Ariadne/i, 'who picks and where picks are applied');
+      assert.match(s, /github\.com\/mdostal\/ariadne\/blob\/dev\/docs\/motion-offer\.md/, 'points to docs/motion-offer.md');
+    });
+  }
+
+  test('the catalogue links in both skills resolve', () => {
+    for (const file of [VOCAB, OVERHAUL]) {
+      for (const [, href] of read(file).matchAll(/\]\((\.\.\/\.\.\/[^)#]+)\)/g)) {
+        assert.ok(existsSync(join(ROOT, dirname(file), href)), `${file}: ${href} does not exist`);
+      }
+    }
+  });
+
+  test('ariadne-ui-overhaul step 2 runs the judge and the offer, not hand-built options pages', () => {
+    const step2 = section(read(OVERHAUL), '## Step 2 — App UI: The 3-Pass Ariadne Triplet + 30-Persona Judge');
+    assert.match(step2, /^ariadne judge <RUN_DIR>/m);
+    assert.match(step2, /^ariadne motion offer <RUN_DIR>/m);
+    assert.match(step2, /not from hand-built options pages/);
+    const cta = section(step2, '### CTA check');
+    assert.match(cta, /`ariadne judge` \(step 5\) runs this check as its CTA part/);
+    assert.match(cta, /never fails the judge/);
+  });
+
+  test('no Ariadne command that is not on Ariadne dev', () => {
+    // The picks page and the apply verb are not merged in Ariadne yet; the skills must not name them.
+    for (const file of [VOCAB, OVERHAUL]) {
+      const s = read(file);
+      assert.doesNotMatch(s, /ariadne motion apply|ariadne motion picks|\/motion\/picks|motion-picks\.json/, file);
+      const verbs = [...s.matchAll(/`ariadne (motion )?([a-z-]+)/g)].map((m) => (m[1] ? `motion ${m[2]}` : m[2]));
+      const known = new Set(['crawl', 'contrast', 'digest', 'measure', 'chart', 'judge', 'summarize', 'motion offer', 'check']);
+      for (const v of verbs) assert.ok(known.has(v), `${file} names "ariadne ${v}"`);
+    }
+  });
+});
+
+describe('AC2: motion-vocabulary names budget.json as the house budget and marks its wider advice', () => {
+  const s = read(VOCAB);
+  const house = section(s, '### The house budget: `motion-kit/budget.json`');
+  const wider = section(s, '### Wider advice for marketing and content pages');
+
+  test('budget.json is named as the budget behind the catalogue labels', () => {
+    assert.match(house, /\]\(\.\.\/\.\.\/motion-kit\/budget\.json\)/);
+    assert.match(house, /the budget the catalogue's\s+labels use/);
+    assert.match(house, /`budget\.trips`/);
+  });
+
+  test('every budget.json rule id is in the house table, with its limits', () => {
+    for (const r of budget.rules) assert.match(house, new RegExp('\\| `' + r.id + '` \\|'), r.id);
+    assert.match(house, new RegExp(`${rule('max-duration').limit.maxMs} ms or less`));
+    assert.match(house, new RegExp(`more than ${rule('max-travel').limit.maxPx} px`));
+    const { min, max } = rule('scale-range').limit;
+    assert.match(house, new RegExp(`between ${min} and ${max}`));
+  });
+
+  test('the wider advice is marked as such and the differences are named', () => {
+    assert.match(wider, /wider than the house budget/);
+    assert.match(wider, /marketing, docs and story pages/);
+    assert.match(wider, /In a working tool the house budget wins/);
+    for (const id of ['max-duration', 'max-travel', 'scale-range', 'properties', 'no-keyframes', 'no-view-transitions', 'no-rotate-skew-3d']) {
+      assert.match(wider, new RegExp('\\(`' + id + '`\\)'), `difference for ${id}`);
+    }
+  });
+
+  test('the old single budget text is gone', () => {
+    assert.doesNotMatch(s, /^The budget above is what a panel/m);
+    assert.doesNotMatch(s, /build the option sets above/);
+  });
+});
+
+describe('public and private', () => {
+  test('neither skill names the private package; the internal repo is named only where it already was', () => {
+    for (const file of [VOCAB, OVERHAUL]) {
+      const s = read(file);
+      assert.doesNotMatch(s, /motion-transitions/, file);
+      assert.doesNotMatch(s, /cta_check|cta-check/, file);
+    }
+    // The one line that was there before this story: the third-party skills listed in the internal repo.
+    assert.equal(read(VOCAB).match(/dostal-tools-internal/g)?.length ?? 0, 1);
+    assert.equal(read(OVERHAUL).match(/dostal-tools-internal/g)?.length ?? 0, 0);
+  });
+});
+
+describe('AC3: REGISTRY.yaml', () => {
+  const reg = JSON.parse(read('REGISTRY.yaml'));
+  const byId = Object.fromEntries([...reg.tools, ...reg.skills].map((e) => [e.id, e]));
+
+  test('motion-catalogue is listed and its path exists', () => {
+    const e = byId['motion-catalogue'];
+    assert.ok(e, 'motion-catalogue entry');
+    assert.ok(existsSync(join(ROOT, e.path)), e.path);
+    for (const p of e.entrypoint.match(/motion-kit\/[\w./-]+\.(?:html|json)/g)) assert.ok(existsSync(join(ROOT, p)), p);
+  });
+
+  test('the skill summaries name the catalogue, the offer and the judge', () => {
+    for (const id of ['motion-vocabulary', 'ariadne-ui-overhaul']) {
+      const { summary } = byId[id];
+      assert.match(summary, /motion-kit\/catalogue\//, id);
+      assert.match(summary, /ariadne motion offer/, id);
+      assert.match(summary, /ariadne judge/, id);
+    }
+    assert.match(byId['motion-vocabulary'].summary, /motion-kit\/budget\.json/);
+  });
+});
