@@ -32,6 +32,7 @@ that needs broad consensus.
 | [ariadne-ui-overhaul](ariadne-ui-overhaul/SKILL.md) | Run three measured Ariadne passes with a 30-persona panel over an app and its Pages site, using the [kit](ariadne-ui-overhaul/kit/README.md). |
 | [decide-together](decide-together/SKILL.md) | Keep one page of open proposals with a conversation on each: agree or disagree, voice recordings, screenshots and files. For choosing between drawn designs, use review-page. |
 | [deep-research](deep-research/SKILL.md) | Answer a research question with one brief, Gemini Deep Research and a Claude pass in parallel, claims checked at primary sources and one verdict doc. The CLI is [deep-research/](../deep-research/). |
+| [icp-prospecting](icp-prospecting/SKILL.md) | Define an ICP separate from job listings, preview DealFrame audiences before spending actions, filter recruiter/off-ICP noise with an explicit `nothing_fits` bar, and keep outreach human-approved. The CLI is [dealframe/](../dealframe/). |
 
 ## Install
 

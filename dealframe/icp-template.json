@@ -1,0 +1,43 @@
+{
+  "id": "example-dev-tools-icp",
+  "name": "Example: Internal Developer Tools Lead",
+  "offer": "Self-hosted page-capture service for internal pull-request previews.",
+  "company": {
+    "industries": ["Software Development", "Financial Services"],
+    "employeeBands": ["201-500", "501-1000"],
+    "minEmployees": 150,
+    "maxEmployees": 2500,
+    "keywords": ["developer platform", "internal tools", "engineering"],
+    "techStack": ["GitHub Enterprise"],
+    "excludedIndustries": ["Staffing and Recruiting"],
+    "excludedDomains": ["example-competitor.com"],
+    "excludedCompanies": []
+  },
+  "personas": [
+    {
+      "name": "Platform Engineering Lead",
+      "description": "Owns internal developer tooling, CI/CD, and engineering security guardrails.",
+      "jobTitles": [
+        "Head of Platform Engineering",
+        "Director of Developer Experience",
+        "VP of Platform Engineering",
+        "Engineering Manager, Developer Productivity"
+      ],
+      "titleKeywords": ["platform", "developer experience", "devex", "developer productivity"],
+      "excludedTitles": ["Recruiter", "Talent Acquisition", "Sales", "Account Executive", "Intern"],
+      "seniority": ["director", "vp", "head", "manager"]
+    }
+  ],
+  "qualification": {
+    "minScore": 50,
+    "allowRecruiters": false,
+    "requireKnownSize": false
+  },
+  "outreach": {
+    "requireHumanApproval": true,
+    "skipProspectiveEmployers": true,
+    "skipOpenConversations": true,
+    "maxPerDay": 5,
+    "noFollowUpChase": true
+  }
+}

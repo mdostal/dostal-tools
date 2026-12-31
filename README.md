@@ -289,6 +289,20 @@ Needs Node 20+ and a Gemini API key; a run costs about $1 to $7.
 node deep-research/gemini-deep-research.mjs run --brief deep-research/brief-template.md --out research/my-topic
 ```
 
+### DealFrame ICP & prospecting
+
+**Safe DealFrame MCP + REST client, CLI, and offline ICP qualifier.** [dealframe/](dealframe/README.md) connects
+to DealFrame's MCP server and REST API using a key file (`DEALFRAME_API_KEY_FILE`), keeps paid search tools in
+preview/dry-run mode unless `--spend` and `--max-actions` are passed, hard-blocks outbound sends and deletes, and
+filters recruiter/off-ICP noise offline with an explicit `"nothing_fits"` verdict. The
+[icp-prospecting skill](skills/icp-prospecting/SKILL.md) holds the workflow around it. Zero dependencies; Node 20+.
+
+```sh
+node dealframe/dealframe.mjs icps validate dealframe/icp-template.json
+node dealframe/dealframe.mjs qualify dealframe/icp-template.json --input candidates.json
+node --test dealframe/test/dealframe.test.mjs
+```
+
 ### Secret scan
 
 **Fail if a key or token pattern is in a repo or its built client.** Zero dependencies. This is the working-tree
