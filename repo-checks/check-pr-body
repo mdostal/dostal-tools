@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# check-pr-body: checks a PR body's pantheon-gate block against this checkout (PANT-4779).
+# Shared by Cardea and Kuebiko; run with --help for the rules and options.
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: check-pr-body [options] <body-file>
+
+Checks a PR body for a current Pantheon gate block, what the review closer requires before it
+merges (pantheon-v2 docs/build-lane-pr-contract.md section 8):
+  - the body names its ticket as <PREFIX>-<n> (default PANT-<n>);
+  - one complete <!-- pantheon-gate --> ... <!-- /pantheon-gate --> block;
+  - exactly one GATE-PASS base=<40-char sha> head=<40-char sha> line, and no GATE-FAIL;
+  - head is this checkout's HEAD, and base is the local origin/<branch>;
+  - a `| verify | pass |` row (any case).
+Reads only the file and the local git refs; it never calls the network (fetch first to compare
+with the remote). CRLF line endings are accepted.
+
+Options:
+  --base-branch NAME   the working branch the gate ran against (default: $GATE_BASE_BRANCH, else dev)
+  --ticket-prefix P    the ticket key prefix (default PANT)
+  --rerun HINT         what to re-run when the block is stale (default scripts/gate-summary)
+  -h, --help           show this help
+
+Exit 0: the block is current. 1: it is not (the reason is on stderr). 2: usage error.
+EOF
+}
+
+fail() {
+  printf 'check-pr-body: %s\n' "$1" >&2
+  exit 1
+}
+usage_error() {
+  printf 'check-pr-body: %s\n' "$1" >&2
+  exit 2
+}
+
+branch="${GATE_BASE_BRANCH:-dev}"
+prefix=PANT
+rerun=scripts/gate-summary
+body_file=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+  -h | --help) usage; exit 0 ;;
+  --base-branch) [ "$#" -ge 2 ] || usage_error '--base-branch needs a value'; branch="$2"; shift 2 ;;
+  --ticket-prefix) [ "$#" -ge 2 ] || usage_error '--ticket-prefix needs a value'; prefix="$2"; shift 2 ;;
+  --rerun) [ "$#" -ge 2 ] || usage_error '--rerun needs a value'; rerun="$2"; shift 2 ;;
+  --) shift; break ;;
+  -*) usage_error "unknown option: $1 (usage: check-pr-body [options] <body-file>)" ;;
+  *) [ -z "$body_file" ] || usage_error 'usage: check-pr-body [options] <body-file>'; body_file="$1"; shift ;;
+  esac
+done
+if [ "$#" -gt 0 ]; then
+  [ -z "$body_file" ] && [ "$#" -eq 1 ] || usage_error 'usage: check-pr-body [options] <body-file>'
+  body_file="$1"
+fi
+[ -n "$body_file" ] || usage_error 'usage: check-pr-body [options] <body-file>'
+[[ "$prefix" =~ ^[A-Za-z][A-Za-z0-9]*$ ]] || usage_error "--ticket-prefix must be letters and digits, got '$prefix'"
+[ -f "$body_file" ] && [ -r "$body_file" ] || fail 'body file is missing or unreadable'
+
+# Strip carriage returns so bodies saved with CRLF line endings still match.
+body="$(tr -d '\r' <"$body_file")"
+
+grep -Eq "(^|[^A-Za-z0-9_-])$prefix-[0-9]+([^0-9]|\$)" <<<"$body" ||
+  fail "the body names no ticket (expected $prefix-<n>)"
+
+# Lines strictly between the first start marker and the end marker after it.
+block="$(awk '
+  /^[[:space:]]*<!-- pantheon-gate -->[[:space:]]*$/ { if (!started) { started = 1; next } }
+  /^[[:space:]]*<!-- \/pantheon-gate -->[[:space:]]*$/ { if (started) { ended = 1; exit } }
+  started { print }
+  END { if (!ended) exit 1 }
+' <<<"$body")" || fail 'no complete pantheon-gate block (<!-- pantheon-gate --> ... <!-- /pantheon-gate -->)'
+
+if grep -q 'GATE-FAIL' <<<"$block"; then
+  fail 'the pantheon-gate block holds a GATE-FAIL line'
+fi
+
+pass_lines="$(grep -E '^[[:space:]]*GATE-PASS base=[0-9a-fA-F]{40} head=[0-9a-fA-F]{40}[[:space:]]*$' <<<"$block" || true)"
+[ -n "$pass_lines" ] || fail 'the pantheon-gate block has no GATE-PASS base=<sha> head=<sha> line'
+[ "$(wc -l <<<"$pass_lines")" -eq 1 ] || fail 'the pantheon-gate block has more than one GATE-PASS line'
+
+lower() { tr '[:upper:]' '[:lower:]'; }
+gate_base="$(sed -E 's/.*base=([0-9a-fA-F]{40}).*/\1/' <<<"$pass_lines" | lower)"
+gate_head="$(sed -E 's/.*head=([0-9a-fA-F]{40}).*/\1/' <<<"$pass_lines" | lower)"
+
+repo_head="$(git rev-parse HEAD)" || fail 'cannot read HEAD of the current repository'
+[ "$gate_head" = "$repo_head" ] ||
+  fail "the gate head $gate_head is not HEAD $repo_head; re-run $rerun"
+
+repo_base="$(git rev-parse --verify --quiet "origin/$branch")" ||
+  fail "cannot read origin/$branch; fetch it first"
+[ "$gate_base" = "$repo_base" ] ||
+  fail "the gate base $gate_base is not origin/$branch $repo_base; merge origin/$branch and re-run $rerun"
+
+grep -Eiq '^[[:space:]]*\|[[:space:]]*verify[[:space:]]*\|[[:space:]]*pass[[:space:]]*\|[[:space:]]*$' <<<"$block" ||
+  fail 'the pantheon-gate block has no `| verify | pass |` row'
+
+echo "check-pr-body: the gate block is current (base $gate_base, head $gate_head)"

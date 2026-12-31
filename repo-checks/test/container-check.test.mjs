@@ -1,0 +1,149 @@
+// container-check against a fake engine (test/fake-engine): a good image passes, and each broken
+// property (secret in a layer, wrong uid, a capability, a published port, a writable root, repo
+// metadata in the image, a bad file mode, a failing probe) fails. No docker or podman needed.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const CLI = fileURLToPath(new URL("../container-check", import.meta.url));
+const FAKE = fileURLToPath(new URL("./fake-engine", import.meta.url));
+const SECRET = "tok-" + "0123456789abcdef".repeat(2);
+
+function setup() {
+  const top = mkdtempSync(join(tmpdir(), "container-check-test-"));
+  const context = join(top, "app");
+  const state = join(top, "state");
+  const tmp = join(top, "tmp");
+  for (const dir of [context, state, tmp]) spawnSync("mkdir", ["-p", dir]);
+  writeFileSync(
+    join(context, "Dockerfile"),
+    'FROM scratch\nUSER 10001:10001\n# HEALTHCHECK CMD ["commented", "out"]\nHEALTHCHECK --interval=30s \\\n  CMD ["node", "-e", "process.exit(0)"]\nENTRYPOINT ["svc"]\n',
+  );
+  return { top, context, state, tmp };
+}
+
+function run(args, fake = {}, extraEnv = {}) {
+  const { top, context, state, tmp } = setup();
+  try {
+    const env = {
+      ...process.env,
+      TMPDIR: tmp,
+      FAKE_STATE: state,
+      CC_TEST_ENGINE: FAKE,
+      FAKE_SECRET: SECRET,
+      ...fake,
+      ...extraEnv,
+    };
+    const r = spawnSync("bash", [CLI, "--engine-env", "CC_TEST_ENGINE", "--context", context, "--name", "demo", ...args], {
+      encoding: "utf8",
+      env,
+      timeout: 60_000,
+    });
+    let calls = "";
+    try {
+      calls = readFileSync(join(state, "calls"), "utf8");
+    } catch {}
+    return { ...r, calls, leftover: spawnSync("ls", ["-A", tmp], { encoding: "utf8" }).stdout.trim() };
+  } finally {
+    rmSync(top, { recursive: true, force: true });
+  }
+}
+
+const SECRET_FROM = ["--secret-from", "/data/secrets.env:TOKEN"];
+
+test("--help exits 0 and lists the inputs", () => {
+  const r = spawnSync("bash", [CLI, "--help"], { encoding: "utf8" });
+  assert.equal(r.status, 0);
+  for (const opt of ["--health-path", "--start", "--uid", "--secret-generate", "--secret-from", "--probe"]) {
+    assert.match(r.stdout, new RegExp(opt));
+  }
+});
+
+test("a usage error exits 2", () => {
+  assert.equal(spawnSync("bash", [CLI, "--uid", "root"], { encoding: "utf8" }).status, 2);
+  assert.equal(spawnSync("bash", [CLI, "--bogus"], { encoding: "utf8" }).status, 2);
+  assert.equal(spawnSync("bash", [CLI, "--secret-from", "relative:VAR"], { encoding: "utf8" }).status, 2);
+});
+
+test("no engine is a visible skip: exit 0, or 77 under --verify-step-env", () => {
+  const skip = run([], {}, { CC_TEST_ENGINE: "none" });
+  assert.equal(skip.status, 0, skip.stderr);
+  assert.match(skip.stdout, /skipped: no container engine \(CC_TEST_ENGINE=none\)/);
+  assert.doesNotMatch(skip.stdout, /CONTAINER CHECK OK/);
+  const missing = run(["--verify-step-env", "IN_VERIFY"], {}, { CC_TEST_ENGINE: "no-such-engine-xyz", IN_VERIFY: "1" });
+  assert.equal(missing.status, 77);
+  assert.match(missing.stdout, /no-such-engine-xyz is not installed/);
+});
+
+test("a good image passes, runs hardened, and cleans up", () => {
+  const r = run([...SECRET_FROM, "--init", "init", "--init", "--yes", "--env", "A=b", "--data-file-mode", "0600", "--data-dir-mode", "0700"]);
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  assert.match(r.stdout, /CONTAINER CHECK OK /);
+  assert.match(r.stdout, /secret absent from every layer/);
+  assert.match(r.calls, /run --rm -v demo-check-\S+:\/data demo-container-check:\S+ init --yes/);
+  assert.match(r.calls, /run -d --name demo-check-\S+ --read-only --tmpfs \/tmp --cap-drop ALL --security-opt no-new-privileges -e A=b -v /);
+  assert.doesNotMatch(r.calls, / -p /);
+  assert.match(r.calls, /exec demo-check-\S+ node -e process\.exit\(0\)/, "runs the Dockerfile HEALTHCHECK");
+  assert.doesNotMatch(r.stdout + r.stderr, new RegExp(SECRET), "never prints the secret");
+  assert.equal(r.leftover, "", "the scratch directory is removed");
+});
+
+const broken = [
+  ["the secret in a layer", { FAKE_LEAK: "1" }, /the secret appears in blobs\/layer\.tar\.gz/],
+  ["the wrong uid", { FAKE_UID: "0" }, /runs with uids '0 0 0 0', expected 10001/],
+  ["a kept capability", { FAKE_CAPEFF: "00000000a80425fb" }, /CapEff is 00000000a80425fb/],
+  ["a published port", { FAKE_BINDINGS: '{"8080/tcp":[{"HostPort":"8080"}]}' }, /port bindings are set/],
+  ["a writable root", { FAKE_RW: "1" }, /root file system is writable/],
+  ["a .git in the image", { FAKE_LEAKED: "/app/.git" }, /found in the image: \/app\/\.git/],
+  ["a 0644 data file", { FAKE_BAD_FILES: "/data/state.json" }, /files not 0600: \/data\/state\.json/],
+];
+for (const [what, fake, message] of broken) {
+  test(`a broken image fails: ${what}`, () => {
+    const r = run([...SECRET_FROM, "--data-file-mode", "0600"], fake);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, message);
+    assert.match(r.stdout, /failed \(exit 1\); removed container/);
+    assert.equal(r.leftover, "", "the scratch directory is removed on failure too");
+  });
+}
+
+test("a generated secret goes to the probe, which plants it; a leak of it fails", () => {
+  const { top } = setup();
+  try {
+    const probe = join(top, "probe");
+    writeFileSync(
+      probe,
+      '#!/usr/bin/env bash\nset -eu\nfor v in CC_ENGINE CC_CONTAINER CC_IMAGE CC_VOLUME CC_DATA CC_WORK CC_SECRET_FILE; do [ -n "${!v}" ]; done\n' +
+        '[ "$(stat -c %a "$CC_SECRET_FILE")" = 600 ]\ncp "$CC_SECRET_FILE" "$FAKE_STATE/planted"\n"$CC_ENGINE" exec -i "$CC_CONTAINER" plant <"$CC_SECRET_FILE"\necho "probe: planted"\n',
+    );
+    chmodSync(probe, 0o755);
+    const good = run(["--secret-generate", "sk-test-", "--probe", probe]);
+    assert.equal(good.status, 0, good.stderr + good.stdout);
+    assert.match(good.stdout, /probe: planted/);
+    assert.match(good.stdout, /secret absent from every layer/);
+    const leak = run(["--secret-generate", "sk-test-", "--probe", probe], { FAKE_LEAK: "1" });
+    assert.equal(leak.status, 1);
+    assert.match(leak.stderr, /the secret appears in/);
+  } finally {
+    rmSync(top, { recursive: true, force: true });
+  }
+});
+
+test("a failing probe fails the check", () => {
+  const { top } = setup();
+  try {
+    const probe = join(top, "probe");
+    writeFileSync(probe, '#!/usr/bin/env bash\necho "probe: status answered 200 without a token" >&2\nexit 1\n');
+    chmodSync(probe, 0o755);
+    const r = run(["--probe", probe]);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /status answered 200 without a token/);
+    assert.match(r.stderr, /FAIL: probe .*probe failed/);
+  } finally {
+    rmSync(top, { recursive: true, force: true });
+  }
+});
