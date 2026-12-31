@@ -23,6 +23,23 @@
       ]
     },
     {
+      "id": "browser-probe",
+      "name": "Browser probe",
+      "category": "web-ui",
+      "path": "https://github.com/mdostal/ariadne",
+      "entrypoint": "npx ariadne probe --base <url> --routes <path,path> (in a clone of mdostal/ariadne)",
+      "summary": "Open any local URL and a list of routes in a browser and record overflow, motion, theme and page errors, without product names written into the command.",
+      "tags": [
+        "browser",
+        "probe",
+        "navigation",
+        "motion",
+        "ui",
+        "playwright",
+        "ariadne"
+      ]
+    },
+    {
       "id": "ariadne-review",
       "name": "Ariadne review round",
       "category": "web-ui",
