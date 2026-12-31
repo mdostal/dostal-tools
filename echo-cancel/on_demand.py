@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Runs the PipeWire echo canceller and only connects it while something records from it.
+
+A connected canceller runs whenever the speakers do. It then puts the speakers on the microphone's clock with
+a small buffer, so music crackles on a busy machine. This keeps the cleaned microphone visible to apps all the
+time, connects the real microphone and the speakers to it when an app starts recording, and disconnects them
+shortly after the last app stops.
+
+If this program ends, the canceller ends with it. The cleaned microphone then disappears, and apps get the
+plain one instead of silence. systemd starts both again.
+
+    on_demand.py <echo-cancel.conf>
+"""
+import json
+import os
+import re
+import selectors
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+CAPTURE, REFERENCE, SOURCE = "echo-cancel-capture", "echo-cancel-reference", "echo-cancel-source"
+HOLD = 3.0       # seconds to stay connected after the last app stops, so a quick mute or reconnect costs nothing
+BLOCK = 960      # 20 ms at 48 kHz. Has to be longer than the sound buffer (see steady-buffer.conf), or the voice gets gaps
+POLL = 5.0       # look again this often, in case an event was missed
+EVENTS = re.compile(r"on source-output|'(new|remove)' on (sink|source|card) |on server")
+
+
+def prepare(text):
+    """The user's config with automatic connecting turned off for the two inputs, and a block size if it has none."""
+    for name in (CAPTURE, REFERENCE):
+        text, n = re.subn(rf'(node\.name\s*=\s*"{name}")(?!\s*node\.autoconnect)', r"\1 node.autoconnect = false", text)
+        if n != 1:
+            raise ValueError(f"the config needs exactly one node named {name}")
+    if "node.latency" not in text:
+        text = re.sub(r"(library\.name\s*=\s*\S+)", rf"\1\n            node.latency = {BLOCK}/48000", text, count=1)
+    return text
+
+
+def microphone(text):
+    m = re.search(r'target\.object\s*=\s*"([^"]+)"', text)
+    if not m:
+        raise ValueError("the config names no microphone (target.object)")
+    return m.group(1)
+
+
+class Graph:
+    """What pw-dump reports, reduced to what is needed here."""
+
+    def __init__(self, objects):
+        self.nodes, self.ports, self.links, self.sink = {}, [], [], None
+        for o in objects:
+            info = o.get("info") or {}
+            props = info.get("props") or {}
+            kind = o.get("type", "").rsplit(":", 1)[-1]
+            if kind == "Node":
+                self.nodes[o["id"]] = props
+            elif kind == "Port":
+                self.ports.append({"id": o["id"], "node": props.get("node.id"), "out": info.get("direction") == "output",
+                                   "channel": props.get("audio.channel"), "index": props.get("port.id", 0)})
+            elif kind == "Link":
+                self.links.append((info["output-node-id"], info["output-port-id"],
+                                   info["input-node-id"], info["input-port-id"]))
+            elif kind == "Metadata" and (o.get("props") or {}).get("metadata.name") == "default":
+                for m in o.get("metadata") or []:
+                    if m.get("key") == "default.audio.sink" and isinstance(m.get("value"), dict):
+                        self.sink = m["value"].get("name")
+
+    def node(self, name):
+        return next((i for i, p in self.nodes.items() if p.get("node.name") == name), None)
+
+    def ports_of(self, node, out):
+        return sorted((p for p in self.ports if p["node"] == node and p["out"] == out), key=lambda p: p["index"])
+
+    def recording(self):
+        """Is an app recording from the cleaned microphone? Level meters do not count."""
+        source = self.node(SOURCE)
+        return any(a == source and str(self.nodes.get(b, {}).get("stream.monitor")).lower() != "true"
+                   for a, _, b, _ in self.links)
+
+
+def pair(outs, ins):
+    """Connect each input to the output with the same channel, or to a mono or the next best one."""
+    by_channel = {p["channel"]: p["id"] for p in outs}
+    return {(by_channel.get(p["channel"]) or by_channel.get("MONO") or outs[i % len(outs)]["id"], p["id"])
+            for i, p in enumerate(ins)} if outs else set()
+
+
+def plan(graph, mic, connect):
+    """(links to add, links to remove) as (output port, input port) pairs."""
+    want, have = set(), set()
+    for stream, device in ((CAPTURE, mic), (REFERENCE, graph.sink)):
+        node = graph.node(stream)
+        have |= {(op, ip) for _, op, b, ip in graph.links if b == node}
+        if connect:
+            want |= pair(graph.ports_of(graph.node(device), True), graph.ports_of(node, False))
+    return want - have, have - want
+
+
+def dump():
+    try:
+        p = subprocess.run(["pw-dump", "--no-colors"], capture_output=True, text=True, timeout=5)
+        return Graph(json.loads(p.stdout))
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+
+
+def apply(add, remove):
+    jobs = [subprocess.Popen(["pw-link", *(["-d"] if gone else []), str(a), str(b)],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            for gone, links in ((False, add), (True, remove)) for a, b in links]
+    for j in jobs:
+        try:
+            j.wait(5)
+        except subprocess.TimeoutExpired:
+            j.kill()
+
+
+def main(path):
+    text = Path(path).read_text()
+    mic = microphone(text)
+    folder = tempfile.TemporaryDirectory(prefix="echo-cancel-", dir=os.environ.get("XDG_RUNTIME_DIR"))
+    conf = Path(folder.name) / "echo-cancel.conf"
+    conf.write_text(prepare(text))
+    child = subprocess.Popen(["pipewire", "-c", str(conf)])
+    listener, connected, last_use, stopping = None, False, 0.0, []
+    for s in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(s, lambda *_: stopping.append(1))
+    waker = os.pipe2(os.O_NONBLOCK | os.O_CLOEXEC)
+    signal.set_wakeup_fd(waker[1])
+    sel = selectors.DefaultSelector()
+    sel.register(waker[0], selectors.EVENT_READ)
+    try:
+        while not stopping:
+            if child.poll() is not None:
+                return child.returncode or 1
+            if listener is None:
+                listener = subprocess.Popen(["pactl", "subscribe"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                            env={**os.environ, "LC_ALL": "C"})
+                os.set_blocking(listener.stdout.fileno(), False)
+                sel.register(listener.stdout, selectors.EVENT_READ)
+            graph, now = dump(), time.monotonic()
+            if graph:
+                if graph.recording():
+                    last_use = now
+                    use = True
+                else:
+                    use = connected and now - last_use < HOLD
+                add, remove = plan(graph, mic, use)
+                if add or remove:
+                    apply(add, remove)
+                if use != connected:
+                    connected = use
+                    print("connected: an app is using the microphone" if use else "disconnected: nothing is recording", flush=True)
+            # Wait for something that can matter. Volume changes and new playback are skipped.
+            until = time.monotonic() + (0.5 if connected and last_use < now else POLL)
+            while not stopping and (left := until - time.monotonic()) > 0:
+                relevant = False
+                for key, _ in sel.select(left):
+                    data = os.read(key.fd, 65536)
+                    if key.fd == waker[0]:
+                        continue
+                    if not data:                   # the sound server restarted
+                        sel.unregister(listener.stdout)
+                        listener.wait()
+                        listener = None
+                        time.sleep(1)
+                        relevant = True
+                        break
+                    relevant = relevant or bool(EVENTS.search(data.decode(errors="replace")))
+                if relevant or child.poll() is not None:
+                    break
+        return 0
+    finally:
+        for p in (listener, child):
+            if p and p.poll() is None:
+                p.terminate()
+                try:
+                    p.wait(3)
+                except subprocess.TimeoutExpired:
+                    p.kill()
+        folder.cleanup()
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    try:
+        sys.exit(main(sys.argv[1]))
+    except (OSError, ValueError) as e:
+        sys.exit(f"echo-cancel: {e}")

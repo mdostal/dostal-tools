@@ -310,7 +310,7 @@ svg.resp .pt { animation: fade-in var(--t-slow) 400ms var(--ease) both; }
 
   <!-- ===== Echo ===== -->
   <div class="view" data-view="echo" data-title="Echo" hidden>
-    <div><h1 tabindex="-1">Echo</h1><p class="lead">On speakers, the microphone hears them. The echo canceller removes that so callers do not hear themselves.</p></div>
+    <div><h1 tabindex="-1">Echo</h1><p class="lead">On speakers, the microphone hears them. The echo canceller removes that so callers do not hear themselves. It only runs while an app uses the microphone.</p></div>
     <section class="card" aria-labelledby="h-echo">
       <h2 id="h-echo">Echo canceller <span class="pill" id="echo-pill">…</span></h2>
       <p class="dim">Plays about 8 seconds of test sound through the speakers and measures how much of it each microphone picks up. Stay quiet while it runs.</p>
@@ -483,6 +483,7 @@ async function refresh() {
   }));
   levels.push(!out ? tile("spk", "bad", "No output", "No speakers or headphones are set as the default.")
     : out.mute ? tile("spk", "bad", "Muted", out.desc + " is muted.")
+    : s.priority.state === "lost" ? tile("spk", "warn", "May crackle", s.priority.text)
     : tile("spk", "good", "Playing on " + out.volume + "%", out.desc));
 
   const src = s.sources.find(x => x.default);

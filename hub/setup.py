@@ -194,6 +194,8 @@ def judge(st, m, echo):
     jack = next((j for j in st["jacks"] if j["desc"] == "Line Out"), None)
     if sink and "analog" in sink["name"] and jack and not jack["plugged"]:
         add("bad", "The output is the line out, but nothing is plugged into that jack.")
+    if st.get("priority", {}).get("state") == "lost":
+        add("warn", st["priority"]["text"])
     if not st["echo"]["active"]:
         add("warn", "The echo canceller is off. On speakers, callers will hear themselves.")
     elif not st["echo"]["isDefault"]:

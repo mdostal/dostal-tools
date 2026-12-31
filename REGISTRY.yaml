@@ -57,12 +57,14 @@
       "category": "desktop-av",
       "path": "echo-cancel/",
       "entrypoint": "systemctl --user start echo-cancel.service",
-      "summary": "Provide a PipeWire microphone with WebRTC echo cancellation.",
+      "summary": "Provide an echo-cancelled PipeWire microphone that only runs while an app records, and keep desktop sound from crackling under load.",
       "tags": [
         "linux",
         "pipewire",
         "webrtc",
-        "microphone"
+        "microphone",
+        "crackling",
+        "realtime-priority"
       ]
     },
     {

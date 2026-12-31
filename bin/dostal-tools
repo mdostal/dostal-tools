@@ -8,8 +8,9 @@ case "${1:-open}" in
     xdg-open "$url" >/dev/null 2>&1 & ;;
   stop)   systemctl --user stop "$unit" ;;
   status) systemctl --user is-active "$unit"; echo "$url" ;;
-  list|find|art)
+  list|find|art|sound)
     launcher=$(readlink -f -- "${BASH_SOURCE[0]}") || exit 1
+    [ "$1" != sound ] || { shift; exec python3 "${launcher%/*}/../echo-cancel/priority.py" "$@"; }
     exec python3 "${launcher%/*}/toolkit.py" "$@" ;;
-  *) echo "usage: dostal-tools [open|stop|status|list|find <query>|art <subcommand>]" >&2; exit 2 ;;
+  *) echo "usage: dostal-tools [open|stop|status|sound|list|find <query>|art <subcommand>]" >&2; exit 2 ;;
 esac
