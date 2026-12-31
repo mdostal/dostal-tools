@@ -39,7 +39,9 @@ for i, sl in enumerate(ndimage.find_objects(labels), start=1):
     if i in edge_ids or sl is None:
         continue
     region = labels[sl] == i
-    if np.median(green[sl][region]) > 150:
+    # A near-black backdrop scores at most ~140 here (max channel ~25), so enclosed backdrop on it (letter counters, the
+    # inside of a neon sign or a coiled tail) needs a lower bar than chroma green; designs' own darks sit well below it.
+    if np.median(green[sl][region]) > (110 if dark else 150):
         background[sl] |= region
 # Soft edge: within the background, alpha follows greenness, so anti-aliased edge pixels blend instead of fringing.
 alpha = np.where(background, 1.0 - np.clip((green - 45.0) / 60.0, 0.0, 1.0), 1.0)
