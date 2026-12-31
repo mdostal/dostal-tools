@@ -26,14 +26,15 @@ from pathlib import Path
 CAPTURE, REFERENCE, SOURCE = "echo-cancel-capture", "echo-cancel-reference", "echo-cancel-source"
 HOLD = 3.0       # seconds to stay connected after the last app stops, so a quick mute or reconnect costs nothing
 BLOCK = 960      # 20 ms at 48 kHz. Has to be longer than the sound buffer (see steady-buffer.conf), or the voice gets gaps
-TRIES = 6        # stop after this many looks in a row that failed or found links missing
+TRIES = 6        # stop when links are still missing after asking for them this many times in a row
+BLIND = 2, 60    # stop after this many seconds without a view of the sound system: not connected, connected
 POLL = 5.0       # look again this often, in case an event was missed
 EVENTS = re.compile(r"on source-output|'(new|remove)' on (sink|source|card) |on server")
 
 
 def prepare(text):
     """The user's config with automatic connecting turned off for the two inputs, and a block size if it has none."""
-    text = re.sub(r"\bnode\.autoconnect\s*=\s*\w+", "", text)
+    text = re.sub(r"\bnode\.autoconnect\s*=\s*\"?\w+\"?", "", text)
     for name in (CAPTURE, REFERENCE):
         text, n = re.subn(rf'(node\.name\s*=\s*("?){name}\2)(?![\w-])', r"\1 node.autoconnect = false", text)
         if n != 1:
@@ -44,10 +45,10 @@ def prepare(text):
 
 
 def microphone(text):
-    m = re.search(r'target\.object\s*=\s*"?([^"\s}]+)', text)
+    m = re.search(r'target\.object\s*=\s*(?:"([^"]+)"|([^"\s}]+))', text)
     if not m:
         raise ValueError("the config names no microphone (target.object)")
-    return m.group(1)
+    return m.group(1) or m.group(2)
 
 
 class Graph:
@@ -79,13 +80,17 @@ class Graph:
         return sorted((p for p in self.ports if p["node"] == node and p["out"] == out), key=lambda p: p["index"])
 
     def microphone(self, wanted):
-        """The wanted microphone, or the best other one when it is not there."""
+        """The wanted microphone, or the best other one when it is not there. Real ones go before virtual ones, and
+        one that itself listens to the cleaned microphone is never used."""
         node = self.node(wanted)
         if node is not None and self.ports_of(node, True):
             return node
+        fed = {b for a, _, b, _ in self.links if a == self.node(SOURCE)}
+        groups = {self.nodes[i].get("node.link-group") for i in fed if i in self.nodes} - {None}
         others = [i for i, p in self.nodes.items() if str(p.get("media.class", "")).startswith("Audio/Source")
-                  and p.get("node.name") != SOURCE and self.ports_of(i, True)]
-        return max(others, key=lambda i: int(self.nodes[i].get("priority.session") or 0), default=None)
+                  and p.get("node.name") != SOURCE and self.ports_of(i, True)
+                  and i not in fed and p.get("node.link-group") not in groups]
+        return max(others, key=lambda i: ("device.id" in self.nodes[i], int(self.nodes[i].get("priority.session") or 0)), default=None)
 
     def recording(self):
         """Is an app recording from the cleaned microphone? Level meters do not count."""
@@ -141,7 +146,8 @@ def main(path):
     conf = Path(folder.name) / "echo-cancel.conf"
     conf.write_text(prepare(text))
     child = subprocess.Popen(["pipewire", "-c", str(conf)])
-    listener, connected, idle_since, trouble, using, stopping = None, False, None, 0, None, []
+    listener, connected, idle_since, using, stopping = None, False, None, "", []
+    asked, trouble, blind_since = set(), 0, None
     for s in (signal.SIGTERM, signal.SIGINT):
         signal.signal(s, lambda *_: stopping.append(1))
     waker = os.pipe2(os.O_NONBLOCK | os.O_CLOEXEC)
@@ -157,16 +163,20 @@ def main(path):
                                             env={**os.environ, "LC_ALL": "C"})
                 os.set_blocking(listener.stdout.fileno(), False)
                 sel.register(listener.stdout, selectors.EVENT_READ)
-            graph, now, settled = dump(), time.monotonic(), False
-            if graph:
+            graph, now, changed = dump(), time.monotonic(), False
+            if not graph:
+                blind_since = blind_since or now
+            else:
+                blind_since = None
                 if graph.recording():
                     idle_since, use = None, True
                 else:
                     idle_since = idle_since or now
                     use = connected and now - idle_since < HOLD
                 add, remove = plan(graph, mic, use)
-                settled = not (add or remove)
-                if not settled:
+                trouble = trouble + 1 if add & asked else 0
+                asked, changed = add, bool(add or remove)
+                if changed:
                     apply(add, remove)
                 source = graph.nodes.get(graph.microphone(mic), {}).get("node.name")
                 if use and source != using:
@@ -178,11 +188,10 @@ def main(path):
             # Wait for something that can matter. Volume changes and new playback are skipped.
             # Look again soon after a change, to see that it worked. Give up when it keeps failing: without this
             # program apps get the plain microphone, with it they would record silence.
-            trouble = 0 if settled else trouble + 1
-            if trouble > TRIES:
+            if trouble >= TRIES or (blind_since and time.monotonic() - blind_since > BLIND[connected]):
                 print("cannot connect the microphone, giving up", file=sys.stderr, flush=True)
                 return 1
-            until = time.monotonic() + (0.3 if trouble else 0.5 if connected and idle_since else POLL)
+            until = time.monotonic() + (0.3 if changed or blind_since else 0.5 if connected and idle_since else POLL)
             while not stopping and (left := until - time.monotonic()) > 0:
                 relevant = False
                 for key, _ in sel.select(left):
@@ -217,4 +226,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main(sys.argv[1]))
     except (OSError, ValueError) as e:
-        sys.exit(f"echo-cancel: {e}")
+        print(f"echo-cancel: {e}", file=sys.stderr)
+        sys.exit(78)

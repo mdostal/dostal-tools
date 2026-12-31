@@ -12,6 +12,8 @@ import sys
 from pathlib import Path
 
 NAMES = {"pipewire", "pipewire-pulse"}
+# Only the desktop's own sound system. A private PipeWire, such as one for tests, does not matter.
+SERVICES = {"pipewire.service", "pipewire-pulse.service", "echo-cancel.service", "speaker-eq.service"}
 REALTIME = {os.SCHED_FIFO, os.SCHED_RR}
 RESET_ON_FORK = 0x40000000
 
@@ -26,6 +28,8 @@ def threads(proc=Path("/proc"), uid=None):
         try:
             name = (d / "comm").read_text().strip()
             if name not in NAMES or d.stat().st_uid != uid:
+                continue
+            if not SERVICES & set((d / "cgroup").read_text().strip().split("/")):
                 continue
             for t in (d / "task").iterdir():
                 if not (t / "comm").read_text().startswith("data-loop"):

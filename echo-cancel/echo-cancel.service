@@ -9,8 +9,8 @@ StartLimitIntervalSec=0
 ExecStart=/usr/bin/env python3 %Y/on_demand.py %E/dostal-tools/echo-cancel.conf
 Restart=on-failure
 RestartSec=1
-RestartSteps=5
-RestartMaxDelaySec=60
+# 78: the config cannot be used, so trying again would not help.
+RestartPreventExitStatus=78
 
 [Install]
 WantedBy=pipewire.service

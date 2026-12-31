@@ -38,16 +38,17 @@ fill() { sed -e "s|@REPO@|$R|g" -e "s|@BIN@|$BIN_DIR|g" -e "s|@USER@|${USER:-$(i
 
 audio_priority() {    # takes effect at the next login, or right away for services started after this
   local tmp manager user hard; user="$(id -un)"; hard="$(ulimit -Hr)"
-  if [ "$(id -u)" = 0 ]; then echo "Run this as yourself, not with sudo. It asks for the password itself." >&2; exit 1; fi
-  if ! [[ "$user" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]]; then echo "Cannot put the user name '$user' in a limits file." >&2; exit 1; fi
+  if [ "$(id -u)" = 0 ]; then echo "Run this as yourself, not with sudo. It asks for the password itself." >&2; return 1; fi
+  if ! [[ "$user" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]]; then echo "Cannot put the user name '$user' in a limits file." >&2; return 1; fi
   if [ ! -e "$LIMITS" ] && { [ "$hard" = unlimited ] || [ "$hard" -ge 95 ]; }; then echo "Your user already has the sound priority right."; return; fi
   tmp="$(mktemp)"; sed "s|@USER@|$user|g" "$R/echo-cancel/audio-priority.conf.in" > "$tmp"
-  $SUDO install -D -m 644 "$tmp" "$LIMITS"; rm -f "$tmp"
+  $SUDO install -D -m 644 "$tmp" "$LIMITS" || { rm -f "$tmp"; return 1; }
+  rm -f "$tmp"
   manager="$(systemctl show "user@$(id -u).service" -p MainPID --value 2>/dev/null || true)"
   if [ "${manager:-0}" != 0 ]; then $SUDO prlimit --pid "$manager" --rtprio=95:95 --nice=31:31 || true; fi
   echo "Sound may now go ahead of other programs. Outside a call, run: systemctl --user restart pipewire pipewire-pulse"
 }
-if [ "${1:-}" = "--audio-priority" ]; then audio_priority; exit 0; fi
+if [ "${1:-}" = "--audio-priority" ]; then audio_priority; exit; fi
 
 mkdir -p "$BIN_DIR" "$UNITS/pipewire.service.wants" "$DATA/applications" "$DATA/plasma/plasmoids" "$STATE/eq" \
          "$GEN/plasmoid/$WIDGET/contents/ui"
@@ -90,7 +91,7 @@ systemctl --user daemon-reload
 systemctl --user try-restart dostal-tools.service || true
 
 if [ "${1:-}" = "--system" ]; then
-  audio_priority
+  audio_priority || echo "Skipped the sound priority." >&2
   src="${CAMERA_FLIP_SRC:-}"
   [ -n "$src" ] || src="$(ls /dev/v4l/by-id/*-video-index0 2>/dev/null | head -1 || true)"
   [ -n "$src" ] || { echo "No camera found under /dev/v4l/by-id. Plug it in or set CAMERA_FLIP_SRC." >&2; exit 1; }

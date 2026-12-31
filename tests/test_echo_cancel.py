@@ -81,6 +81,16 @@ class Plan(unittest.TestCase):
     def test_a_missing_microphone_is_replaced_by_another(self):
         self.assertEqual(on_demand.plan(graph(APP), "unplugged", True)[0], FULL)
 
+    def test_the_replacement_is_a_real_microphone_and_never_a_loop(self):
+        g = graph(APP)
+        g.nodes[7].update({"media.class": "Audio/Source/Virtual", "priority.session": 9000})
+        g.nodes[1]["device.id"] = 5
+        self.assertEqual(g.microphone("unplugged"), 1)
+        del g.nodes[1]                                    # only the virtual one is left
+        self.assertEqual(g.microphone("unplugged"), 7)
+        g.nodes[6]["node.link-group"] = g.nodes[7]["node.link-group"] = "denoiser"      # it listens to the cleaned one
+        self.assertIsNone(g.microphone("unplugged"))
+
     def test_without_any_microphone_only_the_speakers_are_connected(self):
         add, _ = on_demand.plan(graph(APP, mic_channels=()), "mic", True)
         self.assertEqual(add, {(20, 40), (21, 41)})
@@ -109,6 +119,9 @@ class Config(unittest.TestCase):
         text = TEMPLATE.replace('"echo-cancel-capture"', "echo-cancel-capture node.autoconnect = true")
         self.assertEqual(on_demand.prepare(text).count("node.autoconnect = false"), 2)
         self.assertNotIn("autoconnect = true", on_demand.prepare(text))
+        self.assertNotIn("true", on_demand.prepare(text.replace("= true", '= "true"')).split("capture.props")[1].split("}")[0])
+        self.assertEqual(on_demand.microphone('target.object = "my mic" }'), "my mic")
+        self.assertEqual(on_demand.microphone("target.object = my-mic}"), "my-mic")
 
     def test_a_config_without_the_inputs_is_refused(self):
         with self.assertRaises(ValueError):
@@ -122,12 +135,13 @@ class Config(unittest.TestCase):
 
 
 class Priority(unittest.TestCase):
-    def fake(self, threads, name="pipewire"):
+    def fake(self, threads, name="pipewire", service="pipewire.service"):
         """A /proc with one process. threads: (name, policy, realtime priority)."""
         proc = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, proc)
         (proc / "42" / "task").mkdir(parents=True)
         (proc / "42" / "comm").write_text(name + "\n")
+        (proc / "42" / "cgroup").write_text(f"0::/user.slice/user@1000.service/session.slice/{service}\n")
         for i, (thread, policy, prio) in enumerate(threads):
             t = proc / "42" / "task" / str(42 + i)
             t.mkdir()
@@ -144,6 +158,9 @@ class Priority(unittest.TestCase):
         r = self.fake([("data-loop.0", os.SCHED_OTHER, 0)])
         self.assertEqual(r["state"], "lost")
         self.assertIn("systemctl --user restart pipewire", r["text"])
+
+    def test_a_private_sound_server_is_ignored(self):
+        self.assertEqual(self.fake([("data-loop.0", 0, 0)], service="tests.scope")["state"], "unknown")
 
     def test_no_sound_system_is_not_called_fine(self):
         self.assertEqual(self.fake([("data-loop.0", 0, 0)], name="other")["state"], "unknown")
