@@ -147,3 +147,32 @@ test("a failing probe fails the check", () => {
     rmSync(top, { recursive: true, force: true });
   }
 });
+
+test("FAKE_EXEC_HOOK answers a probe's exec calls (with stdin) and its failure fails the check", () => {
+  const { top } = setup();
+  try {
+    const hook = join(top, "hook");
+    writeFileSync(
+      hook,
+      '#!/usr/bin/env bash\ncase "$1" in\nstatus) echo "${HOOK_CODES:-401 200}" ;;\necho-stdin) cat ;;\n*) exit 0 ;;\nesac\n',
+    );
+    const probe = join(top, "probe");
+    writeFileSync(
+      probe,
+      '#!/usr/bin/env bash\nset -eu\n[ "$("$CC_ENGINE" exec "$CC_CONTAINER" status)" = "401 200" ] || { echo "probe: bad status" >&2; exit 1; }\n' +
+        '[ "$(echo hi | "$CC_ENGINE" exec -i "$CC_CONTAINER" echo-stdin)" = hi ]\necho "probe: status ok"\n',
+    );
+    chmodSync(hook, 0o755);
+    chmodSync(probe, 0o755);
+    const good = run([...SECRET_FROM, "--probe", probe], { FAKE_EXEC_HOOK: hook, FAKE_SECRET_VAR: "OP_TOKEN" }, {});
+    assert.equal(good.status, 1, "SECRET_FROM names TOKEN, the fake now writes OP_TOKEN");
+    const ok = run(["--secret-from", "/data/secrets.env:OP_TOKEN", "--probe", probe], { FAKE_EXEC_HOOK: hook, FAKE_SECRET_VAR: "OP_TOKEN" });
+    assert.equal(ok.status, 0, ok.stderr + ok.stdout);
+    assert.match(ok.stdout, /probe: status ok/);
+    const bad = run(["--probe", probe], { FAKE_EXEC_HOOK: hook, HOOK_CODES: "200 200" });
+    assert.equal(bad.status, 1);
+    assert.match(bad.stderr, /probe: bad status/);
+  } finally {
+    rmSync(top, { recursive: true, force: true });
+  }
+});

@@ -8,7 +8,12 @@
 #   FAKE_BINDINGS  HostConfig.PortBindings (default {})
 #   FAKE_LEAKED    what `find / -xdev ...` prints (e.g. /app/.git)
 #   FAKE_BAD_FILES what `find <data> -type f ! -perm` prints
-#   FAKE_SECRET    the secret in /data/secrets.env as TOKEN=<secret>
+#   FAKE_SECRET    the secret in /data/secrets.env as <FAKE_SECRET_VAR>=<secret>
+#   FAKE_SECRET_VAR the variable name for FAKE_SECRET (default TOKEN)
+#   FAKE_EXEC_HOOK an executable that answers every other `exec` (a repo probe's calls): it gets
+#                  the exec'd words as arguments and the exec's stdin; its output and exit status
+#                  are the answer. Without it, those calls print nothing and exit 0.
+# Repos that call container-check use it to test their wrapper and probe (PANT-4779).
 #   FAKE_LEAK=1    the saved image has a layer holding the secret (FAKE_SECRET, or what a probe
 #                  planted in $FAKE_STATE/planted)
 set -euo pipefail
@@ -83,8 +88,12 @@ exec)
   "find / -xdev "*) [ -z "${FAKE_LEAKED:-}" ] || echo "$FAKE_LEAKED" ;;
   "sh -c "*/tmp/*) exit 0 ;;
   "sh -c "*) [ "${FAKE_RW:-}" = 1 ] ;;
-  "cat /data/secrets.env") printf 'OTHER=1\nTOKEN=%s\n' "${FAKE_SECRET:-}" ;;
-  *) exit 0 ;; # the HEALTHCHECK command and anything a probe runs
+  "cat /data/secrets.env") printf 'OTHER=1\n%s=%s\n' "${FAKE_SECRET_VAR:-TOKEN}" "${FAKE_SECRET:-}" ;;
+  *)
+    # The HEALTHCHECK command and anything a probe runs.
+    if [ -n "${FAKE_EXEC_HOOK:-}" ]; then exec "$FAKE_EXEC_HOOK" "$@"; fi
+    exit 0
+    ;;
   esac
   ;;
 *) echo "fake-engine: unexpected command $cmd" >&2; exit 64 ;;

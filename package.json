@@ -8,6 +8,7 @@
   "files": [
     "repo-checks/container-check",
     "repo-checks/check-pr-body",
+    "repo-checks/test/fake-engine",
     "LICENSE"
   ],
   "bin": {

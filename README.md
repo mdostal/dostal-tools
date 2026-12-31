@@ -309,6 +309,8 @@ and that a planted secret is in no layer, history entry or config. `check-pr-bod
 a ticket and holds one current `pantheon-gate` block (`GATE-PASS base=<origin/dev> head=<HEAD>` and a
 `| verify | pass |` row), per pantheon-v2 `docs/build-lane-pr-contract.md` section 8. Repos pin them as a git
 dev dependency (`"dostal-tools": "github:mdostal/dostal-tools#<sha>"`); `DOSTAL_TOOLS_DIR` overrides the path.
+`repo-checks/test/fake-engine` ships too: a docker stand-in (its `FAKE_*` variables break one property at a time,
+`FAKE_EXEC_HOOK` answers a repo's own probe) so a repo can prove a broken image fails without an engine.
 
 ```sh
 repo-checks/container-check --context . --name myapp --start node --start server.js \
