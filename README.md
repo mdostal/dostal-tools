@@ -6,7 +6,7 @@ Small MIT-licensed tools that run on your own machine, in two groups: fixes for 
 | Section | What it is | Start here |
 |---|---|---|
 | [Linux desktop](#linux-desktop) | Check your camera, speakers and microphone before a call, fix an upside-down webcam and cancel speaker echo. | [Quickstart](#quickstart) |
-| [Other tools and kits](#other-tools-and-kits) | A toolkit catalog, a sprite art pipeline, design skills, a motion kit, a UI overhaul kit, a walkthrough video pipeline and a Gemini Deep Research CLI. | `bin/dostal-tools list` |
+| [Other tools and kits](#other-tools-and-kits) | A toolkit catalog, a sprite art pipeline, design skills, a motion kit, a UI overhaul kit, a walkthrough video pipeline, a Gemini Deep Research CLI and a secret scan. | `bin/dostal-tools list` |
 
 [Site](https://mdostal.github.io/dostal-tools/) · [tools.mdostal.com](https://tools.mdostal.com)
 
@@ -287,6 +287,17 @@ Needs Node 20+ and a Gemini API key; a run costs about $1 to $7.
 
 ```sh
 node deep-research/gemini-deep-research.mjs run --brief deep-research/brief-template.md --out research/my-topic
+```
+
+### Secret scan
+
+**Fail if a key or token pattern is in a repo or its built client.** Zero dependencies. This is the working-tree
+and bundle gate (including Census/BLS/FBI/EIA/BEA/AirNow/NASS/HUD/Dataverse keys anchored to their env-var names).
+[oss-audit](https://github.com/mdostal/oss-audit) is the full-history GO/NO-GO audit and does not replace this.
+
+```sh
+node secret-scan/secret-scan.mjs --root . --build .next
+node --test secret-scan/test/secret-scan.test.mjs
 ```
 
 ## Related tools

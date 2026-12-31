@@ -181,6 +181,21 @@
         "market-research",
         "due-diligence"
       ]
+    },
+    {
+      "id": "secret-scan",
+      "name": "Secret scan",
+      "category": "repo-hygiene",
+      "path": "secret-scan/",
+      "entrypoint": "node secret-scan/secret-scan.mjs [--root <dir>] [--build <dir>]",
+      "summary": "Fail if a key or token pattern is in a git repo or its built client. Zero dependencies. Merged from allergy-locator and mapstack-us; oss-audit remains the full-history gitleaks audit.",
+      "tags": [
+        "secrets",
+        "tokens",
+        "ci",
+        "oss-audit",
+        "client-bundle"
+      ]
     }
   ],
   "skills": [
