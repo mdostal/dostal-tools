@@ -300,6 +300,23 @@ node secret-scan/secret-scan.mjs --root . --build .next
 node --test secret-scan/test/secret-scan.test.mjs
 ```
 
+### Repo checks
+
+**Shared gates that Cardea and Kuebiko call from their own `scripts/`.** Zero dependencies (bash, git, node).
+`container-check` builds a repo's image, runs it locked down (read-only root, every capability dropped,
+no-new-privileges, no published port, non-root uid), proves the health route, the data volume's owner and modes,
+and that a planted secret is in no layer, history entry or config. `check-pr-body` fails unless a PR body names
+a ticket and holds one current `pantheon-gate` block (`GATE-PASS base=<origin/dev> head=<HEAD>` and a
+`| verify | pass |` row), per pantheon-v2 `docs/build-lane-pr-contract.md` section 8. Repos pin them as a git
+dev dependency (`"dostal-tools": "github:mdostal/dostal-tools#<sha>"`); `DOSTAL_TOOLS_DIR` overrides the path.
+
+```sh
+repo-checks/container-check --context . --name myapp --start node --start server.js \
+  --health-path /health --port 8080 --secret-generate sk-myapp-check-
+repo-checks/check-pr-body pr-body.md --base-branch dev --ticket-prefix PANT
+node --test repo-checks/test/*.test.mjs
+```
+
 ## Related tools
 
 [**Ariadne**](https://github.com/mdostal/ariadne) maps every screen of a web app, measures how complex

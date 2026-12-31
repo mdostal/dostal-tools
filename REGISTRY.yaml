@@ -213,6 +213,37 @@
         "oss-audit",
         "client-bundle"
       ]
+    },
+    {
+      "id": "container-check",
+      "name": "Container check",
+      "category": "repo-hygiene",
+      "path": "repo-checks/",
+      "entrypoint": "repo-checks/container-check --context <dir> --name <name> [--health-path <path> --port <n>] [--start <arg>...] [--uid <n>] [--secret-generate <prefix> | --secret-from </abs/file:VAR>] [--probe <cmd>...]",
+      "summary": "Build a repo's image, run it locked down (read-only root, no caps, no-new-privileges, no published port, non-root uid), prove health, data-volume modes and that no planted secret is in any layer, history or config. Shared by Cardea and Kuebiko (PANT-4779).",
+      "tags": [
+        "docker",
+        "podman",
+        "container",
+        "secrets",
+        "ci",
+        "gate"
+      ]
+    },
+    {
+      "id": "check-pr-body",
+      "name": "PR body gate check",
+      "category": "repo-hygiene",
+      "path": "repo-checks/",
+      "entrypoint": "repo-checks/check-pr-body <body-file> [--base-branch dev] [--ticket-prefix PANT] [--rerun <hint>]",
+      "summary": "Fail unless a PR body names a ticket and holds one current pantheon-gate block: GATE-PASS base equals origin/<branch>, head equals HEAD, and a verify pass row (pantheon-v2 build-lane PR contract section 8). Shared by Cardea and Kuebiko (PANT-4779).",
+      "tags": [
+        "pull-request",
+        "gate",
+        "pantheon",
+        "ci",
+        "pr-body"
+      ]
     }
   ],
   "skills": [
