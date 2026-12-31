@@ -1,0 +1,24 @@
+{
+  "name": "dostal-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared repo checks from dostal-tools, for repos that pin them as a git dev dependency.",
+  "license": "MIT",
+  "repository": "github:mdostal/dostal-tools",
+  "files": [
+    "repo-checks/container-check",
+    "repo-checks/check-pr-body",
+    "repo-checks/test/fake-engine",
+    "LICENSE"
+  ],
+  "bin": {
+    "dostal-container-check": "repo-checks/container-check",
+    "dostal-check-pr-body": "repo-checks/check-pr-body"
+  },
+  "scripts": {
+    "test:repo-checks": "node --test repo-checks/test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

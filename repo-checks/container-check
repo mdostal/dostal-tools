@@ -1,0 +1,423 @@
+#!/usr/bin/env bash
+# container-check: build a repo's image, run it locked down and prove from inside that it holds up.
+# Shared by Cardea and Kuebiko (PANT-4779); run with --help for the options.
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: container-check [options]
+
+Builds the image from a Dockerfile, runs it the hardened way (--read-only, --tmpfs /tmp,
+--cap-drop ALL, --security-opt no-new-privileges, no published port, a fresh named volume) and
+proves from inside that:
+  - the Dockerfile's HEALTHCHECK (exec/JSON form, read from the Dockerfile itself) succeeds through
+    `exec`, and --health-path, when given, answers 200 on loopback;
+  - every --probe you pass succeeds (repo-specific checks: auth, settings, ...);
+  - the service (PID 1) and `exec` run as --uid, with no capabilities and no privilege gain;
+  - the root is read-only, /tmp is writable, no port is published;
+  - the data volume belongs to --uid with mode 0700 (and, optionally, --data-dir-mode /
+    --data-file-mode for everything in it);
+  - .env*, .git and .pHive are absent from the image;
+  - the secret (generated, or read from the volume) appears in no layer, no history entry and not
+    in the image config.
+The container, the volume, the image and the scratch directory are removed on success and failure.
+
+Options:
+  --context DIR          build context and Dockerfile directory (default: current directory)
+  --name NAME            prefix for the image, volume, container and scratch names
+                         (default: the context directory's name)
+  --uid N                user and group id the service must run as (default 10001)
+  --data PATH            where the named volume is mounted (default /data)
+  --data-dir-mode MODE   every directory below the volume must have MODE (e.g. 0700)
+  --data-file-mode MODE  every file below the volume must have MODE (e.g. 0600)
+  --env KEY=VALUE        set for the started container (repeatable)
+  --init ARG             run the image once with these args against the volume before start;
+                         repeat for each word (e.g. --init init --init --yes)
+  --start ARG            args for the started container, one word per flag (default: image CMD)
+  --health-path PATH     GET http://127.0.0.1:<port><PATH> from inside must answer 200
+  --port N               the port for --health-path (default 8080)
+  --readonly-probe DIR   a directory whose write must fail on the read-only root (default /app)
+  --secret-generate PFX  generate a random secret "<PFX><hex>" into a 0600 file before the probes
+                         run; a probe plants it (it gets the file as CC_SECRET_FILE)
+  --secret-from FILE:VAR after the probes, read the secret from the line VAR=<secret> of FILE
+                         inside the container
+  --probe CMD            a host executable run after the service is healthy (repeatable), with
+                         CC_ENGINE, CC_CONTAINER, CC_IMAGE, CC_VOLUME, CC_DATA, CC_WORK and
+                         CC_SECRET_FILE set. It must exit 0; it prints what it proved.
+  --engine-env VAR       name of the variable that picks the engine (default CONTAINER_ENGINE);
+                         its value `none` simulates a host without an engine
+  --verify-step-env VAR  when VAR is set, a skip exits 77 instead of 0 (for a verify runner)
+  -h, --help             show this help
+
+Engine: the --engine-env variable when set, else docker, else podman, each only when it answers
+`info`. Without one, it prints "skipped: no container engine (...)" and exits 0 (77 under
+--verify-step-env). Exit 1 is a failed check, 2 a usage error. The secret is never printed: it
+stays in a 0600 file in the scratch directory and is only passed to `grep -f` or a probe.
+EOF
+}
+
+say() { printf 'container-check: %s\n' "$*"; }
+fail() {
+  echo "container-check: FAIL: $*" >&2
+  exit 1
+}
+usage_error() {
+  echo "container-check: $*" >&2
+  echo "container-check: run with --help for the options" >&2
+  exit 2
+}
+
+context="."
+name=""
+uid=10001
+data=/data
+data_dir_mode=""
+data_file_mode=""
+envs=()
+init_args=()
+start_args=()
+health_path=""
+port=8080
+readonly_probe=/app
+secret_generate=""
+secret_from=""
+probes=()
+engine_env=CONTAINER_ENGINE
+verify_step_env=""
+
+need() { [ "$#" -ge 2 ] || usage_error "$1 needs a value"; }
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+  -h | --help) usage; exit 0 ;;
+  --context) need "$@"; context="$2"; shift 2 ;;
+  --name) need "$@"; name="$2"; shift 2 ;;
+  --uid) need "$@"; uid="$2"; shift 2 ;;
+  --data) need "$@"; data="$2"; shift 2 ;;
+  --data-dir-mode) need "$@"; data_dir_mode="$2"; shift 2 ;;
+  --data-file-mode) need "$@"; data_file_mode="$2"; shift 2 ;;
+  --env) need "$@"; envs+=("$2"); shift 2 ;;
+  --init) need "$@"; init_args+=("$2"); shift 2 ;;
+  --start) need "$@"; start_args+=("$2"); shift 2 ;;
+  --health-path) need "$@"; health_path="$2"; shift 2 ;;
+  --port) need "$@"; port="$2"; shift 2 ;;
+  --readonly-probe) need "$@"; readonly_probe="$2"; shift 2 ;;
+  --secret-generate) need "$@"; secret_generate="$2"; shift 2 ;;
+  --secret-from) need "$@"; secret_from="$2"; shift 2 ;;
+  --probe) need "$@"; probes+=("$2"); shift 2 ;;
+  --engine-env) need "$@"; engine_env="$2"; shift 2 ;;
+  --verify-step-env) need "$@"; verify_step_env="$2"; shift 2 ;;
+  *) usage_error "unknown argument: $1" ;;
+  esac
+done
+
+[[ "$uid" =~ ^[0-9]+$ ]] || usage_error "--uid must be a number, got '$uid'"
+[[ "$port" =~ ^[0-9]+$ ]] || usage_error "--port must be a number, got '$port'"
+[[ "$engine_env" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || usage_error "--engine-env must be a variable name"
+[ -z "$verify_step_env" ] || [[ "$verify_step_env" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] ||
+  usage_error "--verify-step-env must be a variable name"
+[ -z "$data_dir_mode" ] || [[ "$data_dir_mode" =~ ^0?[0-7]{3}$ ]] || usage_error "--data-dir-mode must be octal, e.g. 0700"
+[ -z "$data_file_mode" ] || [[ "$data_file_mode" =~ ^0?[0-7]{3}$ ]] || usage_error "--data-file-mode must be octal, e.g. 0600"
+if [ -n "$secret_generate" ] && [ -n "$secret_from" ]; then
+  usage_error "use --secret-generate or --secret-from, not both"
+fi
+if [ -n "$secret_from" ]; then
+  [[ "$secret_from" =~ ^/[^:]+:[A-Za-z_][A-Za-z0-9_]*$ ]] || usage_error "--secret-from must be /abs/file:VAR"
+fi
+for probe in "${probes[@]+"${probes[@]}"}"; do
+  [ -x "$probe" ] || usage_error "--probe $probe is not an executable file"
+done
+for kv in "${envs[@]+"${envs[@]}"}"; do
+  [[ "$kv" == *=* ]] || usage_error "--env needs KEY=VALUE, got '$kv'"
+done
+context="$(cd "$context" 2>/dev/null && pwd -P)" || usage_error "--context is not a directory"
+[ -n "$name" ] || name="$(basename "$context" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_.\n-' '-')"
+[[ "$name" =~ ^[a-z0-9][a-z0-9_.-]*$ ]] || usage_error "--name must be lower case letters, digits, '.', '_' or '-'"
+
+skip() {
+  say "skipped: no container engine ($*); the container check did not run"
+  if [ -n "$verify_step_env" ] && [ -n "${!verify_step_env:-}" ]; then exit 77; fi
+  exit 0
+}
+
+# ---- engine selection -------------------------------------------------------------------------
+engine_answers() {
+  command -v "$1" >/dev/null 2>&1 && "$1" info >/dev/null 2>&1
+}
+
+if [ -n "${!engine_env:-}" ]; then
+  engine="${!engine_env}"
+  [ "$engine" = none ] && skip "$engine_env=none"
+  command -v "$engine" >/dev/null 2>&1 || skip "$engine_env=$engine is not installed"
+  engine_answers "$engine" || skip "$engine is installed but does not answer '$engine info'"
+else
+  engine=""
+  for candidate in docker podman; do
+    if engine_answers "$candidate"; then
+      engine="$candidate"
+      break
+    fi
+  done
+  if [ -z "$engine" ]; then
+    if command -v docker >/dev/null 2>&1 || command -v podman >/dev/null 2>&1; then
+      skip "docker or podman is installed but none answers 'info'"
+    fi
+    skip "neither docker nor podman is installed"
+  fi
+fi
+
+# After the engine, so a host without one skips the same way whatever the context holds.
+[ -f "$context/Dockerfile" ] || fail "no Dockerfile in $context"
+
+# ---- scratch directory, names and cleanup -----------------------------------------------------
+tmp_parent="${TMPDIR:-/tmp}"
+tmp_parent="$(cd "$tmp_parent" 2>/dev/null && pwd -P)" || fail "TMPDIR ${TMPDIR:-} is not a directory"
+case "$tmp_parent/" in
+"$context"/*) fail "TMPDIR $tmp_parent is inside the build context $context; point TMPDIR at a scratch directory outside it" ;;
+esac
+work="$(mktemp -d "$tmp_parent/$name-container-check.XXXXXX")"
+TMPDIR="$work"
+export TMPDIR
+
+suffix="$(date +%s)-$$"
+image="$name-container-check:$suffix"
+volume="$name-check-$suffix"
+container="$name-check-$suffix"
+secret_file="$work/secret"
+
+cleanup() {
+  status=$?
+  trap - EXIT INT TERM
+  "$engine" rm -f "$container" >/dev/null 2>&1 || true
+  "$engine" volume rm -f "$volume" >/dev/null 2>&1 || true
+  "$engine" image rm -f "$image" >/dev/null 2>&1 || true
+  chmod -R u+rwX "$work" 2>/dev/null || true
+  rm -rf "$work"
+  if [ "$status" -ne 0 ]; then
+    say "failed (exit $status); removed container $container, volume $volume and the scratch directory"
+  fi
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+step() { printf '\n-- container-check: %s\n' "$1"; }
+ok() { say "ok: $*"; }
+inside() { "$engine" exec "$container" "$@"; }
+
+say "engine: $engine"
+started="$(date +%s)"
+
+# ---- build ------------------------------------------------------------------------------------
+step "build the image"
+"$engine" build --quiet -t "$image" "$context" >/dev/null || fail "the image did not build"
+built="$(date +%s)"
+build_seconds=$((built - started))
+ok "the image builds (${build_seconds}s)"
+
+"$engine" volume create "$volume" >/dev/null || fail "could not create volume $volume"
+
+# ---- init against the named volume ------------------------------------------------------------
+if [ "${#init_args[@]}" -gt 0 ]; then
+  step "init against a named volume"
+  "$engine" run --rm -v "$volume:$data" "$image" "${init_args[@]}" >/dev/null ||
+    fail "init (${init_args[*]}) against the named volume failed"
+  ok "init ran against volume $volume"
+fi
+
+# ---- start, hardened, no published port -------------------------------------------------------
+step "start with a read-only root, a tmpfs /tmp, no capabilities, no privilege gain, no -p"
+env_flags=()
+for kv in "${envs[@]+"${envs[@]}"}"; do env_flags+=(-e "$kv"); done
+"$engine" run -d --name "$container" \
+  --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+  "${env_flags[@]+"${env_flags[@]}"}" \
+  -v "$volume:$data" "$image" "${start_args[@]+"${start_args[@]}"}" >/dev/null || fail "start did not run"
+
+# The HEALTHCHECK command from the Dockerfile (not image metadata: an emulated engine may drop it),
+# as NUL-separated words.
+health_cmd=()
+while IFS= read -r -d '' word; do
+  health_cmd+=("$word")
+done < <(awk '
+  /^[[:space:]]*#/ { next }
+  { line = $0; if (sub(/\\[[:space:]]*$/, "", line)) { buf = buf line " "; next } buf = buf line; print buf; buf = "" }
+' "$context/Dockerfile" | node -e '
+let text = "";
+process.stdin.on("data", (c) => (text += c)).on("end", () => {
+  const line = text.split("\n").find((l) => /^\s*HEALTHCHECK\s/i.test(l));
+  if (!line) return;
+  const match = /\sCMD\s+(\[.*\])\s*$/.exec(line);
+  if (!match) { process.stderr.write("container-check: the HEALTHCHECK is not in exec (JSON) form\n"); process.exit(1); }
+  for (const word of JSON.parse(match[1])) process.stdout.write(`${word}\0`);
+});
+')
+[ "${#health_cmd[@]}" -gt 0 ] || [ -n "$health_path" ] ||
+  fail "no HEALTHCHECK CMD in exec (JSON) form in the Dockerfile and no --health-path"
+
+http_200() {
+  inside node -e '
+fetch("http://127.0.0.1:" + process.argv[1] + process.argv[2]).then((r) => process.exit(r.status === 200 ? 0 : 1), () => process.exit(1));
+' "$port" "$health_path" >/dev/null 2>&1
+}
+
+healthy=""
+for _ in $(seq 1 60); do
+  if [ "$("$engine" inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" != true ]; then
+    "$engine" logs "$container" >&2 2>&1 || true
+    fail "the container stopped before it became healthy"
+  fi
+  if [ "${#health_cmd[@]}" -gt 0 ]; then
+    if inside "${health_cmd[@]}" >/dev/null 2>&1; then healthy=1; break; fi
+  elif http_200; then
+    healthy=1
+    break
+  fi
+  sleep 0.5
+done
+[ -n "$healthy" ] || fail "the service did not become healthy through exec within 30s"
+if [ "${#health_cmd[@]}" -gt 0 ]; then
+  ok "the HEALTHCHECK command succeeds from inside (run through exec)"
+fi
+if [ -n "$health_path" ]; then
+  http_200 || fail "GET $health_path on port $port did not answer 200 from inside"
+  ok "GET $health_path answers 200 from inside"
+fi
+
+# ---- repo-specific probes ---------------------------------------------------------------------
+if [ -n "$secret_generate" ]; then
+  (umask 077 && printf '%s%s' "$secret_generate" "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')" >"$secret_file")
+fi
+for probe in "${probes[@]+"${probes[@]}"}"; do
+  step "probe $(basename "$probe")"
+  CC_ENGINE="$engine" CC_CONTAINER="$container" CC_IMAGE="$image" CC_VOLUME="$volume" \
+    CC_DATA="$data" CC_WORK="$work" CC_SECRET_FILE="$secret_file" "$probe" ||
+    fail "probe $probe failed"
+done
+
+# ---- user, capabilities, privileges, read-only root, no port ----------------------------------
+step "user, capabilities, read-only root, no published port"
+proc_status="$(inside cat /proc/1/status)" || fail "could not read /proc/1/status inside"
+field() {
+  printf '%s\n' "$proc_status" | awk -v k="$1:" '$1 == k { $1 = ""; sub(/^ +/, ""); print; exit }'
+}
+want_ids="$uid $uid $uid $uid"
+uids="$(field Uid)"
+gids="$(field Gid)"
+[ "$(printf '%s' "$uids" | tr -s ' \t' ' ')" = "$want_ids" ] || fail "the service runs with uids '$uids', expected $uid"
+[ "$(printf '%s' "$gids" | tr -s ' \t' ' ')" = "$want_ids" ] || fail "the service runs with gids '$gids', expected $uid"
+exec_uid="$(inside id -u)" || fail "could not run id -u inside"
+[ "$exec_uid" = "$uid" ] || fail "exec runs as uid $exec_uid, expected $uid"
+ok "the service process runs as uid $uid"
+
+for cap in CapPrm CapEff CapBnd CapAmb; do
+  value="$(field "$cap")"
+  [ -z "$value" ] || [ "$value" = 0000000000000000 ] || fail "$cap is $value, expected no capabilities"
+done
+[ "$(field CapEff)" = 0000000000000000 ] || fail "CapEff is missing from /proc/1/status"
+[ "$(field NoNewPrivs)" = 1 ] || fail "NoNewPrivs is '$(field NoNewPrivs)', expected 1"
+ok "every capability is dropped and no-new-privileges is set"
+
+[ "$("$engine" inspect -f '{{.HostConfig.ReadonlyRootfs}}' "$container")" = true ] ||
+  fail "the container's root file system is not read-only"
+if inside sh -c ": > '$readonly_probe/.container-check-probe'" >/dev/null 2>&1; then
+  fail "the root file system is writable (wrote $readonly_probe/.container-check-probe)"
+fi
+inside sh -c ': > /tmp/.container-check-probe && rm /tmp/.container-check-probe' || fail "/tmp is not writable"
+ok "the root is read-only and /tmp is a writable tmpfs"
+
+ports="$("$engine" port "$container" 2>/dev/null || true)"
+[ -z "$ports" ] || fail "ports are published: $ports"
+bindings="$("$engine" inspect -f '{{json .HostConfig.PortBindings}}' "$container")"
+case "$bindings" in
+"" | "{}" | "null" | "map[]") ;;
+*) fail "port bindings are set: $bindings" ;;
+esac
+ok "no port is published"
+
+# ---- data volume ownership and modes ----------------------------------------------------------
+data_stat="$(inside stat -c '%u %a' "$data")" || fail "could not stat $data inside"
+[ "$data_stat" = "$uid 700" ] || fail "$data is '$data_stat', expected '$uid 700'"
+[ -n "$(inside find "$data" -mindepth 1 -maxdepth 1)" ] || fail "$data is empty after start"
+not_owned="$(inside find "$data" ! -user "$uid")"
+[ -z "$not_owned" ] || fail "not owned by $uid: $not_owned"
+modes="mode 0700, and everything in it to $uid"
+if [ -n "$data_dir_mode" ]; then
+  bad_dirs="$(inside find "$data" -type d ! -perm "$data_dir_mode")"
+  [ -z "$bad_dirs" ] || fail "directories not $data_dir_mode: $bad_dirs"
+  modes="$modes, directories $data_dir_mode"
+fi
+if [ -n "$data_file_mode" ]; then
+  bad_files="$(inside find "$data" -type f ! -perm "$data_file_mode")"
+  [ -z "$bad_files" ] || fail "files not $data_file_mode: $bad_files"
+  modes="$modes, files $data_file_mode"
+fi
+ok "$data belongs to $uid with $modes"
+
+# ---- repository metadata absent ---------------------------------------------------------------
+# -xdev stays on the image's own file system: the volume, /tmp, /proc and /sys are skipped.
+leaked="$(inside find / -xdev \( -name '.env*' -o -name .git -o -name .pHive \) -print 2>/dev/null || true)"
+[ -z "$leaked" ] || fail "found in the image: $leaked"
+ok ".env*, .git and .pHive are absent from the image"
+
+# ---- secret absent from every layer, history entry and the image config ----------------------
+if [ -n "$secret_from" ]; then
+  from_file="${secret_from%%:*}"
+  from_var="${secret_from##*:}"
+  (umask 077 && inside cat "$from_file" | sed -n "s/^$from_var=//p" | head -n 1 | tr -d '\r\n' >"$secret_file") ||
+    fail "could not read $from_file inside"
+fi
+if [ -n "$secret_generate" ] || [ -n "$secret_from" ]; then
+  step "secret absent from every layer"
+  [ "$(wc -c <"$secret_file" | tr -d ' ')" -gt 16 ] || fail "no secret of more than 16 characters to look for"
+
+  # Reads all of stdin (no early exit, so a writer upstream never dies of SIGPIPE and hides a match)
+  # and succeeds when the secret occurs in it.
+  contains_secret() {
+    local count
+    count="$(grep -a -F -c -f "$secret_file" || true)"
+    [ "${count:-0}" -gt 0 ]
+  }
+
+  "$engine" history --no-trunc "$image" >"$work/history.txt" || fail "could not read the image history"
+  contains_secret <"$work/history.txt" && fail "the secret appears in the image history"
+  "$engine" image inspect "$image" >"$work/config.json" || fail "could not inspect the image"
+  contains_secret <"$work/config.json" && fail "the secret appears in the image config"
+
+  archive="$work/image.tar"
+  layers="$work/layers"
+  "$engine" save -o "$archive" "$image" || fail "could not save the image"
+  mkdir -p "$layers"
+  tar -xf "$archive" -C "$layers" || fail "could not unpack the saved image"
+  rm -f "$archive"
+  scanned=0
+  while IFS= read -r -d '' blob; do
+    scanned=$((scanned + 1))
+    layer_name="${blob#"$layers"/}"
+    if gzip -t "$blob" >/dev/null 2>&1; then
+      gzip -dc "$blob" >"$work/layer" || fail "could not decompress $layer_name"
+      contains_secret <"$work/layer" && fail "the secret appears in $layer_name"
+      rm -f "$work/layer"
+    elif command -v zstd >/dev/null 2>&1 && zstd -t -q "$blob" >/dev/null 2>&1; then
+      zstd -dcq "$blob" >"$work/layer" || fail "could not decompress $layer_name"
+      contains_secret <"$work/layer" && fail "the secret appears in $layer_name"
+      rm -f "$work/layer"
+    else
+      contains_secret <"$blob" && fail "the secret appears in $layer_name"
+    fi
+  done < <(find "$layers" -type f -print0)
+  [ "$scanned" -gt 0 ] || fail "the saved image held no files to scan"
+  ok "secret absent from every layer ($scanned files of the saved image, the history and the image config)"
+fi
+
+# ---- remove -----------------------------------------------------------------------------------
+step "remove the container and the volume"
+"$engine" rm -f "$container" >/dev/null
+"$engine" volume rm "$volume" >/dev/null
+"$engine" inspect "$container" >/dev/null 2>&1 && fail "container $container is still there"
+"$engine" volume inspect "$volume" >/dev/null 2>&1 && fail "volume $volume is still there"
+ok "the container and the volume are removed"
+
+finished="$(date +%s)"
+printf '\nCONTAINER CHECK OK %s build=%ss run=%ss total=%ss\n' \
+  "$engine" "$build_seconds" "$((finished - built))" "$((finished - started))"

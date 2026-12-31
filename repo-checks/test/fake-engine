@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# A stand-in for docker/podman for the container-check tests: it answers each call container-check
+# makes from FAKE_* variables, so a test can make the "image" good or break one property at a time.
+#   FAKE_STATE     scratch directory for the fake's state (required)
+#   FAKE_UID       uid/gid of the service and of exec (default 10001)
+#   FAKE_CAPEFF    CapEff of PID 1 (default none)
+#   FAKE_RW=1      the read-only probe write succeeds (a writable root)
+#   FAKE_BINDINGS  HostConfig.PortBindings (default {})
+#   FAKE_LEAKED    what `find / -xdev ...` prints (e.g. /app/.git)
+#   FAKE_BAD_FILES what `find <data> -type f ! -perm` prints
+#   FAKE_SECRET    the secret in /data/secrets.env as <FAKE_SECRET_VAR>=<secret>
+#   FAKE_SECRET_VAR the variable name for FAKE_SECRET (default TOKEN)
+#   FAKE_EXEC_HOOK an executable that answers every other `exec` (a repo probe's calls): it gets
+#                  the exec'd words as arguments and the exec's stdin; its output and exit status
+#                  are the answer. Without it, those calls print nothing and exit 0.
+# Repos that call container-check use it to test their wrapper and probe (PANT-4779).
+#   FAKE_LEAK=1    the saved image has a layer holding the secret (FAKE_SECRET, or what a probe
+#                  planted in $FAKE_STATE/planted)
+set -euo pipefail
+state="${FAKE_STATE:?FAKE_STATE is required}"
+uid="${FAKE_UID:-10001}"
+zero=0000000000000000
+echo "$*" >>"$state/calls"
+
+secret() {
+  if [ -f "$state/planted" ]; then cat "$state/planted"; else printf '%s' "${FAKE_SECRET:-}"; fi
+}
+
+cmd="$1"
+shift
+case "$cmd" in
+info | build | logs) exit 0 ;;
+volume)
+  case "$1" in
+  create) touch "$state/volume" ;;
+  rm) rm -f "$state/volume" ;;
+  inspect) [ -f "$state/volume" ] ;;
+  esac
+  ;;
+run)
+  for a in "$@"; do [ "$a" = -d ] && touch "$state/container"; done
+  exit 0
+  ;;
+rm) rm -f "$state/container" ;;
+image)
+  case "$1" in
+  inspect) echo '[{"Config":{}}]' ;;
+  *) exit 0 ;;
+  esac
+  ;;
+port) exit 0 ;;
+history) echo "IMAGE CREATED BY" ;;
+save)
+  out="$2"
+  dir="$state/save"
+  mkdir -p "$dir/blobs"
+  if [ "${FAKE_LEAK:-}" = 1 ]; then secret >"$dir/layer"; else echo clean >"$dir/layer"; fi
+  gzip -c "$dir/layer" >"$dir/blobs/layer.tar.gz"
+  echo '{}' >"$dir/manifest.json"
+  tar -cf "$out" -C "$dir" blobs manifest.json
+  ;;
+inspect)
+  if [ "$1" = -f ]; then
+    case "$2" in
+    *State.Running*) echo true ;;
+    *ReadonlyRootfs*) echo true ;;
+    *PortBindings*) echo "${FAKE_BINDINGS:-{\}}" ;;
+    esac
+  else
+    [ -f "$state/container" ]
+  fi
+  ;;
+exec)
+  [ "$1" = -i ] && shift
+  shift # the container
+  all="$*"
+  case "$all" in
+  "cat /proc/1/status")
+    printf 'Name:\tsvc\nUid:\t%s\t%s\t%s\t%s\nGid:\t%s\t%s\t%s\t%s\nCapPrm:\t%s\nCapEff:\t%s\nCapBnd:\t%s\nCapAmb:\t%s\nNoNewPrivs:\t1\n' \
+      "$uid" "$uid" "$uid" "$uid" "$uid" "$uid" "$uid" "$uid" "$zero" "${FAKE_CAPEFF:-$zero}" "$zero" "$zero"
+    ;;
+  "id -u") echo "$uid" ;;
+  "stat -c %u %a "*) echo "$uid 700" ;;
+  "find "*" -mindepth 1 -maxdepth 1") echo /data/state.json ;;
+  "find "*" ! -user "*) ;;
+  "find "*" -type d ! -perm "*) ;;
+  "find "*" -type f ! -perm "*) [ -z "${FAKE_BAD_FILES:-}" ] || echo "$FAKE_BAD_FILES" ;;
+  "find / -xdev "*) [ -z "${FAKE_LEAKED:-}" ] || echo "$FAKE_LEAKED" ;;
+  "sh -c "*/tmp/*) exit 0 ;;
+  "sh -c "*) [ "${FAKE_RW:-}" = 1 ] ;;
+  "cat /data/secrets.env") printf 'OTHER=1\n%s=%s\n' "${FAKE_SECRET_VAR:-TOKEN}" "${FAKE_SECRET:-}" ;;
+  *)
+    # The HEALTHCHECK command and anything a probe runs.
+    if [ -n "${FAKE_EXEC_HOOK:-}" ]; then exec "$FAKE_EXEC_HOOK" "$@"; fi
+    exit 0
+    ;;
+  esac
+  ;;
+*) echo "fake-engine: unexpected command $cmd" >&2; exit 64 ;;
+esac
