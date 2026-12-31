@@ -28,7 +28,7 @@ that needs broad consensus.
 
 | Skill | Use it to |
 |---|---|
-| [motion-vocabulary](motion-vocabulary/SKILL.md) | Pick a named UI transition or scroll effect, with its reduced-motion fallback. The reference implementation is [motion-kit/](../motion-kit/). |
+| [motion-vocabulary](motion-vocabulary/SKILL.md) | Pick a named UI transition or scroll effect, with its reduced-motion fallback. The reference implementation is [motion-kit/](../motion-kit/); the option sets by kind are in [motion-kit/catalogue/](../motion-kit/catalogue/), under the house budget [motion-kit/budget.json](../motion-kit/budget.json). |
 | [ariadne-ui-overhaul](ariadne-ui-overhaul/SKILL.md) | Run three measured Ariadne passes with a 30-persona panel over an app and its Pages site, using the [kit](ariadne-ui-overhaul/kit/README.md). |
 | [decide-together](decide-together/SKILL.md) | Keep one page of open proposals with a conversation on each: agree or disagree, voice recordings, screenshots and files. For choosing between drawn designs, use review-page. |
 | [deep-research](deep-research/SKILL.md) | Answer a research question with one brief, Gemini Deep Research and a Claude pass in parallel, claims checked at primary sources and one verdict doc. The CLI is [deep-research/](../deep-research/). |

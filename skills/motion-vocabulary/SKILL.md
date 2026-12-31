@@ -1,6 +1,6 @@
 ---
 name: motion-vocabulary
-description: Named UI transitions, page pieces and scroll effects (dark-mode wipe, number odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw, carousel depth, delete collapse; image viewer, navigation line, thread edge, thread underline, press, door; exploded view, liquid distortion, particle portrait, spiral gallery, ASCII art) with when to use each, its reduced-motion fallback, a reference implementation in motion-kit/, a motion budget, and which library to reach for when the kit is not enough. Use when adding motion, hover states or polish to a web page or app, when images open in a new tab instead of a viewer, when someone names one of these effects, or when a design pass asks for "light motion".
+description: Named UI transitions, page pieces and scroll effects (dark-mode wipe, number odometer, text decode, drag lift, avatar fan-out, toast stack, swipe actions, checkmark draw, carousel depth, delete collapse; image viewer, navigation line, thread edge, thread underline, press, door; exploded view, liquid distortion, particle portrait, spiral gallery, ASCII art) with when to use each, its reduced-motion fallback, a reference implementation in motion-kit/, the public option catalogue (motion-kit/catalogue/, options by kind that `ariadne motion offer` ranks for a crawled site), the house motion budget behind the catalogue's labels (motion-kit/budget.json), wider advice for marketing pages, and which library to reach for when the kit is not enough. Use when adding motion, hover states or polish to a web page or app, when images open in a new tab instead of a viewer, when someone names one of these effects, or when a design pass asks for "light motion".
 ---
 
 # Motion vocabulary
@@ -11,6 +11,33 @@ when each one earns its place, and points at a reference implementation you can 
 Reference implementation: [`motion-kit/`](../../motion-kit/) (MIT, no dependencies). `motion-kit.js`
 exports one function per transition; `motion-kit.css` holds the styles and the timing tokens;
 `index.html` is a demo of every piece. Run `npm run demo` in `motion-kit/` to see it, `npm test` to check it.
+
+## The option catalogue
+
+When a site needs motion, do not hand-build an options page: the option sets already exist.
+[`motion-kit/catalogue/`](../../motion-kit/catalogue/) (MIT) is one public catalogue of motion options by kind:
+179 options in fifteen core kinds (cards, solid and outline buttons, text links, images and the viewer, page
+changes, thumbnails, scroll reveals, the theme switch, loading, rows and lists, tabs and navigation, dialogs and
+menus, form feedback, toasts) and six extra kinds, each core kind with at least ten options. Every option has a
+live demo, its code, what it does under reduced motion, its keyboard and touch behaviour, and a label saying
+whether it fits the house budget (below). The release build is `motion-kit/catalogue/dist/catalogue.json` and
+`catalogue.html` (tag `motion-catalogue-v1`), and the Pages copy is
+[docs/motion-kit/catalogue/dist/catalogue.html](../../docs/motion-kit/catalogue/dist/catalogue.html). The
+[catalogue README](../../motion-kit/catalogue/README.md) says how to add an option and how a label is judged.
+
+Ariadne pins a release of it. On a site Ariadne has crawled:
+
+- **`ariadne motion offer <run>`** works out which kinds the site has from the stored crawl and offers up to ten
+  catalogue options per kind, ranked by your own house defaults, then picks elsewhere, then the panel's mean,
+  then calm before lively before playful. Kinds the crawl cannot show (cards, thumbnails, images, reveals,
+  theme, toasts, loading, and the extra kinds) are listed as "ask the person"; `--kinds` offers the ones the
+  person names. People pick in the offer, and the picks are applied in Ariadne. See Ariadne's [docs/motion-offer.md](https://github.com/mdostal/ariadne/blob/dev/docs/motion-offer.md).
+- **`ariadne judge <run>`** lists where named transitions are missing (motion options, suggestions only) and
+  runs the CTA check as its CTA part: main actions whose whole label is generic ("Learn more", "Get started"),
+  each with a hint for a better label. A CTA refusal marks that part failed and never fails the judge. See
+  Ariadne's [docs/judge.md](https://github.com/mdostal/ariadne/blob/dev/docs/judge.md).
+
+Both are outside Ariadne's score and gates: they suggest, people choose.
 
 ## Rules every effect follows
 
@@ -102,8 +129,35 @@ Notes from building them:
 
 ## The motion budget
 
-What a 30-persona panel and the research below agreed on. Treat it as the default; break it only for a
-named reason.
+### The house budget: `motion-kit/budget.json`
+
+There is one budget, kept as data: [`motion-kit/budget.json`](../../motion-kit/budget.json) (kind
+`dostal-motion-budget`). It holds the rules and limits of Ariadne's UI motion guard
+(`test/ui-motion-guard.test.ts` in Ariadne), with a stable id per rule, and it is the budget the catalogue's
+labels use: an option's `budget.trips` names the rule ids it breaks, and `fits` is true only when it breaks none.
+Ariadne tests that these limits equal its guard and that every label is true.
+
+| Rule id | The rule |
+|---|---|
+| `max-duration` | A transition lasts 320 ms or less. |
+| `max-travel` | Nothing moves more than 4 px, and travel is written in px. |
+| `scale-range` | Scale stays between 0.95 and 1.05; only a line draws on one axis, from 0 to 1. |
+| `properties` | Only transform, opacity, colours, box-shadow and background-size transition. |
+| `no-keyframes` | No `@keyframes` and no `animation`: transitions only. |
+| `no-view-transitions` | No view transitions and no smooth scrolling. |
+| `no-rotate-skew-3d` | No rotation, skew, perspective or matrix transforms. |
+| `hover-media` | A hover that moves sits inside `@media (hover: hover)`. |
+| `reduced-motion` | A `@media (prefers-reduced-motion: reduce)` block sets `transition: none`. |
+
+This is the strict one. Working tools (dashboards, editors, admin screens, Ariadne's own review UI) hold to it;
+copy Ariadne's guard for any app that should keep it. An option outside it is still offered, with its trips on
+its label, and a person may pick it.
+
+### Wider advice for marketing and content pages
+
+The advice below is wider than the house budget. It is what a 30-persona panel and the research below agreed
+on, and it is meant for marketing, docs and story pages, where one moment may take more room. Use it there, and
+expect the catalogue to label such an option outside the budget. In a working tool the house budget wins.
 
 - **Durations:** 100 to 160 ms for feedback (press, hover tint), 200 to 320 ms for things that enter or
   open, 400 ms only for large travel. Enter a little slower than exit (320 in, 240 out). Nothing over
@@ -117,9 +171,21 @@ named reason.
   the user scans all day get a tint or a line, not a lift.
 - **Reduced motion replaces, it does not just delete:** states still change (the line shows, the pill
   shows), nothing travels.
-- **Ariadne's guard** (`test/ui-motion-guard.test.ts` in Ariadne) checks this budget in CSS: allowed
-  properties, 320 ms, 4 px, scale 0.95 to 1.05, no rotate or 3D, hover motion inside
-  `(hover: hover)`, and a reduced-motion block. Copy it for any app that should keep a budget.
+
+Where this advice, and the kit built to it, differs from the house budget:
+
+| Topic | House budget (`budget.json`) | Wider advice (marketing and content pages) |
+|---|---|---|
+| Duration | 320 ms at most (`max-duration`) | 400 ms for large travel; up to 520 ms for a showcase piece (the kit's `--mk-slow`, the spring zoom); "most transitions 160 to 520 ms" in the rules above |
+| Travel | 4 px at most (`max-travel`) | Large travel where it is the point (the image viewer's flight, capped at about 125 px; scroll peek) |
+| Scale and springs | 0.95 to 1.05 (`scale-range`) | A soft spring with a little overshoot for things the user moves or opens (spring zoom, bounce) |
+| Properties | Transform, opacity, colours, box-shadow, background-size (`properties`) | Also `clip-path` and `filter` (rule 2 above; carousel depth blurs) |
+| Keyframes | None (`no-keyframes`) | Allowed for a one-off moment (the navigation line uses them) |
+| View transitions, smooth scroll | None (`no-view-transitions`) | Dark-mode wipe, title morph and cross-document page changes use view transitions; scroll-driven reveals |
+| Rotation, skew, 3D | None (`no-rotate-skew-3d`) | The scroll and 3D effects below, on a marketing or story page only |
+
+Both agree on the rest: hover motion inside `(hover: hover)`, a reduced-motion state for everything, and
+no layout shift.
 
 ## When the kit is not enough: which library
 
@@ -162,20 +228,24 @@ write our own, never copy their code or prompts.
 
 ## People choose; the panel advises
 
-The budget above is what a panel of 30 AI personas agreed on. When Ariadne's owner judged the same five
+The wider advice above is what a panel of 30 AI personas agreed on. When Ariadne's owner judged the same five
 option sets (2026-12-19), the owner agreed with the panel on cards and thumbnails and went the other way on the
 other three, giving 5 of 5 to the bounce button (panel 3.1 of 10, all 30 "too much"), the spring zoom
 (3.6, all 30 "too much" and "too slow") and the 2.2 s scroll peek (3.5, all 30 "too slow"). Taste is
 real and differs by person, product and audience. So:
 
 - **Offer options, do not decide.** For each kind of thing (cards, buttons, links, images, page
-  changes, thumbnails, loading) show a set of options, live, with what each one does and costs. Ten
-  per kind is a good default; fewer when the owner asks.
+  changes, thumbnails, loading) show a set of options, live, with what each one does and costs. The
+  catalogue holds these sets, ten or more per core kind, and `ariadne motion offer` picks the kinds a site
+  has and ranks ten per kind (fewer with `--per-kind`). Do not build an options page by hand.
 - **Put the panel and the measures beside each option**, as advice: its score, how many said too much,
-  too slow or too subtle, and the measured timing and travel.
-- **The person's pick is the decision**, and it is recorded with the panel's view next to it. A pick
-  outside the budget is fine; write it down as a preference with its reason, so a guard can allow it by
-  name rather than loosen for everything.
+  too slow or too subtle, and the measured timing and travel. The catalogue keeps each option's history (where
+  it was offered, the panel's mean, whether it was picked, by role, never by name).
+- **The person's pick is the decision**, and it is recorded with the panel's view next to it. People pick in
+  the offer and Ariadne applies the picks ([docs/motion-offer.md](https://github.com/mdostal/ariadne/blob/dev/docs/motion-offer.md)).
+  A pick outside the budget is fine: Ariadne marks it outside the budget, and it becomes a named preference,
+  with its reason, only once Ariadne supports preferences, so a guard can allow it by name rather than loosen
+  for everything.
 - **Accessibility is not a preference.** Reduced motion, keyboard focus, touch and no layout shift hold
   for every option, whichever is picked.
 
@@ -184,13 +254,15 @@ real and differs by person, product and audience. So:
 1. Add the page pieces first: image links open in the viewer, link cards get the thread edge, buttons
    press. Then read the page and name its one moment that matters. Pick at most one effect for it,
    and at most two small ones elsewhere (a checkmark on success, a wipe on the theme toggle).
-2. Import or copy from `motion-kit/`. Override the tokens (`--mk-fast`, `--mk-base`, `--mk-slow`,
+2. Import or copy from `motion-kit/`, or take the option's code from the catalogue. Override the tokens (`--mk-fast`, `--mk-base`, `--mk-slow`,
    `--mk-spring`, shadows, toast colours) to fit the design system instead of editing the functions.
 3. Check it: turn on reduced motion and confirm the end state is complete; tab through every control
    the effect touches; confirm no layout shift (Ariadne's layout-shift and motion checks, or the kit's
    own tests as a model).
-4. When a site feels flat or asks for polish, build the option sets above (the kit's pieces plus
-   variations), let the owner judge them live, and build what they pick.
+4. When a site feels flat or asks for polish, crawl it with Ariadne and run `ariadne motion offer` and
+   `ariadne judge` on the run: the offer gives the catalogue's options for the kinds the site has, the judge
+   lists missing transitions and generic CTA labels. Let the owner judge the options live and apply what they
+   pick. When a kind has too few options, add them to the catalogue (its README says how), not to a one-off page.
 5. For a bigger pass, capture each interaction frame by frame (CDP `Animation.setPlaybackRate(0)`,
    then seek `document.getAnimations()`), put the filmstrips in front of a persona panel, and fix what
    most of them flag as too much, too slow or too subtle. The `ariadne-ui-overhaul` skill describes

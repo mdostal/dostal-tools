@@ -1,6 +1,6 @@
 ---
 name: ariadne-ui-overhaul
-description: Run a 3-pass Ariadne UI Triplet (crawl, contrast, digest, measure, chart) paired with a 30-agent persona evaluation, intentional motion/UI craft polish, and a matching GitHub Pages (/docs) showcase overhaul across any web app or developer tool repo.
+description: Run a 3-pass Ariadne UI Triplet (crawl, contrast, digest, measure, chart, then `ariadne judge` with its CTA part and `ariadne motion offer` from the public motion catalogue) paired with a 30-agent persona evaluation, intentional motion/UI craft polish, and a matching GitHub Pages (/docs) showcase overhaul across any web app or developer tool repo.
 ---
 
 # Ariadne UI Triplet + 30-Persona Overhaul (App + GitHub Pages)
@@ -11,6 +11,12 @@ Use this skill to systematically upgrade any web application's UI **and** its pu
 
 - Target app running locally (`<APP_URL>`, e.g. `http://127.0.0.1:3000`).
 - **Ariadne CLI** installed and reachable (`ariadne`, or `<ARIADNE_BIN>`).
+- Ariadne's pinned motion catalogue fetched once (`scripts/env.sh scripts/motion-catalogue.sh` in an Ariadne
+  checkout; see Ariadne's [docs/motion-offer.md](https://github.com/mdostal/ariadne/blob/dev/docs/motion-offer.md)),
+  for `ariadne motion offer`. The catalogue itself is public: [`motion-kit/catalogue/`](../../motion-kit/catalogue/).
+- For `ariadne judge`: the tool checkout Ariadne pins (see Ariadne's
+  [docs/judge.md](https://github.com/mdostal/ariadne/blob/dev/docs/judge.md)). Without it, its parts are written as
+  `skipped` with the reason and the command still succeeds.
 - Optional companion design & motion skills loaded in your agent environment when available:
   - `frontend-design`, `web-design-guidelines`, `vercel-react-view-transitions`
   - Reference craft palettes: `linear-ui-skills`, `raycast-ui-skills`, `stripe-ui-skills`, `framer-ui-skills`, `awwwards-ui-skills`
@@ -68,7 +74,18 @@ ariadne digest --config <ARIADNE_CONFIG> <RUN_DIR> \
 # 4. Score flows and render the interactive state-flow chart
 ariadne measure <RUN_DIR> --json > <RUN_DIR>/scores.json
 ariadne chart <RUN_DIR> --out <RUN_DIR>/chart
+
+# 5. UI judge: missing named transitions (motion options), the pre-launch compliance check and the CTA check
+#    (its CTA part), all suggestions outside the score; writes <RUN_DIR>/tools-judge.json
+ariadne judge <RUN_DIR>                    # --no-compliance, --no-motion, --no-cta turn a part off
+
+# 6. Motion offer: which motion kinds the site has, and up to ten catalogue options per kind, ranked;
+#    writes <RUN_DIR>/motion-offer.json
+ariadne motion offer <RUN_DIR>             # --kinds k1,k2 offers exactly those kinds; --per-kind N (default 10)
 ```
+
+Run 5 and 6 after the digest, so the judge's CTA part can use the contrast pass's primary-styled actions and the
+offer can tell solid from outline buttons. `ariadne summarize <RUN_DIR>` shows the judge's file after the dead clicks.
 
 Declare the primary flows in the config's `measure.flows`. A flow that ends on a screen uses `goal.route`; a flow that ends on a result on the same screen (a preview starts, a check runs, a status line or toast appears, a toggle flips, an "Install" link jumps to `#quickstart`) uses `goal.result` with its `finalAction`, so the crawl presses it and counts its steps and time-to-result instead of reporting it "not found". See [kit/README.md](kit/README.md#result-goals-flows-that-end-on-a-result-not-a-route).
 
@@ -85,9 +102,17 @@ Evaluate `<RUN_DIR>/measures.md`, `<RUN_DIR>/contrast.json`, key flow walkthroug
   - Sharpen empty states, error states, and primary flow copy so first-time users know what to do in <5 seconds.
 - **After Pass 2 (Visual Craft, Intentional Motion & Delight):**
   - Elevate typography hierarchy, spacing rhythm, card/table density, and visual cohesion.
-  - Add crisp, purposeful motion:
-    - Smooth route/state transitions (CSS View Transitions or lightweight spring transitions).
-    - Tactile hover/press/toggle micro-interactions, animated state badges, skeleton loaders, and staggered list reveals.
+  - Add crisp, purposeful motion from the offer, not from hand-built options pages:
+    - Open `<RUN_DIR>/motion-offer.json` (from step 6): for each kind the site has, the catalogue's options with
+      their live demo, their budget label and their history. Ask the person about the kinds it lists as "ask the
+      person", then re-run it with `--kinds` naming every kind to offer (it replaces the offered set).
+    - People pick in the offer, and the picks are applied in Ariadne (see Ariadne's
+      [docs/motion-offer.md](https://github.com/mdostal/ariadne/blob/dev/docs/motion-offer.md)). The panel's
+      scores sit beside each option as advice; the person's pick decides.
+    - Use the judge's motion options (step 5) to see where a named transition is missing, and its CTA part to
+      rename generic labels (below).
+    - A kind with too few options gets new ones in the catalogue ([`motion-kit/catalogue/`](../../motion-kit/catalogue/README.md)),
+      not on a one-off page. The rules and the house budget are in the `motion-vocabulary` skill.
     - Respect `@media (prefers-reduced-motion: reduce)` everywhere.
   - Address every remaining friction point flagged by the Pass 2 30-persona panel.
 - **After Pass 3 (Verification Gate):**
@@ -107,6 +132,12 @@ Use these to pick a direction before Pass 2, and give the judges two or three ex
 ### CTA check
 
 Every primary action names what the person gets, not the mechanics of the click.
+
+`ariadne judge` (step 5) runs this check as its CTA part, over the stored crawl: each screen's main actions whose
+whole label is generic, each with a hint for a better label. With a contrast pass beside the run, the main actions
+are the primary-styled ones. They are suggestions, not failures or a score, and a CTA refusal marks that part
+failed and never fails the judge. "More than one primary action" is not re-measured there: the judge's summary
+cites the digest's `measures.json`. Use the rules below to rewrite what it lists, and to judge what it cannot see.
 
 - Flag buttons and links whose whole label is generic: Get started, Learn more, Sign up, Submit, Click here, Contact us, Book a call, Join now, View pricing.
 - Rewrite each to the outcome in the reader's words ("Create your free account", "See plans for your team"), two to five words, and make sure the label matches what happens next (a gated sign-up says "Request an invite"; a calendar link says it opens a calendar).
@@ -148,6 +179,7 @@ Serve the repository's `docs/` directory locally (e.g., `python3 -m http.server 
 1. Run the project's full test suite, linter, typecheck, and production build.
 2. Open clean PR(s) into `<DEV_BRANCH>`, and prepare the `<DEV_BRANCH> -> <RELEASE_BRANCH>` release PR if GitHub Pages publishes from `<RELEASE_BRANCH>:/docs`.
 3. Deliver a concise before/after scorecard table showing:
-   - Ariadne metrics (`Pass 1 -> Pass 2 -> Pass 3`): mean complexity, max screen complexity, primary flow steps, dead ends, light/dark contrast failures.
+   - Ariadne metrics (`Pass 1 -> Pass 2 -> Pass 3`): mean complexity, max screen complexity, primary flow steps, dead ends, light/dark contrast failures, and the CTA labels the judge's CTA part flagged.
+   - The motion picks: per kind, the catalogue option picked, whose pick it was (a role), and whether it is outside the house budget.
    - 30-Persona cohort means & floors (`Pass 1 -> Pass 2 -> Pass 3`) for both the App UI and GitHub Pages.
    - PR URLs and any remaining follow-ups.
