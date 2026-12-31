@@ -176,3 +176,24 @@ test("FAKE_EXEC_HOOK answers a probe's exec calls (with stdin) and its failure f
     rmSync(top, { recursive: true, force: true });
   }
 });
+
+test("a context without a Dockerfile skips without an engine, and fails with one", () => {
+  const top = mkdtempSync(join(tmpdir(), "container-check-nodockerfile-"));
+  try {
+    const state = join(top, "state");
+    spawnSync("mkdir", ["-p", state]);
+    const cc = (engine) =>
+      spawnSync("bash", [CLI, "--engine-env", "CC_TEST_ENGINE", "--context", top, "--name", "demo"], {
+        encoding: "utf8",
+        env: { ...process.env, TMPDIR: tmpdir(), FAKE_STATE: state, CC_TEST_ENGINE: engine },
+      });
+    const skipped = cc("none");
+    assert.equal(skipped.status, 0, skipped.stderr);
+    assert.match(skipped.stdout, /skipped: no container engine/);
+    const failed = cc(FAKE);
+    assert.equal(failed.status, 1);
+    assert.match(failed.stderr, /no Dockerfile in /);
+  } finally {
+    rmSync(top, { recursive: true, force: true });
+  }
+});

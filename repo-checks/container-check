@@ -130,7 +130,6 @@ for kv in "${envs[@]+"${envs[@]}"}"; do
   [[ "$kv" == *=* ]] || usage_error "--env needs KEY=VALUE, got '$kv'"
 done
 context="$(cd "$context" 2>/dev/null && pwd -P)" || usage_error "--context is not a directory"
-[ -f "$context/Dockerfile" ] || usage_error "no Dockerfile in $context"
 [ -n "$name" ] || name="$(basename "$context" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_.\n-' '-')"
 [[ "$name" =~ ^[a-z0-9][a-z0-9_.-]*$ ]] || usage_error "--name must be lower case letters, digits, '.', '_' or '-'"
 
@@ -165,6 +164,9 @@ else
     skip "neither docker nor podman is installed"
   fi
 fi
+
+# After the engine, so a host without one skips the same way whatever the context holds.
+[ -f "$context/Dockerfile" ] || fail "no Dockerfile in $context"
 
 # ---- scratch directory, names and cleanup -----------------------------------------------------
 tmp_parent="${TMPDIR:-/tmp}"
