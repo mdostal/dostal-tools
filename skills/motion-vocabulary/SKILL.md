@@ -176,7 +176,7 @@ Where this advice, and the kit built to it, differs from the house budget:
 
 | Topic | House budget (`budget.json`) | Wider advice (marketing and content pages) |
 |---|---|---|
-| Duration | 320 ms at most (`max-duration`) | 400 ms for large travel; up to 520 ms for a showcase piece (the kit's `--mk-slow`, the spring zoom); "most transitions 160 to 520 ms" in the rules above |
+| Duration | 320 ms at most (`max-duration`) | 400 ms for large travel; up to 520 ms for a showcase piece (the kit's `--mk-slow`, the spring zoom); "most transitions 160 to 520 ms" in the rules above. Longer only where the motion tracks time or a long pan: the navigation line (1.6 s while a page loads) and the scroll peek (2.2 s) |
 | Travel | 4 px at most (`max-travel`) | Large travel where it is the point (the image viewer's flight, capped at about 125 px; scroll peek) |
 | Scale and springs | 0.95 to 1.05 (`scale-range`) | A soft spring with a little overshoot for things the user moves or opens (spring zoom, bounce) |
 | Properties | Transform, opacity, colours, box-shadow, background-size (`properties`) | Also `clip-path` and `filter` (rule 2 above; carousel depth blurs) |

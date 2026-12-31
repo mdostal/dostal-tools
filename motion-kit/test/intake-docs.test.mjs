@@ -59,6 +59,7 @@ describe('AC1: each skill names the catalogue path, ariadne motion offer and ari
     const cta = section(step2, '### CTA check');
     assert.match(cta, /`ariadne judge` \(step 5\) runs this check as its CTA part/);
     assert.match(cta, /never fails the judge/);
+    assert.match(cta, /not failures or a score/);
   });
 
   test('no Ariadne command that is not on Ariadne dev', () => {
@@ -66,10 +67,42 @@ describe('AC1: each skill names the catalogue path, ariadne motion offer and ari
     for (const file of [VOCAB, OVERHAUL]) {
       const s = read(file);
       assert.doesNotMatch(s, /ariadne motion apply|ariadne motion picks|\/motion\/picks|motion-picks\.json/, file);
-      const verbs = [...s.matchAll(/`ariadne (motion )?([a-z-]+)/g)].map((m) => (m[1] ? `motion ${m[2]}` : m[2]));
+      // In backticks, or at the start of a line (inside a code block).
+      const verbs = [...s.matchAll(/(?:`|^\s*)ariadne (motion )?([a-z-]+)/gm)].map((m) => (m[1] ? `motion ${m[2]}` : m[2]));
       const known = new Set(['crawl', 'contrast', 'digest', 'measure', 'chart', 'judge', 'summarize', 'motion offer', 'check']);
       for (const v of verbs) assert.ok(known.has(v), `${file} names "ariadne ${v}"`);
     }
+  });
+});
+
+describe('the catalogue facts in the text are the release\'s', () => {
+  const cat = JSON.parse(read('motion-kit/catalogue/dist/catalogue.json'));
+  const core = cat.kinds.filter((k) => k.core);
+  const extra = cat.kinds.filter((k) => !k.core);
+  const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
+  const perKind = (id) => cat.options.filter((o) => o.kind === id).length;
+
+  test('counts: options, core kinds (ten or more each), extra kinds', () => {
+    assert.ok(core.every((k) => perKind(k.id) >= 10), 'a core kind has fewer than ten');
+    const s = section(read(VOCAB), '## The option catalogue');
+    assert.match(s, new RegExp(`${cat.options.length} options in ${words[core.length]} core kinds`));
+    assert.match(s, new RegExp(`and ${words[extra.length]} extra kinds, each core kind with at least ten options`));
+    const reg = JSON.parse(read('REGISTRY.yaml')).tools.find((t) => t.id === 'motion-catalogue');
+    assert.match(reg.summary, new RegExp(`${cat.options.length} options in ${words[core.length]} core kinds .ten or more each. and ${words[extra.length]} extra kinds`));
+  });
+
+  test('the release tag named is the one Ariadne pins (when ARIADNE_DIR is set)', { skip: !process.env.ARIADNE_DIR && 'ARIADNE_DIR not set' }, () => {
+    const pin = JSON.parse(readFileSync(join(process.env.ARIADNE_DIR, 'configs/motion-catalogue.json'), 'utf8'));
+    assert.match(read(VOCAB), new RegExp('tag `' + pin.tag + '`'));
+  });
+
+  test('the offer facts match Ariadne\'s docs/motion-offer.md (when ARIADNE_DIR is set)', { skip: !process.env.ARIADNE_DIR && 'ARIADNE_DIR not set' }, () => {
+    const doc = readFileSync(join(process.env.ARIADNE_DIR, 'docs/motion-offer.md'), 'utf8');
+    assert.match(doc, /default 10\)/, 'the --per-kind default');
+    for (const kind of ['cards', 'thumbnails', 'images-viewer', 'scroll-reveals', 'theme-switch', 'toasts-notices', 'loading-progress']) {
+      assert.match(doc, new RegExp('`' + kind + '`'), kind);
+    }
+    assert.match(doc, /Liveliness\*\*: `calm`, then `lively`, then `playful`/);
   });
 });
 

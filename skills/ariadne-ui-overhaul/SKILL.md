@@ -78,6 +78,8 @@ ariadne chart <RUN_DIR> --out <RUN_DIR>/chart
 # 5. UI judge: missing named transitions (motion options), the pre-launch compliance check and the CTA check
 #    (its CTA part), all suggestions outside the score; writes <RUN_DIR>/tools-judge.json
 ariadne judge <RUN_DIR>                    # --no-compliance, --no-motion, --no-cta turn a part off
+#    The compliance part renders the site signed out in its own headless browser, outside the crawl's safety
+#    layers (GETs only, never fills or submits): pass --no-compliance where that is not wanted.
 
 # 6. Motion offer: which motion kinds the site has, and up to ten catalogue options per kind, ranked;
 #    writes <RUN_DIR>/motion-offer.json
@@ -103,8 +105,9 @@ Evaluate `<RUN_DIR>/measures.md`, `<RUN_DIR>/contrast.json`, key flow walkthroug
 - **After Pass 2 (Visual Craft, Intentional Motion & Delight):**
   - Elevate typography hierarchy, spacing rhythm, card/table density, and visual cohesion.
   - Add crisp, purposeful motion from the offer, not from hand-built options pages:
-    - Open `<RUN_DIR>/motion-offer.json` (from step 6): for each kind the site has, the catalogue's options with
-      their live demo, their budget label and their history. Ask the person about the kinds it lists as "ask the
+    - Open `<RUN_DIR>/motion-offer.json` (from step 6): for each kind the site has, the ranked catalogue options,
+      each with its demo id, its budget label, its rank and where it was picked before. Their live demos are on the
+      catalogue page. Ask the person about the kinds it lists as "ask the
       person", then re-run it with `--kinds` naming every kind to offer (it replaces the offered set).
     - People pick in the offer, and the picks are applied in Ariadne (see Ariadne's
       [docs/motion-offer.md](https://github.com/mdostal/ariadne/blob/dev/docs/motion-offer.md)). The panel's

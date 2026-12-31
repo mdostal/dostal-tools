@@ -54,10 +54,11 @@ Feature: The motion skills point to the catalogue, the offer and the judge
 
   Rule: Nothing private goes into the public skills
 
-    Scenario: No private transition is named
+    Scenario: No private package or transition is named
       When either skill is read
-      Then it names none of the private package's transitions
-      And it says a private package exists only in general words
+      Then it names no private package and no private script
+      And it names the internal repo only where it already did (the third-party skills line)
+      And the private repo's own test checks it names none of the private transitions (their names stay private)
 
   Rule: Both REGISTRY.yaml entries hold and the tests pass (AC3)
 
@@ -67,6 +68,11 @@ Feature: The motion skills point to the catalogue, the offer and the judge
       And it has a motion-catalogue tool whose path and entrypoint exist
       And the motion-vocabulary and ariadne-ui-overhaul summaries name the catalogue, the offer and the judge
       And `bin/dostal-tools find catalogue` lists motion-catalogue
+
+    Scenario: The facts in the text are the release's
+      When the catalogue counts in the skill and the registry are read
+      Then they equal motion-kit/catalogue/dist/catalogue.json
+      And with ARIADNE_DIR set, the tag equals Ariadne's catalogue pin and the offer facts are in docs/motion-offer.md
 
     Scenario: The repo's tests pass
       When "cd motion-kit && npm ci && npm test" and "python3 -m pytest tests" run
