@@ -118,7 +118,7 @@ test("a generated secret goes to the probe, which plants it; a leak of it fails"
     writeFileSync(
       probe,
       '#!/usr/bin/env bash\nset -eu\nfor v in CC_ENGINE CC_CONTAINER CC_IMAGE CC_VOLUME CC_DATA CC_WORK CC_SECRET_FILE; do [ -n "${!v}" ]; done\n' +
-        '[ "$(stat -c %a "$CC_SECRET_FILE")" = 600 ]\ncp "$CC_SECRET_FILE" "$FAKE_STATE/planted"\n"$CC_ENGINE" exec -i "$CC_CONTAINER" plant <"$CC_SECRET_FILE"\necho "probe: planted"\n',
+        '[ "$(stat -c %a "$CC_SECRET_FILE" 2>/dev/null || stat -f %Lp "$CC_SECRET_FILE")" = 600 ]\ncp "$CC_SECRET_FILE" "$FAKE_STATE/planted"\n"$CC_ENGINE" exec -i "$CC_CONTAINER" plant <"$CC_SECRET_FILE"\necho "probe: planted"\n',
     );
     chmodSync(probe, 0o755);
     const good = run(["--secret-generate", "sk-test-", "--probe", probe]);

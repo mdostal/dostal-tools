@@ -64,7 +64,8 @@ inspect)
     case "$2" in
     *State.Running*) echo true ;;
     *ReadonlyRootfs*) echo true ;;
-    *PortBindings*) echo "${FAKE_BINDINGS:-{\}}" ;;
+    # Not "${FAKE_BINDINGS:-{\}}": bash 3.2 (macOS /bin/bash) keeps the backslash.
+    *PortBindings*) if [ -n "${FAKE_BINDINGS:-}" ]; then echo "$FAKE_BINDINGS"; else echo '{}'; fi ;;
     esac
   else
     [ -f "$state/container" ]
