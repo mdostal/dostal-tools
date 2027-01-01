@@ -89,7 +89,7 @@ class Catalog(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_find_lists_kits(self):
-        for query, expect in (("motion", "motion-kit"), ("ariadne", "ui-overhaul-kit"), ("walkthrough", "walkthrough-video"), ("gemini research", "deep-research")):
+        for query, expect in (("motion", "motion-kit"), ("ariadne", "ui-overhaul-kit"), ("walkthrough", "walkthrough-video"), ("gemini research", "deep-research"), ("dealframe", "dealframe"), ("icp", "icp-prospecting")):
             out = subprocess.run([sys.executable, "-I", str(ROOT / "bin/toolkit.py"), "find", query], capture_output=True, text=True, check=True).stdout
             self.assertIn(expect, out)
 

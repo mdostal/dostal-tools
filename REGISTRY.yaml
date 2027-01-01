@@ -200,6 +200,23 @@
       ]
     },
     {
+      "id": "dealframe",
+      "name": "DealFrame ICP & Prospecting CLI",
+      "category": "research",
+      "path": "dealframe/",
+      "entrypoint": "node dealframe/dealframe.mjs whoami",
+      "summary": "Zero-dependency DealFrame MCP + REST client, CLI, and offline ICP qualifier with dry-run defaults, action-budget caps, hard-blocked outbound sends, and an explicit nothing_fits verdict.",
+      "tags": [
+        "dealframe",
+        "icp",
+        "prospecting",
+        "outreach",
+        "mcp",
+        "sales-intelligence",
+        "research"
+      ]
+    },
+    {
       "id": "secret-scan",
       "name": "Secret scan",
       "category": "repo-hygiene",
@@ -387,6 +404,22 @@
         "gemini",
         "claude",
         "verification",
+        "skill"
+      ]
+    },
+    {
+      "id": "icp-prospecting",
+      "name": "ICP prospecting",
+      "category": "research",
+      "path": "skills/icp-prospecting/",
+      "entrypoint": "skills/icp-prospecting/SKILL.md",
+      "summary": "Define an ICP separate from job listings, use DealFrame's free preview tools before spending actions, strip recruiter and off-ICP noise with an explicit nothing_fits bar, and keep outreach human-approved.",
+      "tags": [
+        "icp",
+        "dealframe",
+        "prospecting",
+        "outreach",
+        "buyers",
         "skill"
       ]
     }
