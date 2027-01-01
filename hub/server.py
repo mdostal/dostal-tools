@@ -18,12 +18,16 @@ import secrets
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
 
 import demo
 import setup
+
+sys.path.append(str(Path(__file__).resolve().parent.parent / "echo-cancel"))
+import priority  # noqa: E402
 
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("DOSTAL_TOOLS_PORT", "47800"))
@@ -137,6 +141,7 @@ def status():
         "camera": cam,
         "echo": {"active": run(["systemctl", "--user", "is-active", EC_UNIT])[1] == "active",
                  "source": EC_SOURCE, "isDefault": dsrc == EC_SOURCE},
+        "priority": priority.check(priority.threads()),
         "sinks": sinks, "sources": sources, "jacks": jacks, "bluetooth": bluetooth_audio(), "eq": setup.eq_state(),
         "tools": [{"id": t["id"], "name": t["name"], "what": t["what"], "pkg": t["pkg"],
                    "installed": tool_installed(t)} for t in TOOLS],

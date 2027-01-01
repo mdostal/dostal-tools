@@ -3,6 +3,7 @@
 #
 #   ./install.sh              user-level: hub page, echo-cancelled mic, speaker EQ service, Plasma widget
 #   ./install.sh --system     also camera-flip: v4l2loopback config, system service, udev and polkit rules (sudo)
+#   ./install.sh --audio-priority  only let your sound system go ahead of other programs (sudo; --system does it too)
 #   ./install.sh --uninstall  remove the user-level links and services
 #
 # Settings (environment variables):
@@ -17,20 +18,37 @@ R="$(cd "$(dirname "$0")" && pwd -P)"
 BIN_DIR="${BIN_DIR:-$HOME/.local/bin}"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}"; DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 UNITS="$CONF/systemd/user"; STATE="$CONF/dostal-tools"; GEN="$R/.generated"
+PWCONF="$CONF/pipewire/pipewire.conf.d/50-dostal-tools.conf"; LIMITS=/etc/security/limits.d/95-dostal-tools-audio.conf
 WIDGET=io.github.mdostal.cameraflip
 links=("$BIN_DIR/dostal-tools" "$BIN_DIR/camera-flip" "$UNITS/dostal-tools.service" "$UNITS/speaker-eq.service"
-       "$UNITS/echo-cancel.service" "$UNITS/pipewire.service.wants/echo-cancel.service"
+       "$UNITS/echo-cancel.service" "$UNITS/pipewire.service.wants/echo-cancel.service" "$PWCONF"
        "$DATA/applications/dostal-tools.desktop" "$DATA/plasma/plasmoids/$WIDGET")
 
 if [ "${1:-}" = "--uninstall" ]; then
   systemctl --user disable --now echo-cancel.service 2>/dev/null || true
   systemctl --user stop dostal-tools.service speaker-eq.service 2>/dev/null || true
   rm -f "${links[@]}"; systemctl --user daemon-reload
-  echo "Removed the user-level links. Settings in $STATE and anything installed with --system were left alone."
+  echo "Removed the user-level links. Settings in $STATE and anything installed with sudo were left alone."
+  echo "The sound buffer is back to normal after the next login, or: systemctl --user restart pipewire pipewire-pulse"
+  if [ -e "$LIMITS" ]; then echo "To take the sound priority away too: sudo rm $LIMITS"; fi
   exit 0
 fi
 
 fill() { sed -e "s|@REPO@|$R|g" -e "s|@BIN@|$BIN_DIR|g" -e "s|@USER@|${USER:-$(id -un)}|g" -e "s|@CAMERA_FLIP@|$R/camera-flip/camera-flip|g" "$1"; }
+
+audio_priority() {    # takes effect at the next login, or right away for services started after this
+  local tmp manager user hard; user="$(id -un)"; hard="$(ulimit -Hr)"
+  if [ "$(id -u)" = 0 ]; then echo "Run this as yourself, not with sudo. It asks for the password itself." >&2; return 1; fi
+  if ! [[ "$user" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]]; then echo "Cannot put the user name '$user' in a limits file." >&2; return 1; fi
+  if [ ! -e "$LIMITS" ] && { [ "$hard" = unlimited ] || [ "$hard" -ge 95 ]; }; then echo "Your user already has the sound priority right."; return; fi
+  tmp="$(mktemp)"; sed "s|@USER@|$user|g" "$R/echo-cancel/audio-priority.conf.in" > "$tmp"
+  $SUDO install -D -m 644 "$tmp" "$LIMITS" || { rm -f "$tmp"; return 1; }
+  rm -f "$tmp"
+  manager="$(systemctl show "user@$(id -u).service" -p MainPID --value 2>/dev/null || true)"
+  if [ "${manager:-0}" != 0 ]; then $SUDO prlimit --pid "$manager" --rtprio=95:95 --nice=31:31 || true; fi
+  echo "Sound may now go ahead of other programs. Outside a call, run: systemctl --user restart pipewire pipewire-pulse"
+}
+if [ "${1:-}" = "--audio-priority" ]; then audio_priority; exit; fi
 
 mkdir -p "$BIN_DIR" "$UNITS/pipewire.service.wants" "$DATA/applications" "$DATA/plasma/plasmoids" "$STATE/eq" \
          "$GEN/plasmoid/$WIDGET/contents/ui"
@@ -64,11 +82,16 @@ if [ -e "$STATE/echo-cancel.conf" ]; then
   ln -sfn "$R/echo-cancel/echo-cancel.service" "$UNITS/echo-cancel.service"
   ln -sfn "$R/echo-cancel/echo-cancel.service" "$UNITS/pipewire.service.wants/echo-cancel.service"
 fi
+if [ ! -e "$PWCONF" ]; then
+  mkdir -p "${PWCONF%/*}"; cp "$R/echo-cancel/steady-buffer.conf" "$PWCONF"
+  echo "The steadier sound buffer starts with the next login, or: systemctl --user restart pipewire pipewire-pulse"
+fi
 systemctl --user daemon-reload
 [ -e "$STATE/echo-cancel.conf" ] && systemctl --user restart echo-cancel.service || true
 systemctl --user try-restart dostal-tools.service || true
 
 if [ "${1:-}" = "--system" ]; then
+  audio_priority || echo "Skipped the sound priority." >&2
   src="${CAMERA_FLIP_SRC:-}"
   [ -n "$src" ] || src="$(ls /dev/v4l/by-id/*-video-index0 2>/dev/null | head -1 || true)"
   [ -n "$src" ] || { echo "No camera found under /dev/v4l/by-id. Plug it in or set CAMERA_FLIP_SRC." >&2; exit 1; }

@@ -1,12 +1,16 @@
 [Unit]
 Description=Echo-cancelled microphone (dostal-tools)
-After=pipewire.service wireplumber.service
+After=pipewire.service pipewire-pulse.service wireplumber.service
 PartOf=pipewire.service
+StartLimitIntervalSec=0
 
 [Service]
-ExecStart=/usr/bin/env pipewire -c %E/dostal-tools/echo-cancel.conf
+# %Y is the folder this file really lives in, also when it is installed as a link.
+ExecStart=/usr/bin/env python3 %Y/on_demand.py %E/dostal-tools/echo-cancel.conf
 Restart=on-failure
-RestartSec=3
+RestartSec=1
+# 78: the config cannot be used, so trying again would not help.
+RestartPreventExitStatus=78
 
 [Install]
 WantedBy=pipewire.service

@@ -32,7 +32,7 @@ class Demo(unittest.TestCase):
 
     def test_status_shape(self):
         st = demo.status()
-        for key in ("camera", "echo", "sinks", "sources", "jacks", "bluetooth", "eq", "tools"):
+        for key in ("camera", "echo", "sinks", "sources", "jacks", "bluetooth", "eq", "tools", "priority"):
             self.assertIn(key, st)
         self.assertEqual(sum(1 for s in st["sinks"] if s["default"]), 1)
         self.assertEqual(sum(1 for s in st["sources"] if s["default"]), 1)
@@ -46,6 +46,12 @@ class Demo(unittest.TestCase):
         demo.act("camera-toggle", None)
         self.assertEqual(demo.status()["camera"]["state"], "off")
         self.assertFalse(demo.act("default-sink", "not-a-device")["ok"])
+
+    def test_lost_sound_priority_is_a_finding(self):
+        st = demo.status()
+        self.assertFalse(any("priority" in f["text"] for f in server.setup.judge(st, None, None)))
+        st["priority"] = server.priority.check([{"process": "pipewire", "pid": 1, "realtime": False}])
+        self.assertTrue(any(f["level"] == "warn" and "priority" in f["text"] for f in server.setup.judge(st, None, None)))
 
     def test_volume_is_clamped(self):
         demo.act("volume", 250)

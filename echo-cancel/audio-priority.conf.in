@@ -1,0 +1,4 @@
+# dostal-tools: lets @USER@'s sound system run at realtime priority without asking rtkit, which can miss the
+# request at login or turn it down when many programs ask. Undo: delete this file and log in again.
+@USER@ - rtprio 95
+@USER@ - nice -11

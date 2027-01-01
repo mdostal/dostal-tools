@@ -22,7 +22,7 @@ What is in it:
 
 - **hub/**: the local test page for camera, speakers, microphone and echo, with a setup assistant and speaker EQ.
 - **camera-flip/**: a corrected virtual camera (v4l2loopback) for a webcam mounted upside down, with a KDE Plasma 6 widget.
-- **echo-cancel/**: an echo-cancelled PipeWire microphone for calls on speakers.
+- **echo-cancel/**: an echo-cancelled PipeWire microphone for calls on speakers, and a check for crackling sound.
 - **install.sh**: links all of it into place for your user (the camera needs `--system`); `--uninstall` removes it.
 
 ### Quickstart
@@ -68,7 +68,18 @@ the raw camera from desktop apps (so nothing can grab it and block the corrected
 a passwordless on/off, and a KDE Plasma 6 panel widget.
 
 **echo-cancel/** is a PipeWire echo-cancelled microphone (WebRTC) run as a user service, for calls on
-speakers without a headset.
+speakers without a headset. Apps always see the microphone, but the canceller only runs while one of them
+records. At other times the speakers are on their own, so music does not depend on the microphone.
+
+#### If sound crackles when the computer is busy
+
+`dostal-tools sound` says whether PipeWire's audio threads still run at realtime priority (exit code 1 if not);
+the hub's overview warns too. The usual cause is a login where PipeWire asked before `rtkit` was ready, or an
+`rtkit` that turned it down because many programs asked. `./install.sh --audio-priority` (sudo) gives your user
+that right directly, so it lasts across restarts. Every program you run may then ask for realtime priority too.
+The installer also sets PipeWire's smallest buffer to 512 samples in
+`~/.config/pipewire/pipewire.conf.d/50-dostal-tools.conf`, which adds a few milliseconds of delay for apps that
+ask for less. Set the number in that file to 32 if you need the lowest delay, for example for live music.
 
 ### Requirements
 
@@ -84,7 +95,8 @@ checkout where it is.
 
 ```sh
 ./install.sh            # hub page, echo-cancelled mic, speaker EQ service, Plasma widget
-./install.sh --system   # also camera-flip (uses sudo)
+./install.sh --system   # also camera-flip and sound priority (uses sudo)
+./install.sh --audio-priority   # only sound priority (uses sudo)
 dostal-tools            # open the page
 ./install.sh --uninstall
 ```

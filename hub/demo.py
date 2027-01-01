@@ -66,6 +66,7 @@ def status():
     return {
         "camera": cam,
         "echo": {"active": S["echo_active"], "source": "echo-cancel-source", "isDefault": S["default_source"] == "echo-cancel-source"},
+        "priority": {"state": "ok", "text": "Sound goes ahead of other programs."},
         "sinks": [dict(s, default=s["name"] == S["default_sink"]) for s in S["sinks"]],
         "sources": [dict(s, default=s["name"] == S["default_source"]) for s in S["sources"]],
         "jacks": [{"desc": "Line Out", "plugged": True}, {"desc": "Headphones", "plugged": False}],
