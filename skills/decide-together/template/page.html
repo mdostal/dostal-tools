@@ -33,6 +33,10 @@ h2{font-size:24px;margin:30px 0 4px}
 .btn.lite{border-color:var(--line)}
 .btn[aria-pressed=true]{background:var(--acc);border-color:#1a1a19;color:#1a1a19;font-weight:700}
 .btn:disabled{opacity:.5;cursor:default}
+.item.off{padding:10px 0;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.item.off h3{flex:1 1 300px;margin:0;font-weight:400;color:var(--mut);text-decoration:line-through}
+.item.off>:not(h3):not(.undo){display:none}
+.item:not(.off) .undo{display:none}
 .talk{display:grid;gap:8px;margin:12px 0 10px}
 .talk:empty{display:none}
 .msg{border-radius:4px;padding:8px 12px;background:var(--me);max-width:92%}
@@ -61,7 +65,7 @@ textarea{width:100%;min-height:52px;font:inherit;color:var(--ink);background:var
 <body>
 <header><div class="wrap">
 <h1>Decide together</h1>
-<p class="sub">Pick an answer, or talk it through on any item: type, record, or paste a screenshot. Everything saves as you go.</p>
+<p class="sub">Agree crosses an item off. Talk opens the message box, where you can type, record or paste a screenshot. Everything saves as you go.</p>
 <p class="left" id="left"></p>
 </div></header>
 <main class="wrap">
@@ -73,7 +77,7 @@ textarea{width:100%;min-height:52px;font:inherit;color:var(--ink);background:var
 <script>
 {
 const $=id=>document.getElementById(id);
-const CH=[['agree','Agree'],['disagree','Disagree'],['talk','Talk about it']];
+const CH=[['agree','👍 Agree'],['disagree','Disagree'],['talk','Talk about it']];
 const SLICE=5000, NAME={claude:'Claude'};
 let items=[],ans={},msgs=[],db=null,assets=null,rec=null,micOff=!(navigator.mediaDevices&&window.MediaRecorder);
 const drafts={},touched={};      // item -> {text, files}
@@ -97,11 +101,20 @@ function put(path,data){
   return L.p=L.p.catch(()=>{}).then(async()=>{if(L.next===undefined)return;const d=L.next;L.next=undefined;await db.doc(path).set(d)});
 }
 
+/* A click that lands just after an item folds was meant for that item, not for the one that moved up under it. */
+let folded=0;
 async function choose(id,k){
+  if(k&&Date.now()-folded<600)return;
   if(!db)return say(id,'Not saved: not connected',true);
-  const old=ans[id],out={...(old||{}),choice:old?.choice===k?'':k,at:new Date().toISOString()};
-  ans[id]=out;render();say(id,'Saving…');
-  try{await put('answers/'+id,out);say(id,'Saved')}
+  const old=ans[id],out={...(old||{}),choice:k!=='talk'&&old?.choice===k?'':k,at:new Date().toISOString()};
+  ans[id]=out;delete open[id];if(k==='agree')folded=Date.now();render();
+  const n=node(id);
+  if(off(items.find(i=>i.id===id)))n.querySelector('.undo').focus({preventScroll:true});
+  else if(k==='talk'){const t=n.querySelector('textarea');t.focus({preventScroll:true});t.scrollIntoView({block:'center'})}
+  else if(!k)n.querySelector('.picks .btn').focus({preventScroll:true});
+  if(old?.choice===k&&k==='talk')return;
+  say(id,'Saving…');
+  try{await put('answers/'+id,out);say(id,k==='talk'?(micOff?'Type here, or paste a screenshot.':'Type here, or press Record.'):'Saved')}
   catch(e){ans[id]=old||{};render();say(id,'Not saved: '+why(e),true)}
 }
 
@@ -261,13 +274,23 @@ function make(it){
   const R=btn('Record',()=>record(id),'lite recb'),A=btn('Attach',()=>pick.click(),'lite addb');
   c.append(btn('Send',()=>send(id),'lite send'),R,A,pick,s);
   n.append(t,el('div','pend'),c);
+  const u=btn('Undo',()=>{if(items.find(i=>i.id===id)?.done){open[id]=true;render();t.focus()}else choose(id,'')},'lite undo');n.append(u);
   n.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();n.classList.add('drop')}});
   n.addEventListener('dragleave',e=>{if(!n.contains(e.relatedTarget))n.classList.remove('drop')});
   n.addEventListener('drop',e=>{n.classList.remove('drop');if(e.dataTransfer.files.length){e.preventDefault();addFiles(id,e.dataTransfer.files)}});
   return n;
 }
+/* Crossed off: agreed or finished, with nothing unsent and no newer reply to read. */
+const open={};
+function off(it){
+  if(it.kind==='chat'||open[it.id]||rec?.item===it.id||D(it.id).text||D(it.id).files.length)return false;
+  if(it.done)return true;
+  const a=ans[it.id];
+  return a?.choice==='agree'&&!msgs.some(m=>m.item===it.id&&m.from!=='me'&&m.at>a.at);
+}
 function paint(n,it){
-  const id=it.id;
+  const id=it.id,x=off(it),u=n.querySelector('.undo');
+  n.classList.toggle('off',x);u.textContent=it.done?'Open':'Undo';u.setAttribute('aria-label',(it.done?'Open: ':'Undo: ')+it.title);
   n.querySelector('h3').textContent=it.title;
   n.querySelector('.why').textContent=it.why||'';
   n.querySelector('.then').textContent=it.then&&it.kind!=='chat'&&!it.done?'If you agree: '+it.then:'';
@@ -309,7 +332,7 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
   db.collection('answers').onSnapshot(s=>{ans=Object.fromEntries(rows(s).map(r=>[r.id,r]));render()},fail);
   db.collection('drafts').onSnapshot(s=>{for(const r of rows(s))if(!touched[r.id])drafts[r.id]={text:r.text||'',files:[...(r.files||[])]};render()},fail);
   db.collection('messages').orderBy('at').limit(1000).onSnapshot(s=>{msgs=rows(s);render()},fail);
-  db.collection('items').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(t);items=rows(s).filter(i=>!i.closed).sort((a,b)=>(a.order??999)-(b.order??999));if(!items.length&&!s.metadata.fromCache)$('msg').textContent='Nothing open right now.';render()},fail);
+  db.collection('items').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(t);items=rows(s).filter(i=>!i.closed).sort((a,b)=>(a.kind==='chat')-(b.kind==='chat')||(a.order??999)-(b.order??999));if(!items.length&&!s.metadata.fromCache)$('msg').textContent='Nothing open right now.';render()},fail);
 })();
 }
 </script>

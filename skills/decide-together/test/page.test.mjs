@@ -57,8 +57,20 @@ try {
   const A = p.locator('[data-id=a]');
   // An answer saves, and a finished item asks nothing.
   assert.equal(await p.locator('#left').textContent(), '1 of 1 still need an answer');
-  await A.getByRole('button', { name: 'Agree', exact: true }).click();
+  assert.equal(await p.locator('.item').last().getAttribute('data-id'), 'talk', 'anything else comes last');
+  await A.getByRole('button', { name: 'Talk about it' }).click();
+  await until(() => store['answers/a']?.choice === 'talk', 'talk');
+  assert.ok(await A.locator('textarea').evaluate(t => t === document.activeElement), 'talk opens the message box');
+  await A.getByText('press Record').waitFor();
+  // Agree crosses it off and folds it; a second click cannot hit the next item; Undo brings it back.
+  await A.getByRole('button', { name: 'Agree', exact: false }).first().dblclick();
   await until(() => store['answers/a']?.choice === 'agree', 'answer');
+  assert.equal(await A.locator('textarea').isVisible(), false);
+  assert.match(await A.locator('h3').evaluate(h => getComputedStyle(h).textDecorationLine), /line-through/);
+  if (shots) await p.screenshot({ path: shots + '/agreed.png' });
+  await A.getByRole('button', { name: /^Undo/ }).click();
+  await until(() => store['answers/a']?.choice === '', 'undo');
+  assert.equal(await A.locator('textarea').isVisible(), true);
   assert.equal(await p.locator('[data-id=b] .picks').isVisible(), false);
   assert.equal(await p.locator('[data-id=talk] .picks').isVisible(), false);
   // A half-written message survives closing the tab.
