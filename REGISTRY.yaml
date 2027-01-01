@@ -168,6 +168,24 @@
       ]
     },
     {
+      "id": "sound-kit",
+      "name": "Sound kit",
+      "category": "media",
+      "path": "sound-kit/",
+      "entrypoint": "python3 sound-kit/sound.py check <files or folders>",
+      "summary": "Check audio and video files for noise bursts, hard cuts, clipping and clicks, write a repaired copy, and read WAV files from speech services without playing what follows the sound.",
+      "tags": [
+        "audio",
+        "sound",
+        "wav",
+        "tts",
+        "ffmpeg",
+        "click",
+        "noise",
+        "quality-check"
+      ]
+    },
+    {
       "id": "walkthrough-video",
       "name": "Narrated walkthrough video",
       "category": "media",

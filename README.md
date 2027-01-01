@@ -267,6 +267,26 @@ ARIADNE_REPO=/path/to/ariadne KIT_SCRATCH=/path/to/scratch \
 
 Start from the configs in [kit/examples](skills/ariadne-ui-overhaul/kit/examples/).
 
+### Sound kit
+
+**Find and repair rough sound in audio and video files.** [sound-kit/](sound-kit/) needs Python 3.10 or newer; checking and
+cleaning also need ffmpeg and NumPy.
+
+```sh
+python3 sound-kit/sound.py check public/audio clip.mp4     # noise bursts, hard starts and ends, clipping, clicks
+python3 sound-kit/sound.py clean clip.mp4 -o clip-clean.mp4 # a repaired copy; the picture is not encoded again
+python3 sound-kit/sound.py strip voice.wav voice-only.wav   # only the sound of a WAV file, bit for bit
+```
+
+`check` ends with 1 when it finds an error (with `--strict` also for a warning), so it can stand in a build. `--json` gives
+the list to a script and `--jobs` sets how many files are read at once. A hard start or end is right for a loop, so it is a
+warning.
+
+Google's Gemini speech appends a signed certificate after the sound of a WAV file. Code that skips 44 bytes and plays the
+rest plays the certificate: about 0.16 s of full-volume noise at the end. Do not cut 44 bytes; use `pcm()` from
+`sound-kit/sound.py` or `soundOnly()` from `sound-kit/wav.mjs`, which has no dependencies. `check` knows the certificate
+Google uses today (valid to October 2027); a new one needs a new sample in `sound.py`.
+
 ### Walkthrough video
 
 **Turn a scripted browser session into a narrated MP4.** [walkthrough-video/](walkthrough-video/README.md) records
