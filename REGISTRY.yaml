@@ -278,6 +278,22 @@
       "entrypoint": "skills/ariadne-ui-overhaul/SKILL.md"
     },
     {
+      "id": "ui-craft-review",
+      "name": "UI craft review",
+      "category": "web-ui",
+      "path": "skills/ui-craft-review/",
+      "entrypoint": "skills/ui-craft-review/SKILL.md",
+      "summary": "Plan a screen before code, refuse generated-page tells, and check type, colour, motion, layout shift, mobile and copy against numbers.",
+      "tags": [
+        "ui",
+        "design",
+        "review",
+        "anti-slop",
+        "motion",
+        "accessibility"
+      ]
+    },
+    {
       "id": "motion-vocabulary",
       "name": "Motion Vocabulary",
       "category": "skill",

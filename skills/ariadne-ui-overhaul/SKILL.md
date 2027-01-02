@@ -84,10 +84,10 @@ Evaluate `<RUN_DIR>/measures.md`, `<RUN_DIR>/contrast.json`, key flow walkthroug
   - Fix **100% of WCAG2/APCA contrast failures** (light and dark mode), focus visibility, keyboard navigation, and mobile overflow.
   - Sharpen empty states, error states, and primary flow copy so first-time users know what to do in <5 seconds.
 - **After Pass 2 (Visual Craft, Intentional Motion & Delight):**
-  - Elevate typography hierarchy, spacing rhythm, card/table density, and visual cohesion.
+  - Elevate typography hierarchy, spacing rhythm, card/table density, and visual cohesion. Walk the [ui-craft-review](../ui-craft-review/SKILL.md) plan, generated-page tells and craft floor on every changed screen.
   - Add crisp, purposeful motion:
     - Smooth route/state transitions (CSS View Transitions or lightweight spring transitions).
-    - Tactile hover/press/toggle micro-interactions, animated state badges, skeleton loaders, and staggered list reveals.
+    - Tactile press feedback, animated state badges and skeleton loaders the size of the real content. One hero moment per view; no fade-and-slide on every section or hover lift on every card (ui-craft-review, section 2).
     - Respect `@media (prefers-reduced-motion: reduce)` everywhere.
   - Address every remaining friction point flagged by the Pass 2 30-persona panel.
 - **After Pass 3 (Verification Gate):**
