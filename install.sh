@@ -30,6 +30,33 @@ if [ "${1:-}" = "--uninstall" ]; then
   exit 0
 fi
 
+# Check for everything the install uses before touching anything, and name each missing piece.
+missing=""
+need() { missing="$missing  - $1"$'\n'; }
+have() { command -v "$1" >/dev/null 2>&1; }
+have python3 || need "python3: install python3"
+{ have python3 && python3 -c 'import numpy' 2>/dev/null; } ||
+  need "numpy for Python 3: install python3-numpy (Debian, Ubuntu, Fedora) or python-numpy (Arch)"
+have pipewire || need "PipeWire: install pipewire"
+have pipewire-pulse || need "pipewire-pulse: install pipewire-pulse"
+have pactl || need "pactl: install pulseaudio-utils (Debian, Ubuntu, Fedora) or libpulse (Arch)"
+have paplay || need "paplay: install pulseaudio-utils (Debian, Ubuntu, Fedora) or libpulse (Arch)"
+have pw-record || need "pw-record: install pipewire-bin (Debian, Ubuntu) or pipewire (Fedora, Arch)"
+if ! have systemctl; then
+  need "systemd: install systemd (the hub, speaker EQ and echo canceller run as systemd user services)"
+elif ! systemctl --user show-environment >/dev/null 2>&1; then
+  need "a systemd user session: run this from your desktop login, or enable one with: loginctl enable-linger ${USER:-\$USER}"
+fi
+if [ "${1:-}" = "--system" ]; then
+  have ffmpeg || need "ffmpeg (camera-flip): install ffmpeg"
+  have udevadm || need "udevadm (camera-flip): install udev (Debian, Ubuntu) or systemd-udev (Fedora)"
+  [ -z "$SUDO" ] || have "${SUDO%% *}" || need "${SUDO%% *} (camera-flip root steps): install it, or set SUDO to another command"
+fi
+if [ -n "$missing" ]; then
+  printf 'dostal-tools cannot install yet. Nothing was changed. Missing:\n%s' "$missing" >&2
+  exit 1
+fi
+
 fill() { sed -e "s|@REPO@|$R|g" -e "s|@BIN@|$BIN_DIR|g" -e "s|@USER@|${USER:-$(id -un)}|g" -e "s|@CAMERA_FLIP@|$R/camera-flip/camera-flip|g" "$1"; }
 
 mkdir -p "$BIN_DIR" "$UNITS/pipewire.service.wants" "$DATA/applications" "$DATA/plasma/plasmoids" "$STATE/eq" \
@@ -43,7 +70,7 @@ fill "$R/camera-flip/plasmoid/$WIDGET/contents/ui/main.qml.in" > "$GEN/plasmoid/
 if [ ! -e "$STATE/echo-cancel.conf" ]; then
   mic="${DOSTAL_MIC:-$(pactl get-default-source 2>/dev/null || true)}"
   if [ -z "$mic" ] || [ "$mic" = echo-cancel-source ]; then
-    mic="$(pactl list sources short 2>/dev/null | awk '$2 ~ /^alsa_input/ {print $2; exit}')"
+    mic="$(pactl list sources short 2>/dev/null | awk '$2 ~ /^alsa_input/ {print $2; exit}' || true)"
   fi
   if [ -n "$mic" ]; then
     sed -e "s|@MIC@|$mic|" -e "s|@MIC_LABEL@|${DOSTAL_MIC_LABEL:-Microphone (echo cancelled)}|" \

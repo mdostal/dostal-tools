@@ -80,7 +80,9 @@ speakers without a headset.
 ### Install
 
 Clone it anywhere and run the installer from the checkout. It links things into place, so keep the
-checkout where it is.
+checkout where it is. It first checks for the [requirements](#requirements) (PipeWire, pactl, paplay,
+pw-record, a systemd user session, Python 3 with numpy, and for `--system` ffmpeg, udevadm and sudo). If any
+are missing it lists each one with the package to install, changes nothing and exits with status 1.
 
 ```sh
 ./install.sh            # hub page, echo-cancelled mic, speaker EQ service, Plasma widget
