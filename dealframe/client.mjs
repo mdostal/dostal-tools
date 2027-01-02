@@ -196,6 +196,9 @@ export function classifyTool(name, description = "") {
   return "unknown";
 }
 
+// DealFrame documents 30 to 90 seconds for these. Giving up early still spends the actions.
+export const SLOW_TOOL_TIMEOUT_MS = { run_lead_list_search: 180000 };
+
 export function estimateActionCost(toolName, args = {}, rateCard = null) {
   if (args && args.dry_run === true) return 0;
   const lookup = (key, fallback) => {
@@ -207,7 +210,9 @@ export function estimateActionCost(toolName, args = {}, rateCard = null) {
   };
   if (toolName === "search_companies" || toolName === "run_lead_list_search") {
     const count = Number(args.limit ?? args.count ?? 25);
-    return Number((count * lookup("leads.company_search", DEFAULT_UNIT_COSTS.search_companies)).toFixed(4));
+    // A lead-list run also charges for companies it fetches and then replaces: 20 asked for cost 1.3, not 1.
+    const overhead = toolName === "run_lead_list_search" ? 1.5 : 1;
+    return Number((count * overhead * lookup("leads.company_search", DEFAULT_UNIT_COSTS.search_companies)).toFixed(4));
   }
   if (toolName === "search_local_businesses") {
     const count = Number(args.limit ?? 25);
@@ -272,10 +277,10 @@ export class DealFrameClient {
     this._rpcId = 1;
   }
 
-  async _rpc(method, params = {}) {
+  async _rpc(method, params = {}, timeoutMs = this.timeoutMs) {
     const id = this._rpcId++;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const resp = await this.fetch(this.mcpUrl, {
         method: "POST",
@@ -377,7 +382,11 @@ export class DealFrameClient {
       }
     }
 
-    const raw = await this._rpc("tools/call", { name, arguments: args });
+    const raw = await this._rpc(
+      "tools/call",
+      { name, arguments: args },
+      Math.max(this.timeoutMs, SLOW_TOOL_TIMEOUT_MS[name] ?? 0),
+    );
     const unwrapped = unwrapMcpResult(raw);
     if (raw && raw.isError) {
       const msg = typeof unwrapped === "string" ? unwrapped : unwrapped?.text || JSON.stringify(unwrapped);

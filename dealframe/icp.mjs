@@ -142,7 +142,7 @@ export function toCompanySearchFilters(spec) {
   const c = spec?.company || {};
   const filters = {};
   if (Array.isArray(c.industries) && c.industries.length) filters.industry = c.industries;
-  if (Array.isArray(c.employeeBands) && c.employeeBands.length) filters.employeeCount = c.employeeBands;
+  if (Array.isArray(c.employeeBands) && c.employeeBands.length) filters.size = c.employeeBands;
   if (Array.isArray(c.revenue) && c.revenue.length) filters.revenue = c.revenue;
   if (Array.isArray(c.keywords) && c.keywords.length) filters.keywords = c.keywords;
   if (Array.isArray(c.techStack) && c.techStack.length) filters.techStack = c.techStack;
@@ -150,6 +150,14 @@ export function toCompanySearchFilters(spec) {
   if (Array.isArray(c.events) && c.events.length) filters.events = c.events;
   if (c.locationMatch) filters.locationMatch = c.locationMatch;
   return filters;
+}
+
+// DealFrame company rows carry a band ("11-50", "10001+") instead of a head count.
+function parseEmployeeRange(value) {
+  const m = String(value ?? "").replace(/,/g, "").match(/^\s*(\d+)\s*(?:-\s*(\d+)|\+)?\s*$/);
+  if (!m) return null;
+  const min = Number(m[1]);
+  return { min, max: m[2] ? Number(m[2]) : Infinity };
 }
 
 function normalizeCandidate(raw) {
@@ -171,6 +179,9 @@ function normalizeCandidate(raw) {
     domain,
     industry: raw.industry || companyObj.industry || "",
     employeeCount,
+    employeeRange: parseEmployeeRange(
+      raw.employeeRange ?? raw.employee_range ?? companyObj.employeeRange ?? companyObj.employee_range,
+    ),
     techStack: asArray(raw.techStack || raw.tech_stack || companyObj.techStack || companyObj.tech_stack).map(norm),
     keywords: asArray(raw.keywords || companyObj.keywords).map(norm),
     signals: asArray(raw.signals || raw.buying_signals).filter(Boolean),
@@ -262,6 +273,9 @@ export function qualifyCandidates(spec, candidates = []) {
     if (c.employeeCount !== null) {
       if (minEmp !== null && c.employeeCount < minEmp) hardReasons.push("company_too_small");
       if (maxEmp !== null && c.employeeCount > maxEmp) hardReasons.push("company_too_large");
+    } else if (c.employeeRange) {
+      if (minEmp !== null && c.employeeRange.max < minEmp) hardReasons.push("company_too_small");
+      if (maxEmp !== null && c.employeeRange.min > maxEmp) hardReasons.push("company_too_large");
     } else if (requireKnownSize && (minEmp !== null || maxEmp !== null)) {
       hardReasons.push("company_size_unknown");
     }
@@ -318,7 +332,7 @@ export function qualifyCandidates(spec, candidates = []) {
       if (c.employeeCount !== null && (minEmp !== null || maxEmp !== null)) {
         score += 10;
         evidence.push(`employees:${c.employeeCount}`);
-      } else if (c.employeeCount === null && (minEmp !== null || maxEmp !== null)) {
+      } else if (c.employeeCount === null && !c.employeeRange && (minEmp !== null || maxEmp !== null)) {
         warnings.push("company_size_unknown");
       }
 
