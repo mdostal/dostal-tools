@@ -193,6 +193,7 @@ test("classifyTool separates free, paid, outbound, and unknown tools safely", ()
 
 test("estimateActionCost computes company and people costs and returns 0 on dry_run", () => {
   assert.equal(estimateActionCost("search_companies", { limit: 20 }), 1);
+  assert.equal(estimateActionCost("run_lead_list_search", { count: 20 }), 1.5);
   assert.equal(estimateActionCost("search_people", { limit: 5 }), 0.5);
   assert.equal(estimateActionCost("search_people", { limit: 5, dry_run: true }), 0);
 });
@@ -329,7 +330,8 @@ test("ICP template validates, maps to DealFrame payloads/filters, and filters no
   assert.ok(payloads[0].excludedTitles.includes("recruiter"));
 
   const filters = toCompanySearchFilters(spec);
-  assert.deepEqual(filters.employeeCount, ["201-500", "501-1000"]);
+  assert.equal(filters.employeeCount, undefined);
+  assert.deepEqual(filters.size, ["201-500", "501-1000"]);
 
   const candidates = [
     {
@@ -412,4 +414,28 @@ test("qualify returns explicit nothing_fits verdict when all candidates fail (CL
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("qualify rejects a company whose employee band is outside the ICP", () => {
+  const spec = JSON.parse(fs.readFileSync(TEMPLATE_PATH, "utf8"));
+  const row = { title: "Head of Platform Engineering", industry: "Financial Services", company: "Example", domain: "a.example" };
+  const reasonsFor = (employeeRange) => JSON.stringify(qualifyCandidates(spec, [{ ...row, employeeRange }]));
+  assert.match(reasonsFor("1-10"), /company_too_small/);
+  assert.match(reasonsFor("10001+"), /company_too_large/);
+  assert.doesNotMatch(reasonsFor("201-500"), /company_too_(small|large)/);
+});
+
+test("lead-list runs get a longer time limit than other tools", async () => {
+  const delays = [];
+  const realSetTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, ms, ...rest) => (delays.push(ms), realSetTimeout(fn, ms, ...rest));
+  try {
+    const fetchImpl = async () => new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: {} }));
+    const client = new DealFrameClient({ apiKey: "test", fetchImpl });
+    await client.mcpCall("get_lead_list", {});
+    await client.mcpCall("run_lead_list_search", { count: 1 }, { spend: true, maxActions: 1 });
+  } finally {
+    globalThis.setTimeout = realSetTimeout;
+  }
+  assert.ok(delays.includes(30000) && delays.includes(180000), String(delays));
 });
