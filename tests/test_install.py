@@ -2,7 +2,6 @@
 
     python3 -m unittest discover -s tests -v
 """
-import os
 import shutil
 import subprocess
 import tempfile
